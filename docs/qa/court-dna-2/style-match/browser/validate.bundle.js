@@ -654,7 +654,7 @@ async function parity(season, ref = "court-dna-2", sample) {
     examples
   };
 }
-Object.assign(globalThis, { styleQA: { validate, parity, loadSource, loadBbref } });
+Object.assign(globalThis, { styleQA: { validate, parity, loadSource, loadBbref, boxFeatures, possessions, buildSeason, standardize } });
 export {
   loadBbref,
   loadSource,
