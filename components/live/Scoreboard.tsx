@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { toggleFavorite, useFavorites } from "@/lib/favorites";
+import type { GameRowView, TeamView } from "@/lib/live/view";
+
+/**
+ * Score rows for one date. Away team first, home team second, always in that order. Scores appear only when
+ * the final box score exists; a legitimate 0 is shown as 0. Status is always words (never color alone).
+ * "My teams" filters to locally saved favorite teams; the full slate stays one tap away.
+ */
+export default function Scoreboard({ games, emptyMessage, caption }: { games: GameRowView[]; emptyMessage: string; caption: string }) {
+  const favs = useFavorites();
+  const [mine, setMine] = useState(false);
+  const shown = mine ? games.filter((g) => (g.home.id && favs.teams.includes(g.home.id)) || (g.away.id && favs.teams.includes(g.away.id))) : games;
+
+  return (
+    <section aria-labelledby="scoreboard-h">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="scoreboard-h" className="text-lg font-semibold text-ink">{caption}</h2>
+        {games.length > 0 && (
+          <div className="flex items-center gap-1 text-sm" role="group" aria-label="Which games">
+            <button type="button" aria-pressed={!mine} onClick={() => setMine(false)} className={`seg ${!mine ? "seg-on" : ""}`}>All games</button>
+            <button type="button" aria-pressed={mine} onClick={() => setMine(true)} className={`seg ${mine ? "seg-on" : ""}`}>My teams</button>
+          </div>
+        )}
+      </div>
+      {games.length === 0 ? (
+        <p className="mt-4 border-t border-line pt-4 text-stone">{emptyMessage}</p>
+      ) : mine && shown.length === 0 ? (
+        <p className="mt-4 border-t border-line pt-4 text-sm text-stone">
+          {favs.teams.length === 0
+            ? "You haven't saved any teams yet. Tap the star next to a team to follow it on this device."
+            : "None of your saved teams play on this date."}
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {shown.map((g) => (
+            <li key={g.id}>
+              <ScoreRow g={g} favTeams={favs.teams} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
+  const final = g.homeScore != null && g.awayScore != null;
+  return (
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_auto_auto]">
+      <div className="min-w-0">
+        <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} fav={!!g.away.id && favTeams.includes(g.away.id)} />
+        <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} fav={!!g.home.id && favTeams.includes(g.home.id)} home={!g.neutralSite} />
+      </div>
+      <div className="text-right text-sm sm:w-40">
+        <span className={`status-chip ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
+          <StatusMark status={g.status} />
+          {g.statusLabel}
+        </span>
+        {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
+      </div>
+      <div className="col-span-2 sm:col-span-1 sm:text-right">
+        <Link href={`/game/${g.id}`} className="link-quiet inline-flex min-h-11 items-center text-sm" aria-label={`${final ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`}>
+          {final ? "Game DNA" : "Preview"} <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; score: number | null; won: boolean; final: boolean; fav: boolean; home?: boolean }) {
+  return (
+    <div className="flex items-center gap-2 py-0.5">
+      {team.id ? (
+        <button
+          type="button"
+          onClick={() => toggleFavorite("teams", team.id!)}
+          aria-pressed={fav}
+          aria-label={fav ? `Remove ${team.name} from my teams` : `Add ${team.name} to my teams`}
+          className="tap-target-44 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-base leading-none text-stone-light hover:text-ink"
+        >
+          <span aria-hidden="true" className={fav ? "text-court-orange-bright" : ""}>{fav ? "★" : "☆"}</span>
+        </button>
+      ) : (
+        <span className="h-6 w-6 shrink-0" />
+      )}
+      <span className={`w-11 shrink-0 font-semibold tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
+      <span className={`min-w-0 flex-1 truncate text-sm ${won ? "text-ink" : "text-stone"}`}>
+        {team.name}
+        {home && <span className="sr-only"> (home)</span>}
+      </span>
+      <span className={`w-10 text-right text-lg tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
+        {final ? score : "–"}
+      </span>
+    </div>
+  );
+}
+
+function StatusMark({ status }: { status: GameRowView["status"] }) {
+  // shape plus text, never color alone: ■ final, ● in progress, ○ scheduled, ✕ postponed/cancelled
+  const m = status === "final" ? "■" : status === "in_progress" ? "●" : status === "postponed" || status === "cancelled" ? "✕" : "○";
+  return <span aria-hidden="true" className="mr-1.5 text-[0.65rem]">{m}</span>;
+}

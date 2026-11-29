@@ -40,6 +40,16 @@
   --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --focus-ring: #ff8a3d;
+
+  /* comparison series B (series A is the brand orange) */
+  --series-b: #86b9f5;
+
+  /* motion tokens: one easing for entries, one for moves between stable positions */
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-press: 120ms;
+  --dur-compare: 220ms;
+  --dur-chart: 200ms;
 }
 
 @theme inline {
@@ -90,12 +100,9 @@ html {
   transform: translateY(0);
 }
 
+/* Flat canvas: the fixed decorative glow was removed (it repainted on scroll and read as template decoration). */
 body {
   background: var(--arena-bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 106, 26, 0.12), transparent),
-    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255, 106, 26, 0.05), transparent);
-  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -175,17 +182,124 @@ button {
   transform: translateY(1px);
 }
 
+/* Linked cards: a border change on hover, no lift or glow. */
 .card-interactive {
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease;
   border: 1px solid var(--line);
 }
 .card-interactive:hover {
-  border-color: var(--court-orange);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px -12px rgba(255, 106, 26, 0.35);
+  border-color: var(--line-strong);
+  background-color: var(--arena-panel-strong);
 }
-.card-interactive:active {
-  transform: translateY(-1px);
+
+/* ==========================================================================
+   Editorial primitives used by the daily, game and player pages
+   ========================================================================== */
+/* The one elevated surface: used where containment helps (a featured story, a chart, a focused comparison). */
+.surface {
+  background: var(--arena-bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+/* Segmented controls and date links: 44px tall targets, pressed state carried by aria-pressed/aria-current. */
+.seg {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease;
+}
+.seg:hover {
+  background: var(--arena-panel);
+  color: var(--ink);
+}
+.seg-on,
+.seg[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--arena-bg);
+}
+.seg-on:hover,
+.seg[aria-pressed="true"]:hover {
+  background: var(--ink-light);
+  color: var(--arena-bg);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+}
+.status-final { color: var(--ink-light); }
+.status-live { color: var(--court-orange-bright); }
+.status-off { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+
+.link-accent {
+  color: var(--court-orange-bright);
+  font-weight: 500;
+}
+.link-accent:hover { text-decoration: underline; text-underline-offset: 3px; }
+.link-quiet { color: var(--stone); }
+.link-quiet:hover { color: var(--ink); }
+
+/* Comparison bars: positions move between stable states on the shared axis (reduced motion: instant, via the global rule). */
+.compare-bar {
+  transition: transform var(--dur-compare) var(--ease-move);
+}
+.compare-bar-b {
+  background: repeating-linear-gradient(135deg, var(--series-b) 0 4px, #6a9fdc 4px 6px);
+}
+
+/* Dense tables: an explicit, focusable scroll region with a visible overflow cue. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, var(--arena-bg) 30%, transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--arena-bg) 30%, transparent) right center / 24px 100% no-repeat local,
+    linear-gradient(to right, rgba(0, 0, 0, 0.45), transparent) left center / 12px 100% no-repeat scroll,
+    linear-gradient(to left, rgba(0, 0, 0, 0.45), transparent) right center / 12px 100% no-repeat scroll;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--stone);
+  border-bottom-color: var(--line-strong);
+}
+.data-table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+}
+.data-table td { color: var(--ink-light); }
+.data-table .num { text-align: right; }
+.data-table .sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--arena-bg);
+  z-index: 1;
 }
 
 :focus-visible {

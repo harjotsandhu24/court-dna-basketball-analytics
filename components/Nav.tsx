@@ -3,19 +3,43 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import SearchBar from "@/components/SearchBar";
 
+/** One name per destination, used everywhere (nav, links, page titles). */
 const LINKS = [
-  { href: "/", label: "Discover" },
-  { href: "/galaxy", label: "Player Map" },
-  { href: "/compare", label: "Compare Players" },
-  { href: "/build-a-five", label: "Build a Lineup" },
+  { href: "/", label: "Daily", match: (p: string) => p === "/" || p.startsWith("/daily") || p.startsWith("/game") || p.startsWith("/players") },
+  { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
+  { href: "/galaxy", label: "Player Map", match: (p: string) => p.startsWith("/galaxy") },
+  { href: "/build-a-five", label: "Build a Five", match: (p: string) => p.startsWith("/build-a-five") },
 ];
 
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Search panel: Escape or a tap outside closes it and returns focus to the button that opened it.
+  useEffect(() => {
+    if (!searchOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        searchButtonRef.current?.focus();
+      }
+    }
+    function onDown(e: PointerEvent) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setSearchOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [searchOpen]);
 
   // Close on outside tap/click and on Escape -- a simple inline panel
   // (not a full-screen overlay) so it never blocks the rest of the page,
@@ -47,6 +71,7 @@ export default function Nav() {
     // not a response to async data arriving.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   return (
@@ -60,7 +85,7 @@ export default function Nav() {
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
           {LINKS.map((l) => {
-            const active = pathname === l.href;
+            const active = l.match(pathname);
             return (
               <Link
                 key={l.href}
@@ -76,23 +101,48 @@ export default function Nav() {
           })}
         </nav>
 
+        <div className="flex items-center gap-2">
+        <button
+          ref={searchButtonRef}
+          type="button"
+          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm"
+          onClick={() => { setSearchOpen((o) => !o); setOpen(false); }}
+          aria-expanded={searchOpen}
+          aria-controls="site-search"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" strokeLinecap="round" /></svg>
+          <span className="hidden sm:inline">Search</span>
+          <span className="sr-only sm:hidden">Search players</span>
+        </button>
         <button
           ref={menuButtonRef}
           type="button"
           className="btn btn-secondary lg:hidden! min-h-11 min-w-11 px-3 py-2"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => { setOpen((o) => !o); setSearchOpen(false); }}
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label="Toggle navigation menu"
         >
           <span aria-hidden="true">{open ? "✕" : "☰"}</span>
         </button>
+        </div>
       </div>
+
+      {searchOpen && (
+        <div id="site-search" className="border-t border-line bg-arena-bg">
+          <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 md:px-8">
+            <div className="max-w-xl">
+              <SearchBar autoFocus />
+              <p className="mt-2 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26. Current-season pages are linked from DNA Daily and each player&rsquo;s profile.</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {open && (
         <nav id="mobile-nav" className="lg:hidden border-t border-line px-5 py-3 flex flex-col gap-1" aria-label="Primary mobile">
           {LINKS.map((l) => {
-            const active = pathname === l.href;
+            const active = l.match(pathname);
             return (
               <Link
                 key={l.href}

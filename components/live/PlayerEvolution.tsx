@@ -1,0 +1,372 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { METRICS, METRIC_BY_KEY, formatDelta, formatMetric, isMetricKey, metricForGame, metricOver, type MetricKey } from "@/lib/live/metrics";
+import { WINDOWS, isWindowKey, rollingSeries, windowAt, type WindowKey } from "@/lib/live/derive";
+import { formatLeagueDate } from "@/lib/live/dates";
+import { useTweenedValues } from "@/lib/useTween";
+import LiveShotCourt, { type LiveShotPayload } from "./LiveShotCourt";
+import { formatMinutes } from "./BoxScoreTable";
+import type { PlayerGameLine } from "@/lib/live/types";
+
+export interface EvolutionLine extends PlayerGameLine {
+  oppAbbrev: string;
+  result: string;
+}
+
+/**
+ * Player Evolution: one metric at a time, one window at a time, one selected game. The chart, the readout
+ * and the game log all show the same selection; pointer, touch and keyboard move it the same way. Rolling
+ * values come from summed counts over the window that ends at each game (rates are never averaged).
+ */
+export default function PlayerEvolution({ playerId, playerName, lines, shotsAvailable }: { playerId: string; playerName: string; lines: EvolutionLine[]; shotsAvailable: boolean }) {
+  const [metric, setMetric] = useState<MetricKey>("pts");
+  const [win, setWin] = useState<WindowKey>("10");
+  const [sel, setSel] = useState(lines.length - 1);
+
+  // Shareable state: ?metric=ts_pct&window=5&game=0022600123 (read once after hydration, then kept in sync).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("metric");
+    const w = q.get("window");
+    const g = q.get("game");
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL after hydration */
+    if (isMetricKey(m)) setMetric(m);
+    if (isWindowKey(w)) setWin(w);
+    if (g) {
+      const i = lines.findIndex((l) => l.gameId === g);
+      if (i >= 0) setSel(i);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [lines]);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    q.set("metric", metric);
+    q.set("window", win);
+    if (sel >= 0 && sel < lines.length - 1) q.set("game", lines[sel].gameId);
+    else q.delete("game");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q.toString()}`);
+  }, [metric, win, sel, lines]);
+
+  const n = WINDOWS.find((w) => w.key === win)!.n;
+  const def = METRIC_BY_KEY[metric];
+  const perGame = useMemo(() => lines.map((l) => metricForGame(metric, l)), [lines, metric]);
+  const rolling = useMemo(() => rollingSeries(lines, metric, n), [lines, metric, n]);
+  const w = windowAt(lines, sel, n);
+  const cur = metricOver(metric, w.current);
+  const prev = w.previous ? metricOver(metric, w.previous) : null;
+  const selLine = lines[sel];
+
+  if (!lines.length) return <p className="text-stone">No regular-season games yet this season.</p>;
+
+  return (
+    <div>
+      {/* Controls */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <label htmlFor="metric" className="block text-sm text-stone">Metric</label>
+          <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-arena-panel px-3 text-ink sm:w-72">
+            {(["Scoring", "Efficiency", "Playmaking", "Rebounding", "Minutes", "Shot selection", "Defense"] as const).map((g) => (
+              <optgroup key={g} label={g}>
+                {METRICS.filter((m) => m.group === g).map((m) => <option key={m.key} value={m.key}>{m.label} ({m.short})</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+        <div role="group" aria-label="Window" className="flex flex-wrap gap-1">
+          {WINDOWS.map((o) => (
+            <button key={o.key} type="button" aria-pressed={win === o.key} onClick={() => setWin(o.key)} className="seg">{o.label}</button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-2 text-sm text-stone">{def.definition}</p>
+
+      {/* Window readout */}
+      <div className="mt-6 grid gap-6 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
+        <Readout
+          label={n == null ? `Season through ${formatLeagueDate(selLine.date, { weekday: false })}` : `Last ${w.current.length} games through ${formatLeagueDate(selLine.date, { weekday: false })}`}
+          value={formatMetric(metric, cur)}
+          note={!w.complete && n != null ? `Only ${w.current.length} games available` : `${w.current.length} games`}
+          strong
+        />
+        <Readout
+          label={n == null ? "Previous window" : `The ${n} games before that`}
+          value={n == null ? "—" : formatMetric(metric, prev)}
+          note={n == null ? "Choose Last 5, 10 or 20 to compare" : w.previous ? `${w.previous.length} games, no overlap` : `Needs ${n} earlier games`}
+        />
+        <Readout label="Change" value={cur != null && prev != null ? formatDelta(metric, cur - prev) : "—"} note={cur != null && prev != null ? (def.percent ? "percentage points" : def.short) : "Not enough games to compare"} />
+      </div>
+
+      {/* DNA Timeline */}
+      <div className="surface mt-6 p-3 sm:p-4">
+        <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game window`} playerName={playerName} />
+      </div>
+
+      {/* Selected game */}
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
+        <p className="text-ink-light">
+          <span className="text-stone">Selected:</span> {formatLeagueDate(selLine.date)} {selLine.home ? "vs" : "at"} {selLine.oppAbbrev}, {selLine.result} ·{" "}
+          <strong className="text-ink">{formatMetric(metric, perGame[sel])}</strong> {def.short} that game
+        </p>
+        <Link href={`/game/${selLine.gameId}`} className="link-accent inline-flex min-h-11 items-center text-sm">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
+      </div>
+
+      {/* All metrics for this window */}
+      <WindowTable lines={lines} sel={sel} n={n} />
+
+      {/* Shots */}
+      {shotsAvailable && <ShotsSection playerId={playerId} win={win} gameId={selLine.gameId} gameLabel={`${formatLeagueDate(selLine.date, { weekday: false })} ${selLine.home ? "vs" : "at"} ${selLine.oppAbbrev}`} />}
+
+      {/* Game log: the table alternative to the chart */}
+      <GameLog lines={lines} sel={sel} setSel={setSel} metric={metric} perGame={perGame} />
+    </div>
+  );
+}
+
+function Readout({ label, value, note, strong }: { label: string; value: string; note: string; strong?: boolean }) {
+  return (
+    <div className="border-t border-line pt-3">
+      <p className="text-sm text-stone">{label}</p>
+      <p className={`mt-1 tabular ${strong ? "font-display text-4xl text-ink" : "text-3xl text-ink-light"}`}>{value}</p>
+      <p className="mt-1 text-xs text-stone-light">{note}</p>
+    </div>
+  );
+}
+
+function niceMax(v: number, percent: boolean): number {
+  if (percent) return Math.min(1.5, Math.ceil(v * 10) / 10);
+  const step = v > 40 ? 10 : v > 10 ? 5 : v > 4 ? 2 : 1;
+  return Math.max(step, Math.ceil(v / step) * step);
+}
+
+function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, playerName }: {
+  lines: EvolutionLine[]; perGame: Array<number | null>; rolling: Array<number | null>; metric: MetricKey; sel: number; setSel: (i: number) => void; windowLabel: string; playerName: string;
+}) {
+  const def = METRIC_BY_KEY[metric];
+  const W = 760;
+  const H = 260;
+  const P = { l: 44, r: 12, t: 14, b: 28 };
+  // Stable scale per metric: the same y range for every window, so switching windows only moves the line.
+  const top = useMemo(() => {
+    const vals = perGame.filter((v): v is number => v != null);
+    return niceMax(Math.max(def.percent ? 0.6 : 1, ...vals), def.percent);
+  }, [perGame, def.percent]);
+  const tween = useTweenedValues(rolling, 200);
+  const n = lines.length;
+  const x = useCallback((i: number) => P.l + (n === 1 ? (W - P.l - P.r) / 2 : (i * (W - P.l - P.r)) / (n - 1)), [n, P.l, P.r]);
+  const y = (v: number) => P.t + (H - P.t - P.b) * (1 - Math.min(v, top) / top);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const scrubbing = useRef(false);
+
+  const indexAt = (clientX: number) => {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!r) return sel;
+    const vx = ((clientX - r.left) / r.width) * W;
+    const t = n === 1 ? 0 : Math.round(((vx - P.l) / (W - P.l - P.r)) * (n - 1));
+    return Math.max(0, Math.min(n - 1, t));
+  };
+  const onDown = (e: PointerEvent<SVGSVGElement>) => {
+    scrubbing.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setSel(indexAt(e.clientX));
+  };
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
+    if (scrubbing.current) setSel(indexAt(e.clientX));
+  };
+  const onUp = () => {
+    scrubbing.current = false;
+  };
+  const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
+    const next = e.key === "ArrowLeft" ? sel - 1 : e.key === "ArrowRight" ? sel + 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "PageUp" ? sel - 5 : e.key === "PageDown" ? sel + 5 : null;
+    if (next == null) return;
+    e.preventDefault();
+    setSel(Math.max(0, Math.min(n - 1, next)));
+  };
+
+  let d = "";
+  let pen = false;
+  tween.forEach((v, i) => {
+    if (v == null) {
+      pen = false;
+      return;
+    }
+    d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+    pen = true;
+  });
+  const ticks = [0, top / 2, top];
+  const sl = lines[sel];
+
+  return (
+    <figure className="m-0">
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone">
+        <span><span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-full bg-[#64748b] align-middle" />Each game</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-court-orange-bright align-middle" />{windowLabel}</span>
+        <span className="ml-auto hidden sm:inline">Drag, tap, or use ← → Home End</span>
+      </div>
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${H}`}
+        className="block h-auto w-full cursor-crosshair select-none"
+        style={{ touchAction: "pan-y" }}
+        tabIndex={0}
+        role="slider"
+        aria-label={`DNA Timeline for ${playerName}: ${def.label}`}
+        aria-valuemin={1}
+        aria-valuemax={n}
+        aria-valuenow={sel + 1}
+        aria-valuetext={`Game ${sel + 1} of ${n}, ${formatLeagueDate(sl.date)} ${sl.home ? "vs" : "at"} ${sl.oppAbbrev}: ${formatMetric(metric, perGame[sel])} that game, ${formatMetric(metric, rolling[sel])} ${windowLabel.toLowerCase()}`}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onKeyDown={onKey}
+      >
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
+            <text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--stone-light)" className="tabular">{formatMetric(metric, t)}</text>
+          </g>
+        ))}
+        <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--ink-light)" strokeWidth={1} strokeDasharray="3 3" />
+        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 4.5 : 3} fill={i === sel ? "var(--ink)" : "#64748b"} />))}
+        <path d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        {tween[sel] != null && <circle cx={x(sel)} cy={y(tween[sel]!)} r={5} fill="var(--arena-bg-raised)" stroke="var(--court-orange-bright)" strokeWidth={2.5} />}
+        <text x={P.l} y={H - 8} fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[0].date, { weekday: false })}</text>
+        <text x={W - P.r} y={H - 8} textAnchor="end" fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[n - 1].date, { weekday: false })}</text>
+      </svg>
+      <figcaption className="sr-only">Each dot is one game; the line is the {windowLabel.toLowerCase()} ending at each game. The game log table below lists the same values.</figcaption>
+    </figure>
+  );
+}
+
+const TABLE_KEYS: MetricKey[] = ["pts", "reb", "ast", "tov", "min", "ts_pct", "efg_pct", "fg3a", "fg3a_rate", "fta_rate"];
+
+function WindowTable({ lines, sel, n }: { lines: EvolutionLine[]; sel: number; n: number | null }) {
+  const w = windowAt(lines, sel, n);
+  const season = windowAt(lines, sel, null).current;
+  return (
+    <details className="mt-6">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink-light hover:text-ink">All metrics for this window</summary>
+      <div className="table-scroll mt-2" role="region" aria-label="All metrics for this window" tabIndex={0}>
+        <table className="data-table">
+          <thead>
+            <tr><th scope="col">Metric</th><th scope="col" className="num">{n == null ? "Season" : `Last ${w.current.length}`}</th>{n != null && <th scope="col" className="num">Previous {n}</th>}{n != null && <th scope="col" className="num">Change</th>}<th scope="col" className="num">Season to date</th></tr>
+          </thead>
+          <tbody>
+            {TABLE_KEYS.map((k) => {
+              const c = metricOver(k, w.current);
+              const p = w.previous ? metricOver(k, w.previous) : null;
+              return (
+                <tr key={k}>
+                  <th scope="row">{METRIC_BY_KEY[k].label}</th>
+                  <td className="num text-ink">{formatMetric(k, c)}</td>
+                  {n != null && <td className="num">{formatMetric(k, p)}</td>}
+                  {n != null && <td className="num">{c != null && p != null ? formatDelta(k, c - p) : "—"}</td>}
+                  <td className="num">{formatMetric(k, metricOver(k, season))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function ShotsSection({ playerId, win, gameId, gameLabel }: { playerId: string; win: WindowKey; gameId: string; gameLabel: string }) {
+  const [scope, setScope] = useState<"window" | "game">("window");
+  const [want, setWant] = useState(false);
+  const key = scope === "game" ? `g${gameId}` : win;
+  const [state, setState] = useState<{ key: string; status: "loading" | "ok" | "error" | "empty"; data?: LiveShotPayload } | null>(null);
+
+  useEffect(() => {
+    if (!want) return;
+    const ctl = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state for a request this effect starts
+    setState((s) => (s?.key === key && s.status === "ok" ? s : { key, status: "loading", data: s?.data }));
+    fetch(`/api/live/shots/${playerId}/${key}`, { signal: ctl.signal })
+      .then(async (r) => {
+        if (r.status === 404) return setState({ key, status: "empty" });
+        if (!r.ok) throw new Error(String(r.status));
+        setState({ key, status: "ok", data: (await r.json()) as LiveShotPayload });
+      })
+      .catch((e) => {
+        if ((e as Error).name !== "AbortError") setState({ key, status: "error" });
+      });
+    return () => ctl.abort(); // a newer selection cancels the older request
+  }, [want, key, playerId]);
+
+  const label = scope === "game" ? gameLabel : win === "season" ? "Season" : `Last ${win} games`;
+  return (
+    <section aria-labelledby="shots-h" className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="shots-h" className="text-lg font-semibold text-ink">Shot profile</h2>
+        <div role="group" aria-label="Shot chart scope" className="flex gap-1">
+          <button type="button" className="seg" aria-pressed={scope === "window"} onClick={() => setScope("window")}>{win === "season" ? "Season" : `Last ${win}`}</button>
+          <button type="button" className="seg" aria-pressed={scope === "game"} onClick={() => setScope("game")}>Selected game</button>
+        </div>
+      </div>
+      <div className="mt-3 min-h-24">
+        {!want ? (
+          <button type="button" onClick={() => setWant(true)} className="btn btn-secondary min-h-11 px-4 text-sm">Show shot chart</button>
+        ) : state?.status === "ok" || (state?.status === "loading" && state.data) ? (
+          <div className={state.status === "loading" ? "opacity-60 transition-opacity" : ""} aria-busy={state.status === "loading"}>
+            <LiveShotCourt data={state.data!} label={label} />
+          </div>
+        ) : state?.status === "empty" ? (
+          <p className="text-sm text-stone">No plotted shots are available for this selection.</p>
+        ) : state?.status === "error" ? (
+          <p className="text-sm text-stone" role="alert">The shot chart couldn&rsquo;t load. <button type="button" className="link-accent" onClick={() => { setWant(false); setTimeout(() => setWant(true)); }}>Try again</button></p>
+        ) : (
+          <div className="flex aspect-[5/4] max-w-[520px] items-center justify-center rounded-md border border-line bg-[#111820] text-sm text-stone">Loading shots…</div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine[]; sel: number; setSel: (i: number) => void; metric: MetricKey; perGame: Array<number | null> }) {
+  const def = METRIC_BY_KEY[metric];
+  return (
+    <section aria-labelledby="log-h" className="mt-10">
+      <h2 id="log-h" className="text-lg font-semibold text-ink">Game log</h2>
+      <p className="mt-1 text-sm text-stone">Newest first. Select a row to move the timeline to that game.</p>
+      <div className="table-scroll mt-3 max-h-[28rem] overflow-y-auto" role="region" aria-label="Game log" tabIndex={0}>
+        <table className="data-table">
+          <thead className="sticky top-0 z-[2] bg-arena-bg">
+            <tr>
+              <th scope="col" className="sticky-col">Date</th><th scope="col">Opp</th><th scope="col">Result</th>
+              <th scope="col" className="num">MIN</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th>
+              <th scope="col" className="num">FG</th><th scope="col" className="num">3P</th><th scope="col" className="num">FT</th><th scope="col" className="num">TOV</th>
+              <th scope="col" className="num">{def.short}</th><th scope="col"><span className="sr-only">Links</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
+              <tr key={l.gameId} aria-selected={i === sel} className={i === sel ? "bg-arena-panel" : ""}>
+                <th scope="row" className={`sticky-col ${i === sel ? "bg-arena-panel" : ""}`}>
+                  <button type="button" onClick={() => setSel(i)} className="min-h-8 text-left hover:text-court-orange-bright" aria-label={`Select ${formatLeagueDate(l.date)} on the timeline`}>
+                    {formatLeagueDate(l.date, { weekday: false })}
+                  </button>
+                </th>
+                <td>{l.home ? "vs" : "@"} {l.oppAbbrev}</td>
+                <td>{l.result}</td>
+                <td className="num">{formatMinutes(l.min)}</td>
+                <td className="num text-ink">{l.pts ?? "—"}</td>
+                <td className="num">{l.reb ?? "—"}</td>
+                <td className="num">{l.ast ?? "—"}</td>
+                <td className="num">{l.fgm ?? "—"}-{l.fga ?? "—"}</td>
+                <td className="num">{l.fg3m ?? "—"}-{l.fg3a ?? "—"}</td>
+                <td className="num">{l.ftm ?? "—"}-{l.fta ?? "—"}</td>
+                <td className="num">{l.tov ?? "—"}</td>
+                <td className="num text-ink">{formatMetric(metric, perGame[i])}</td>
+                <td><Link href={`/game/${l.gameId}`} className="link-quiet text-xs">Game <span aria-hidden="true">→</span></Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
