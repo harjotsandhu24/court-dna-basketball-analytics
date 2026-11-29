@@ -83,6 +83,7 @@ function buildSeason(input) {
         games: 0,
         shots: { attempts: 0, located: 0, distanceSum: 0, rim: 0, threes: 0 },
         features: {},
+        exact: {},
         missing: {},
         lastGame: r.date
       };
@@ -148,8 +149,32 @@ function computeFeatures(p, teams) {
     missing.avg_dist_fga = "no located shots";
     missing.percent_fga_from_x0_3_range = "no located shots";
   }
-  p.features = f;
+  p.exact = f;
+  p.features = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, publish(k, v)]));
   p.missing = missing;
+}
+var PUBLISHED_DECIMALS = {
+  pts_per_100_poss: 1,
+  usg_percent: 1,
+  ts_percent: 3,
+  f_tr: 3,
+  avg_dist_fga: 1,
+  percent_fga_from_x0_3_range: 3,
+  percent_fga_from_x3p_range: 3,
+  ast_percent: 1,
+  tov_percent: 1,
+  trb_percent: 1,
+  stl_percent: 1,
+  blk_percent: 1
+};
+function publish(feature, v) {
+  if (v == null || !Number.isFinite(v)) return null;
+  const d = PUBLISHED_DECIMALS[feature];
+  const scaled = Number((v * 10 ** d).toPrecision(12));
+  return Math.round(scaled) / 10 ** d;
+}
+function publishedMinutes(min) {
+  return Math.round(Number(min.toPrecision(12)));
 }
 
 // lib/config.ts
@@ -528,13 +553,13 @@ async function validate(season) {
       }
     }
     if (canonicalRow) {
-      for (const f of FEATURES) consider(canon, f, p.features[f], b.v[f] ?? null, b.id, b.team);
+      for (const f of FEATURES) consider(canon, f, p.exact[f], b.v[f] ?? null, b.id, b.team);
       if (isAgg(b.team)) tradedRows.push({ p, b });
     }
   }
   const traded = {};
   const variants = {
-    minutesWeighted: (p, f) => p.features[f],
+    minutesWeighted: (p, f) => p.exact[f],
     pooledTeams: (p, f) => {
       const t = emptyBox();
       const o = emptyBox();
@@ -574,7 +599,7 @@ async function validate(season) {
   }
   const engQualified = /* @__PURE__ */ new Set();
   const nbaToBb = new Map([...map].map(([b, n]) => [n, b]));
-  for (const p of src.build.players.values()) if (isQualified(p.games, p.box.min)) engQualified.add(nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`);
+  for (const p of src.build.players.values()) if (isQualified(p.games, publishedMinutes(p.box.min))) engQualified.add(nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`);
   const both = [...bbQualified].filter((x) => engQualified.has(x));
   let located = 0;
   let fga = 0;
@@ -583,7 +608,7 @@ async function validate(season) {
   for (const p of src.build.players.values()) {
     located += p.shots.located;
     fga += p.box.fga;
-    if (isQualified(p.games, p.box.min) && p.box.fga > 0) {
+    if (isQualified(p.games, publishedMinutes(p.box.min)) && p.box.fga > 0) {
       const c = p.shots.located / p.box.fga;
       minQ = Math.min(minQ, c);
       if (c < 0.995) belowFull.push(`${nbaToBb.get(p.playerId) ?? p.playerId}:${c.toFixed(3)}`);
@@ -616,7 +641,7 @@ async function parity(season, ref = "court-dna-2", sample) {
   const stored = await (await fetch(`${GH}${ref}/public/data/seasons/${season}.json`)).json();
   const pool = await (await fetch(`${GH}${ref}/public/data/similarity_pool.json`)).json();
   const nbaToBb = new Map([...st.map].map(([b, n]) => [n, b]));
-  const members = [...st.src.build.players.values()].map((p) => ({ id: nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`, games: p.games, minutes: p.box.min, features: p.features }));
+  const members = [...st.src.build.players.values()].map((p) => ({ id: nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`, games: p.games, minutes: publishedMinutes(p.box.min), features: p.features }));
   const cohort = standardize(members);
   if (!cohort.ok) return { ok: false, reason: cohort.reason };
   const dz = {};

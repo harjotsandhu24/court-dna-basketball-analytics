@@ -8,7 +8,7 @@
  *
  * Build: npx esbuild scripts/style/validate.browser.ts --bundle --format=esm --outfile=docs/qa/court-dna-2/style-match/browser/validate.bundle.js
  */
-import { buildSeason, boxFeatures, emptyBox, addBox, possessions, type Feature, type PlayerSeason, type TeamContext } from "../../lib/style/features";
+import { buildSeason, boxFeatures, emptyBox, addBox, possessions, publishedMinutes, type Feature, type PlayerSeason, type TeamContext } from "../../lib/style/features";
 import { standardize, isQualified } from "../../lib/style/cohort";
 import { playerGames, teamGames, shotGames, PLAYER_GAME_COLUMNS, TEAM_GAME_COLUMNS, SHOT_EVENT_COLUMNS } from "../../lib/style/llimllibRows";
 import { normalizeName } from "../../lib/live/nameKey";
@@ -269,7 +269,7 @@ export async function validate(season: number): Promise<Validation> {
       }
     }
     if (canonicalRow) {
-      for (const f of FEATURES) consider(canon, f, p.features[f], b.v[f] ?? null, b.id, b.team);
+      for (const f of FEATURES) consider(canon, f, p.exact[f], b.v[f] ?? null, b.id, b.team);
       if (isAgg(b.team)) tradedRows.push({ p, b });
     }
   }
@@ -277,7 +277,7 @@ export async function validate(season: number): Promise<Validation> {
   // Alternatives for combined (traded) rows, to choose the rule empirically.
   const traded: Validation["traded"] = {};
   const variants: Record<string, (p: PlayerSeason, f: Feature) => number | null> = {
-    minutesWeighted: (p, f) => p.features[f],
+    minutesWeighted: (p, f) => p.exact[f],
     pooledTeams: (p, f) => {
       const t = emptyBox();
       const o = emptyBox();
@@ -319,7 +319,7 @@ export async function validate(season: number): Promise<Validation> {
 
   const engQualified = new Set<string>();
   const nbaToBb = new Map([...map].map(([b, n]) => [n, b]));
-  for (const p of src.build.players.values()) if (isQualified(p.games, p.box.min)) engQualified.add(nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`);
+  for (const p of src.build.players.values()) if (isQualified(p.games, publishedMinutes(p.box.min))) engQualified.add(nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`);
   const both = [...bbQualified].filter((x) => engQualified.has(x));
 
   let located = 0;
@@ -329,7 +329,7 @@ export async function validate(season: number): Promise<Validation> {
   for (const p of src.build.players.values()) {
     located += p.shots.located;
     fga += p.box.fga;
-    if (isQualified(p.games, p.box.min) && p.box.fga > 0) {
+    if (isQualified(p.games, publishedMinutes(p.box.min)) && p.box.fga > 0) {
       const c = p.shots.located / p.box.fga;
       minQ = Math.min(minQ, c);
       if (c < 0.995) belowFull.push(`${nbaToBb.get(p.playerId) ?? p.playerId}:${c.toFixed(3)}`);
@@ -368,7 +368,7 @@ export async function parity(season: number, ref = "court-dna-2", sample?: strin
   const stored: { player_id: string; player: string; qualified: boolean; g: number; mp: number; vector: Record<string, number> }[] = await (await fetch(`${GH}${ref}/public/data/seasons/${season}.json`)).json();
   const pool: { player_id: string; season: number; player: string; vector: Record<string, number> }[] = await (await fetch(`${GH}${ref}/public/data/similarity_pool.json`)).json();
   const nbaToBb = new Map([...st.map].map(([b, n]) => [n, b]));
-  const members = [...st.src.build.players.values()].map((p) => ({ id: nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`, games: p.games, minutes: p.box.min, features: p.features }));
+  const members = [...st.src.build.players.values()].map((p) => ({ id: nbaToBb.get(p.playerId) ?? `nba:${p.playerId}`, games: p.games, minutes: publishedMinutes(p.box.min), features: p.features }));
   const cohort = standardize(members);
   if (!cohort.ok) return { ok: false, reason: cohort.reason };
 
