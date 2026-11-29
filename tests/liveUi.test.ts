@@ -54,3 +54,22 @@ describe("game status labels", () => {
     expect(statusLabel(g({ status: "in_progress" }), "2026-11-29T02:53:00Z")).toBe("In progress (9:53 PM ET)");
   });
 });
+
+import { liveConfig } from "@/lib/live/snapshot";
+
+describe("deployment switch for current-season data", () => {
+  it("is OFF in production unless explicitly enabled", () => {
+    expect(liveConfig({ VERCEL_ENV: "production" }).provider).toBe("off");
+    expect(liveConfig({ VERCEL_ENV: "production", LIVE_DATA_PROVIDER: "llimllib" }).provider).toBe("llimllib");
+  });
+  it("defaults on for previews and local development, and off always wins", () => {
+    expect(liveConfig({ VERCEL_ENV: "preview" }).provider).toBe("llimllib");
+    expect(liveConfig({}).provider).toBe("llimllib");
+    expect(liveConfig({ VERCEL_ENV: "preview", LIVE_DATA_PROVIDER: "off" }).provider).toBe("off");
+    expect(liveConfig({ LIVE_DATA_PROVIDER: "something-else" }).provider).toBe("off");
+  });
+  it("can turn shot charts off on their own", () => {
+    expect(liveConfig({ LIVE_SHOTS: "off" }).shots).toBe(false);
+    expect(liveConfig({}).shots).toBe(true);
+  });
+});

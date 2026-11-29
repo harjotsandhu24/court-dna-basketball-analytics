@@ -126,6 +126,8 @@ export interface Freshness {
   datasets: Record<string, DatasetFreshness>;
   /** True when the source hasn't published within the expected window during the season. */
   delayed: boolean;
+  /** True when a refresh failed and this is the last validated data being served instead. */
+  stale?: boolean;
 }
 
 export interface Capabilities {

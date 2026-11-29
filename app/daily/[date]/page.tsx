@@ -5,6 +5,7 @@ import { HistoricalDiscovery, LiveUnavailable } from "@/components/live/parts";
 import { formatLeagueDate, leagueDateOf, parseLeagueDate, seasonForDate } from "@/lib/live/dates";
 import { scheduleDates } from "@/lib/live/derive";
 import { loadLive } from "@/lib/live/page";
+import { liveEnabled } from "@/lib/live/snapshot";
 
 export const revalidate = 900;
 
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /** Archived (or upcoming) edition for one league date. Dates outside the season's schedule are a 404. */
 export default async function DailyPage({ params }: { params: Params }) {
+  if (!liveEnabled()) notFound(); // current-season pages are off on this deployment
   const { date: raw } = await params;
   const date = parseLeagueDate(raw);
   if (!date) notFound();

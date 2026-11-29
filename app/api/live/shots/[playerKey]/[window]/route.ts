@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Params }) {
   const n = window === "season" ? null : window === "5" || window === "10" || window === "20" ? Number(window) : undefined;
   const gameId = /^g00[1-6]\d{7}$/.test(window) ? window.slice(1) : null;
   if (!id || (n === undefined && !gameId)) return NextResponse.json({ error: "invalid request" }, { status: 400 });
-  if (!liveConfig().shots) return NextResponse.json({ error: "shots disabled", reason: "disabled" }, { status: 404 });
+  if (liveConfig().provider === "off" || !liveConfig().shots) return NextResponse.json({ error: "shots disabled", reason: "disabled" }, { status: 404 });
   try {
     const s = await getLiveSeason();
     if (!s.capabilities.shots) return NextResponse.json({ error: "shots unavailable", reason: "unsupported" }, { status: 404 });

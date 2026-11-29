@@ -805,7 +805,7 @@ function GalaxyPageInner() {
               )}
             </div>
             <Link href={`/player/${selectedEntry.player_id}/${selectedEntry.season}`} className="btn btn-primary min-h-11 px-4 py-2 text-sm text-center">
-              View Player Profile →
+              View player profile →
             </Link>
           </div>
 

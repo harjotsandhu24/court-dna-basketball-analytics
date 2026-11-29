@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { AlertIcon } from "./Icons";
 
 export interface BoxRow {
   playerId: string;
@@ -74,7 +75,7 @@ export default function BoxScoreTable({ caption, rows, incomplete }: { caption: 
     <div>
       {incomplete && (
         <p className="mb-2 text-sm text-ink-light" role="note">
-          <span aria-hidden="true">⚠ </span>This player table is incomplete: its points don&rsquo;t add up to the team score yet. The final score above is verified.
+          <AlertIcon className="mr-1" />This player table is incomplete: its points don&rsquo;t add up to the team score yet. The final score above is verified.
         </p>
       )}
       <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>

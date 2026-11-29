@@ -8,6 +8,7 @@ import { MIN_BASELINE_GAMES, pregameBaseline, seasonIndex, teamFormBefore, type 
 import { gamePeriodScores } from "@/lib/live/events";
 import { parseGameId } from "@/lib/live/ids";
 import { loadLive } from "@/lib/live/page";
+import { liveEnabled } from "@/lib/live/snapshot";
 import { periodLabel } from "@/lib/live/pbp";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function GamePage({ params }: { params: Params }) {
+  if (!liveEnabled()) notFound(); // current-season pages are off on this deployment
   const { gameId } = await params;
   const p = parseGameId(gameId);
   if (!p) notFound();

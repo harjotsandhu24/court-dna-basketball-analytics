@@ -56,7 +56,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           <p className="mt-1 text-sm text-stone">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label}</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
-          {seasons[seasons.length - 1].season === SEASON_MAX && (
+          {seasons[seasons.length - 1].season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${playerId}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">{seasonLabel(SEASON_MAX + 1)} so far →</a>
           )}
           <Link href={`/player/${playerId}/${active.season}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">

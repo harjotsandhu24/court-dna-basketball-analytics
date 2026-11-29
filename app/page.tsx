@@ -3,6 +3,8 @@ import DailyEdition from "@/components/live/DailyEdition";
 import { HistoricalDiscovery, LiveUnavailable } from "@/components/live/parts";
 import { leagueDateOf } from "@/lib/live/dates";
 import { loadLive } from "@/lib/live/page";
+import { liveEnabled } from "@/lib/live/snapshot";
+import HistoricalHome from "@/components/HistoricalHome";
 
 export const revalidate = 900; // seconds; matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
 
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 
 /** DNA Daily, today's edition (league date in US Eastern time). */
 export default async function HomePage() {
+  if (!liveEnabled()) return <HistoricalHome />;
   const today = leagueDateOf(new Date());
   const live = await loadLive();
   if (!live.ok) {

@@ -115,12 +115,11 @@ body {
   text-transform: uppercase;
 }
 
+/* Small section labels: sentence case, no wide tracking (uppercase tracked labels read as template chrome). */
 .text-eyebrow {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
 }
 
@@ -153,33 +152,38 @@ button {
   gap: 0.5rem;
   border-radius: 0.5rem;
   font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--ease-enter);
 }
 .btn-primary {
   background: var(--court-orange);
   color: #14100a;
   border: 1px solid var(--court-orange);
 }
-.btn-primary:hover {
-  background: var(--court-orange-bright);
-  border-color: var(--court-orange-bright);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--court-orange-bright);
+    border-color: var(--court-orange-bright);
+  }
 }
 .btn-primary:active {
   background: var(--court-orange-deep);
-  transform: translateY(1px);
 }
 .btn-secondary {
   background: var(--arena-panel);
   color: var(--ink-light);
   border: 1px solid var(--line-strong);
 }
-.btn-secondary:hover {
-  background: var(--arena-panel-strong);
-  border-color: var(--court-orange);
-  color: var(--court-orange-bright);
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: var(--arena-panel-strong);
+    border-color: var(--court-orange);
+    color: var(--court-orange-bright);
+  }
 }
-.btn-secondary:active {
-  transform: translateY(1px);
+/* Press: scale to 0.97 on the same frame as the input, gliding back on release (ease-out, 150 ms). */
+.btn:active,
+.seg:active {
+  transform: scale(0.97);
 }
 
 /* Linked cards: a border change on hover, no lift or glow. */
@@ -187,9 +191,11 @@ button {
   transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease;
   border: 1px solid var(--line);
 }
-.card-interactive:hover {
-  border-color: var(--line-strong);
-  background-color: var(--arena-panel-strong);
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    border-color: var(--line-strong);
+    background-color: var(--arena-panel-strong);
+  }
 }
 
 /* ==========================================================================
@@ -215,11 +221,13 @@ button {
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease, transform 150ms var(--ease-enter);
 }
-.seg:hover {
-  background: var(--arena-panel);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .seg:hover {
+    background: var(--arena-panel);
+    color: var(--ink);
+  }
 }
 .seg-on,
 .seg[aria-pressed="true"] {
@@ -227,10 +235,12 @@ button {
   border-color: var(--ink);
   color: var(--arena-bg);
 }
-.seg-on:hover,
-.seg[aria-pressed="true"]:hover {
-  background: var(--ink-light);
-  color: var(--arena-bg);
+@media (hover: hover) and (pointer: fine) {
+  .seg-on:hover,
+  .seg[aria-pressed="true"]:hover {
+    background: var(--ink-light);
+    color: var(--arena-bg);
+  }
 }
 
 .status-chip {
@@ -302,6 +312,9 @@ li a.inline-text-link {
   color: var(--ink);
 }
 .data-table td { color: var(--ink-light); }
+/* links in table rows get a 24px+ tap height without changing row height (WCAG 2.2 target size) */
+.data-table a,
+.data-table button { display: inline-block; padding-block: 4px; }
 .data-table .num { text-align: right; }
 .data-table .sticky-col {
   position: sticky;

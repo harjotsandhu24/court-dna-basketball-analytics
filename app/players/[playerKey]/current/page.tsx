@@ -10,6 +10,7 @@ import { historicalLink } from "@/lib/live/identity";
 import { parsePlayerKey } from "@/lib/live/ids";
 import { formatMetric, metricOver } from "@/lib/live/metrics";
 import { loadLive } from "@/lib/live/page";
+import { liveEnabled } from "@/lib/live/snapshot";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 
 export const revalidate = 900;
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function PlayerCurrentPage({ params }: { params: Params }) {
+  if (!liveEnabled()) notFound(); // current-season pages are off on this deployment
   const { playerKey } = await params;
   const id = parsePlayerKey(playerKey);
   if (!id) notFound();
@@ -71,8 +73,9 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
           {lastTeam ? <> · {lastTeam.name}</> : null}
           {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-4xl leading-none text-ink sm:text-5xl">{name}</h1>
+        {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
+        <h1 className="font-display mt-1 text-4xl leading-none text-ink sm:text-5xl">{name}</h1>
+        <div className="mt-3">
           <FavoritePlayerButton playerId={id} name={name} />
         </div>
         {regular.length > 0 && (
