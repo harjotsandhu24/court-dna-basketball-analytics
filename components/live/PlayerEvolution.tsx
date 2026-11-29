@@ -65,7 +65,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
       {/* Controls */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <label htmlFor="metric" className="block text-sm text-stone">Metric</label>
+          <label htmlFor="metric" className="block text-sm text-stone">Stat</label>
           <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-arena-panel px-3 text-ink sm:w-72">
             {(["Scoring", "Efficiency", "Playmaking", "Rebounding", "Minutes", "Shot selection", "Defense"] as const).map((g) => (
               <optgroup key={g} label={g}>
@@ -81,6 +81,9 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
         </div>
       </div>
       <p className="mt-2 text-sm text-stone">{def.definition}</p>
+
+      {/* The answer first: is he trending up, down or holding steady in this stat? */}
+      <TrendVerdict cur={cur} prev={prev} n={n} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
 
       {/* Window readout */}
       <div className="mt-6 grid gap-6 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
@@ -376,5 +379,25 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
         </table>
       </div>
     </section>
+  );
+}
+
+/**
+ * One plain sentence before the numbers: up, down or about the same versus the previous window. "About the
+ * same" is a change under 5% of the earlier value; it only words the comparison the readout already shows.
+ */
+function TrendVerdict({ cur, prev, n, label, higherIsBetter }: { cur: number | null; prev: number | null; n: number | null; label: string; higherIsBetter: boolean | null }) {
+  if (n == null || cur == null || prev == null) return null;
+  const rel = prev === 0 ? (cur === 0 ? 0 : 1) : (cur - prev) / Math.abs(prev);
+  const dir = Math.abs(rel) < 0.05 ? "same" : cur > prev ? "up" : "down";
+  const good = dir === "same" || higherIsBetter == null ? null : (dir === "up") === higherIsBetter;
+  const text = dir === "same" ? `${label}: about the same as the ${n} games before` : `${label}: ${dir} over his last ${n} games compared with the ${n} before`;
+  return (
+    <p className="mt-5 flex items-center gap-2 text-lg font-semibold text-ink" data-testid="trend-verdict">
+      <span aria-hidden="true" className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${good == null ? "bg-arena-panel-strong text-stone" : good ? "bg-court-orange/15 text-court-orange-bright" : "bg-arena-panel-strong text-ink-light"}`}>
+        {dir === "same" ? "→" : dir === "up" ? "↑" : "↓"}
+      </span>
+      {text}
+    </p>
   );
 }

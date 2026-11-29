@@ -57,11 +57,11 @@ export default async function CompareCurrentPage({ searchParams }: { searchParam
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
       <header className="border-b border-line pb-5">
-        <p className="text-sm text-stone">{seasonText(s.season)} regular season · same definitions for both players</p>
+        <p className="text-sm text-stone">{seasonText(s.season)} regular season</p>
         <h1 className="font-display mt-1 text-4xl leading-none text-ink sm:text-5xl">Compare this season</h1>
         <p className="mt-3 max-w-prose text-sm text-stone">
-          Box-score metrics only. For style similarity across 30 seasons, use the{" "}
-          <Link href="/compare" className="link-accent">historical Compare</Link>; the historical Style Match isn&rsquo;t computed for current-season data.
+          Two current players, stat by stat, over the same stretch of games. For NBA history, open a player&rsquo;s page or the{" "}
+          <Link href="/compare" className="link-accent">historical Compare</Link>.
         </p>
       </header>
       <CurrentCompare options={options} a={pick(a)} b={pick(b)} />

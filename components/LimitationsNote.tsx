@@ -7,7 +7,7 @@ export default function LimitationsNote({ className = "" }: { className?: string
     <div className={`text-xs text-stone-light ${className}`}>
       <p>{LIMITATIONS_TEXT}</p>
       <details className="mt-2 rounded-md border border-line bg-arena-panel/40 p-3">
-        <summary className="cursor-pointer text-ink-light focus-visible:outline-2 focus-visible:outline-court-orange-bright">
+        <summary className="py-3.5 cursor-pointer text-ink-light focus-visible:outline-2 focus-visible:outline-court-orange-bright">
           What data is used, and what is missing?
         </summary>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">

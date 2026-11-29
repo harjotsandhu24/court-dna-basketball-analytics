@@ -136,8 +136,16 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
   const aV = teamView(s.teams, g.awayTeamId);
   const hV = teamView(s.teams, g.homeTeamId);
 
+  const edge = away && home && g.awayScore != null && g.homeScore != null && g.awayScore !== g.homeScore ? biggestEdge(g.awayScore > g.homeScore ? away : home, g.awayScore > g.homeScore ? home : away) : null;
+  const winner = g.awayScore != null && g.homeScore != null ? (g.awayScore > g.homeScore ? aV : hV) : null;
+
   return (
     <>
+      {edge && winner && (
+        <p className="mt-6 text-lg text-ink-light" data-testid="game-edge">
+          <span className="font-semibold text-ink">Biggest edge:</span> {winner.name} {edge}
+        </p>
+      )}
       {periods && (
         <section aria-labelledby="periods-h" className="mt-8">
           <SectionHeading id="periods-h">Score by period</SectionHeading>
@@ -164,7 +172,7 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
                 <div key={k} className="flex items-baseline justify-between gap-3 py-2.5">
                   <dt className="text-sm text-stone">{k === "pts" ? "Points" : k === "reb" ? "Rebounds" : "Assists"}</dt>
                   <dd className="text-right">
-                    {r ? <><Link href={`/players/${r.playerId}/current`} className="text-ink hover:text-court-orange-bright">{r.name}</Link> <span className="font-semibold tabular text-ink">{r[k]}</span></> : "—"}
+                    {r ? <><Link href={`/players/${r.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{r.name}</Link> <span className="font-semibold tabular text-ink">{r[k]}</span></> : "—"}
                   </dd>
                 </div>
               );
@@ -173,7 +181,7 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
               <div className="flex items-baseline justify-between gap-3 py-2.5">
                 <dt className="text-sm text-stone">Furthest above own average</dt>
                 <dd className="text-right">
-                  <Link href={`/players/${biggest.playerId}/current`} className="text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
+                  <Link href={`/players/${biggest.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
                   <span className="tabular text-ink">+{biggest.vsAvg.delta.toFixed(1)} pts</span>
                   <span className="block text-xs text-stone">{biggest.pts} vs {biggest.vsAvg.avg.toFixed(1)} average in {biggest.vsAvg.games} earlier games</span>
                 </dd>
@@ -285,4 +293,26 @@ function FormBlock({ name, f, side }: { name: string; f: TeamForm | null; side: 
       </dl>
     </div>
   );
+}
+
+/**
+ * The winner's largest edge among five box-score counts, as one plain sentence. Edges are ranked by the gap
+ * relative to the two teams' average for that stat, so 9 more threes outranks 3 more rebounds. Wording only;
+ * every number is the box score's.
+ */
+function biggestEdge(w: TeamGameLine, l: TeamGameLine): string | null {
+  const cands: { gap: number; rel: number; text: string }[] = [];
+  const add = (wv: number | null, lv: number | null, text: (d: number) => string, fewerIsBetter = false) => {
+    if (wv == null || lv == null) return;
+    const d = fewerIsBetter ? lv - wv : wv - lv;
+    const avg = (wv + lv) / 2;
+    if (d > 0 && avg > 0) cands.push({ gap: d, rel: d / avg, text: text(d) });
+  };
+  add(w.fg3m, l.fg3m, (d) => `made ${d} more three${d === 1 ? "" : "s"} (${w.fg3m} to ${l.fg3m}).`);
+  add(w.ftm, l.ftm, (d) => `made ${d} more free throw${d === 1 ? "" : "s"} (${w.ftm} to ${l.ftm}).`);
+  add(w.reb, l.reb, (d) => `grabbed ${d} more rebound${d === 1 ? "" : "s"} (${w.reb} to ${l.reb}).`);
+  add(w.ast, l.ast, (d) => `had ${d} more assist${d === 1 ? "" : "s"} (${w.ast} to ${l.ast}).`);
+  add(w.tov, l.tov, (d) => `committed ${d} fewer turnover${d === 1 ? "" : "s"} (${w.tov} to ${l.tov}).`, true);
+  const best = cands.filter((c) => c.gap >= 2).sort((a, b) => b.rel - a.rel)[0];
+  return best ? best.text : null;
 }

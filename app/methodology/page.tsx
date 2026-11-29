@@ -20,7 +20,18 @@ export default function MethodologyPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-eyebrow mb-2">How It Works</p>
-      <h1 className="font-display text-5xl text-ink mb-8">How COURT DNA works</h1>
+      <h1 className="font-display text-5xl text-ink mb-6">How COURT DNA works</h1>
+      <section aria-labelledby="short-h" className="mb-10">
+        <h2 id="short-h" className="text-lg font-semibold text-ink">The short version</h2>
+        <ol className="mt-3 space-y-3 text-ink-light">
+          <li><strong className="text-ink">Twelve stats describe a playing style.</strong> How much a player scores, how efficiently, where his shots come from, how often he passes, rebounds, steals and blocks.</li>
+          <li><strong className="text-ink">Each stat is compared with his own season.</strong> The NBA changed a lot since 1996 (teams take three times as many threes), so a player is measured against the players from his season, not against every era at once.</li>
+          <li><strong className="text-ink">Style Match turns the 12 comparisons into one score out of 100.</strong> 100 means identical numbers. The closer two players are on all 12 stats, the higher it goes.</li>
+          <li><strong className="text-ink">Only regular players count.</strong> A season qualifies with at least 20 games and 500 minutes, so a few hot games can&rsquo;t create a fake match.</li>
+          <li><strong className="text-ink">Similar numbers aren&rsquo;t identical players.</strong> Defense beyond steals and blocks, and off-ball movement, aren&rsquo;t in the stats.</li>
+        </ol>
+        <p className="mt-3 text-sm text-stone">Everything below is the full detail behind those five points.</p>
+      </section>
       <nav aria-label="On this page" className="mb-12 border-y border-line py-4">
         <p className="mb-2 text-sm font-medium text-ink-light">On this page</p>
         <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">

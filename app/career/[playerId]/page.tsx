@@ -51,7 +51,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <PlayerPhoto playerId={playerId!} name={active.player} posGroup={active.pos_group} size={72} />
         <div>
-          <p className="text-eyebrow text-court-orange-bright">Career Over Time</p>
+          <p className="text-eyebrow text-court-orange-bright">How his game changed</p>
           <h1 className="font-display text-4xl text-ink leading-none">{active.player}</h1>
           <p className="mt-1 text-sm text-stone">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label}</p>
         </div>
@@ -102,7 +102,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
             ))}
           </div>
         </div>
-        <p className="mt-1 text-xs text-stone-light">Each print is that season&rsquo;s style profile. &ldquo;·s&rdquo; marks a small-sample season.</p>
+        <p className="mt-1 text-xs text-stone-light">Pick a season to see his style that year. &ldquo;·s&rdquo; means fewer than 500 minutes.</p>
       </div>
 
       {callouts.length > 0 && (

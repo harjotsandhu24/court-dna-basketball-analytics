@@ -111,7 +111,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       </div>
 
       <p className="mt-10 max-w-prose text-xs leading-relaxed text-stone-light">
-        Regular season only (preseason, Cup final and playoffs are separate). Windows count appearances with a box-score line, in date order, ending at the selected game. Rates over a window use summed totals. Historical Style Matches use the original 12-feature model on this season&rsquo;s games through the latest complete night.{" "}
+        Regular season only. &ldquo;Last 10&rdquo; means the last 10 games he played, ending at the selected game; percentages add up the totals first.{" "}
         <Link href="/methodology#current-season" className="underline underline-offset-2 hover:text-ink">Details</Link>
       </p>
       <FreshnessNote f={freshnessView(s.freshness)} className="mt-3" />

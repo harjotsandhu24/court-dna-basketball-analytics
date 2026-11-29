@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { useLoad } from "@/lib/useLoad";
 import { explainMatch } from "@/lib/explain";
-import { FEATURE_LABELS, SIMILARITY_FEATURES } from "@/lib/config";
+import { SIMILARITY_FEATURES } from "@/lib/config";
 import type { FeatureVector, SimilarityPoolEntry } from "@/lib/similarity";
 import { HISTORY_WINDOWS, closerNow, currentMatches, profileShifts, type HistoryWindow } from "@/lib/style/matching";
 import { formatInstantET, formatLeagueDate } from "@/lib/live/dates";
 import StatusPanel from "@/components/StatusPanel";
+import Explain from "@/components/Explain";
+import { PLAIN_FEATURES, STANDING_PLAIN, STYLE_MATCH_PLAIN } from "@/lib/plain";
 import type { PlayerStyleSnapshot, StyleMatchState } from "@/lib/style/season";
 
 export type { PlayerStyleSnapshot, StyleMatchState };
@@ -32,17 +34,19 @@ export default function StyleMatches(props: Props) {
   const { state } = props;
   return (
     <section aria-labelledby="style-matches" className="border-t border-line pt-8">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="style-matches" className="font-display text-3xl text-ink">Historical Style Matches</h2>
-        <span className="rounded-full border border-line-strong px-2 py-0.5 text-xs text-stone">Provisional</span>
-      </div>
+      <p className="text-sm text-stone">Historical Style Match · <span className="text-ink-light">Provisional</span></p>
+      <h2 id="style-matches" className="font-display mt-1 text-3xl text-ink">Who in NBA history played like {props.name}?</h2>
       <p className="mt-2 max-w-prose text-sm text-stone">
-        The closest player-seasons from 1996-97 to {seasonLabelBefore(props.season)}, using COURT DNA&rsquo;s original 12-feature Style Match. This season&rsquo;s profile is unfinished, so the list changes as games are played and as more players qualify.
+        His closest statistical matches from 1996-97 to {seasonLabelBefore(props.season)}. The season isn&rsquo;t over, so they can change.
       </p>
+      <Explain label="How Style Match works">
+        <p>{STYLE_MATCH_PLAIN}</p>
+        <p className="mt-2">It&rsquo;s the same model COURT DNA uses for every historical season, unchanged.</p>
+      </Explain>
       <div className="mt-5">{state.kind === "open" ? <OpenView {...props} snapshots={state.snapshots} updatedAt={state.updatedAt} /> : <ClosedView {...props} />}</div>
       <p className="mt-6 max-w-prose text-xs leading-relaxed text-stone-light">
-        Statistical similarity, not identical playing styles: the score compares scoring load, efficiency, shot profile, playmaking, rebounding and steal and block rates, each relative to its own season&rsquo;s qualified players. It doesn&rsquo;t measure defense beyond steals and blocks, off-ball movement, or quality of competition.{" "}
-        <Link href="/methodology#current-style-match" className="underline underline-offset-2 hover:text-ink">How current-season matches work</Link>
+        Similar numbers, not identical players: defense beyond steals and blocks and off-ball movement aren&rsquo;t measured.{" "}
+        <Link href="/methodology#current-style-match" className="underline underline-offset-2 hover:text-ink">Full method</Link>
       </p>
     </section>
   );
@@ -63,27 +67,26 @@ function ClosedView({ state, name }: Props) {
     <div className="max-w-prose rounded-lg border border-line bg-arena-panel/60 p-4" data-testid="style-closed">
       {state.kind === "cohort" ? (
         <>
-          <p className="text-ink-light">
-            Opens when at least <strong className="tabular">{state.minCohort}</strong> players have qualified (20 games and 500 minutes), so this season&rsquo;s profiles are measured against a full-sized group, as every historical season&rsquo;s were.
-          </p>
+          <p className="text-lg font-semibold text-ink">Historical matches will appear when enough players qualify.</p>
+          <p className="mt-1 text-sm text-stone">A player qualifies after 20 games and 500 minutes. Waiting for {state.minCohort} keeps this season as fair a comparison as past seasons.</p>
           <div className="mt-3" data-testid="style-cohort-progress">
-            <p className="text-sm text-stone tabular">
-              Qualified so far: {state.qualifiedNow} of {state.minCohort}{through ? `, through ${through}` : ""}.
+            <p className="text-sm text-ink-light tabular">
+              <span className="font-display text-2xl text-ink">{state.qualifiedNow}</span> of {state.minCohort} players qualified{through ? <span className="text-stone"> · games through {through}</span> : null}
             </p>
             <div className="mt-1 h-2 rounded-full bg-arena-panel-strong" role="progressbar" aria-label="Qualified players" aria-valuemin={0} aria-valuemax={state.minCohort} aria-valuenow={Math.min(state.qualifiedNow, state.minCohort)}>
               <div className="h-full rounded-full bg-court-orange" style={{ width: `${Math.min(100, (state.qualifiedNow / state.minCohort) * 100)}%` }} />
             </div>
-            <p className="mt-1 text-xs text-stone-light">Matches appear automatically once the threshold is reached and the data passes its checks.</p>
+            <p className="mt-1 text-xs text-stone-light">Matches turn on by themselves once {state.minCohort} players qualify.</p>
           </div>
         </>
       ) : (
-        <p className="text-ink-light">{name} needs 20 games and 500 minutes to get a Style Match profile.</p>
+        <p className="text-lg font-semibold text-ink">{name} needs 20 games and 500 minutes for a match.</p>
       )}
       <dl className="mt-3 grid max-w-sm grid-cols-2 gap-3 text-sm">
         <Progress label="Games" value={g} target={20} />
         <Progress label="Minutes" value={mp} target={500} />
       </dl>
-      <p className="mt-3 text-xs text-stone-light">{name}: {g} games, {mp.toLocaleString()} minutes · last updated {formatInstantET(state.updatedAt)}</p>
+      <p className="mt-3 text-xs text-stone-light">Last updated {formatInstantET(state.updatedAt)}</p>
     </div>
   );
 }
@@ -103,7 +106,7 @@ function Progress({ label, value, target }: { label: string; value: number; targ
   );
 }
 
-function OpenView({ season, seasonText, nbaId, name, historicalId, snapshots, updatedAt, linkSuffix = "" }: Props & { snapshots: PlayerStyleSnapshot[]; updatedAt: string }) {
+function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, linkSuffix = "" }: Props & { snapshots: PlayerStyleSnapshot[]; updatedAt: string }) {
   const [poolState, retry] = useLoad<SimilarityPoolEntry[]>("similarity-pool", loadSimilarityPool);
   const pool = useMemo(() => (poolState.status === "ready" ? poolState.data : []), [poolState]);
   const [win, setWin] = useState<HistoryWindow>("all");
@@ -134,7 +137,7 @@ function OpenView({ season, seasonText, nbaId, name, historicalId, snapshots, up
   return (
     <div>
       <p className="text-sm text-stone tabular" data-testid="style-sample">
-        <span className="font-semibold text-ink-light">Provisional</span> · {seasonText} through {asOf}: {snap.g} games, {snap.mp.toLocaleString()} minutes · measured against {snap.qualified} qualified players · last updated {formatInstantET(updatedAt)}
+        <span className="font-semibold text-ink-light">Provisional</span> · {snap.g} games · {snap.mp.toLocaleString()} minutes · games through {asOf} · vs {snap.qualified} qualified players · updated {formatInstantET(updatedAt)}
       </p>
 
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -186,8 +189,8 @@ function PrimaryMatch({ name, vector, top, compareHref }: { name: string; vector
   const { similarities, differences } = explainMatch(name, vector, top.player, top.vector);
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" data-testid="style-top">
-      <div>
-        <p className="text-xs text-stone">Closest historical season</p>
+      <div key={`${top.player_id}_${top.season}`} className="arrive" aria-live="polite">
+        <p className="text-xs text-stone">Closest match</p>
         <p className="mt-1 flex items-baseline gap-3">
           <span className="font-display text-3xl leading-none text-ink sm:text-4xl">{top.player}</span>
           <span className="font-display text-3xl leading-none text-court-orange-bright tabular" aria-label={`Style Match ${Math.round(top.similarity)}`}>
@@ -216,19 +219,26 @@ export function FeatureBars({ a, b, aLabel, bLabel }: { a: FeatureVector; b: Fea
       <figcaption className="mb-2 flex flex-wrap gap-x-4 text-xs text-stone">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-sm bg-court-orange-bright align-middle" />{aLabel}</span>
         <span><span aria-hidden="true" className="compare-bar-b mr-1 inline-block h-2 w-3 rounded-sm align-middle" />{bLabel}</span>
-        <span>Standing within each player&rsquo;s own season (0 = average qualified player)</span>
+        <span>{STANDING_PLAIN}</span>
       </figcaption>
       <ul className="space-y-2">
         {SIMILARITY_FEATURES.map((f) => (
           <li key={f} className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-3 text-xs">
-            <span className="truncate text-stone">{FEATURE_LABELS[f]}</span>
-            <span className="space-y-0.5" aria-label={`${FEATURE_LABELS[f]}: ${fmtZ(a[f])} vs ${fmtZ(b[f])}`}>
+            <span className="truncate text-stone" title={`${PLAIN_FEATURES[f].stat}: ${PLAIN_FEATURES[f].plain}`}>{PLAIN_FEATURES[f].name}</span>
+            <span className="space-y-0.5" aria-label={`${PLAIN_FEATURES[f].name} (${PLAIN_FEATURES[f].stat}): ${fmtZ(a[f])} vs ${fmtZ(b[f])}`}>
               <Bar v={a[f]} className="bg-court-orange-bright" />
               <Bar v={b[f]} className="compare-bar-b" />
             </span>
           </li>
         ))}
       </ul>
+      <Explain label="What these stats mean" className="mt-2">
+        <dl className="space-y-1.5">
+          {SIMILARITY_FEATURES.map((f) => (
+            <div key={f}><dt className="inline font-medium text-ink-light">{PLAIN_FEATURES[f].name}</dt> <dd className="inline">{PLAIN_FEATURES[f].plain} <span className="text-stone-light">({PLAIN_FEATURES[f].stat}: {PLAIN_FEATURES[f].precise})</span></dd></div>
+          ))}
+        </dl>
+      </Explain>
     </figure>
   );
 }
@@ -306,7 +316,7 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   };
   return (
     <div className="mt-5" data-testid="style-timeline">
-      <p className="text-xs text-stone">DNA Timeline: closest historical match at each snapshot since {snapshots[0] ? formatLeagueDate(snapshots[0].through, { weekday: false }) : ""}, when the qualified pool reached the threshold</p>
+      <p className="text-xs text-stone">His closest match, week by week since matches opened</p>
       <ol aria-label="Style Match snapshots" onKeyDown={onKey} className="mt-2 flex gap-1 overflow-x-auto pb-1">
         {snapshots.map((s, i) => {
           const t = tops[i];

@@ -48,7 +48,7 @@ export default function CompareHistory(p: Props) {
       <div>
         <h1 className="font-display text-4xl text-ink">This season vs history</h1>
         <p className="mt-1 text-sm text-stone">
-          {p.replay ? `QA replay of ${p.seasonText}. ` : ""}A current player&rsquo;s provisional profile against a historical player-season. <Link href="/compare" className="underline underline-offset-2 hover:text-ink">Two historical seasons</Link>
+          {p.replay ? `QA replay of ${p.seasonText}. ` : ""}How does this season stack up against a season from NBA history? <Link href="/compare" className="underline underline-offset-2 hover:text-ink">Two historical seasons</Link>
         </p>
       </div>
     </div>
@@ -129,8 +129,8 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
       </div>
 
       <div className="mt-10 border-t border-line pt-8">
-        <h3 className="mb-1 text-xl font-semibold text-ink">The 12 Style Match features</h3>
-        <p className="mb-5 max-w-prose text-sm text-stone">Each value is the player&rsquo;s standing among his own season&rsquo;s qualified players, on the same scale for both, which is how Style Match compares seasons from different eras.</p>
+        <h3 className="mb-1 text-xl font-semibold text-ink">The 12 stats behind the score</h3>
+        <p className="mb-5 max-w-prose text-sm text-stone">Each player is measured against his own season, so different eras compare fairly.</p>
         <FeatureBars a={s.vector} b={h.vector} aLabel={`${p.name} ${p.seasonText}`} bLabel={`${h.player} ${h.season_label}`} />
       </div>
 
