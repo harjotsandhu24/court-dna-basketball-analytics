@@ -23,6 +23,7 @@ export async function generateStaticParams() {
 type Params = Promise<{ playerKey: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  if (!liveEnabled()) return { title: "Page not found — COURT DNA" };
   const { playerKey } = await params;
   const id = parsePlayerKey(playerKey);
   if (!id) return { title: "Player not found — COURT DNA" };

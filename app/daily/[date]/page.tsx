@@ -17,6 +17,7 @@ export async function generateStaticParams() {
 type Params = Promise<{ date: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  if (!liveEnabled()) return { title: "Page not found — COURT DNA" };
   const { date } = await params;
   const d = parseLeagueDate(date);
   if (!d) return { title: "Edition not found — COURT DNA" };

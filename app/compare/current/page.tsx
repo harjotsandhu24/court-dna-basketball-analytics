@@ -10,11 +10,14 @@ import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 
-export const metadata: Metadata = {
-  title: "Compare this season — COURT DNA",
-  description: "Two current NBA players side by side on the same box-score metrics, windows and definitions.",
-  alternates: { canonical: "/compare/current" },
-};
+export function generateMetadata(): Metadata {
+  if (!liveEnabled()) return { title: "Page not found — COURT DNA" };
+  return {
+    title: "Compare this season — COURT DNA",
+    description: "Two current NBA players side by side on the same box-score metrics, windows and definitions.",
+    alternates: { canonical: "/compare/current" },
+  };
+}
 
 /**
  * Current-season comparison. Its own route and parameter namespace (?a=<NBA id>&b=<NBA id>), separate from
