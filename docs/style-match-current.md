@@ -150,8 +150,9 @@ cohort (scaling the 20/500 rule to the share of the season played) was tested an
 **Gate: Style Match opens when at least 265 players have qualified** (`STYLE_MIN_COHORT`), the smallest
 qualified cohort of any historical season (1998-99), so no current profile is measured against a smaller
 group than any historical one was. Until then the page shows the cohort's progress and the player's own
-games and minutes. **This is an owner decision**: a later gate (300 players, about Feb 1) gives about 80% same
-top match; an earlier one shows matches sooner but less stably.
+games and minutes. **The owner kept 265** (Nov 29, 2026). There's no manual switch: matches appear on the first refresh at
+which 265 players qualify and every check passes. Each comparison then shows Provisional, games, minutes, the
+data-through date and the last update time. The match timeline has one stop per snapshot from that night on.
 
 ## 5. Snapshots
 
