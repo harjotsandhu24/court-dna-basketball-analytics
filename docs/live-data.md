@@ -7,9 +7,10 @@ depend on it.
 
 ## Source decision
 
-**Chosen: [llimllib/nba_data](https://github.com/llimllib/nba_data).** It's free, needs no key or
-account, and has no recurring cost. A paid API subscription is not needed for anything shipped
-here.
+**Technically chosen: [llimllib/nba_data](https://github.com/llimllib/nba_data).** It's free,
+needs no key, and is accurate against independent data (below). **Its public use isn't cleared**
+(see Rights), so production defaults to off. Technically no paid API is needed. Legally, a paid
+licensed feed (or NBA consent) may be the only way to publish current-season data.
 
 Evidence was gathered on 2026-11-28 (Pacific). Commit `1b05746` of the source repository was
 read in full where relevant (README, `docs/DATA_DICTIONARY.md`, `pipeline/stats.py`,
@@ -49,14 +50,68 @@ reach it.
 - A live check on the preview plotted 136 of 136 field-goal attempts for one player's last 10
   games, matching his box scores.
 
-### Rights
+### Rights (unresolved: blocks public release)
 
-The repository has no license file, and the statistics come from stats.nba.com. COURT DNA shows
-derived statistics with attribution (footer, methodology, every freshness note). It does not
-redistribute the files and offers no data download or API. The shots endpoint returns one
-player's plotted shots in a compact typed shape, not source rows. **This is an open question for
-the owner**: if written permission or a license is required, contact the maintainer
-(github.com/llimllib) or switch the adapter.
+Reviewed 2026-11-28. This is not legal advice; it's a reading of the published terms, and the
+owner should get permission or advice before publishing.
+
+**The upstream terms.** The numbers originate at stats.nba.com and are governed by the
+[NBA.com Terms of Use](https://www.nba.com/termsofuse) (last updated July 13, 2026):
+
+- §1 treats statistics and updated scores as "Basketball Content". It allows downloads only to a
+  single computer for personal, noncommercial use, and prohibits using the materials for public
+  or commercial purposes on another website.
+- §9 ("NBA Statistics") allows use of NBA statistics only for legitimate news reporting or
+  private, non-commercial purposes, with prominent attribution to NBA.com.
+- §9 also says the statistics may not be used, without the Operator's express prior consent, in
+  anything that presents a live, near-live or archived play-by-play account or depiction of a
+  game, or that features a database of comprehensive, regularly updated statistics.
+- NBA.com's stats FAQ says its stats aren't available for download for academic or personal use.
+
+**The intermediary.** llimllib/nba_data has no license file, so its code and compiled files
+carry no granted license. Its derived columns (e.g. play-by-play–counted possessions) are its
+own work. Attribution alone doesn't amount to permission from either party.
+
+**What COURT DNA 2.0 shows, against those terms:**
+
+| Feature | Fields | Concern |
+|---|---|---|
+| DNA Daily scoreboard, schedule | Scores, statuses, tip-off times, arenas | §1 "updated scores"; the whole season is published as it updates |
+| Game DNA box scores | Every player's MIN, PTS, REB, AST, FG/3P/FT, TOV, STL, BLK, +/−; team splits; source-counted possessions | §9 "database of comprehensive, regularly updated statistics" |
+| Player Evolution, trends, standouts, current Compare | Per-game logs and windows computed from them | Same: a regularly updated per-player database |
+| Quarter scores | Derived from the play-by-play running score | §9 archived play-by-play depiction |
+| Current-season shot charts | Each shot's location and make/miss from the play-by-play | §9 play-by-play depiction, at shot level |
+| Featured story, "PTS vs avg", rates | Computed by COURT DNA from the above | Derived, but from the same restricted source |
+
+**Conclusion.** Taken as a whole, the current-season features fit the kind of use the NBA terms
+reserve for its express prior consent: a public site, a comprehensive regularly updated database,
+and play-by-play depictions. Non-commercial status doesn't resolve it, since §9 limits use to news
+reporting or private, non-commercial purposes. A public site isn't private, and the database and
+play-by-play clauses apply regardless. Whether those terms bind a site that never accepted them
+directly, and how far factual statistics are protectable, are legal questions this review doesn't
+answer.
+
+**What the branch does about it:**
+
+- **Production defaults to OFF.** Unless `LIVE_DATA_PROVIDER` is set explicitly in the production
+  environment, the homepage shows the historical home, every current-season route returns 404,
+  the shots API is closed, and nav and footer drop the live links. Merging can't publish live data
+  by accident.
+- **The preview is behind Vercel Authentication.** An unauthenticated check from Google's
+  PageSpeed servers was redirected to `vercel.com/login`, so only signed-in project members see
+  it. It's still a deployment of restricted data, so keep it private and don't share its link
+  publicly, or set `LIVE_DATA_PROVIDER=off` for the Preview environment too.
+- No data download, no API of source rows, no betting, fantasy or sponsorship use.
+
+**Paths that would resolve it (all need the owner's decision):** written consent from the NBA
+(NBA.com's operator); a licensed feed whose agreement covers public display of box scores and
+shot data (BALLDONTLIE's terms §§6 and 11 permit display with limits, for $9.99–$39.99/month; or
+Sportradar, quote-based); or narrowing the public scope to what counsel approves.
+
+**The same question applies to the existing historical shot charts.** The 1996-97 to 2025-26
+shot locations come from a mirror of stats.nba.com shot-chart data (see `docs/data.md`, which
+already lists their redistribution rights as unresolved). That predates this branch and is
+unchanged by it, but the same §9 reading applies.
 
 ## Architecture
 
@@ -72,7 +127,12 @@ basketball-data.billmill.org (parquet, refreshed by the source overnight)
 - **No database, no scheduler, no paid infrastructure.** The source publishes small files
   (schedule 18 KB, team logs 60 KB, player logs 527 KB as of Nov 28; play-by-play 3.1 MB, read by
   range requests). Each live page is statically regenerated at most every 15 minutes.
-- **Last good snapshot.** Each server instance keeps its last validated season. If a refresh fails
+- **Shared last-good files.** Whole-file reads go through Next.js's Data Cache, which on Vercel is
+  shared across server instances. If the source fails (unreachable, 5xx, rate-limited), the last
+  file that downloaded completely is read back explicitly. Next.js doesn't do that on its own; it
+  returns the failed response. Pages show "The latest update failed; this is the last verified
+  data". Tested across a server restart: `docs/qa/court-dna-2/fallback.md`.
+- **Last good snapshot.** Each server instance also keeps its last validated season. If a refresh fails
   (source down, schema change, invalid file), it keeps serving that season for up to 6 hours. The
   freshness note still shows when it was actually checked, plus a "latest refresh failed" warning.
   With nothing validated to fall back on, the page shows an explicit "temporarily unavailable"
@@ -101,7 +161,7 @@ Environment variables (no secrets; none required):
 
 | Name | Default | Effect |
 |---|---|---|
-| `LIVE_DATA_PROVIDER` | `llimllib` | `off` turns every live page into its explicit off state |
+| `LIVE_DATA_PROVIDER` | **`off` in production**, `llimllib` in previews and locally | `llimllib` enables current-season pages; `off` (or anything else) disables them: historical homepage, live routes 404 |
 | `LIVE_SHOTS` | `on` | `off` hides current-season shot charts |
 | `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` | Point at a mirror with the same layout |
 
@@ -123,8 +183,9 @@ games were played.
 
 ## Rollback
 
-- **Disable live data only:** set `LIVE_DATA_PROVIDER=off` in Vercel project settings and
-  redeploy. Historical pages are unaffected.
+- **Live data is already off in production by default.** To turn it on (only after the rights
+  question is resolved): set `LIVE_DATA_PROVIDER=llimllib` for Production and redeploy. To turn it
+  off again, remove the variable or set it to `off`, then redeploy.
 - **Revert the app:** revert the merge commit. No migrations, database or stored state need
   undoing. Favorites live in each visitor's browser under `courtdna:favorites:v1` and are
   ignored by older code.
