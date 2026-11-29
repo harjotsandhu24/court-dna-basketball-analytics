@@ -7,7 +7,7 @@ import Scoreboard from "./Scoreboard";
 import PointsSeries from "./PointsSeries";
 import { FreshnessNote, HistoricalDiscovery, RuleNote, SectionHeading } from "./parts";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, standoutsOn, teamFormBefore, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, standoutsOn, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -67,7 +67,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
           {story ? (
             <article className="relative overflow-hidden rounded-3xl border border-line bg-arena-panel/70" style={{ boxShadow: `inset 6px 0 0 ${teamColors(abbrev(story.performance.line.teamId))[0]}` }}>
               <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
-                <ResponsivePhoto playerId={photoIdFor(story.performance.line.playerId, name(story.performance.line.playerId))} name={name(story.performance.line.playerId)} team={abbrev(story.performance.line.teamId)} mobile={88} desktop={148} priority />
+                <ResponsivePhoto playerId={photoIdFor(story.performance.line.playerId, name(story.performance.line.playerId))} name={name(story.performance.line.playerId)} team={abbrev(story.performance.line.teamId)} mobile={88} desktop={148} priority current />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-court-orange-bright">
                     {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
@@ -203,7 +203,7 @@ function TrendList({ title, rows, name, abbrev, direction }: { title: string; ro
         <ol className="mt-2 divide-y divide-line border-y border-line">
           {rows.map((r) => (
             <li key={r.playerId} className="flex items-center justify-between gap-3 py-2.5">
-              <PlayerPhoto playerId={photoIdFor(r.playerId, name(r.playerId))} name={name(r.playerId)} team={abbrev(r.teamId)} size={44} rounded="lg" decorative />
+              <PlayerPhoto playerId={photoIdFor(r.playerId, name(r.playerId))} name={name(r.playerId)} team={abbrev(r.teamId)} size={44} rounded="lg" decorative current />
               <span className="min-w-0 flex-1">
                 <Link href={`/players/${r.playerId}/current`} className="block truncate text-ink hover:text-court-orange-bright">{name(r.playerId)}</Link>
                 <span className="text-xs text-stone tabular">{abbrev(r.teamId)} · {r.recent.ppg.toFixed(1)} vs {r.prior.ppg.toFixed(1)} ppg ({r.prior.games} earlier games)</span>
@@ -250,7 +250,7 @@ function FormLine({ team, f, side }: { team: string; f: TeamForm | null; side: "
     <span className="tabular">
       <span className="text-ink-light">{team} {f.wins}–{f.losses}</span> · {side} {split.wins}–{split.losses}
       <br />
-      Last {f.last10.length}: {f.last10.slice().reverse().map((x) => (x.win ? "W" : "L")).join("") || "—"}
+      Last {f.last10.length || 10}: {last10Record(f)}
       {margin != null && <> · {margin > 0 ? "+" : margin < 0 ? "−" : "±"}{Math.abs(margin).toFixed(1)}</>}
     </span>
   );

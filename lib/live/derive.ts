@@ -88,6 +88,13 @@ export interface TeamForm {
  * A team's regular-season record from final games strictly before `beforeDate` (a team plays at most once a
  * day, so this excludes the game being previewed and anything after it).
  */
+/** "7–3" for the games in `last10`, or "—" before a team has played. */
+export function last10Record(f: TeamForm): string {
+  if (!f.last10.length) return "—";
+  const w = f.last10.filter((g) => g.win).length;
+  return `${w}–${f.last10.length - w}`;
+}
+
 export function teamFormBefore(s: LiveSeason, teamId: string, beforeDate: string, scope: readonly GameType[] = REGULAR): TeamForm {
   const lines = (seasonIndex(s).teamLinesByTeam.get(teamId) ?? []).filter((l) => {
     if (l.date >= beforeDate || l.win == null) return false;

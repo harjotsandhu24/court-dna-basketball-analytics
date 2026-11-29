@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import BoxScoreTable, { type BoxRow } from "@/components/live/BoxScoreTable";
 import { FreshnessNote, LiveUnavailable, RuleNote, SectionHeading } from "@/components/live/parts";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { MIN_BASELINE_GAMES, pregameBaseline, seasonIndex, teamFormBefore, type TeamForm } from "@/lib/live/derive";
+import { MIN_BASELINE_GAMES, pregameBaseline, seasonIndex, teamFormBefore, last10Record, type TeamForm } from "@/lib/live/derive";
 import { gamePeriodScores } from "@/lib/live/events";
 import { parseGameId } from "@/lib/live/ids";
 import { loadLive } from "@/lib/live/page";
@@ -147,7 +147,7 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
     <>
       {edge && winner && (
         <div className="mt-8" data-testid="game-edge">
-          <p className="text-sm font-medium text-court-orange-bright">The difference</p>
+          <p className="text-sm font-medium text-court-orange-bright">Biggest gap in the box score</p>
           <p className="font-display mt-1 max-w-3xl text-3xl leading-tight text-ink sm:text-4xl">{winner.name} {edge}</p>
         </div>
       )}
@@ -177,7 +177,7 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
               const team = teamView(s.teams, lines.find((l) => l.playerId === r.playerId)?.teamId ?? null).abbrev;
               return (
                 <li key={k} className="flex items-center gap-3 rounded-2xl border border-line bg-arena-panel/60 p-3 sm:flex-col sm:items-start">
-                  <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={64} rounded="lg" decorative />
+                  <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={64} rounded="lg" decorative current />
                   <div className="min-w-0">
                     <Link href={`/players/${r.playerId}/current`} className="block truncate font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
                     <p className="flex items-baseline gap-1.5"><span className="font-display text-4xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{k === "pts" ? "points" : k === "reb" ? "rebounds" : "assists"} · {team}</span></p>
@@ -294,7 +294,7 @@ function FormBlock({ name, f, side }: { name: string; f: TeamForm | null; side: 
         <div className="flex justify-between py-2"><dt className="text-stone">{side === "home" ? "At home" : "On the road"}</dt><dd className="tabular text-ink">{split.wins}–{split.losses}</dd></div>
         <div className="flex justify-between py-2">
           <dt className="text-stone">Last {f.last10.length || 10}</dt>
-          <dd className="tabular text-ink">{f.last10.slice().reverse().map((x) => (x.win ? "W" : "L")).join(" ") || "—"}</dd>
+          <dd className="tabular text-ink">{last10Record(f)}</dd>
         </div>
         <div className="flex justify-between py-2">
           <dt className="text-stone">Average margin, last {f.last10Margin.games}</dt>
@@ -318,11 +318,14 @@ function biggestEdge(w: TeamGameLine, l: TeamGameLine): string | null {
     const avg = (wv + lv) / 2;
     if (d > 0 && avg > 0) cands.push({ gap: d, rel: d / avg, text: text(d) });
   };
-  add(w.fg3m, l.fg3m, (d) => `made ${d} more three${d === 1 ? "" : "s"} (${w.fg3m} to ${l.fg3m}).`);
-  add(w.ftm, l.ftm, (d) => `made ${d} more free throw${d === 1 ? "" : "s"} (${w.ftm} to ${l.ftm}).`);
-  add(w.reb, l.reb, (d) => `grabbed ${d} more rebound${d === 1 ? "" : "s"} (${w.reb} to ${l.reb}).`);
-  add(w.ast, l.ast, (d) => `had ${d} more assist${d === 1 ? "" : "s"} (${w.ast} to ${l.ast}).`);
-  add(w.tov, l.tov, (d) => `committed ${d} fewer turnover${d === 1 ? "" : "s"} (${w.tov} to ${l.tov}).`, true);
+  // Plain description of one gap -- "recorded four more assists" -- never wording that implies it decided the game.
+  const n = (d: number) => (d <= 10 ? ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][d] : String(d));
+  const pl = (d: number, word: string) => `${n(d)} ${word}${d === 1 ? "" : "s"}`;
+  add(w.fg3m, l.fg3m, (d) => `made ${pl(d, "more three")} (${w.fg3m} to ${l.fg3m}).`);
+  add(w.ftm, l.ftm, (d) => `made ${pl(d, "more free throw")} (${w.ftm} to ${l.ftm}).`);
+  add(w.reb, l.reb, (d) => `recorded ${pl(d, "more rebound")} (${w.reb} to ${l.reb}).`);
+  add(w.ast, l.ast, (d) => `recorded ${pl(d, "more assist")} (${w.ast} to ${l.ast}).`);
+  add(w.tov, l.tov, (d) => `committed ${pl(d, "fewer turnover")} (${w.tov} to ${l.tov}).`, true);
   const best = cands.filter((c) => c.gap >= 2).sort((a, b) => b.rel - a.rel)[0];
   return best ? best.text : null;
 }

@@ -352,7 +352,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
   return (
     <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-line bg-arena-panel/60 p-4 sm:gap-8 sm:p-8" data-testid="style-matchup">
       <div className="flex min-w-0 flex-col items-start gap-2">
-        <ResponsivePhoto playerId={photoId} name={name} team={team} mobile={72} desktop={136} />
+        <ResponsivePhoto playerId={photoId} name={name} team={team} mobile={72} desktop={136} current />
         <p className="font-display text-xl leading-none text-court-orange-bright sm:text-4xl">{name}</p>
         <p className="text-xs text-stone sm:text-sm">{season - 1}-{String(season).slice(2)} · Provisional</p>
       </div>

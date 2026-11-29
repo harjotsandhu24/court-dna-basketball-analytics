@@ -20,10 +20,11 @@ import { computeSharedEmbedding } from "@/lib/embedding";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
+import PlayerPhoto from "@/components/PlayerPhoto";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
 
-const ASPECT = 640 / 1000;
-const MAX_HEIGHT = 640;
+const ASPECT = 700 / 1000;
+const MAX_HEIGHT = 720;
 const PAD = 36;
 const MATCH_COUNT = 6;
 const LABELLED_MATCHES = 5;
@@ -604,16 +605,15 @@ function GalaxyPageInner() {
         <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link>
       </p>
 
-      <div className="mb-4 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
         <PlayerAutocomplete
           placeholder="Search any player, any season…"
           label="Search the Player Map"
           seasonPool="qualified"
           preferredSeason={view.season}
           onSelect={handleAutocompleteSelect}
-          className="w-full sm:max-w-sm"
+          className="w-full sm:max-w-sm xl:w-72"
         />
-        {searchNote && <p role="status" data-testid="map-search-note" className="text-sm text-court-orange-bright">{searchNote}</p>}
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <select
@@ -659,8 +659,6 @@ function GalaxyPageInner() {
           </select>
           </div>
 
-          <button onClick={resetMapPosition} className="btn btn-secondary hidden! min-h-11 px-3 py-2 text-sm sm:inline-flex!">Reset map position</button>
-
           {filtersActive && (
             <button onClick={() => update({ archetype: null, pos: null })} className="btn btn-secondary min-h-11 px-3 py-2 text-sm text-court-orange-bright">
               Clear filters
@@ -668,8 +666,8 @@ function GalaxyPageInner() {
           )}
         </div>
 
-        <div role="group" aria-label="Compare across" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm text-stone-light">Compare across</span>
+        <div role="group" aria-label="Compare across" className="flex flex-wrap items-center gap-1.5 xl:ml-auto">
+          <span className="mr-1 text-sm text-stone-light">Across</span>
           {COMPARE_WINDOWS.map((w) => {
             const active = view.window === w;
             return (
@@ -691,6 +689,8 @@ function GalaxyPageInner() {
         </div>
       </div>
 
+      {searchNote && <p role="status" data-testid="map-search-note" className="mb-3 text-sm text-court-orange-bright">{searchNote}</p>}
+
       {loadFailed && (
         <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-line-strong bg-arena-panel px-4 py-3 text-sm text-stone-light">
           <span>{poolError ? "Couldn't load the player data." : "Couldn't load this season's data."}</span>
@@ -708,7 +708,8 @@ function GalaxyPageInner() {
         </div>
       )}
 
-      <div ref={containerRef} className="relative overflow-hidden rounded-2xl border border-line bg-arena-bg-raised" style={{ height: size.h }}>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div ref={containerRef} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-arena-bg-raised" style={{ height: size.h }}>
         <canvas
           ref={canvasRef}
           role="img"
@@ -779,17 +780,26 @@ function GalaxyPageInner() {
         )}
       </div>
 
+      <aside aria-label="Selected player" className="min-w-0 lg:sticky lg:top-20">
       {view.player && pool.length > 0 && !selectedEntry && (
-        <p className="mt-6 rounded-xl bg-arena-panel p-5 text-sm text-stone-light">
+        <p className="rounded-2xl border border-line bg-arena-panel p-5 text-sm text-stone-light">
           That player isn&rsquo;t on the map for {seasonLabel(view.season)}. Pick a season or search for another player.
         </p>
       )}
 
+      {!view.player && (
+        <div className="rounded-2xl border border-dashed border-line-strong p-5 text-sm text-stone-light">
+          <p className="font-medium text-ink-light">Pick a player</p>
+          <p className="mt-1">Select a dot or search above to see that player&rsquo;s closest playing styles here.</p>
+        </div>
+      )}
+
       {selectedEntry && (
-        <div className="mt-6 rounded-xl bg-arena-panel p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-display text-2xl text-ink">{selectedEntry.player}</p>
+        <div key={playerSeasonKey(selectedEntry.player_id, selectedEntry.season)} className="arrive rounded-2xl border border-line bg-arena-panel p-5" data-testid="map-selected">
+          <div className="flex items-center gap-4">
+            <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} size={88} rounded="lg" decorative />
+            <div className="min-w-0">
+              <p className="font-display text-2xl leading-tight text-ink">{selectedEntry.player}</p>
               <p className="text-sm text-stone">{selectedEntry.archetype} · {selectedEntry.pos_group}</p>
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
@@ -804,33 +814,44 @@ function GalaxyPageInner() {
                 <p className="tabular mt-1 text-sm text-stone">{seasonLabel(selectedEntry.season)}</p>
               )}
             </div>
-            <Link href={`/player/${selectedEntry.player_id}/${selectedEntry.season}`} className="btn btn-primary min-h-11 px-4 py-2 text-sm text-center">
-              View player profile →
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link href={`/player/${selectedEntry.player_id}/${selectedEntry.season}`} className="btn btn-primary min-h-11 px-3 py-2 text-center text-sm">
+              Profile →
+            </Link>
+            <Link href={`/career/${selectedEntry.player_id}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm">
+              Career
             </Link>
           </div>
 
           <h2 className="mt-5 text-sm font-semibold text-ink-light">Closest playing styles</h2>
-          <p className="text-sm text-stone-light">Across {rangeLabel}</p>
+          <p className="text-xs text-stone-light">Across {rangeLabel} · select one to compare</p>
           {neighbors.length === 0 ? (
             <p className="mt-2 text-sm text-stone-light">No other qualified player-seasons to compare in this range.</p>
           ) : (
-            <ol className="mt-2 flex flex-wrap gap-2">
+            <ol className="mt-2 divide-y divide-line">
               {neighbors.map((n) => (
                 <li key={playerSeasonKey(n.player_id, n.season)}>
                   <Link
                     href={`/compare?a=${playerSeasonKey(selectedEntry.player_id, selectedEntry.season)}&b=${playerSeasonKey(n.player_id, n.season)}`}
                     aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}`}
-                    className="flex min-h-11 items-center rounded-full border border-line-strong px-4 py-2 text-sm text-ink-light hover:border-court-orange hover:text-court-orange-bright"
+                    className="group flex min-h-12 items-center gap-3 py-1.5 text-sm text-ink-light hover:text-court-orange-bright"
                   >
-                    {n.player} — {seasonLabel(n.season)} ({Math.round(n.similarity)})
+                    <PlayerPhoto playerId={n.player_id} name={n.player} posGroup={n.pos_group} size={36} rounded="lg" decorative />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{n.player}</span>
+                      <span className="block text-xs text-stone tabular">{seasonLabel(n.season)}</span>
+                    </span>
+                    <span className="font-display text-xl tabular text-court-orange-bright">{Math.round(n.similarity)}</span>
                   </Link>
                 </li>
               ))}
             </ol>
           )}
-          {neighbors.length > 0 && <p className="mt-2 text-sm text-stone-light">Select a match to compare players.</p>}
         </div>
       )}
+      </aside>
+      </div>
 
       <p className="mt-6 text-sm text-stone-light" aria-live="polite">
         {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown`} · players with {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes · drag to move, scroll or pinch to zoom.

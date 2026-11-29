@@ -422,7 +422,7 @@ export default function BuildAFivePage() {
   const anyUnavailable = dimensionScores != null && DIMENSIONS.some((d) => dimensionScores[d.key] == null);
 
   const spots: (CourtSpot | null)[] = slots.map((s) =>
-    s ? { playerId: s.rec.player_id, name: s.rec.player, seasonLabel: s.rec.season_label, posGroup: s.rec.pos_group, smallSample: s.rec.small_sample, updating: pendingSeason[s.rec.player_id] != null } : null,
+    s ? { playerId: s.rec.player_id, name: s.rec.player, seasonLabel: s.rec.season_label, posGroup: s.rec.pos_group, team: s.rec.team, smallSample: s.rec.small_sample, updating: pendingSeason[s.rec.player_id] != null } : null,
   );
   // The displayed scores always describe the lineup as currently shown. While something is still loading, say so.
   const updatingIds = Object.keys(pendingSeason);
@@ -470,7 +470,7 @@ export default function BuildAFivePage() {
       )}
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
 
-      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
+      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,760px)_minmax(320px,1fr)]">
         <div>
           {movingPlayer && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-court-orange/60 bg-court-orange/10 px-3 py-2 text-sm text-ink-light">

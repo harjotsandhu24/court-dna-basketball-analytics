@@ -99,7 +99,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
       {/* Both identities stay side by side at every width, with the score between them. */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 sm:gap-6" data-testid="compare-history">
         <div className="min-w-0">
-          <span className="hidden sm:block"><PlayerPhoto playerId={p.historicalId ?? `nba-${p.nbaId}`} name={p.name} posGroup={h.pos_group} size={112} rounded="lg" /></span>
+          <span className="hidden sm:block"><PlayerPhoto playerId={p.historicalId ?? `nba-${p.nbaId}`} name={p.name} posGroup={h.pos_group} size={112} rounded="lg" current /></span>
           <h2 className="font-display text-xl leading-none text-court-orange-bright sm:mt-2 sm:text-3xl sm:text-ink">{p.name}</h2>
           <p className="mt-1 text-xs text-stone sm:text-sm">{p.seasonText} · <span className="text-ink-light">Provisional</span></p>
           <p className="mt-1 text-xs text-stone tabular">Through {asOf}: {s.g} G, {s.mp.toLocaleString()} MP</p>

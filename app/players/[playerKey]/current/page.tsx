@@ -82,7 +82,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         </p>
         {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
         <div className="mt-3 flex items-center gap-4 sm:gap-6">
-          <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={84} desktop={128} priority />
+          <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={84} desktop={128} priority current />
           <h1 className="font-display text-5xl leading-[0.92] text-ink sm:text-7xl">{name}</h1>
         </div>
         <div className="mt-3">
