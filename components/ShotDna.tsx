@@ -440,7 +440,7 @@ export default function ShotDna({
       </div>
 
       <details className="mt-2 text-[11px] text-stone-light" data-testid="about-data">
-        <summary className="cursor-pointer text-ink-light">About this data</summary>
+        <summary className="py-3.5 cursor-pointer text-ink-light">About this data</summary>
         <AboutData data={data} loc={loc} baseline={baseline} baselines={baselines} shotBaseline={shotBaseline} season={season} compact={compact} />
       </details>
     </div>

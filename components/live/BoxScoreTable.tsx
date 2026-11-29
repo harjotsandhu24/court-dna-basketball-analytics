@@ -90,7 +90,7 @@ export default function BoxScoreTable({ caption, rows, incomplete }: { caption: 
                     type="button"
                     title={c.title}
                     onClick={() => setSort((s) => (s.key === c.key ? { key: c.key, desc: !s.desc } : { key: c.key, desc: true }))}
-                    className="inline-flex min-h-8 items-center gap-0.5 hover:text-ink"
+                    className="hit-x inline-flex min-h-8 items-center gap-0.5 hover:text-ink"
                   >
                     {c.label}
                     <span aria-hidden="true" className="w-2 text-[0.6rem]">{sort.key === c.key ? (sort.desc ? "▼" : "▲") : ""}</span>

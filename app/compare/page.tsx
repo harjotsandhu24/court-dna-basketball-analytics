@@ -306,10 +306,10 @@ function ComparePageInner() {
           <span className="font-display hidden text-2xl text-stone sm:block">VS</span>
           <div className="rounded-full border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-center sm:mt-3 sm:px-4">
             <div className="font-display text-3xl text-court-orange-bright tabular">{Math.round(sim)}</div>
-            <div className="text-[10px] uppercase tracking-wide text-stone-light">Style Match</div>
+            <div className="text-[10px] tracking-wide text-stone-light">Style Match / 100</div>
           </div>
           <p className="mt-2 hidden max-w-[180px] text-center text-xs text-stone-light sm:block">
-            Higher scores mean the two players had more similar playing styles.
+            Higher means more alike: 100 would be identical numbers.
           </p>
         </div>
         <PlayerHeader record={b} align="right" />
@@ -321,6 +321,22 @@ function ComparePageInner() {
         <span className="truncate text-right font-semibold text-[var(--series-b)]">{b.player} <span className="font-normal text-stone">{b.season_label}</span> ▨</span>
       </div>
 
+      {/* Similarities / differences */}
+      <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+        <div>
+          <h3 className="mb-2 text-lg font-semibold text-ink">Where they match</h3>
+          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
+            {similarities.map((s, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-2 text-lg font-semibold text-ink">Where they separate</h3>
+          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
+            {differences.map((d, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}
+          </ul>
+        </div>
+      </div>
+
       {/* Court Prints */}
       <div className="mt-10 grid grid-cols-1 gap-6 border-t border-line pt-10 lg:grid-cols-2">
         <div className="flex justify-center"><CourtPrint traits={a.traits} posGroup={a.pos_group} archetype={a.archetype} size={200} showLegend /></div>
@@ -329,8 +345,8 @@ function ComparePageInner() {
 
       {/* Trait comparison bars */}
       <div className="mt-10 border-t border-line pt-10">
-        <h2 className="mb-1 text-xl font-semibold text-ink">Trait comparison</h2>
-        <p className="mb-6 text-sm text-stone"><span className="text-court-orange-bright">■ {a.player}</span> grows left, <span className="text-[var(--series-b)]">▨ {b.player}</span> grows right, both on the same 0–100 percentile scale.</p>
+        <h2 className="mb-1 text-xl font-semibold text-ink">How their styles compare</h2>
+        <p className="mb-6 text-sm text-stone">Each bar ranks the player against everyone from his own season, from 0 to 100 (50 is average). <span className="text-court-orange-bright">■ {a.player}</span> on the left, <span className="text-[var(--series-b)]">▨ {b.player}</span> on the right.</p>
         <div className="flex flex-col gap-4">
           {TRAIT_DIMENSIONS.map((dim) => {
             const aRaw = a.traits[dim];
@@ -372,22 +388,6 @@ function ComparePageInner() {
       <CourtPair a={a} b={b} />
 
       <LimitationsNote className="mt-6" />
-
-      {/* Similarities / differences */}
-      <div className="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-10 sm:grid-cols-2">
-        <div>
-          <h3 className="mb-2 text-lg font-semibold text-ink">Where they match</h3>
-          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
-            {similarities.map((s, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
-          </ul>
-        </div>
-        <div>
-          <h3 className="mb-2 text-lg font-semibold text-ink">Where they separate</h3>
-          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
-            {differences.map((d, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}
-          </ul>
-        </div>
-      </div>
 
       {/* Raw stats table */}
       <div className="mt-10 border-t border-line pt-10">

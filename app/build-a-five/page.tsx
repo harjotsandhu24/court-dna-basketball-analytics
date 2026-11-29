@@ -451,10 +451,10 @@ export default function BuildAFivePage() {
     <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="font-display text-4xl text-ink">Build a Five</h1>
-        <p className="text-sm font-medium tabular text-ink-light" data-testid="selected-count" aria-live="polite">{selected.length} of 5 selected</p>
+        <p className="text-sm font-medium tabular text-ink-light" data-testid="selected-count" aria-live="polite">{selected.length} of 5 selected{selected.length < 5 ? <span className="text-stone"> · {5 - selected.length} spot{5 - selected.length === 1 ? "" : "s"} left</span> : null}</p>
       </div>
       <p className="mb-6 max-w-2xl text-sm text-stone-light">
-        Pick five different players from any season since 1996-97 and see their combined playing style. Scores describe style; Simulate (below the scores) estimates wins.
+        Put five players from any season together and see how they&rsquo;d fit. Then simulate games to see how often they&rsquo;d win.
       </p>
 
       <div className="mb-4 min-h-5 max-w-2xl text-xs">

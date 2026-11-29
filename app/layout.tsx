@@ -7,6 +7,8 @@ import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { liveEnabled } from "@/lib/live/snapshot";
 
 export const metadata: Metadata = {
+  // Absolute URLs for share cards. Override with SITE_URL on other deployments.
+  metadataBase: new URL(process.env.SITE_URL || "https://courtdna.harjotsandhu.com"),
   title: "COURT DNA — Basketball Player Style Explorer",
   description:
     `Explore how basketball players score, create, defend, and evolve. An interactive analytics experience covering NBA player style, similarity, shot profiles, career evolution, and lineup identity from ${seasonLabel(SEASON_MIN)} through ${seasonLabel(SEASON_MAX)}.`,

@@ -1,6 +1,12 @@
 {
  "axe": {
-  "desktop/home": [],
+  "desktop/home": [
+   [
+    "landmark-unique",
+    "moderate",
+    1
+   ]
+  ],
   "desktop/profile": [],
   "desktop/career": [],
   "desktop/compare-empty": [],
@@ -8,7 +14,13 @@
   "desktop/galaxy": [],
   "desktop/methodology": [],
   "desktop/build": [],
-  "phone/home": [],
+  "phone/home": [
+   [
+    "landmark-unique",
+    "moderate",
+    1
+   ]
+  ],
   "phone/profile": [],
   "phone/career": [],
   "phone/compare-empty": [],
@@ -26,7 +38,41 @@
   "desktop/galaxy": [],
   "desktop/methodology": [],
   "desktop/build": [],
-  "phone/home": [],
+  "phone/home": [
+   "Add Team 29 to my teams 24x24",
+   "Add Team 27 to my teams 24x24",
+   "Add Team 21 to my teams 24x24",
+   "Add Team 22 to my teams 24x24",
+   "Add Team 26 to my teams 24x24",
+   "Add Team 07 to my teams 24x24",
+   "Add Team 00 to my teams 24x24",
+   "Add Team 09 to my teams 24x24",
+   "Add Team 01 to my teams 24x24",
+   "Add Team 15 to my teams 24x24",
+   "Add Team 04 to my teams 24x24",
+   "Add Team 28 to my teams 24x24",
+   "Test Player 5500 196x29",
+   "Test Player 5500 114x29",
+   "T18 vs T13 77x29",
+   "Test Player 5309 114x29",
+   "T16 vs T10 77x29",
+   "Test Player 5507 114x29",
+   "T18 vs T13 77x29",
+   "Test Player 4507 114x29",
+   "T08 @ T00 75x29",
+   "Test Player 5902 114x29",
+   "T22 @ T02 75x29",
+   "Test Player 4908 240x24",
+   "Test Player 4302 240x24",
+   "Test Player 5905 232x24",
+   "Test Player 6403 232x24",
+   "Test Player 6009 240x24",
+   "Test Player 4604 232x24",
+   "Test Player 4304 240x24",
+   "Test Player 3700 240x24",
+   "Test Player 6005 232x24",
+   "Test Player 5900 232x24"
+  ],
   "phone/profile": [
    "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42",
    "INPUT 16x16"
@@ -63,23 +109,23 @@
  },
  "cls": {
   "desktop/home": {
-   "median": 0.002,
+   "median": 0.001,
    "runs": [
-    0.002,
-    0.002,
-    0.002,
-    0.002,
-    0.002
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001
    ]
   },
   "desktop/profile": {
-   "median": 0.011,
+   "median": 0.01,
    "runs": [
-    0.011,
-    0.011,
-    0.011,
-    0.011,
-    0.011
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01
    ]
   },
   "desktop/compare": {

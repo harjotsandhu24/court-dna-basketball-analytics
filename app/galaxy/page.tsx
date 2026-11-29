@@ -600,8 +600,8 @@ function GalaxyPageInner() {
         {view.window === "season"
           ? `Each dot represents a player from the ${seasonLabel(view.season)} season.`
           : `Each dot is a qualified player-season from ${rangeLabel}.`}{" "}
-        Players who appear closer together had more similar playing styles, measured against their own season. See{" "}
-        <Link href="/methodology" className="text-court-orange-bright hover:underline">how it works</Link>.
+        The closer two dots are, the more alike they played. Select a dot to see who&rsquo;s nearest.{" "}
+        <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link>
       </p>
 
       <div className="mb-4 flex flex-col gap-3">
@@ -833,8 +833,8 @@ function GalaxyPageInner() {
       )}
 
       <p className="mt-6 text-sm text-stone-light" aria-live="polite">
-        {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown.`} Qualified player-seasons only ({GALAXY_MIN_MINUTES}+ minutes, {GALAXY_MIN_GAMES}+ games). Scroll or pinch to zoom, drag to pan, or use the + and − buttons.
-        {" "}Distance on the map is a 2D projection of the model; the Style Match score is the exact similarity.
+        {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown`} · players with {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes · drag to move, scroll or pinch to zoom.
+        {" "}The map is a flattened picture; the Style Match score is the exact measure.
       </p>
 
       {!loading && visiblePoints.length > 0 && (
