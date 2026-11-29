@@ -37,7 +37,7 @@ export default function PointsSeries({
         {series.map((s, i) => {
           if (s.pts == null) return null;
           const x = PAD.l + i * step + (step - bw) / 2;
-          return <rect key={s.gameId} x={x} y={y(s.pts)} width={bw} height={Math.max(0, y(0) - y(s.pts))} rx={1} fill={s.current ? "var(--court-orange-bright)" : "#4b5568"} />;
+          return <rect key={s.gameId} x={x} y={y(s.pts)} width={bw} height={Math.max(0, y(0) - y(s.pts))} rx={1} fill={s.current ? "var(--court-orange-bright)" : "#64748b"} />;
         })}
         {average != null && (
           <g>
@@ -54,7 +54,7 @@ export default function PointsSeries({
       </svg>
       <figcaption className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-court-orange-bright align-middle" />This game</span>
-        <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-[#4b5568] align-middle" />Other games</span>
+        <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-[#64748b] align-middle" />Other games</span>
         {average != null && <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-[#86B9F5] align-middle" />Average before this game</span>}
       </figcaption>
     </figure>

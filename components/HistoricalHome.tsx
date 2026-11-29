@@ -16,6 +16,8 @@ export default function HistoricalHome() {
   ];
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-10 sm:px-6 md:px-8 md:pt-14">
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <div className="min-w-0 lg:col-span-7">
       <p className="text-sm font-medium text-court-orange-bright">
         {seasonLabel(SEASON_MIN)} to {seasonLabel(SEASON_MAX)} · one 12-feature model
       </p>
@@ -26,7 +28,8 @@ export default function HistoricalHome() {
       <div className="mt-6 max-w-xl">
         <SearchBar size="lg" />
       </div>
-      <section aria-labelledby="examples-h" className="mt-10">
+      </div>
+      <section aria-labelledby="examples-h" className="min-w-0 lg:col-span-5">
         <h2 id="examples-h" className="text-lg font-semibold text-ink">Start with a comparison</h2>
         <ul className="mt-3 max-w-2xl divide-y divide-line border-y border-line">
           {examples.map((e) => (
@@ -39,6 +42,7 @@ export default function HistoricalHome() {
           ))}
         </ul>
       </section>
+      </div>
       <HistoricalDiscovery />
     </div>
   );

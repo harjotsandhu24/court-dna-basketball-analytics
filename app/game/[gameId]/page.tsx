@@ -26,6 +26,7 @@ type Params = Promise<{ gameId: string }>;
 const TYPE_LABEL: Record<string, string> = { regular_season: "Regular season", preseason: "Preseason", playoffs: "Playoffs", play_in: "Play-In", cup_final: "NBA Cup final", all_star: "All-Star", unknown: "" };
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  if (!liveEnabled()) return { title: "Page not found — COURT DNA" };
   const { gameId } = await params;
   const p = parseGameId(gameId);
   if (!p) return { title: "Game not found — COURT DNA" };
