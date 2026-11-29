@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import PlayerEvolution, { type EvolutionLine } from "@/components/live/PlayerEvolution";
+import FavoritePlayerButton from "@/components/live/FavoritePlayerButton";
+import { FreshnessNote, LiveUnavailable } from "@/components/live/parts";
+import { formatLeagueDate } from "@/lib/live/dates";
+import { playerLines } from "@/lib/live/derive";
+import { historicalLink } from "@/lib/live/identity";
+import { parsePlayerKey } from "@/lib/live/ids";
+import { formatMetric, metricOver } from "@/lib/live/metrics";
+import { loadLive } from "@/lib/live/page";
+import { freshnessView, seasonText, teamView } from "@/lib/live/view";
+
+export const revalidate = 900;
+
+/** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
+export async function generateStaticParams() {
+  return [];
+}
+
+type Params = Promise<{ playerKey: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { playerKey } = await params;
+  const id = parsePlayerKey(playerKey);
+  if (!id) return { title: "Player not found — COURT DNA" };
+  const live = await loadLive().catch(() => null);
+  const name = live && live.ok ? live.season.players.get(id)?.name : null;
+  return {
+    title: name ? `${name}, this season — Player Evolution — COURT DNA` : "Player Evolution — COURT DNA",
+    description: name ? `How ${name}'s scoring, efficiency, playmaking and shot selection are changing this season, game by game.` : undefined,
+    alternates: { canonical: `/players/${id}/current` },
+  };
+}
+
+export default async function PlayerCurrentPage({ params }: { params: Params }) {
+  const { playerKey } = await params;
+  const id = parsePlayerKey(playerKey);
+  if (!id) notFound();
+  const live = await loadLive();
+  if (!live.ok) {
+    return (
+      <div className="mx-auto max-w-[1100px] px-4 pt-10 sm:px-6 md:px-8">
+        <h1 className="font-display text-4xl text-ink">Player Evolution</h1>
+        <div className="mt-6"><LiveUnavailable reason={live.reason} /></div>
+      </div>
+    );
+  }
+  const s = live.season;
+  const player = s.players.get(id);
+  const regular = playerLines(s, id);
+  if (!player && !regular.length) notFound();
+  const name = player?.name ?? `Player ${id}`;
+  const lastTeam = regular.length ? teamView(s.teams, regular[regular.length - 1].teamId) : null;
+  const teamsPlayedFor = [...new Set(regular.map((l) => l.teamId))].map((t) => teamView(s.teams, t).abbrev);
+  const link = historicalLink(id, player?.name ?? null);
+  const lines: EvolutionLine[] = regular.map((l) => {
+    const g = s.gamesById.get(l.gameId);
+    const mine = g ? (g.homeTeamId === l.teamId ? g.homeScore : g.awayScore) : null;
+    const theirs = g ? (g.homeTeamId === l.teamId ? g.awayScore : g.homeScore) : null;
+    return { ...l, oppAbbrev: teamView(s.teams, l.oppTeamId).abbrev, result: mine != null && theirs != null ? `${l.win ? "W" : "L"} ${mine}–${theirs}` : l.win == null ? "—" : l.win ? "W" : "L" };
+  });
+  const totalMin = regular.reduce((a, l) => a + (l.min ?? 0), 0);
+
+  return (
+    <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
+      <header className="border-b border-line pb-6">
+        <p className="text-sm text-stone">
+          Player Evolution · {seasonText(s.season)} regular season
+          {lastTeam ? <> · {lastTeam.name}</> : null}
+          {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
+        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-4xl leading-none text-ink sm:text-5xl">{name}</h1>
+          <FavoritePlayerButton playerId={id} name={name} />
+        </div>
+        {regular.length > 0 && (
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            <Stat label="Games" value={String(regular.length)} note={`through ${formatLeagueDate(regular[regular.length - 1].date, { weekday: false })}`} />
+            <Stat label="Points per game" value={formatMetric("pts", metricOver("pts", regular))} />
+            <Stat label="True shooting" value={formatMetric("ts_pct", metricOver("ts_pct", regular))} />
+            <Stat label="Minutes" value={`${Math.round(totalMin).toLocaleString()}`} note={`${formatMetric("min", metricOver("min", regular))} per game`} />
+          </dl>
+        )}
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          {link.status === "linked" ? (
+            <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ml-1">→</span></Link>
+          ) : (
+            <span className="inline-flex min-h-11 items-center text-stone-light">{link.status === "none" ? "No historical COURT DNA profile (first season, or before the map was built)." : "Historical profile link withheld: names didn't match in the identity check."}</span>
+          )}
+          <Link href={`/compare/current?a=${id}`} className="link-accent inline-flex min-h-11 items-center">Compare this season <span aria-hidden="true" className="ml-1">→</span></Link>
+        </div>
+      </header>
+
+      <div className="mt-8">
+        <PlayerEvolution playerId={id} playerName={name} lines={lines} shotsAvailable={s.capabilities.shots} />
+      </div>
+
+      <p className="mt-10 max-w-prose text-xs leading-relaxed text-stone-light">
+        Regular season only (preseason, Cup final and playoffs are separate). Windows count appearances with a box-score line, in date order, ending at the selected game. Rates over a window use summed totals. The historical Style Match score is not computed for current-season data: this season&rsquo;s inputs haven&rsquo;t passed the parity checks the 12-feature model requires.{" "}
+        <Link href="/methodology#current-season" className="underline underline-offset-2 hover:text-ink">Details</Link>
+      </p>
+      <FreshnessNote f={freshnessView(s.freshness)} className="mt-3" />
+    </div>
+  );
+}
+
+function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-stone">{label}</dt>
+      <dd className="mt-0.5">
+        <span className="text-2xl font-semibold tabular text-ink">{value}</span>
+        {note && <span className="block text-xs text-stone-light">{note}</span>}
+      </dd>
+    </div>
+  );
+}
