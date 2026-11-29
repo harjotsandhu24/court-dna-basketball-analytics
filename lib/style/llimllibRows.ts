@@ -66,6 +66,9 @@ export function teamGames(rows: readonly Row[]): Converted<TeamGameRow> {
       incomplete++;
       continue;
     }
+    // The NBA's team game log records game minutes (48, or 53 with one overtime). Basketball-Reference's
+    // "Tm MP" is player-minutes, five times that; the player logs sum to exactly 5x in every game checked.
+    b.min *= 5;
     out.push({ ...b, teamId: String(r.team_id), oppTeamId: String(r.opp_team_id), gameId: String(r.game_id), date: day(r.game_date) });
   }
   return { rows: out, incomplete };

@@ -40,6 +40,7 @@ export interface PlayerGameRow extends BoxLine {
   date: string;
 }
 
+/** A team's line in one game. `min` is team player-minutes (5 x game minutes), Basketball-Reference's "Tm MP". */
 export interface TeamGameRow extends BoxLine {
   teamId: string;
   oppTeamId: string;
