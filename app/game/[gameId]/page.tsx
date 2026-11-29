@@ -73,9 +73,9 @@ export default async function GamePage({ params }: { params: Params }) {
           {[TYPE_LABEL[g.type], g.label, g.subLabel].filter(Boolean).join(" · ")} · {seasonText(s.season)}
         </p>
         <h1 className="sr-only">{row.away.name} at {row.home.name}</h1>
-        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-end gap-3 sm:gap-6">
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-6">
           <TeamScore team={row.away} score={row.awayScore} won={row.winner === "away"} side="Away" />
-          <div className="pb-1 text-center">
+          <div className="max-w-[6.5rem] pb-1 text-center sm:max-w-none">
             <p className={`text-sm font-semibold ${g.status === "in_progress" ? "text-court-orange-bright" : "text-ink-light"}`}>{row.statusLabel}</p>
             <p className="mt-1 text-xs text-stone">{formatLeagueDate(g.date, { year: true })}</p>
           </div>
@@ -98,8 +98,8 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
   return (
     <div className={alignEnd ? "text-right" : ""}>
       <p className="text-xs text-stone">{side}</p>
-      <p className="truncate text-base font-medium text-ink-light sm:text-lg">{team.name}</p>
-      <p className={`font-display text-5xl leading-none tabular sm:text-6xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
+      <p className="truncate text-base font-medium text-ink-light sm:text-lg"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
+      <p className={`font-display text-4xl leading-none tabular sm:text-6xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
         {score == null ? team.abbrev : score}
         {won && <span className="sr-only"> (winner)</span>}
       </p>
@@ -152,7 +152,7 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
       )}
 
       <section aria-labelledby="summary-h" className="mt-10 grid gap-10 md:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <SectionHeading id="summary-h">Leaders</SectionHeading>
           <dl className="mt-3 divide-y divide-line border-y border-line">
             {(["pts", "reb", "ast"] as const).map((k) => {
@@ -213,7 +213,7 @@ function TeamComparison({ away, home, awayAbbrev, homeAbbrev }: { away: TeamGame
     { label: "Possessions", a: away.poss, h: home.poss, fmt: (v) => (v == null ? "—" : String(Math.round(v))) },
   ];
   return (
-    <div>
+    <div className="min-w-0">
       <SectionHeading id="teams-h">Team comparison</SectionHeading>
       <table className="data-table mt-3">
         <thead><tr><th scope="col" className="num">{awayAbbrev}</th><th scope="col" className="text-center">Stat</th><th scope="col" className="num">{homeAbbrev}</th></tr></thead>
