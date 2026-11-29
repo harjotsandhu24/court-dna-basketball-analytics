@@ -106,7 +106,9 @@ export default function PlayerPhoto({
           loading={priority ? "eager" : "lazy"}
           onError={() => setFailedSrc(src)}
           className={`${radiusClass} object-cover border border-line-strong bg-arena-panel`}
-          style={{ width: size, height: size, objectPosition: "50% 20%" }}
+          // Photos are shown in black and white: most come from other seasons or teams than the one on screen, and a
+          // neutral treatment keeps an old jersey from reading as that season's team.
+          style={{ width: size, height: size, objectPosition: "50% 20%", filter: "grayscale(1) contrast(1.06)" }}
         />
       ) : (
         // Fallback "player tile": the team's color field, a half-court arc and a jersey-style monogram. Same size as
