@@ -5,6 +5,7 @@ import Link from "next/link";
 import { loadPlayersIndex, searchPlayers, nearestQualifiedSeason, nearestSeasonIn, type PlayerSearchResult } from "@/lib/dataLoader";
 import { SMALL_SAMPLE_LABEL, SMALL_SAMPLE_NOTE, isSmallSampleSeason } from "@/lib/lineup";
 import { seasonLabel } from "@/lib/config";
+import { defaultHighlight, teamLabel } from "@/lib/format";
 import type { PlayersIndex } from "@/lib/types";
 
 export interface PlayerAutocompleteSelection {
@@ -116,11 +117,13 @@ export default function PlayerAutocomplete({
           setResults(matches);
           setStatus("ready");
           setOpen(true);
-          setActiveIndex(matches.length > 0 ? 0 : -1);
+          setActiveIndex(defaultHighlight(matches));
           setAnnouncement(
             matches.length === 0
               ? `No players found for "${q}"`
-              : `${matches.length} player${matches.length === 1 ? "" : "s"} found`,
+              : matches.length === 1 || defaultHighlight(matches) === 0
+                ? `${matches.length} player${matches.length === 1 ? "" : "s"} found. Press Enter to choose ${matches[0].name}.`
+                : `${matches.length} players found. Use the arrow keys to choose one.`,
           );
         })
         .catch(() => {
@@ -208,7 +211,7 @@ export default function PlayerAutocomplete({
         const matches = searchPlayers(idx, q, 20);
         setResults(matches);
         setStatus("ready");
-        setActiveIndex(matches.length > 0 ? 0 : -1);
+        setActiveIndex(defaultHighlight(matches));
       })
       .catch(() => {
         indexPromiseRef.current = null;
@@ -229,16 +232,19 @@ export default function PlayerAutocomplete({
       e.preventDefault();
       setActiveIndex((i) => (results.length === 0 ? -1 : Math.max(i - 1, 0)));
     } else if (e.key === "Enter") {
-      // Works with no prior Arrow Down: Enter commits the highlighted
-      // row, which defaults to the best (first) match as soon as results
-      // arrive -- an exact/best match is reachable by typing + Enter
-      // alone.
+      // Enter commits only a row the user highlighted, or an unambiguous match (one result, or one exact
+      // name). With several matches and nothing highlighted it asks the user to choose instead of guessing.
       if (open && activeIndex >= 0 && results[activeIndex]) {
         e.preventDefault();
         commitSelection(results[activeIndex]);
       } else if (open && results.length > 0) {
         e.preventDefault();
-        commitSelection(results[0]);
+        const only = defaultHighlight(results);
+        if (only >= 0) commitSelection(results[only]);
+        else {
+          setActiveIndex(0);
+          setAnnouncement(`${results.length} players match. Use the arrow keys to choose one, then press Enter.`);
+        }
       }
     } else if (e.key === "Escape") {
       if (open) {
@@ -381,7 +387,7 @@ export default function PlayerAutocomplete({
                       {SMALL_SAMPLE_LABEL}
                     </span>
                   )}
-                  <span className="text-stone-light">{r.latest_team}</span>
+                  <span className="text-stone-light">{teamLabel(r.latest_team)}</span>
                 </span>
               </li>
             );

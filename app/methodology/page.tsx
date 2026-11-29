@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
+import CurrentSeasonSection from "@/components/live/CurrentSeasonMethod";
 import type { DatasetMeta } from "@/lib/types";
 import { FEATURE_GROUPS, GALAXY_MIN_MINUTES, GALAXY_MIN_GAMES, CAREER_DISPLAY_MIN_MINUTES, SIMILARITY_SCALE, SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
@@ -20,8 +21,29 @@ export default function MethodologyPage() {
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-eyebrow mb-2">How It Works</p>
       <h1 className="font-display text-5xl text-ink mb-8">How COURT DNA works</h1>
+      <nav aria-label="On this page" className="mb-12 border-y border-line py-4">
+        <p className="mb-2 text-sm font-medium text-ink-light">On this page</p>
+        <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          <li><a href="#current-season" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Current season: DNA Daily, Game DNA, Player Evolution</a></li>
+          <li><a href="#data-source" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Data source</a></li>
+          <li><a href="#canonical" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Canonical player-season rule</a></li>
+          <li><a href="#thresholds" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Qualification thresholds</a></li>
+          <li><a href="#features" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Features and season-relative normalization</a></li>
+          <li><a href="#similarity" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Similarity formula</a></li>
+          <li><a href="#explain" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Explain the match</a></li>
+          <li><a href="#traits" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Traits and archetypes</a></li>
+          <li><a href="#court-print" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Court Print</a></li>
+          <li><a href="#shooting-profile" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Shooting Profile</a></li>
+          <li><a href="#player-map" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Player Map and PCA</a></li>
+          <li><a href="#simulate" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Simulate and season honors</a></li>
+          <li><a href="#lineup-scores" className="inline-flex min-h-9 items-center text-stone hover:text-ink">How lineup scores are calculated</a></li>
+          <li><a href="#limitations" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Limitations</a></li>
+        </ol>
+      </nav>
 
-      <Section title="Data source">
+      <CurrentSeasonSection />
+
+      <Section id="data-source" title="Data source">
         <p>
           Player-season statistics from Basketball-Reference.com, NBA regular seasons {meta?.season_range_label[0] ?? seasonLabel(SEASON_MIN)}
           {" "}through {meta?.season_range_label[1] ?? seasonLabel(SEASON_MAX)}. COURT DNA begins with the {seasonLabel(SEASON_MIN)} season, the
@@ -33,7 +55,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Canonical player-season rule">
+      <Section id="canonical" title="Canonical player-season rule">
         <p>
           A player traded mid-season appears in the raw data as an aggregate row (team code &ldquo;2TM&rdquo;,
           &ldquo;3TM&rdquo;, etc.) plus one row per individual team. COURT DNA uses the aggregate row as that
@@ -44,7 +66,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Qualification thresholds">
+      <Section id="thresholds" title="Qualification thresholds">
         <ul className="list-disc pl-5 space-y-1">
           <li>Comparison / Player Map pool: at least {GALAXY_MIN_MINUTES} minutes and {GALAXY_MIN_GAMES} games in the season.</li>
           <li>Player detail / career display: at least {CAREER_DISPLAY_MIN_MINUTES} minutes — below the comparison bar, a season still gets
@@ -62,7 +84,7 @@ export default function MethodologyPage() {
         )}
       </Section>
 
-      <Section title="Features and season-relative normalization">
+      <Section id="features" title="Features and season-relative normalization">
         <p>
           League environments changed substantially between {seasonLabel(SEASON_MIN)} and {seasonLabel(SEASON_MAX)} — three-point rate alone roughly
           tripled. Every similarity feature is therefore winsorized at the 1st/99th percentile and standardized
@@ -74,7 +96,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Similarity formula">
+      <Section id="similarity" title="Similarity formula">
         <p>Six feature groups, each divided evenly across its listed features:</p>
         <div className="relative mt-3 overflow-x-auto" role="region" aria-label="Similarity feature groups table, scrolls sideways on narrow screens" tabIndex={0}>
           <table className="w-full min-w-[480px] text-sm">
@@ -100,7 +122,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Explain the match">
+      <Section id="explain" title="Explain the match">
         <p>
           Every comparison&rsquo;s &ldquo;where they match&rdquo; and &ldquo;where they separate&rdquo; language comes
           from fixed templates selected by which features have the smallest or largest weighted gap between two
@@ -109,7 +131,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Traits and archetypes">
+      <Section id="traits" title="Traits and archetypes">
         <p>
           Seven percentile trait dimensions (Scoring, Efficiency, Playmaking, Rebounding, Defensive Activity, Rim
           Pressure, Perimeter Profile) are each a weighted average of standardized features, converted to a
@@ -119,7 +141,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Court Print">
+      <Section id="court-print" title="Court Print">
         <p>
           The signature graphic is a direct visualization of the seven trait percentiles above: seven spokes at fixed
           angles, each spoke&rsquo;s length equal to that dimension&rsquo;s percentile, connected by a smooth curve.
@@ -127,7 +149,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Shooting Profile">
+      <Section id="shooting-profile" title="Shooting Profile">
         <p>
           A half-court of distance zones: 0&ndash;3 ft, 3&ndash;10 ft, 10&ndash;16 ft, 16 ft to the three-point line,
           three-pointers, and (where shot locations exist) deep threes, meaning three-point attempts 30 feet or more from the
@@ -139,7 +161,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Player Map and PCA">
+      <Section id="player-map" title="Player Map and PCA">
         <p>
           The Player Map plots each season&rsquo;s qualified pool in 2D using deterministic PCA (fixed random state) on
           the same standardized features used everywhere else. This is for visualization only — proximity in the 2D
@@ -150,7 +172,7 @@ export default function MethodologyPage() {
 
       <Section id="lineup-scores" title="How lineup scores are calculated">
         <p>
-          In Build a Lineup, each of the six scores is the plain average, across the selected players, of that stat for
+          In Build a Five, each of the six scores is the plain average, across the selected players, of that stat for
           the season you chose. Five are trait percentiles from 0 to 100, each measured against the other qualified
           players in the same season: Passing &amp; Creation, Three-Point Shooting, Attacking the Basket, Rebounding
           and Defensive box-score signals (built from steals and blocks only, not defensive rebounds or complete defensive impact). &ldquo;How Much They Handle the Ball&rdquo; comes from the usage rate, standardized within its
@@ -179,7 +201,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
-      <Section title="Simulate and season honors">
+      <Section id="simulate" title="Simulate and season honors">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong>What it does.</strong> Simulate uses what players did over a <em>completed season</em> to estimate how a
@@ -220,7 +242,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
-      <Section title="Limitations">
+      <Section id="limitations" title="Limitations">
         <LimitationsNote className="mb-4" />
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>

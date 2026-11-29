@@ -2,7 +2,7 @@ import Link from "next/link";
 import PlayerPhoto from "./PlayerPhoto";
 import CourtPrint from "./CourtPrint";
 import type { PlayerSeasonRecord } from "@/lib/types";
-import { fmt1 } from "@/lib/format";
+import { fmt1, teamLabel } from "@/lib/format";
 
 interface PlayerCardProps {
   record: PlayerSeasonRecord;
@@ -24,7 +24,7 @@ export default function PlayerCard({ record, similarity, reasons, showCourtPrint
             {record.player}
           </p>
           <p className="text-xs text-stone">
-            {record.season_label} · {record.team} · {record.pos}
+            {record.season_label} · {teamLabel(record.team)} · {record.pos}
           </p>
         </div>
         {similarity != null && (

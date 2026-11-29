@@ -530,7 +530,17 @@ function GalaxyPageInner() {
     if (!canvas || !zoom) return;
     const sel = d3.select(canvas);
     if (prefersReducedMotion()) sel.call(zoom.transform, d3.zoomIdentity);
-    else sel.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+    else sel.transition().duration(260).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity);
+  }
+
+  /** Zoom buttons: the same zoom behaviour as wheel/pinch, about the map's centre (instant with reduced motion). */
+  function zoomBy(k: number) {
+    const canvas = canvasRef.current;
+    const zoom = zoomRef.current;
+    if (!canvas || !zoom) return;
+    const sel = d3.select(canvas);
+    if (prefersReducedMotion()) sel.call(zoom.scaleBy, k);
+    else sel.transition().duration(240).ease(d3.easeCubicInOut).call(zoom.scaleBy, k);
   }
 
   // ---- controls ---------------------------------------------------------
@@ -545,6 +555,8 @@ function GalaxyPageInner() {
   // One search pick does the whole flow: switch to the player's real season,
   // select the real point, and drop only the filters that would hide them.
   const [searchNote, setSearchNote] = useState("");
+  const [moreFilters, setMoreFilters] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const handleAutocompleteSelect = useCallback(
     (picked: PlayerAutocompleteSelection) => {
       setSearchNote(
@@ -613,6 +625,17 @@ function GalaxyPageInner() {
             {seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
           </select>
 
+          <button
+            type="button"
+            className="btn btn-secondary min-h-11 px-3 py-2 text-sm sm:hidden"
+            aria-expanded={moreFilters}
+            aria-controls="map-more-filters"
+            onClick={() => setMoreFilters((o) => !o)}
+          >
+            Filters{filtersActive ? ` (${(view.archetype ? 1 : 0) + (view.pos ? 1 : 0)})` : ""}
+          </button>
+
+          <div id="map-more-filters" className={`${moreFilters ? "col-span-2 grid grid-cols-2 gap-2" : "hidden"} sm:contents`}>
           <select
             aria-label="Playing style"
             value={view.archetype ?? "any"}
@@ -634,8 +657,9 @@ function GalaxyPageInner() {
             <option value="Wing">Wings</option>
             <option value="Big">Bigs</option>
           </select>
+          </div>
 
-          <button onClick={resetMapPosition} className="btn btn-secondary min-h-11 px-3 py-2 text-sm">Reset map position</button>
+          <button onClick={resetMapPosition} className="btn btn-secondary hidden min-h-11 px-3 py-2 text-sm sm:inline-flex">Reset map position</button>
 
           {filtersActive && (
             <button onClick={() => update({ archetype: null, pos: null })} className="btn btn-secondary min-h-11 px-3 py-2 text-sm text-court-orange-bright">
@@ -739,6 +763,12 @@ function GalaxyPageInner() {
           );
         })()}
 
+        <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg border border-line-strong bg-arena-bg/90" role="group" aria-label="Map zoom">
+          <button type="button" onClick={() => zoomBy(1.6)} className="flex h-11 w-11 items-center justify-center text-lg text-ink-light hover:bg-arena-panel hover:text-ink" aria-label="Zoom in">+</button>
+          <button type="button" onClick={() => zoomBy(1 / 1.6)} className="flex h-11 w-11 items-center justify-center border-t border-line text-lg text-ink-light hover:bg-arena-panel hover:text-ink" aria-label="Zoom out">−</button>
+          <button type="button" onClick={resetMapPosition} className="flex h-11 w-11 items-center justify-center border-t border-line text-xs text-ink-light hover:bg-arena-panel hover:text-ink" aria-label="Reset map position">⟲</button>
+        </div>
+
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-stone-light">Loading…</div>
         )}
@@ -803,8 +833,27 @@ function GalaxyPageInner() {
       )}
 
       <p className="mt-6 text-sm text-stone-light" aria-live="polite">
-        {visiblePoints.length.toLocaleString()} player-seasons shown. Qualified player-seasons only ({GALAXY_MIN_MINUTES}+ minutes, {GALAXY_MIN_GAMES}+ games). Scroll or pinch to zoom, drag to pan.
+        {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown.`} Qualified player-seasons only ({GALAXY_MIN_MINUTES}+ minutes, {GALAXY_MIN_GAMES}+ games). Scroll or pinch to zoom, drag to pan, or use the + and − buttons.
+        {" "}Distance on the map is a 2D projection of the model; the Style Match score is the exact similarity.
       </p>
+
+      {!loading && visiblePoints.length > 0 && (
+        <details className="mt-4" onToggle={(e) => setListOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink-light hover:text-ink">Players on this map, as a list</summary>
+          {listOpen && (
+            <ul className="mt-2 grid max-h-96 gap-x-6 overflow-y-auto border-y border-line py-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {[...visiblePoints].sort((x, y) => x.entry.player.localeCompare(y.entry.player) || x.entry.season - y.entry.season).map((p) => (
+                <li key={playerSeasonKey(p.entry.player_id, p.entry.season)}>
+                  <button type="button" onClick={() => update({ player: p.entry.player_id, season: p.entry.season })} className="flex min-h-9 w-full items-baseline justify-between gap-2 text-left text-ink-light hover:text-ink">
+                    <span className="truncate">{p.entry.player}</span>
+                    <span className="shrink-0 text-xs text-stone tabular">{seasonLabel(p.entry.season)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
     </div>
   );
 }

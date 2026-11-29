@@ -21,7 +21,7 @@ import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
 
-const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to Discover</Link>;
+const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>;
 
 export default function PlayerDnaPage({
   params,
@@ -110,6 +110,9 @@ export default function PlayerDnaPage({
           </div>
           <h1 className="font-display text-5xl leading-none text-ink sm:text-6xl">{record.player}</h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
+          {record.season === SEASON_MAX && (
+            <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
+          )}
 
           <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
             <Stat label="PPG" value={fmt1(record.basic.pts)} />

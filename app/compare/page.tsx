@@ -15,7 +15,7 @@ import { explainMatch } from "@/lib/explain";
 import { TRAIT_DIMENSIONS, seasonLabel } from "@/lib/config";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import type { PlayerSeasonRecord } from "@/lib/types";
-import { fmt1 } from "@/lib/format";
+import { fmt1, teamLabel } from "@/lib/format";
 import StatusPanel from "@/components/StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
@@ -271,6 +271,12 @@ function ComparePageInner() {
             onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
             onClear={() => go(keepA, null)}
           />
+          {!keepA && !keepB && (
+            <p className="text-sm text-stone">
+              Example:{" "}
+              <a href="/compare?a=jamesle01_2009&b=wadedw01_2009" className="link-accent">LeBron James 2008-09 vs Dwyane Wade 2008-09</a>
+            </p>
+          )}
           <p className="text-xs text-stone-light">
             Small-sample seasons are included and labelled. Tip: open any player&rsquo;s Similar Players list and click a card to jump straight into a comparison.
           </p>
@@ -293,20 +299,26 @@ function ComparePageInner() {
         <button onClick={swap} className="btn btn-secondary min-h-11 self-start px-4 py-2 text-sm sm:self-auto">Swap sides ⇄</button>
       </div>
 
-      {/* Split header */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+      {/* Split header: both identities stay side by side at every width */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
         <PlayerHeader record={a} align="left" />
-        <div className="flex flex-col items-center justify-center py-4">
-          <span className="font-display text-2xl text-stone">VS</span>
-          <div className="mt-3 rounded-full border border-court-orange/40 bg-court-orange/10 px-4 py-2 text-center">
+        <div className="flex flex-col items-center justify-center py-2 sm:py-4">
+          <span className="font-display hidden text-2xl text-stone sm:block">VS</span>
+          <div className="rounded-full border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-center sm:mt-3 sm:px-4">
             <div className="font-display text-3xl text-court-orange-bright tabular">{Math.round(sim)}</div>
             <div className="text-[10px] uppercase tracking-wide text-stone-light">Style Match</div>
           </div>
-          <p className="mt-2 max-w-[180px] text-center text-[11px] text-stone-light">
+          <p className="mt-2 hidden max-w-[180px] text-center text-xs text-stone-light sm:block">
             Higher scores mean the two players had more similar playing styles.
           </p>
         </div>
         <PlayerHeader record={b} align="right" />
+      </div>
+
+      {/* Pinned identities while scrolling on phones (the split header scrolls away) */}
+      <div className="sticky top-[4.25rem] z-10 -mx-5 mt-6 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-5 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
+        <span className="truncate font-semibold text-court-orange-bright">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
+        <span className="truncate text-right font-semibold text-[var(--series-b)]">{b.player} <span className="font-normal text-stone">{b.season_label}</span> ▨</span>
       </div>
 
       {/* Court Prints */}
@@ -317,7 +329,8 @@ function ComparePageInner() {
 
       {/* Trait comparison bars */}
       <div className="mt-10 border-t border-line pt-10">
-        <h2 className="font-display text-2xl text-ink mb-6">Trait Comparison</h2>
+        <h2 className="mb-1 text-xl font-semibold text-ink">Trait comparison</h2>
+        <p className="mb-6 text-sm text-stone"><span className="text-court-orange-bright">■ {a.player}</span> grows left, <span className="text-[var(--series-b)]">▨ {b.player}</span> grows right, both on the same 0–100 percentile scale.</p>
         <div className="flex flex-col gap-4">
           {TRAIT_DIMENSIONS.map((dim) => {
             const aRaw = a.traits[dim];
@@ -334,18 +347,18 @@ function ComparePageInner() {
                 <div className="flex h-2.5 w-full gap-0.5">
                   <div className="flex flex-1 justify-end overflow-hidden rounded-l-full bg-arena-panel-strong">
                     <motion.div
-                      className="h-full bg-guard-accent"
-                      initial={{ width: 0 }}
+                      className="h-full bg-court-orange-bright"
+                      initial={false}
                       animate={{ width: `${av}%` }}
-                      transition={{ duration: 0.6 }}
+                      transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }}
                     />
                   </div>
                   <div className="flex-1 overflow-hidden rounded-r-full bg-arena-panel-strong">
                     <motion.div
-                      className="h-full bg-big-accent"
-                      initial={{ width: 0 }}
+                      className="compare-bar-b h-full"
+                      initial={false}
                       animate={{ width: `${bv}%` }}
-                      transition={{ duration: 0.6 }}
+                      transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }}
                     />
                   </div>
                 </div>
@@ -355,26 +368,23 @@ function ComparePageInner() {
         </div>
       </div>
 
-      {/* Shot DNA comparison */}
-      <div className="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-10 lg:grid-cols-2">
-        <ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} />
-        <ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} />
-      </div>
+      {/* Shot DNA comparison: two courts side by side on desktop, one court with an A/B switch on smaller screens */}
+      <CourtPair a={a} b={b} />
 
       <LimitationsNote className="mt-6" />
 
       {/* Similarities / differences */}
       <div className="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-10 sm:grid-cols-2">
         <div>
-          <h3 className="font-display text-xl text-ink mb-3">Where they match</h3>
-          <ul className="flex flex-col gap-2 text-sm text-ink-light">
-            {similarities.map((s, i) => <li key={i} className="rounded-lg bg-arena-panel px-3 py-2">✓ {s}</li>)}
+          <h3 className="mb-2 text-lg font-semibold text-ink">Where they match</h3>
+          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
+            {similarities.map((s, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
           </ul>
         </div>
         <div>
-          <h3 className="font-display text-xl text-ink mb-3">Where they separate</h3>
-          <ul className="flex flex-col gap-2 text-sm text-ink-light">
-            {differences.map((d, i) => <li key={i} className="rounded-lg bg-arena-panel px-3 py-2">↔ {d}</li>)}
+          <h3 className="mb-2 text-lg font-semibold text-ink">Where they separate</h3>
+          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
+            {differences.map((d, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}
           </ul>
         </div>
       </div>
@@ -395,6 +405,22 @@ function ComparePageInner() {
   );
 }
 
+function CourtPair({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
+  const [side, setSide] = useState<"a" | "b">("a");
+  return (
+    <div className="mt-10 border-t border-line pt-10">
+      <div role="group" aria-label="Shooting profile for" className="mb-4 flex gap-1 lg:hidden">
+        <button type="button" className="seg min-w-0 flex-1" aria-pressed={side === "a"} onClick={() => setSide("a")}><span className="truncate">{a.player} {a.season_label}</span></button>
+        <button type="button" className="seg min-w-0 flex-1" aria-pressed={side === "b"} onClick={() => setSide("b")}><span className="truncate">{b.player} {b.season_label}</span></button>
+      </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className={side === "a" ? "" : "hidden lg:block"}><ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} /></div>
+        <div className={side === "b" ? "" : "hidden lg:block"}><ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} /></div>
+      </div>
+    </div>
+  );
+}
+
 function RowStat({ label, a, b }: { label: string; a: number | null; b: number | null }) {
   return (
     <>
@@ -410,16 +436,13 @@ function PlayerHeader({ record, align }: { record: PlayerSeasonRecord; align: "l
   // actually left/right-aligned once the sm:+ three-column split layout
   // kicks in (see the grid className below) -- previously these stayed
   // left/right-aligned even while stacked, which read oddly on phones.
-  const alignClasses =
-    align === "right"
-      ? "items-center text-center sm:items-end sm:text-right"
-      : "items-center text-center sm:items-start sm:text-left";
+  const alignClasses = align === "right" ? "items-end text-right" : "items-start text-left";
   return (
     <div className={`flex flex-col ${alignClasses} gap-2`}>
-      <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} size={88} />
-      <h2 className="font-display text-3xl leading-none text-ink">{record.player}</h2>
-      <p className="text-sm text-stone">{record.season_label} · {record.team} · {record.pos}</p>
-      <p className="rounded-full border border-line-strong px-2.5 py-1 text-xs font-medium text-ink-light">{record.archetype}</p>
+      <span className="hidden sm:block"><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} size={88} /></span>
+      <h2 className={`font-display text-xl leading-none sm:text-3xl ${align === "left" ? "text-court-orange-bright sm:text-ink" : "text-[var(--series-b)] sm:text-ink"}`}>{record.player}</h2>
+      <p className="text-xs text-stone sm:text-sm">{record.season_label} · {teamLabel(record.team)} · {record.pos}</p>
+      <p className="text-xs font-medium text-ink-light">{record.archetype}</p>
     </div>
   );
 }

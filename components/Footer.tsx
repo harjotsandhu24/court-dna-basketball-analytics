@@ -6,6 +6,7 @@ import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
 const FOOTER_LINKS = [
   { href: "/methodology", label: "How It Works" },
+  { href: "/compare/current", label: "Compare this season" },
   { href: "/credits", label: "Credits" },
 ];
 
@@ -43,7 +44,9 @@ export default function Footer() {
           </nav>
         </div>
         <p className="mt-3 text-xs text-stone-light">
-          Data: Basketball-Reference.com player statistics, {seasonLabel(SEASON_MIN)} through {seasonLabel(SEASON_MAX)} regular seasons. © 2026
+          Historical data: Basketball-Reference.com player statistics, {seasonLabel(SEASON_MIN)} through {seasonLabel(SEASON_MAX)} regular seasons.
+          Current season: box scores and play-by-play from stats.nba.com via{" "}
+          <a href="https://github.com/llimllib/nba_data" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer noopener">llimllib/nba_data</a>. © 2026
         </p>
       </div>
     </footer>
