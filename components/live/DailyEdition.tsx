@@ -1,4 +1,5 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
+import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -66,7 +67,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
           {story ? (
             <article className="relative overflow-hidden rounded-3xl border border-line bg-arena-panel/70" style={{ boxShadow: `inset 6px 0 0 ${teamColors(abbrev(story.performance.line.teamId))[0]}` }}>
               <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
-                <PlayerPhoto playerId={photoIdFor(story.performance.line.playerId, name(story.performance.line.playerId))} name={name(story.performance.line.playerId)} team={abbrev(story.performance.line.teamId)} size={148} rounded="lg" priority decorative />
+                <ResponsivePhoto playerId={photoIdFor(story.performance.line.playerId, name(story.performance.line.playerId))} name={name(story.performance.line.playerId)} team={abbrev(story.performance.line.teamId)} mobile={88} desktop={148} priority />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-court-orange-bright">
                     {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
