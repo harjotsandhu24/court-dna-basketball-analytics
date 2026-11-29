@@ -240,6 +240,14 @@ function Pregame({ s, g }: { s: AssembledSeason; g: LiveGame }) {
   const hV = teamView(s.teams, g.homeTeamId);
   const af = g.awayTeamId ? teamFormBefore(s, g.awayTeamId, g.date) : null;
   const hf = g.homeTeamId ? teamFormBefore(s, g.homeTeamId, g.date) : null;
+  if (g.status === "final") {
+    return (
+      <section className="mt-8 border-y border-line py-6" role="status">
+        <h2 className="text-lg font-semibold text-ink">Final: box score pending</h2>
+        <p className="mt-1 max-w-prose text-stone">The data source lists this game as final but hasn&rsquo;t published its box score yet (usually within a few hours of the end of a late game). The score, box score and player comparisons appear here once it does; nothing is estimated in the meantime.</p>
+      </section>
+    );
+  }
   const statusNote = g.status === "postponed" ? "This game was postponed." : g.status === "cancelled" ? "This game was cancelled." : g.status === "in_progress" ? "This game is in progress. The data source publishes box scores after games end, so the final score and box score will appear here then." : null;
   return (
     <section aria-labelledby="pregame-h" className="mt-8">

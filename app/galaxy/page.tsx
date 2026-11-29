@@ -627,7 +627,7 @@ function GalaxyPageInner() {
 
           <button
             type="button"
-            className="btn btn-secondary min-h-11 px-3 py-2 text-sm sm:hidden"
+            className="btn btn-secondary min-h-11 px-3 py-2 text-sm sm:hidden!"
             aria-expanded={moreFilters}
             aria-controls="map-more-filters"
             onClick={() => setMoreFilters((o) => !o)}
@@ -659,7 +659,7 @@ function GalaxyPageInner() {
           </select>
           </div>
 
-          <button onClick={resetMapPosition} className="btn btn-secondary hidden min-h-11 px-3 py-2 text-sm sm:inline-flex">Reset map position</button>
+          <button onClick={resetMapPosition} className="btn btn-secondary hidden! min-h-11 px-3 py-2 text-sm sm:inline-flex!">Reset map position</button>
 
           {filtersActive && (
             <button onClick={() => update({ archetype: null, pos: null })} className="btn btn-secondary min-h-11 px-3 py-2 text-sm text-court-orange-bright">

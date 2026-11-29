@@ -63,8 +63,8 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
         {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
       </div>
       <div className="col-span-2 sm:col-span-1 sm:text-right">
-        <Link href={`/game/${g.id}`} className="link-quiet inline-flex min-h-11 items-center text-sm" aria-label={`${final ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`}>
-          {final ? "Game DNA" : "Preview"} <span aria-hidden="true">→</span>
+        <Link href={`/game/${g.id}`} className="link-quiet inline-flex min-h-11 items-center text-sm" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`}>
+          {g.status === "final" ? "Game DNA" : "Preview"} <span aria-hidden="true">→</span>
         </Link>
       </div>
     </div>

@@ -85,9 +85,9 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
       {/* Window readout */}
       <div className="mt-6 grid gap-6 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
         <Readout
-          label={n == null ? `Season through ${formatLeagueDate(selLine.date, { weekday: false })}` : `Last ${w.current.length} games through ${formatLeagueDate(selLine.date, { weekday: false })}`}
+          label={n == null ? `Season through ${formatLeagueDate(selLine.date, { weekday: false })}` : `${w.current.length === 1 ? "Last game" : `Last ${w.current.length} games`} through ${formatLeagueDate(selLine.date, { weekday: false })}`}
           value={formatMetric(metric, cur)}
-          note={!w.complete && n != null ? `Only ${w.current.length} games available` : `${w.current.length} games`}
+          note={!w.complete && n != null ? `Only ${w.current.length} ${w.current.length === 1 ? "game" : "games"} available` : `${w.current.length} ${w.current.length === 1 ? "game" : "games"}`}
           strong
         />
         <Readout
@@ -141,7 +141,7 @@ function niceMax(v: number, percent: boolean): number {
 }
 
 function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, playerName }: {
-  lines: EvolutionLine[]; perGame: Array<number | null>; rolling: Array<number | null>; metric: MetricKey; sel: number; setSel: (i: number) => void; windowLabel: string; playerName: string;
+  lines: EvolutionLine[]; perGame: Array<number | null>; rolling: Array<number | null>; metric: MetricKey; sel: number; setSel: (i: number | ((prev: number) => number)) => void; windowLabel: string; playerName: string;
 }) {
   const def = METRIC_BY_KEY[metric];
   const W = 760;
@@ -178,10 +178,18 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
     scrubbing.current = false;
   };
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
-    const next = e.key === "ArrowLeft" ? sel - 1 : e.key === "ArrowRight" ? sel + 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "PageUp" ? sel - 5 : e.key === "PageDown" ? sel + 5 : null;
-    if (next == null) return;
+    const step: Record<string, (i: number) => number> = {
+      ArrowLeft: (i) => i - 1,
+      ArrowRight: (i) => i + 1,
+      Home: () => 0,
+      End: () => n - 1,
+      PageUp: (i) => i - 5,
+      PageDown: (i) => i + 5,
+    };
+    const f = step[e.key];
+    if (!f) return;
     e.preventDefault();
-    setSel(Math.max(0, Math.min(n - 1, next)));
+    setSel((i) => Math.max(0, Math.min(n - 1, f(i)))); // functional: repeated keys never act on a stale selection
   };
 
   let d = "";
