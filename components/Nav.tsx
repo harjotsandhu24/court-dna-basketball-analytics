@@ -6,14 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import SearchBar from "@/components/SearchBar";
 
 /** One name per destination, used everywhere (nav, links, page titles). */
-const LINKS = [
-  { href: "/", label: "Daily", match: (p: string) => p === "/" || p.startsWith("/daily") || p.startsWith("/game") || p.startsWith("/players") },
+const linksFor = (live: boolean) => [
+  { href: "/", label: live ? "Daily" : "Home", match: (p: string) => p === "/" || p.startsWith("/daily") || p.startsWith("/game") || p.startsWith("/players") },
   { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
   { href: "/galaxy", label: "Player Map", match: (p: string) => p.startsWith("/galaxy") },
   { href: "/build-a-five", label: "Build a Five", match: (p: string) => p.startsWith("/build-a-five") },
 ];
 
-export default function Nav() {
+export default function Nav({ live = true }: { live?: boolean }) {
+  const LINKS = linksFor(live);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -133,7 +134,7 @@ export default function Nav() {
           <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 md:px-8">
             <div className="max-w-xl">
               <SearchBar autoFocus />
-              <p className="mt-2 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26. Current-season pages are linked from DNA Daily and each player&rsquo;s profile.</p>
+              <p className="mt-2 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26.{live ? " Current-season pages are linked from DNA Daily and each player’s profile." : ""}</p>
             </div>
           </div>
         </div>

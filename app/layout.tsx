@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
+import { liveEnabled } from "@/lib/live/snapshot";
 
 export const metadata: Metadata = {
   title: "COURT DNA — Basketball Player Style Explorer",
@@ -16,15 +17,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const live = liveEnabled();
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col">
         <MotionProvider>
           <a href="#main" className="skip-link">Skip to content</a>
-          <Nav />
+          <Nav live={live} />
           {/* min-height keeps the footer below the first screen while client pages load, so it never jumps (CLS) */}
           <main id="main" tabIndex={-1} className="min-h-[calc(100dvh-4rem)] flex-1 outline-none">{children}</main>
-          <Footer />
+          <Footer live={live} />
         </MotionProvider>
       </body>
     </html>

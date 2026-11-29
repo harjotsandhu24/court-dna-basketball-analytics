@@ -18,6 +18,16 @@ export const DEFAULT_BASE_URL = "https://basketball-data.billmill.org/nba";
 
 const TIMEOUT_MS = 12_000;
 const MAX_ATTEMPTS = 3;
+/**
+ * Whole-file reads go through Next.js's shared Data Cache (on Vercel it is shared by every server instance and
+ * survives instance changes). A cached copy is served while it is refreshed in the background, and it is only
+ * replaced by a successful response, so an upstream outage keeps serving the last good files. Entries over
+ * 2 MB are not cached by Next.js; the largest file (player game logs) is ~0.5 MB in late November and is
+ * projected at ~1.8 MB by the end of a season, so a warning is logged above 1.8 MB.
+ */
+export const SOURCE_REVALIDATE_SECONDS = 900;
+const CACHE_WARN_BYTES = 1.8 * 1024 * 1024;
+const cached = (): RequestInit => ({ next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: ["live-source"] } } as RequestInit);
 
 export interface SourceMetadata {
   datasets: Record<string, { updated?: string; last_season?: number }>;
@@ -74,8 +84,42 @@ export function rethrowFrameworkSignal(e: unknown): void {
   if (typeof digest === "string" && /^(DYNAMIC_SERVER_USAGE|NEXT_|BAILOUT_TO_CLIENT_SIDE_RENDERING)/.test(digest)) throw e;
 }
 
+/**
+ * Set when any file in the current load came from the cache because the source failed. Reset by the caller
+ * (lib/live/snapshot.ts) before each load; surfaced as a "latest update failed" notice.
+ */
+export const loadState = { servedStale: false };
+
+/**
+ * A cached-or-network fetch. When the source fails (unreachable, 5xx, rate limited), Next.js does not fall back
+ * to its cached copy by itself (it returns the failed response), so this asks the Data Cache explicitly for
+ * the last good copy. Only successful responses are stored, so that copy is the last file that downloaded
+ * completely.
+ */
+async function fetchSourceFile(url: string): Promise<Response> {
+  try {
+    return await fetchWithRetry(url, cached());
+  } catch (e) {
+    rethrowFrameworkSignal(e);
+    if (!(e instanceof LiveDataError) || (e.reason !== "source_unreachable" && e.reason !== "rate_limited")) throw e;
+    try {
+      // Same cache key as the normal read (Next.js keys on URL, method, headers and the `cache` field, not on
+      // `next.revalidate`), but with revalidation off so a stored entry is returned without a network request.
+      const res = await fetch(url, { next: { revalidate: false, tags: ["live-source"] } } as RequestInit);
+      if (res.ok) {
+        loadState.servedStale = true;
+        console.warn(`[live] source failed (${e.message}); using the last cached copy of ${url}`);
+        return res;
+      }
+    } catch (inner) {
+      rethrowFrameworkSignal(inner);
+    }
+    throw e;
+  }
+}
+
 export async function readMetadata(): Promise<SourceMetadata> {
-  const res = await fetchWithRetry(`${baseUrl()}/metadata.json`);
+  const res = await fetchSourceFile(`${baseUrl()}/metadata.json`);
   let body: unknown;
   try {
     body = await res.json();
@@ -88,8 +132,9 @@ export async function readMetadata(): Promise<SourceMetadata> {
 
 /** Whole small file into memory, then parsed. */
 export async function readTable(table: TableName, season: number, columns?: string[]): Promise<Row[]> {
-  const res = await fetchWithRetry(tableUrl(table, season));
+  const res = await fetchSourceFile(tableUrl(table, season));
   const buf = await res.arrayBuffer();
+  if (buf.byteLength > CACHE_WARN_BYTES) console.warn(`[live] ${table} is ${(buf.byteLength / 1048576).toFixed(2)} MB; Next.js does not cache responses over 2 MB`);
   return parseParquet(buf, columns);
 }
 

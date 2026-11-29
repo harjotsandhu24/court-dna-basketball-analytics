@@ -41,7 +41,7 @@ export default function PointsSeries({
         })}
         {average != null && (
           <g>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(average)} y2={y(average)} stroke="#86B9F5" strokeWidth={1.5} strokeDasharray="5 4" />
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(average)} y2={y(average)} stroke="#86B9F5" strokeWidth={1.5} />
             <text x={W - PAD.r} y={y(average) - 5} textAnchor="end" fontSize={11} fill="#86B9F5">Pregame avg {average.toFixed(1)}</text>
           </g>
         )}
@@ -55,7 +55,7 @@ export default function PointsSeries({
       <figcaption className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-court-orange-bright align-middle" />This game</span>
         <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-[#4b5568] align-middle" />Other games</span>
-        {average != null && <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-dashed border-[#86B9F5] align-middle" />Average before this game</span>}
+        {average != null && <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-[#86B9F5] align-middle" />Average before this game</span>}
       </figcaption>
     </figure>
   );

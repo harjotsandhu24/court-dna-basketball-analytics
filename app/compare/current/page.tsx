@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CurrentCompare, { type ComparePlayer } from "@/components/live/CurrentCompare";
@@ -6,6 +7,7 @@ import { playerLines } from "@/lib/live/derive";
 import { historicalLink } from "@/lib/live/identity";
 import { parsePlayerKey } from "@/lib/live/ids";
 import { loadLive } from "@/lib/live/page";
+import { liveEnabled } from "@/lib/live/snapshot";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 
 export const metadata: Metadata = {
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
  * the historical /compare?a=<id>_<season>&b=… links, which are unchanged.
  */
 export default async function CompareCurrentPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!liveEnabled()) notFound(); // current-season pages are off on this deployment
   const sp = await searchParams;
   const a = typeof sp.a === "string" ? parsePlayerKey(sp.a) : null;
   const b = typeof sp.b === "string" ? parsePlayerKey(sp.b) : null;

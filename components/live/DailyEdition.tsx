@@ -56,6 +56,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
             games={games.map((g) => gameRow(s, g))}
             caption={isToday ? "Today's games" : `Games on ${formatLeagueDate(date, { weekday: false })}`}
             emptyMessage={emptyDateMessage(s, date, dates)}
+            emptyAction={next ? { href: `/daily/${next}`, label: `Next game day, ${formatLeagueDate(next)}` } : prev ? { href: `/daily/${prev}`, label: `Latest results, ${formatLeagueDate(prev)}` } : null}
           />
           <FreshnessNote f={fresh} className="mt-3" />
         </div>

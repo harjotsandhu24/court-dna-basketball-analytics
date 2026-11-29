@@ -110,7 +110,7 @@ export default function PlayerDnaPage({
           </div>
           <h1 className="font-display text-5xl leading-none text-ink sm:text-6xl">{record.player}</h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
-          {record.season === SEASON_MAX && (
+          {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
           )}
 

@@ -19,13 +19,23 @@ const lastGood = new Map<number, { at: number; season: AssembledSeason }>();
 
 export type LiveConfig = { provider: "llimllib" | "off"; shots: boolean };
 
-/** Capability switches. Live data is on by default with the free provider; LIVE_DATA_PROVIDER=off turns every live page into its explicit "off" state. */
-export function liveConfig(): LiveConfig {
-  const provider = (process.env.LIVE_DATA_PROVIDER ?? "llimllib").trim().toLowerCase();
+/**
+ * Capability switches. Production is OFF unless LIVE_DATA_PROVIDER is set explicitly (the data's usage rights
+ * are unresolved; see docs/live-data.md#rights), so merging can't publish current-season data by accident.
+ * Previews and local development default to the free provider. LIVE_DATA_PROVIDER=off always turns it off.
+ */
+export function liveConfig(env: Record<string, string | undefined> = process.env): LiveConfig {
+  const explicit = env.LIVE_DATA_PROVIDER?.trim().toLowerCase();
+  const fallback = env.VERCEL_ENV === "production" ? "off" : "llimllib";
+  const provider = explicit || fallback;
   return {
-    provider: provider === "off" ? "off" : "llimllib",
-    shots: (process.env.LIVE_SHOTS ?? "on").trim().toLowerCase() !== "off",
+    provider: provider === "llimllib" ? "llimllib" : "off",
+    shots: (env.LIVE_SHOTS ?? "on").trim().toLowerCase() !== "off",
   };
+}
+
+export function liveEnabled(): boolean {
+  return liveConfig().provider !== "off";
 }
 
 export function currentSeason(now: Date = new Date()): number {
@@ -49,7 +59,7 @@ export async function getLiveSeason(season: number = currentSeason()): Promise<A
       const good = lastGood.get(season);
       if (good && Date.now() - good.at < LAST_GOOD_MAX_MS && !(e instanceof LiveDataError && e.reason === "disabled")) {
         console.warn(`[live] refresh failed, serving the last good data from ${new Date(good.at).toISOString()}: ${String((e as Error)?.message ?? e)}`);
-        return { ...good.season, warnings: [...good.season.warnings, "The latest refresh failed; showing the last validated data."] };
+        return { ...good.season, freshness: { ...good.season.freshness, stale: true }, warnings: [...good.season.warnings, "The latest refresh failed; showing the last validated data."] };
       }
       throw e;
     },
@@ -59,6 +69,7 @@ export async function getLiveSeason(season: number = currentSeason()): Promise<A
 }
 
 async function loadSeason(season: number, cfg: LiveConfig): Promise<AssembledSeason> {
+  llimllib.loadState.servedStale = false;
   const meta = await llimllib.readMetadata();
   const gamesMeta = meta.datasets.games;
   if (gamesMeta?.last_season != null && gamesMeta.last_season < season) {
@@ -81,13 +92,18 @@ async function loadSeason(season: number, cfg: LiveConfig): Promise<AssembledSea
     gameRows: games,
     playerRows: playerLogs,
   };
-  return assembleSeason(raw, {
+  const assembled = assembleSeason(raw, {
     provider: llimllib.PROVIDER_ID,
     providerLabel: llimllib.PROVIDER_LABEL,
     checkedAt: new Date().toISOString(),
     datasetUpdated: Object.fromEntries(Object.entries(meta.datasets).map(([k, v]) => [k, v.updated ?? null])),
     shotsEnabled: cfg.shots,
   });
+  if (llimllib.loadState.servedStale) {
+    assembled.freshness.stale = true;
+    assembled.warnings.push("The data source failed; showing its last files that downloaded completely.");
+  }
+  return assembled;
 }
 
 const PLAYER_COLUMNS = [

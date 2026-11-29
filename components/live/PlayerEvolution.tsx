@@ -236,7 +236,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
             <text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--stone-light)" className="tabular">{def.percent ? `${Math.round(t * 100)}%` : Math.round(t)}</text>
           </g>
         ))}
-        <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--ink-light)" strokeWidth={1} strokeDasharray="3 3" />
+        <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--line-strong)" strokeWidth={1.5} />
         {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 4.5 : 3} fill={i === sel ? "var(--ink)" : "#64748b"} />))}
         <path d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {tween[sel] != null && <circle cx={x(sel)} cy={y(tween[sel]!)} r={5} fill="var(--arena-bg-raised)" stroke="var(--court-orange-bright)" strokeWidth={2.5} />}

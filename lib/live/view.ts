@@ -74,6 +74,7 @@ export interface FreshnessView {
   updated: string;
   checked: string;
   delayed: boolean;
+  stale: boolean;
 }
 
 export function freshnessView(f: Freshness): FreshnessView {
@@ -83,6 +84,7 @@ export function freshnessView(f: Freshness): FreshnessView {
     updated: formatInstantET(f.datasets.games?.updated ?? null),
     checked: formatInstantET(f.checkedAt),
     delayed: f.delayed,
+    stale: !!f.stale,
   };
 }
 

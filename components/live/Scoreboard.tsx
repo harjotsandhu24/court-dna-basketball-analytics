@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
+import { StarIcon } from "./Icons";
 import type { GameRowView, TeamView } from "@/lib/live/view";
 
 /**
@@ -10,7 +11,7 @@ import type { GameRowView, TeamView } from "@/lib/live/view";
  * the final box score exists; a legitimate 0 is shown as 0. Status is always words (never color alone).
  * "My teams" filters to locally saved favorite teams; the full slate stays one tap away.
  */
-export default function Scoreboard({ games, emptyMessage, caption }: { games: GameRowView[]; emptyMessage: string; caption: string }) {
+export default function Scoreboard({ games, emptyMessage, caption, emptyAction }: { games: GameRowView[]; emptyMessage: string; caption: string; emptyAction?: { href: string; label: string } | null }) {
   const favs = useFavorites();
   const [mine, setMine] = useState(false);
   const shown = mine ? games.filter((g) => (g.home.id && favs.teams.includes(g.home.id)) || (g.away.id && favs.teams.includes(g.away.id))) : games;
@@ -27,7 +28,10 @@ export default function Scoreboard({ games, emptyMessage, caption }: { games: Ga
         )}
       </div>
       {games.length === 0 ? (
-        <p className="mt-4 border-t border-line pt-4 text-stone">{emptyMessage}</p>
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="text-stone">{emptyMessage}</p>
+          {emptyAction && <Link href={emptyAction.href} className="link-accent mt-2 inline-flex min-h-11 items-center">{emptyAction.label} <span aria-hidden="true" className="ml-1">→</span></Link>}
+        </div>
       ) : mine && shown.length === 0 ? (
         <p className="mt-4 border-t border-line pt-4 text-sm text-stone">
           {favs.teams.length === 0
@@ -73,19 +77,19 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
 
 function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; score: number | null; won: boolean; final: boolean; fav: boolean; home?: boolean }) {
   return (
-    <div className="flex items-center gap-2 py-0.5">
+    <div className="flex items-baseline gap-2 py-0.5">
       {team.id ? (
         <button
           type="button"
           onClick={() => toggleFavorite("teams", team.id!)}
           aria-pressed={fav}
           aria-label={fav ? `Remove ${team.name} from my teams` : `Add ${team.name} to my teams`}
-          className="tap-target-44 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-base leading-none text-stone-light hover:text-ink"
+          className="tap-target-44 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center self-center rounded text-stone-light hover:text-ink"
         >
-          <span aria-hidden="true" className={fav ? "text-court-orange-bright" : ""}>{fav ? "★" : "☆"}</span>
+          <StarIcon filled={fav} className={fav ? "text-court-orange-bright" : ""} />
         </button>
       ) : (
-        <span className="h-6 w-6 shrink-0" />
+        <span className="h-6 w-6 shrink-0 self-center" />
       )}
       <span className={`w-11 shrink-0 font-semibold tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
       <span className={`min-w-0 flex-1 truncate text-sm ${won ? "text-ink" : "text-stone"}`}>

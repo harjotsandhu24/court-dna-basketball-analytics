@@ -3,18 +3,23 @@ import type { ReactNode } from "react";
 import { UNAVAILABLE_COPY } from "@/lib/live/page";
 import type { LiveUnavailableReason } from "@/lib/live/types";
 import type { FreshnessView } from "@/lib/live/view";
+import { AlertIcon } from "./Icons";
 
 /** Source, data-through and update times, worded so a failed refresh can never look fresher than it is. */
 export function FreshnessNote({ f, className = "" }: { f: FreshnessView; className?: string }) {
   return (
     <p className={`text-xs leading-relaxed text-stone-light ${className}`}>
-      {f.delayed && (
+      {f.stale ? (
         <span className="mr-2 font-semibold text-ink-light">
-          <span aria-hidden="true">⚠ </span>Updates are delayed.
+          <AlertIcon className="mr-1" />The latest update failed; this is the last verified data.
         </span>
-      )}
+      ) : f.delayed ? (
+        <span className="mr-2 font-semibold text-ink-light">
+          <AlertIcon className="mr-1" />Updates are delayed.
+        </span>
+      ) : null}
       {f.dataThrough ? <>Final scores through {f.dataThrough}. </> : <>No final scores yet this season. </>}
-      Source last published {f.updated}; checked {f.checked}.{" "}
+      Source last published {f.updated}; data checked {f.checked}.{" "}
       <Link href="/methodology#current-season" className="underline decoration-line-strong underline-offset-2 hover:text-ink">Data &amp; rules</Link>
     </p>
   );
