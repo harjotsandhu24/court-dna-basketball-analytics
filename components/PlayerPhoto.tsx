@@ -86,7 +86,10 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  const src = entry && entry.verification_status === "usable" ? entry.thumbnail_url : null;
+  // Wikimedia now serves only its standard thumbnail widths (250, 330, 500, 960…); the manifest's 400px URLs fail.
+  // Pick the smallest standard width that covers the box at 2x, so small headshots never download a big file.
+  const want = size * 2 <= 250 ? 250 : size * 2 <= 330 ? 330 : 500;
+  const src = entry && entry.verification_status === "usable" && entry.thumbnail_url ? entry.thumbnail_url.replace(/\/\d+px-/, `/${want}px-`) : null;
   const hasUsablePhoto = !!src && failedSrc !== src;
 
   return (
