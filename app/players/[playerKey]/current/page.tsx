@@ -11,6 +11,9 @@ import { parsePlayerKey } from "@/lib/live/ids";
 import { formatMetric, metricOver } from "@/lib/live/metrics";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
+import { loadStyle } from "@/lib/live/style";
+import { playerStyleState } from "@/lib/style/season";
+import StyleMatches from "@/components/live/StyleMatches";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 
 export const revalidate = 900;
@@ -65,6 +68,8 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
     return { ...l, oppAbbrev: teamView(s.teams, l.oppTeamId).abbrev, result: mine != null && theirs != null ? `${l.win ? "W" : "L"} ${mine}–${theirs}` : l.win == null ? "—" : l.win ? "W" : "L" };
   });
   const totalMin = regular.reduce((a, l) => a + (l.min ?? 0), 0);
+  const style = await loadStyle(s.season);
+  const styleState = playerStyleState(style.ok ? style.style : null, id);
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
@@ -101,8 +106,12 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         <PlayerEvolution playerId={id} playerName={name} lines={lines} shotsAvailable={s.capabilities.shots} />
       </div>
 
+      <div className="mt-12">
+        <StyleMatches season={s.season} seasonText={seasonText(s.season)} nbaId={id} name={name} historicalId={link.status === "linked" ? link.courtDnaId : null} state={styleState} />
+      </div>
+
       <p className="mt-10 max-w-prose text-xs leading-relaxed text-stone-light">
-        Regular season only (preseason, Cup final and playoffs are separate). Windows count appearances with a box-score line, in date order, ending at the selected game. Rates over a window use summed totals. The historical Style Match score is not computed for current-season data: this season&rsquo;s inputs haven&rsquo;t passed the parity checks the 12-feature model requires.{" "}
+        Regular season only (preseason, Cup final and playoffs are separate). Windows count appearances with a box-score line, in date order, ending at the selected game. Rates over a window use summed totals. Historical Style Matches use the original 12-feature model on this season&rsquo;s games through the latest complete night.{" "}
         <Link href="/methodology#current-season" className="underline underline-offset-2 hover:text-ink">Details</Link>
       </p>
       <FreshnessNote f={freshnessView(s.freshness)} className="mt-3" />
