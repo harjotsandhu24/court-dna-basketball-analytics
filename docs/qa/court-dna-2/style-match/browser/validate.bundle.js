@@ -681,7 +681,65 @@ async function parity(season, ref = "court-dna-2", sample) {
   };
 }
 Object.assign(globalThis, { styleQA: { validate, parity, loadSource, loadBbref, boxFeatures, possessions, buildSeason, standardize } });
+async function backtest(season, cutoffs, ref = "court-dna-2") {
+  const st = globalThis.__style?.[season];
+  if (!st) throw new Error("Run validate(season) first");
+  const pool = (await (await fetch(`${GH}${ref}/public/data/similarity_pool.json`)).json()).filter((c) => c.season < season);
+  const members = (b) => [...b.players.values()].map((p) => ({ id: p.playerId, games: p.games, minutes: publishedMinutes(p.box.min), features: p.features }));
+  const full = standardize(members(st.src.build));
+  if (!full.ok) throw new Error(full.reason);
+  const top = (q, n = 10) => pool.map((c) => ({ k: `${c.player_id}_${c.season}`, s: similarityIndex(q, c.vector) })).sort((a, b) => b.s - a.s || (a.k < b.k ? -1 : 1)).slice(0, n);
+  const out = [];
+  for (const d of cutoffs) {
+    const b = buildSeason({ playerGames: st.src.raw.pg, teamGames: st.src.raw.tg, shotGames: st.src.raw.sg, through: d });
+    const mem = members(b);
+    const early = standardize(mem);
+    if (!early.ok) {
+      out.push({ d, qualified: early.qualified.length, ok: false, reason: early.reason });
+      continue;
+    }
+    const ref2 = full.reference;
+    const gaps = [];
+    let top1 = 0;
+    let overlap = 0;
+    let scoreGap = 0;
+    let n = 0;
+    for (const id of early.qualified) {
+      const m = mem.find((x) => x.id === id);
+      const ze = early.z.get(id);
+      const zf = {};
+      for (const f of FEATURES) {
+        const r = ref2[f];
+        zf[f] = (Math.min(r.hi, Math.max(r.lo, m.features[f])) - r.mean) / r.std;
+      }
+      gaps.push(FEATURES.reduce((a2, f) => a2 + Math.abs(ze[f] - zf[f]), 0) / FEATURES.length);
+      const a = top(ze);
+      const c = top(zf);
+      if (a[0].k === c[0].k) top1++;
+      const set = new Set(c.map((x) => x.k));
+      overlap += a.filter((x) => set.has(x.k)).length;
+      scoreGap += Math.abs(a[0].s - c[0].s);
+      n++;
+    }
+    gaps.sort((x, y) => x - y);
+    const meanRefShift = Object.fromEntries(FEATURES.map((f) => [f, +((early.reference[f].mean - ref2[f].mean) / ref2[f].std).toFixed(3)]));
+    out.push({
+      d,
+      teamGames: b.games,
+      qualified: early.qualified.length,
+      medianGap: +gaps[gaps.length >> 1].toFixed(3),
+      p90Gap: +gaps[Math.floor(0.9 * (gaps.length - 1))].toFixed(3),
+      top1: +(top1 / n).toFixed(3),
+      overlapAt10: +(overlap / n).toFixed(2),
+      topScoreGap: +(scoreGap / n).toFixed(2),
+      meanRefShift
+    });
+  }
+  return out;
+}
+Object.assign(globalThis.styleQA, { backtest });
 export {
+  backtest,
   loadBbref,
   loadSource,
   parity,
