@@ -314,9 +314,9 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
           return (
             <li key={s.id}>
               <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="seg flex min-w-[7.5rem] flex-col items-start gap-0.5 py-1.5 text-left">
-                <span className="text-[11px] text-stone tabular">{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
-                <span className="max-w-[9rem] truncate text-xs text-ink-light">{t ? `${t.player} ${t.season_label}` : "—"}</span>
-                <span className="font-display text-sm text-court-orange-bright tabular">{t ? Math.round(t.similarity) : ""}</span>
+                <span className={`text-[11px] tabular ${i === idx ? "" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
+                <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>
+                <span className={`font-display text-sm tabular ${i === idx ? "" : "text-court-orange-bright"}`}>{t ? Math.round(t.similarity) : ""}</span>
               </button>
             </li>
           );
