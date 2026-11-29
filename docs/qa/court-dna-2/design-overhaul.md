@@ -80,3 +80,9 @@ keyboard actions (timeline arrows) aren't animated. Everything respects `prefers
 - The DNA Daily scoreboard and Game DNA box score keep their layouts; a larger visual redesign of those wasn't done.
 - The methodology page is still long below its new short version.
 - The Player Map selection and shot-zone interactions were not re-animated in this pass.
+
+## Animation frame check (preview, real data)
+
+Selecting the Feb 2 stop on Dončić's match timeline (2025-26 replay): the closest-match name was the new one on the
+first frame (LeBron James); the block rose from 6 px below at 0 opacity to rest in about 250 ms on an ease-out
+curve (opacity 0.14 at 44 ms, 0.81 at 99 ms, 0.97 at 154 ms, 1.0 by 197 ms). No intermediate numbers were shown.
