@@ -113,6 +113,12 @@ shot locations come from a mirror of stats.nba.com shot-chart data (see `docs/da
 already lists their redistribution rights as unresolved). That predates this branch and is
 unchanged by it, but the same §9 reading applies.
 
+## Historical Style Match for current players
+
+Computed from the same source with the original model. Formulas, validation against Basketball-Reference, the
+cohort gate, snapshots and refresh behavior: `docs/style-match-current.md`. It shares the rights status above and is
+off in production with the rest of the current-season features.
+
 ## Architecture
 
 ```

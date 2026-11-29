@@ -24,6 +24,7 @@ COURT DNA is a basketball analytics site with two halves:
 - See today's games and last night's results, with a verified featured story (DNA Daily).
 - Open any game for its box score and how each player compared with their own average (Game DNA).
 - Follow how a current player's scoring, efficiency, playmaking and shot selection change (Player Evolution).
+- See a current player's closest historical player-seasons with the original Style Match, and how they change through the season (provisional; opens once 265 players qualify; see `docs/style-match-current.md`).
 - Compare two current players on the same metrics and windows (Compare this season).
 - Compare two NBA players side by side.
 - Find players with similar playing styles.
@@ -56,6 +57,7 @@ Kaggle NBA Stats dataset (CC0). Full detail and reproduction steps:
 | `/daily/YYYY-MM-DD` | Any edition in the current season |
 | `/game/[gameId]` | Game DNA (NBA game id, e.g. `0022600298`) |
 | `/players/[nbaPlayerId]/current` | Player Evolution; `?metric=ts_pct&window=5&game=…` is shareable |
+| `/compare/history?a=<nbaPlayerId>&b=<id>_<season>` | This season vs history: a current player's provisional profile against a historical player-season |
 | `/compare/current?a=&b=` | Current-season comparison (NBA ids) |
 | `/compare?a=jamesle01_2009&b=wadedw01_2009` | Historical comparison (unchanged) |
 | `/galaxy`, `/career/[id]`, `/player/[id]/[season]`, `/build-a-five`, `/methodology`, `/credits` | Historical tools (unchanged URLs and query strings) |

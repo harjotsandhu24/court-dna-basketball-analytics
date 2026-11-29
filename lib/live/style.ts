@@ -22,8 +22,9 @@ import { computeStyleSeason, StyleDataError, STYLE_MODEL_VERSION, type Scheduled
 import { playerGames, teamGames, shotGames, PLAYER_GAME_COLUMNS, TEAM_GAME_COLUMNS, SHOT_EVENT_COLUMNS, isRegularSeasonGame } from "../style/llimllibRows";
 import type { ShotGameRow } from "../style/features";
 
-/** Nightly data is the requirement; six hours keeps the result within a morning of the source's last run. */
-export const STYLE_REVALIDATE_SECONDS = 6 * 60 * 60;
+/** Nightly data is the requirement; six hours keeps the result within a morning of the source's last run.
+ *  STYLE_CACHE_SECONDS overrides it (used by the fallback test to make refreshes happen within minutes). */
+export const STYLE_REVALIDATE_SECONDS = Number(process.env.STYLE_CACHE_SECONDS) > 0 ? Number(process.env.STYLE_CACHE_SECONDS) : 6 * 60 * 60;
 const SIZE_WARN_BYTES = 1.8 * 1024 * 1024;
 
 async function computeFromSource(season: number): Promise<StyleSeason> {

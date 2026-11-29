@@ -101,3 +101,11 @@ environment doesn't have); screen-reader software testing.
   each player's page.
 - **Historical-profile links** cover players in COURT DNA's map whose current name matches. Others
   stay unlinked rather than guessed.
+
+
+## Current-season Style Match
+
+Provisional and changing: it opens only once 265 players have qualified (mid-January in recent seasons), uses games
+through the latest complete night, and its matches change as games are played and the cohort grows. Not on the
+Player Map yet. Off in production, like all current-season data, until the data rights are settled. Details:
+`docs/style-match-current.md`.

@@ -1,6 +1,10 @@
 import { MIN_BASELINE_GAMES, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT } from "@/lib/live/derive";
 import { METRICS } from "@/lib/live/metrics";
 
+import { STYLE_MIN_COHORT } from "@/lib/style/season";
+
+const seasonBefore = "2025-26";
+
 /** Methodology for everything current-season. Kept next to the code constants it describes so the two can't drift. */
 export default function CurrentSeasonMethod() {
   return (
@@ -51,14 +55,51 @@ export default function CurrentSeasonMethod() {
           in date order, ending at the selected game; &ldquo;previous&rdquo; is the same number of games just before them.
           Players who didn&rsquo;t play have no line, and nothing is inferred about why.
         </p>
-        <p>
-          <strong>What isn&rsquo;t computed for the current season.</strong> The historical Style Match (similarity)
-          score and Player Map positions need all 12 historical inputs with Basketball-Reference definitions
-          (including per-100-possession scoring, usage, AST%, TOV%, TRB%, STL%, BLK% and season-relative
-          normalization within a qualified cohort). Those inputs haven&rsquo;t been reproduced and checked against the
-          archive for this season, so no current player gets a Style Match score or a Player Map dot, and no score
-          is ever built from a partial set of inputs.
-        </p>
+        <div id="current-style-match" className="scroll-mt-24 space-y-4">
+          <h3 className="text-lg font-semibold text-ink">Historical Style Matches for current players</h3>
+          <p>
+            <strong>Same model, same inputs.</strong> A current player is compared with the 1996-97 to {seasonBefore} archive
+            using the original Style Match unchanged: the same 12 features, group weights, 1st/99th-percentile clipping,
+            season-relative z-scores within the qualified cohort, weighted distance and 0&ndash;100 conversion. The 12
+            inputs are rebuilt from game logs and play-by-play with Basketball-Reference&rsquo;s formulas (team-relative
+            rates against the team&rsquo;s own totals; shot distance from the shot coordinates), rounded to the precision
+            Basketball-Reference publishes, as the historical inputs were. Traded players get one combined profile:
+            each team stint is measured against that team, and the stints are averaged by minutes.
+          </p>
+          <p>
+            <strong>Checked against the archive.</strong> Rebuilt this way for 2025-26, 2015-16 and 2002-03, the inputs
+            match Basketball-Reference within its rounding for nearly every qualified player. For 2025-26, all 377
+            qualified players are identified the same way, and the median standardized difference from the stored
+            profiles is between 0.0009 and 0.008 per feature. 372 of 377 players keep the same closest match, and on
+            average 9.9 of their 10 closest matches are the same.
+          </p>
+          <p>
+            <strong>Eligibility and the opening date.</strong> A current player needs 20 games and 500 minutes, the
+            historical rule. Profiles are standardized against this season&rsquo;s qualified players only, so early in a
+            season that group is small and made up of heavy-minute players, which shifts everyone&rsquo;s profile.
+            Style Match therefore opens only when at least {STYLE_MIN_COHORT} players have qualified: the smallest
+            qualified group of any historical season (1998-99). In backtests on the two previous seasons, that size
+            arrived in mid-January.
+          </p>
+          <p>
+            <strong>Provisional, dated and versioned.</strong> Every profile is labeled provisional and shows its games,
+            minutes and data date. Snapshots are kept for the opening night, every Monday after it and the latest
+            complete night. Each is rebuilt from the games up to its date, with the players qualified by then, never
+            from today&rsquo;s totals, so earlier matches can be compared with current ones. If the NBA later corrects a
+            box score, rebuilt snapshots include the correction.
+          </p>
+          <p>
+            <strong>Refresh.</strong> Results are recomputed at most every six hours from the latest complete game night.
+            A night is used only when every game on it has both box scores, player points that add up to the team
+            score, and play-by-play shots. If an update fails, the last verified results stay in place.
+          </p>
+          <p>
+            <strong>Limits.</strong> Matches change as games are played and as more players qualify. A high score means
+            similar statistical tendencies relative to each player&rsquo;s own season. It doesn&rsquo;t mean an identical
+            player, and it doesn&rsquo;t capture defense beyond steals and blocks, off-ball value or quality of
+            competition. Current players aren&rsquo;t on the Player Map yet (see the documentation for why).
+          </p>
+        </div>
         <p>
           <strong>Links to historical profiles</strong> need two independent checks to agree: an NBA-id to
           Basketball-Reference-id map (from the same dataset&rsquo;s reviewed id table) and the current name matching
