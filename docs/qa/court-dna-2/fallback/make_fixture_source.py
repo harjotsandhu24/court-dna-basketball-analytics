@@ -20,7 +20,7 @@ for d in range(DAYS + 3):
                           status="final" if played else "scheduled", status_text="Final" if played else "7:30 pm ET", label=None, sub_label=None, arena_name="Arena", arena_city="City", arena_state="ST"))
         if not played: continue
         games.append(dict(season=S, game_id=g, game_date=day, game_type="regular_season", home_team_id=h[0], away_team_id=a[0], neutral_site=False))
-        tot = {}
+        tot = {}; tsum = {}
         for team, opp, home in ((h, a, True), (a, h, False)):
             pts_t = 0
             for j, p in enumerate(players[team[0]][:10]):
@@ -34,9 +34,10 @@ for d in range(DAYS + 3):
                     import math
                     events.append(dict(season=S, game_id=g, period=random.randint(1, 4), person_id=p, is_field_goal=True, shot_result="Made" if made else "Missed", shot_value=3 if three else 2, shot_distance=int(r / 10), x=int(r * math.cos(ang)), y=int(r * math.sin(ang)), home_score=None, away_score=None, home_team_id=h[0], away_team_id=a[0]))
             tot[team[0]] = pts_t
+            tsum[team[0]] = {k: sum(r[k] for r in plog[-10:]) for k in ("fgm", "fga", "fg3m", "fg3a", "ftm", "fta")}
         for team, opp, home in ((h, a, True), (a, h, False)):
             win = tot[team[0]] > tot[opp[0]]
-            tlog.append(dict(season=S, game_id=g, team_id=team[0], opp_team_id=opp[0], game_date=day, home=home, win=win, min=48.0, pts=tot[team[0]], fgm=40, fga=85, fg3m=12, fg3a=35, ftm=15, fta=20, oreb=10, dreb=34, reb=44, ast=25, tov=13, stl=7, blk=5, pf=18, plus_minus=tot[team[0]] - tot[opp[0]], poss=100.0))
+            tlog.append(dict(season=S, game_id=g, team_id=team[0], opp_team_id=opp[0], game_date=day, home=home, win=win, min=48.0, pts=tot[team[0]], **tsum[team[0]], oreb=10, dreb=34, reb=44, ast=25, tov=13, stl=7, blk=5, pf=18, plus_minus=tot[team[0]] - tot[opp[0]], poss=100.0))
         for r in plog[-20:]:
             r["win"] = tot[r["team_id"]] > tot[[t for t in tot if t != r["team_id"]][0]]
 def w(name, rows):

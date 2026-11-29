@@ -221,7 +221,7 @@ export function FeatureBars({ a, b, aLabel, bLabel }: { a: FeatureVector; b: Fea
       </figcaption>
       <ul className="space-y-2">
         {SIMILARITY_FEATURES.map((f) => (
-          <li key={f} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 text-xs">
+          <li key={f} className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-3 text-xs">
             <span className="truncate text-stone">{FEATURE_LABELS[f]}</span>
             <span className="space-y-0.5" aria-label={`${FEATURE_LABELS[f]}: ${fmtZ(a[f])} vs ${fmtZ(b[f])}`}>
               <Bar v={a[f]} className="bg-court-orange-bright" />

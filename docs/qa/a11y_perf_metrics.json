@@ -34,11 +34,25 @@
   "phone/career": [],
   "phone/compare-empty": [],
   "phone/compare": [
-   "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42",
-   "At the rim \u00b7 0\u20133 ft: 37% of shots, 78% s 42x42"
+   "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42"
   ],
   "phone/galaxy": [],
-  "phone/methodology": [],
+  "phone/methodology": [
+   "Current season: DNA Daily, Game DNA, Pla 350x40",
+   "Data source 80x36",
+   "Canonical player-season rule 193x36",
+   "Qualification thresholds 156x36",
+   "Features and season-relative normalizati 285x36",
+   "Similarity formula 115x36",
+   "Explain the match 117x36",
+   "Traits and archetypes 143x36",
+   "Court Print 72x36",
+   "Shooting Profile 105x36",
+   "Player Map and PCA 135x36",
+   "Simulate and season honors 187x36",
+   "How lineup scores are calculated 219x36",
+   "Limitations 72x36"
+  ],
   "phone/build": [
    "_R_2dbsnnb_-mode 13x13",
    "_R_2dbsnnb_-mode 13x13",
@@ -49,43 +63,43 @@
  },
  "cls": {
   "desktop/home": {
-   "median": 0.01,
+   "median": 0.002,
    "runs": [
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01
+    0.002,
+    0.002,
+    0.002,
+    0.002,
+    0.002
    ]
   },
   "desktop/profile": {
-   "median": 0.01,
+   "median": 0.011,
    "runs": [
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01
+    0.011,
+    0.011,
+    0.011,
+    0.011,
+    0.011
    ]
   },
   "desktop/compare": {
-   "median": 0.041,
+   "median": 0.001,
    "runs": [
-    0.041,
-    0.041,
-    0.041,
-    0.041,
-    0.041
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001
    ]
   },
   "desktop/galaxy": {
-   "median": 0.05,
+   "median": 0.001,
    "runs": [
-    0.05,
-    0.05,
-    0.05,
-    0.05,
-    0.05
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001
    ]
   },
   "phone/home": {
