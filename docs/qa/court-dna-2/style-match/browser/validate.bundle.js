@@ -270,6 +270,7 @@ function teamGames(rows) {
       incomplete++;
       continue;
     }
+    b.min *= 5;
     out.push({ ...b, teamId: String(r.team_id), oppTeamId: String(r.opp_team_id), gameId: String(r.game_id), date: day(r.game_date) });
   }
   return { rows: out, incomplete };
