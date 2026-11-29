@@ -138,7 +138,13 @@ export interface PlayerSeason {
   box: BoxLine;
   games: number;
   shots: { attempts: number; located: number; distanceSum: number; rim: number; threes: number };
+  /**
+   * Model inputs: the features rounded to Basketball-Reference's published precision (PUBLISHED_DECIMALS),
+   * because the historical model was built from those published, rounded values.
+   */
   features: Record<Feature, number | null>;
+  /** The same features before rounding, for diagnostics. */
+  exact: Record<Feature, number | null>;
   /** Features that could not be computed, with the reason. */
   missing: Partial<Record<Feature, string>>;
   lastGame: string;
@@ -227,6 +233,7 @@ export function buildSeason(input: SeasonInput): SeasonBuild {
         games: 0,
         shots: { attempts: 0, located: 0, distanceSum: 0, rim: 0, threes: 0 },
         features: {} as Record<Feature, number | null>,
+        exact: {} as Record<Feature, number | null>,
         missing: {},
         lastGame: r.date,
       };
@@ -301,8 +308,48 @@ function computeFeatures(p: PlayerSeason, teams: Map<string, TeamContext>): void
     missing.avg_dist_fga = "no located shots";
     missing.percent_fga_from_x0_3_range = "no located shots";
   }
-  p.features = f;
+  p.exact = f;
+  p.features = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, publish(k as Feature, v)])) as Record<Feature, number | null>;
   p.missing = missing;
+}
+
+/**
+ * Decimal places Basketball-Reference publishes for each feature, which are the precision of the historical
+ * inputs (the Kaggle export of its tables): rates in percent to 0.1, fractions to 0.001, distance to 0.1 ft.
+ * Validation showed that rounding the current-season values the same way removes almost all of the
+ * remaining difference from the stored historical z-scores (steal rate: median |dz| 0.043 -> 0.0009 for
+ * 2025-26), so current and historical profiles are on identical footing.
+ */
+export const PUBLISHED_DECIMALS: Readonly<Record<Feature, number>> = {
+  pts_per_100_poss: 1,
+  usg_percent: 1,
+  ts_percent: 3,
+  f_tr: 3,
+  avg_dist_fga: 1,
+  percent_fga_from_x0_3_range: 3,
+  percent_fga_from_x3p_range: 3,
+  ast_percent: 1,
+  tov_percent: 1,
+  trb_percent: 1,
+  stl_percent: 1,
+  blk_percent: 1,
+};
+
+/** Half-up rounding at the published precision, computed on a scaled integer to avoid binary drift (0.4125 -> 0.413). */
+export function publish(feature: Feature, v: number | null): number | null {
+  if (v == null || !Number.isFinite(v)) return null;
+  const d = PUBLISHED_DECIMALS[feature];
+  const scaled = Number((v * 10 ** d).toPrecision(12));
+  return Math.round(scaled) / 10 ** d;
+}
+
+/**
+ * Minutes as Basketball-Reference publishes them: whole minutes (the season total rounded). Qualification
+ * (500 MP) is applied to this value, as the historical pipeline applied it to the published integer.
+ * Example: 2025-26 Asa Newell, 499.9 minutes in the NBA's logs, 500 on Basketball-Reference, qualified.
+ */
+export function publishedMinutes(min: number): number {
+  return Math.round(Number(min.toPrecision(12)));
 }
 
 /** Share of the player's box-score field-goal attempts that have a recorded shot distance. */
