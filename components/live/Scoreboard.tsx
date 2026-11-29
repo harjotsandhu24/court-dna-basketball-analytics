@@ -40,9 +40,9 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
             : "None of your saved teams play on this date."}
         </p>
       ) : (
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Games" tabIndex={0}>
           {shown.map((g) => (
-            <li key={g.id} className="rounded-2xl border border-line bg-arena-panel/60 px-4">
+            <li key={g.id} className="w-[15.5rem] shrink-0 snap-start rounded-2xl border border-line bg-arena-panel/60 px-3">
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -94,11 +94,11 @@ function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; scor
       )}
       <span aria-hidden="true" className="h-3 w-1.5 shrink-0 self-center rounded-sm" style={{ background: teamColors(team.abbrev)[0] === "#000000" ? teamColors(team.abbrev)[1] : teamColors(team.abbrev)[0] }} />
       <span className={`font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
-      <span className={`min-w-0 flex-1 truncate text-sm ${won ? "text-ink" : "text-stone"}`}>
+      <span className="sr-only">
         {team.name}
         {home && <span className="sr-only"> (home)</span>}
       </span>
-      <span className={`font-display w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
+      <span className={`font-display ml-auto w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
         {final ? score : "–"}
       </span>
     </div>
