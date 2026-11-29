@@ -102,11 +102,19 @@ export default async function GamePage({ params }: { params: Params }) {
 
 function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<typeof teamView>; score: number | null; won: boolean; side: string; alignEnd?: boolean }) {
   const [c1, c2] = teamColors(team.abbrev);
+  const stripe = c1 === "#000000" ? c2 : c1;
+  // One compact row per team -- name on the outside, score toward the middle -- so the header is a scoreboard, not two
+  // big color panels. The team color is a stripe on the outer edge.
   return (
-    <div className={`rounded-2xl border border-line p-3 sm:p-6 ${alignEnd ? "text-right" : ""}`} style={{ background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 28%, transparent), transparent 75%)`, boxShadow: `inset 0 4px 0 ${c1 === "#000000" ? c2 : c1}` }}>
-      <p className="text-xs text-stone">{side}</p>
-      <p className="font-display truncate text-2xl leading-none text-ink sm:text-4xl"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
-      <p className={`font-display mt-2 text-6xl leading-none tabular sm:text-8xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
+    <div
+      className={`flex min-w-0 flex-col gap-1 rounded-2xl border border-line bg-arena-panel/60 px-3 py-3 sm:items-center sm:gap-5 sm:px-5 ${alignEnd ? "items-end text-right sm:flex-row-reverse" : "items-start sm:flex-row"}`}
+      style={{ [alignEnd ? "borderRightWidth" : "borderLeftWidth"]: 6, [alignEnd ? "borderRightColor" : "borderLeftColor"]: stripe }}
+    >
+      <div className="min-w-0 max-w-full sm:flex-1">
+        <p className="text-xs text-stone">{side}</p>
+        <p className="font-display truncate text-2xl leading-none text-ink sm:text-3xl"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
+      </div>
+      <p className={`font-display text-5xl leading-none tabular sm:text-7xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
         {score == null ? team.abbrev : score}
         {won && <span className="sr-only"> (winner)</span>}
       </p>
