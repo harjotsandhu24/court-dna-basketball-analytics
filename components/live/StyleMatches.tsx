@@ -326,12 +326,13 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   return (
     <div className="mt-5" data-testid="style-timeline">
       <p className="text-xs text-stone">His closest match, week by week since matches opened</p>
-      <ol ref={listRef} aria-label="Style Match snapshots" onKeyDown={onKey} className="relative mt-3 flex gap-0 overflow-x-auto pb-2 before:absolute before:left-0 before:right-0 before:top-[19px] before:h-px before:bg-line-strong before:content-['']">
+      <ol ref={listRef} aria-label="Style Match snapshots" onKeyDown={onKey} className="mt-3 flex gap-0 overflow-x-auto pb-2">
         {snapshots.map((s, i) => {
           const t = tops[i];
           const changed = i > 0 && t && tops[i - 1] && (t.player_id !== tops[i - 1]!.player_id || t.season !== tops[i - 1]!.season);
           return (
-            <li key={s.id}>
+            <li key={s.id} className="relative">
+              <span aria-hidden="true" className={`absolute top-[19px] h-px bg-line-strong ${i === 0 ? "left-1/2 right-0" : i === snapshots.length - 1 ? "left-0 right-1/2" : "left-0 right-0"}`} />
               <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="group relative flex min-w-[7.5rem] flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-0 text-center focus-visible:outline-2 focus-visible:outline-court-orange">
                 <span aria-hidden="true" className={`relative z-10 my-3 rounded-full border-2 transition-transform duration-150 ${i === idx ? "h-4 w-4 scale-125 border-court-orange-bright bg-court-orange-bright" : changed ? "h-3 w-3 border-court-orange-bright bg-arena-bg" : "h-3 w-3 border-line-strong bg-arena-bg group-hover:border-stone"}`} />
                 <span className={`text-[11px] tabular ${i === idx ? "text-ink" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
