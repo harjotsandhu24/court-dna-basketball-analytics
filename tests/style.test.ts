@@ -304,3 +304,27 @@ describe("Player Map: current points on the shared basis", () => {
     expect(computeSharedEmbedding(pool).size).toBe(coords.size);
   });
 });
+
+describe("automatic opening and labels", () => {
+  it("opens on the first night the pool reaches the threshold, with no other switch, and carries the update time", () => {
+    const d = synthSeason(16, 40);
+    const base = { season: 2027, playerGames: d.pg, teamGames: d.tg, shotGames: d.sg, schedule: d.schedule, today: "2027-12-31", dataVersion: "v", computedAt: "2026-12-01T12:00:00Z" };
+    // Day by day, as nightly refreshes would see it: closed until 32 players qualify, then open.
+    const dates = [...new Set(d.schedule.map((g) => g.date))].sort();
+    let openedOn: string | null = null;
+    for (const day of dates) {
+      const s = computeStyleSeason({ ...base, today: day, playerGames: d.pg.filter((r) => r.date <= day), teamGames: d.tg.filter((r) => r.date <= day), shotGames: d.sg, schedule: d.schedule.filter((g) => g.date <= day), minCohort: 32 });
+      const st = playerStyleState(s, "P0_0");
+      if (st.kind === "open") {
+        openedOn = day;
+        expect(s.qualifiedNow).toBeGreaterThanOrEqual(32);
+        expect(st.updatedAt).toBe("2026-12-01T12:00:00Z");
+        expect(st.snapshots.at(-1)!.g).toBeGreaterThanOrEqual(20);
+        break;
+      }
+      expect(st.kind).toBe("cohort");
+      if (st.kind === "cohort") expect(st.qualifiedNow).toBeLessThan(32);
+    }
+    expect(openedOn).not.toBeNull();
+  });
+});
