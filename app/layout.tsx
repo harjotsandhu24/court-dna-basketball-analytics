@@ -22,7 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionProvider>
           <a href="#main" className="skip-link">Skip to content</a>
           <Nav />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+          {/* min-height keeps the footer below the first screen while client pages load, so it never jumps (CLS) */}
+          <main id="main" tabIndex={-1} className="min-h-[calc(100dvh-4rem)] flex-1 outline-none">{children}</main>
           <Footer />
         </MotionProvider>
       </body>
