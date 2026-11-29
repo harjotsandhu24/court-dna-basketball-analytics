@@ -51,7 +51,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Scoreboard: 7 columns */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <Scoreboard
             games={games.map((g) => gameRow(s, g))}
             caption={isToday ? "Today's games" : `Games on ${formatLeagueDate(date, { weekday: false })}`}
@@ -61,7 +61,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
         </div>
 
         {/* Featured story: 5 columns */}
-        <aside className="lg:col-span-5" aria-labelledby="story-h">
+        <aside className="min-w-0 lg:col-span-5" aria-labelledby="story-h">
           {story ? (
             <article className="surface p-5 sm:p-6">
               <p className="text-sm text-stone">
@@ -107,7 +107,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
       {/* Standouts and trends */}
       {storyDate && (
         <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-12">
-          <section aria-labelledby="standouts-h">
+          <section aria-labelledby="standouts-h" className="min-w-0">
             <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>Standout performances</SectionHeading>
             <div className="table-scroll mt-3" role="region" aria-label="Standout performances" tabIndex={0}>
               <table className="data-table">
@@ -131,7 +131,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
             <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id.</RuleNote>
           </section>
 
-          <section aria-labelledby="trends-h">
+          <section aria-labelledby="trends-h" className="min-w-0">
             <SectionHeading id="trends-h">Trending scorers</SectionHeading>
             <div className="mt-3 grid gap-6 sm:grid-cols-2">
               <TrendList title="Scoring more" rows={trends.risers} name={name} abbrev={abbrev} direction="up" />
@@ -150,7 +150,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
           <SectionHeading id="matchups-h" aside={<span className="text-sm text-stone">Records before tip-off</span>}>{isToday ? "Tonight's matchups" : "Matchups"}</SectionHeading>
           <ul className="mt-3 grid gap-x-10 border-t border-line md:grid-cols-2">
             {upcoming.map((g) => (
-              <li key={g.id} className="border-b border-line py-3">
+              <li key={g.id} className="min-w-0 border-b border-line py-3">
                 <Matchup s={s} g={g} />
               </li>
             ))}
