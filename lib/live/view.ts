@@ -38,7 +38,7 @@ export function statusLabel(g: LiveGame, checkedAt: string): string {
       if (g.homeScore == null) return "Final · box score pending";
       return g.overtimes ? `Final/${g.overtimes === 1 ? "OT" : `${g.overtimes}OT`}` : "Final";
     case "in_progress":
-      return `In progress · as of ${formatInstantET(checkedAt).split(",")[0]}`;
+      return `In progress (${formatInstantET(checkedAt).split(",")[0]})`;
     case "postponed":
       return "Postponed";
     case "cancelled":

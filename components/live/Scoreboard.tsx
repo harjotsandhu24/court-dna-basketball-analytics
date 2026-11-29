@@ -55,7 +55,7 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
         <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} fav={!!g.away.id && favTeams.includes(g.away.id)} />
         <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} fav={!!g.home.id && favTeams.includes(g.home.id)} home={!g.neutralSite} />
       </div>
-      <div className="text-right text-sm sm:w-40">
+      <div className="text-right text-sm sm:w-48">
         <span className={`status-chip ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
           <StatusMark status={g.status} />
           {g.statusLabel}

@@ -501,7 +501,7 @@ function Bracket({ r }: { r: BracketOut }) {
 
 const SimResults = forwardRef<HTMLDivElement, { result: SimResult }>(function SimResults({ result }, ref) {
   return (
-    <div ref={ref} tabIndex={-1} aria-label="Simulation results" className="rounded-2xl border border-court-orange/30 bg-gradient-to-br from-arena-panel to-arena-panel-strong p-5 outline-none sm:p-8" data-testid="sim-results">
+    <div ref={ref} tabIndex={-1} aria-label="Simulation results" className="surface p-5 outline-none sm:p-8" data-testid="sim-results">
       {result.mode === "season" && <Season r={result} />}
       {result.mode === "series" && <Series r={result} />}
       {result.mode === "bracket" && <Bracket r={result} />}

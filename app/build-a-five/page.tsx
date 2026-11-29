@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { teamLabel } from "@/lib/format";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import SimulatePanel from "@/components/SimulatePanel";
@@ -448,10 +449,12 @@ export default function BuildAFivePage() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8">
-      <h1 className="font-display text-4xl text-ink mb-1">Build a Lineup</h1>
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="font-display text-4xl text-ink">Build a Five</h1>
+        <p className="text-sm font-medium tabular text-ink-light" data-testid="selected-count" aria-live="polite">{selected.length} of 5 selected</p>
+      </div>
       <p className="mb-6 max-w-2xl text-sm text-stone-light">
-        Pick five different players and see what their combined playing style looks like — based on real stats.
-        The scores describe style. To estimate wins, use Simulate below the scores.
+        Pick five different players from any season since 1996-97 and see their combined playing style. Scores describe style; Simulate (below the scores) estimates wins.
       </p>
 
       <div className="mb-4 min-h-5 max-w-2xl text-xs">
@@ -558,7 +561,7 @@ export default function BuildAFivePage() {
                     <div className="min-w-0">
                       <p className="text-eyebrow">{pos.code} &middot; {pos.name}</p>
                       <h2 className="truncate font-display text-2xl text-ink">{active.rec.player}</h2>
-                      <p className="text-xs text-stone-light">{active.rec.season_label} &middot; {active.rec.team}</p>
+                      <p className="text-xs text-stone-light">{active.rec.season_label} &middot; {teamLabel(active.rec.team)}</p>
                     </div>
                   </div>
 
@@ -601,11 +604,8 @@ export default function BuildAFivePage() {
               )}
             </section>
           ) : (
-            <div className="rounded-xl border border-dashed border-line p-4 text-sm text-stone-light">
-              <p className="font-medium text-ink-light">Click a position to get started.</p>
-              <p className="mt-1">
-                Click an empty spot to add a player. Click a player to change them, switch their season, move them or remove them.
-              </p>
+            <div className="border-y border-line py-4 text-sm text-stone-light">
+              <p className="font-medium text-ink-light">{selected.length === 0 ? "Choose a spot on the court to add your first player." : "Choose a spot to add a player, or a player to change, move or remove them."}</p>
             </div>
           )}
         </div>
@@ -613,7 +613,7 @@ export default function BuildAFivePage() {
 
       {/* Lineup identity card */}
       {dimensionScores && (
-        <div className="rounded-2xl border border-court-orange/30 bg-gradient-to-br from-arena-panel to-arena-panel-strong p-8">
+        <div className="surface p-6 sm:p-8">
           <p className="text-eyebrow mb-1">Lineup Identity Card</p>
           <h2 className="font-display text-3xl text-ink mb-6">
             {selected.length === 5 ? "Full Five" : `${selected.length} of 5 Selected`}
@@ -634,7 +634,7 @@ export default function BuildAFivePage() {
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-arena-panel-strong">
                     {v != null && (
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-court-orange-deep to-court-orange-bright transition-[width] duration-500"
+                        className="h-full rounded-full bg-court-orange-bright transition-[width] duration-200"
                         style={{ width: `${v}%` }}
                       />
                     )}

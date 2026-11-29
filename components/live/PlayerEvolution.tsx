@@ -225,7 +225,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
         {ticks.map((t) => (
           <g key={t}>
             <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
-            <text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--stone-light)" className="tabular">{formatMetric(metric, t)}</text>
+            <text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--stone-light)" className="tabular">{def.percent ? `${Math.round(t * 100)}%` : Math.round(t)}</text>
           </g>
         ))}
         <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--ink-light)" strokeWidth={1} strokeDasharray="3 3" />

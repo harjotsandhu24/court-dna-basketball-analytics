@@ -10,10 +10,11 @@ import { careerCallouts, CALLOUT_NOTE } from "@/lib/careerCallouts";
 import { parseCareerRoute } from "@/lib/routes";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord } from "@/lib/types";
-import { fmt1 } from "@/lib/format";
+import { fmt1, teamLabel } from "@/lib/format";
+import { SEASON_MAX, seasonLabel } from "@/lib/config";
 
 const BACK = (
-  <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to Discover</Link>
+  <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
 );
 
 export default function CareerPage({ params }: { params: Promise<{ playerId: string }> }) {
@@ -54,35 +55,59 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           <h1 className="font-display text-4xl text-ink leading-none">{active.player}</h1>
           <p className="mt-1 text-sm text-stone">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label}</p>
         </div>
-        <Link href={`/player/${playerId}/${active.season}`} className="btn btn-secondary min-h-11 sm:ml-auto px-4 py-2 text-sm">
-          View {active.season_label} Player Profile →
-        </Link>
-      </div>
-
-      {/* Timeline */}
-      <div className="relative mb-8 overflow-x-auto" role="group" aria-label="Choose a season">
-        <div className="flex min-w-max gap-1.5 border-b border-line pb-3">
-          {seasons.map((s, i) => (
-            <button
-              key={s.season}
-              type="button"
-              onClick={() => pick(i)}
-              aria-pressed={i === activeIdx}
-              className={`min-h-11 rounded-md px-3 py-2 text-xs font-medium tabular transition-colors ${
-                i === activeIdx ? "bg-court-orange text-[#14100a]" : "bg-arena-panel text-stone hover:text-ink-light"
-              }`}
-            >
-              {s.season_label}
-              {s.small_sample ? <span className="sr-only"> (small sample)</span> : null}
-              {s.small_sample ? <span aria-hidden="true" className="ml-1 text-[10px] opacity-70">·small</span> : null}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {seasons[seasons.length - 1].season === SEASON_MAX && (
+            <a href={`/players/from/${playerId}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">{seasonLabel(SEASON_MAX + 1)} so far →</a>
+          )}
+          <Link href={`/player/${playerId}/${active.season}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">
+            View {active.season_label} Player Profile →
+          </Link>
         </div>
       </div>
 
+      {/* One season timeline: each season's label and style print in a single row; click, tap, or arrow keys */}
+      <div className="mb-8">
+        <h2 className="mb-3 text-lg font-semibold text-ink">Seasons</h2>
+        <div
+          className="relative overflow-x-auto pb-2"
+          role="group"
+          aria-label="Choose a season (left and right arrow keys move between seasons)"
+          onKeyDown={(e) => {
+            const next = e.key === "ArrowRight" ? activeIdx + 1 : e.key === "ArrowLeft" ? activeIdx - 1 : e.key === "Home" ? 0 : e.key === "End" ? seasons.length - 1 : null;
+            if (next == null || next < 0 || next >= seasons.length) return;
+            e.preventDefault();
+            pick(next);
+            (e.currentTarget.querySelectorAll("button")[next] as HTMLButtonElement | undefined)?.focus();
+          }}
+        >
+          <div className="flex min-w-max gap-1 border-b border-line">
+            {seasons.map((s, i) => (
+              <button
+                key={s.season}
+                type="button"
+                onClick={() => pick(i)}
+                aria-pressed={i === activeIdx}
+                tabIndex={i === activeIdx ? 0 : -1}
+                aria-label={`${s.season_label}: ${s.archetype}${s.small_sample ? " (small sample)" : ""}`}
+                className={`flex min-h-11 w-[76px] shrink-0 flex-col items-center gap-1 border-b-2 px-1 pb-2 pt-1 transition-colors ${
+                  i === activeIdx ? "border-court-orange-bright" : "border-transparent hover:border-line-strong"
+                }`}
+              >
+                <CourtPrint traits={s.traits} posGroup={s.pos_group} archetype={s.archetype} size={56} animate={false} />
+                <span aria-hidden="true" className={`text-xs tabular ${i === activeIdx ? "font-semibold text-ink" : "text-stone"}`}>
+                  {s.season_label}
+                  {s.small_sample ? <span className="ml-0.5 text-[10px] opacity-70">·s</span> : null}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-1 text-xs text-stone-light">Each print is that season&rsquo;s style profile. &ldquo;·s&rdquo; marks a small-sample season.</p>
+      </div>
+
       {callouts.length > 0 && (
-        <div className="mb-10 rounded-xl bg-arena-panel p-5">
-          <h2 className="font-display text-xl text-ink mb-3">What changed</h2>
+        <div className="mb-10 border-y border-line py-5">
+          <h2 className="mb-3 text-lg font-semibold text-ink">What changed</h2>
           <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
             {callouts.map((c, i) => <li key={i}>• {c}</li>)}
           </ul>
@@ -90,25 +115,12 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         </div>
       )}
 
-      {/* Court Print evolution strip */}
-      <div className="mb-10">
-        <h2 className="font-display text-xl text-ink mb-4">Playing Style Over Time</h2>
-        <div className="relative flex gap-4 overflow-x-auto pb-2" role="group" aria-label="Playing style by season">
-          {seasons.map((s, i) => (
-            <button key={s.season} type="button" onClick={() => pick(i)} aria-pressed={i === activeIdx} aria-label={`${s.season_label}: ${s.archetype}`} className="shrink-0 text-center">
-              <CourtPrint traits={s.traits} posGroup={s.pos_group} archetype={s.archetype} size={i === activeIdx ? 130 : 90} animate={false} />
-              <p aria-hidden="true" className={`mt-1 text-xs tabular ${i === activeIdx ? "text-court-orange-bright font-semibold" : "text-stone-light"}`}>{s.season_label}</p>
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Active season detail */}
       <div className="grid grid-cols-1 gap-8 border-t border-line pt-10 lg:grid-cols-[220px_1fr]">
         <CourtPrint traits={active.traits} posGroup={active.pos_group} archetype={active.archetype} size={200} showLegend />
         <div>
           <p className="font-display text-2xl text-ink">{active.season_label}: {active.archetype}</p>
-          <p className="mt-1 text-sm text-stone">{active.team} · {active.pos}{active.age != null ? ` · Age ${active.age}` : ""}</p>
+          <p className="mt-1 text-sm text-stone">{teamLabel(active.team)} · {active.pos}{active.age != null ? ` · Age ${active.age}` : ""}</p>
           <div className="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-6">
             <Stat label="PPG" value={fmt1(active.basic.pts)} />
             <Stat label="RPG" value={fmt1(active.basic.trb)} />
@@ -140,7 +152,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
               {seasons.map((s, i) => (
                 <tr key={s.season} className={`border-b border-line/50 ${i === activeIdx ? "bg-arena-panel" : ""}`}>
                   <th scope="row" className={`sticky left-0 z-10 py-2 pr-4 text-left font-normal tabular text-ink-light ${i === activeIdx ? "bg-arena-panel" : "bg-arena-bg"}`}>{s.season_label}</th>
-                  <td className="py-2 pr-4 text-stone">{s.team}</td>
+                  <td className="py-2 pr-4 text-stone">{teamLabel(s.team)}</td>
                   <td className="py-2 pr-4 text-stone">{s.archetype}</td>
                   <Num v={s.basic.pts} />
                   <Num v={s.basic.trb} />
@@ -180,9 +192,7 @@ function CareerSkeleton() {
         <div className="h-[72px] w-[72px] shrink-0 animate-pulse rounded-full bg-arena-panel" />
         <div className="space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-arena-panel" /><div className="h-9 w-64 animate-pulse rounded bg-arena-panel" /><div className="h-4 w-40 animate-pulse rounded bg-arena-panel" /></div>
       </div>
-      <div className="mb-8 h-[60px] animate-pulse rounded bg-arena-panel" />
-      <div className="mb-10 h-[170px] animate-pulse rounded-xl bg-arena-panel" />
-      <div className="mb-10 h-[170px] animate-pulse rounded-xl bg-arena-panel" />
+      <div className="mb-10 h-[120px] animate-pulse rounded-xl bg-arena-panel" />
       <div className="h-[260px] animate-pulse rounded-xl bg-arena-panel" />
       <span className="sr-only">Loading career…</span>
     </div>
