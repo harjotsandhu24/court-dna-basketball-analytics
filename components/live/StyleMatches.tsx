@@ -295,12 +295,14 @@ function Evolution({ name, first, snap, firstTop, top, matches }: { name: string
 function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerStyleSnapshot[]; idx: number; onSelect: (i: number) => void; topAt: (v: FeatureVector) => ReturnType<typeof currentMatches>[number] | undefined }) {
   const tops = useMemo(() => snapshots.map((s) => topAt(s.vector)), [snapshots, topAt]);
   const onKey = (e: React.KeyboardEvent) => {
-    const next = e.key === "ArrowRight" ? idx + 1 : e.key === "ArrowLeft" ? idx - 1 : e.key === "Home" ? 0 : e.key === "End" ? snapshots.length - 1 : null;
+    const buttons = [...e.currentTarget.querySelectorAll("button")];
+    const at = Math.max(0, buttons.indexOf(e.target as HTMLButtonElement));
+    const next = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? snapshots.length - 1 : null;
     if (next == null) return;
     e.preventDefault();
     const i = Math.max(0, Math.min(snapshots.length - 1, next));
     onSelect(i);
-    (e.currentTarget.querySelectorAll("button")[i] as HTMLButtonElement | undefined)?.focus();
+    buttons[i]?.focus();
   };
   return (
     <div className="mt-5" data-testid="style-timeline">
