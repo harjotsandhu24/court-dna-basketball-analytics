@@ -312,7 +312,7 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
     const el = listRef.current?.querySelectorAll("button")[idx] as HTMLElement | undefined;
     const list = listRef.current;
     if (el && list) list.scrollTo({ left: Math.max(0, el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2), behavior: "auto" });
-  }, [idx]);
+  }, [idx, tops]);
   const onKey = (e: React.KeyboardEvent) => {
     const buttons = [...e.currentTarget.querySelectorAll("button")];
     const at = Math.max(0, buttons.indexOf(e.target as HTMLButtonElement));
