@@ -40,7 +40,7 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
             : "None of your saved teams play on this date."}
         </p>
       ) : (
-        <ul className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Games" tabIndex={0}>
+        <ul className="relative mt-3 flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Games" tabIndex={0}>
           {shown.map((g) => (
             <li key={g.id} className="w-[15.5rem] shrink-0 snap-start rounded-2xl border border-line bg-arena-panel/60 px-3">
               <ScoreRow g={g} favTeams={favs.teams} />
