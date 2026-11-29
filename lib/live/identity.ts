@@ -9,17 +9,8 @@ import bridge from "./data/historical-bridge.json";
 type BridgeEntry = [bbrefId: string, courtDnaName: string, method: string];
 const MAP = (bridge as unknown as { map: Record<string, BridgeEntry> }).map;
 
-/** Lowercase, accents removed, punctuation and generational suffixes dropped: "Luka Dončić" = "luka doncic". */
-export function normalizeName(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[.'’`-]/g, " ")
-    .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+import { normalizeName } from "./nameKey";
+export { normalizeName };
 
 export type HistoricalLink =
   | { status: "linked"; courtDnaId: string; name: string }

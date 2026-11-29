@@ -47,6 +47,10 @@ export const FEATURE_WEIGHTS: Readonly<Record<string, number>> = Object.fromEntr
   FEATURE_GROUPS.flatMap((g) => g.features.map((f) => [f, g.weight / g.features.length])),
 );
 
+/** Winsorization percentiles, applied within each season's qualified cohort before standardizing (step3). */
+export const WINSOR_LOWER_PCTILE = 0.01;
+export const WINSOR_UPPER_PCTILE = 0.99;
+
 export const SIMILARITY_SCALE = 20;
 export const ERA_WINDOW_SEASONS = 5;
 
