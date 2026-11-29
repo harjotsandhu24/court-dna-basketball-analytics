@@ -440,3 +440,8 @@ li a.inline-text-link {
 
 /* Score ring: the one number a comparison is about. */
 .score-ring { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid color-mix(in srgb, var(--color-court-orange, #f36c21) 70%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color-court-orange, #f36c21) 16%, transparent), transparent 70%); }
+.photo-fade { transition: opacity 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .photo-fade { transition: none; } }
+@keyframes spot-pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+.spot-pop { animation: spot-pop 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .spot-pop { animation: none; } }

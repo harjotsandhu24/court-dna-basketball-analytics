@@ -12,6 +12,7 @@ import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
 import { SEASON_MAX, seasonLabel } from "@/lib/config";
+import { teamColors } from "@/lib/teamColors";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -44,6 +45,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const activeIdx = chosen >= 0 ? chosen : seasons.length - 1;
   const active = seasons[activeIdx];
   const callouts = careerCallouts(seasons);
+  const maxPts = Math.max(1, ...seasons.map((x) => x.basic.pts ?? 0));
   const pick = (i: number) => setChoice({ id: playerId!, season: seasons[i].season });
 
   return (
@@ -67,7 +69,8 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
 
       {/* One season timeline: each season's label and style print in a single row; click, tap, or arrow keys */}
       <div className="mb-8">
-        <h2 className="mb-3 text-lg font-semibold text-ink">Seasons</h2>
+        <h2 className="mb-1 text-lg font-semibold text-ink">Career timeline</h2>
+        <p className="mb-3 text-xs text-stone-light">Bar height is points per game; color is that season&rsquo;s team.</p>
         <div
           className="relative overflow-x-auto pb-2"
           role="group"
@@ -88,16 +91,26 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
                 onClick={() => pick(i)}
                 aria-pressed={i === activeIdx}
                 tabIndex={i === activeIdx ? 0 : -1}
-                aria-label={`${s.season_label}: ${s.archetype}${s.small_sample ? " (small sample)" : ""}`}
+                // Keep the chosen season in view on narrow screens (horizontal scroll only, never the page).
+                ref={i === activeIdx ? (el) => { const sc = el?.closest(".overflow-x-auto") as HTMLElement | null; if (el && sc) sc.scrollLeft = el.offsetLeft - sc.clientWidth / 2 + el.clientWidth / 2; } : undefined}
+                aria-label={`${s.season_label}, ${teamLabel(s.team)}: ${s.archetype}, ${s.basic.pts != null ? fmt1(s.basic.pts) : "unknown"} points per game${s.small_sample ? " (small sample)" : ""}`}
                 className={`flex min-h-11 w-[76px] shrink-0 flex-col items-center gap-1 border-b-2 px-1 pb-2 pt-1 transition-colors ${
                   i === activeIdx ? "border-court-orange-bright" : "border-transparent hover:border-line-strong"
                 }`}
               >
+                <span aria-hidden="true" className="flex h-16 w-9 items-end">
+                  <span
+                    className="block w-full rounded-t-sm transition-[height] duration-200"
+                    style={{ height: `${Math.max(4, ((s.basic.pts ?? 0) / maxPts) * 100)}%`, background: `color-mix(in srgb, ${teamColors(s.team)[0]} 65%, #e8ecf4)`, opacity: i === activeIdx ? 1 : 0.6, outline: i === activeIdx ? "2px solid var(--color-court-orange-bright)" : undefined, outlineOffset: 1 }}
+                  />
+                </span>
+                <span aria-hidden="true" className="font-display text-sm leading-none tabular text-ink-light">{s.basic.pts != null ? fmt1(s.basic.pts) : "—"}</span>
                 <CourtPrint traits={s.traits} posGroup={s.pos_group} archetype={s.archetype} size={56} animate={false} />
                 <span aria-hidden="true" className={`text-xs tabular ${i === activeIdx ? "font-semibold text-ink" : "text-stone"}`}>
                   {s.season_label}
                   {s.small_sample ? <span className="ml-0.5 text-[10px] opacity-70">·s</span> : null}
                 </span>
+                <span aria-hidden="true" className="text-[10px] uppercase tracking-wide text-stone">{s.team ?? ""}</span>
               </button>
             ))}
           </div>
@@ -116,8 +129,8 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
       )}
 
       {/* Active season detail */}
-      <div className="grid grid-cols-1 gap-8 border-t border-line pt-10 lg:grid-cols-[220px_1fr]">
-        <CourtPrint traits={active.traits} posGroup={active.pos_group} archetype={active.archetype} size={200} showLegend />
+      <div className="grid grid-cols-1 gap-8 border-t border-line pt-10 lg:grid-cols-[340px_1fr]">
+        <div className="flex min-w-0 justify-center px-10"><CourtPrint traits={active.traits} posGroup={active.pos_group} archetype={active.archetype} size={200} showLegend /></div>
         <div>
           <p className="font-display text-2xl text-ink">{active.season_label}: {active.archetype}</p>
           <p className="mt-1 text-sm text-stone">{teamLabel(active.team)} · {active.pos}{active.age != null ? ` · Age ${active.age}` : ""}</p>
