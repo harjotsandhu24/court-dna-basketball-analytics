@@ -1,3 +1,6 @@
+import PlayerPhoto from "@/components/PlayerPhoto";
+import { photoIdFor } from "@/lib/live/identity";
+import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
 import Scoreboard from "./Scoreboard";
 import PointsSeries from "./PointsSeries";
@@ -49,9 +52,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
         </nav>
       </header>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Scoreboard: 7 columns */}
-        <div className="min-w-0 lg:col-span-7">
+      <div className="mt-6 min-w-0">
           <Scoreboard
             games={games.map((g) => gameRow(s, g))}
             caption={isToday ? "Today's games" : `Games on ${formatLeagueDate(date, { weekday: false })}`}
@@ -59,42 +60,46 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
             emptyAction={next ? { href: `/daily/${next}`, label: `Next game day, ${formatLeagueDate(next)}` } : prev ? { href: `/daily/${prev}`, label: `Latest results, ${formatLeagueDate(prev)}` } : null}
           />
           <FreshnessNote f={fresh} className="mt-3" />
-        </div>
+      </div>
 
-        {/* Featured story: 5 columns */}
-        <aside className="min-w-0 lg:col-span-5" aria-labelledby="story-h">
+      <section className="mt-10 min-w-0" aria-labelledby="story-h">
           {story ? (
-            <article className="surface p-5 sm:p-6">
-              <p className="text-sm text-stone">
-                {story.kind === "above_average" ? "Biggest jump over a pregame average" : "Top scorer"}
-                {storyFromEarlier ? <> · {formatLeagueDate(storyDate!, { weekday: true })}</> : null}
-              </p>
-              <h2 id="story-h" className="mt-1 text-2xl font-semibold leading-tight text-ink">
-                <Link href={`/players/${story.performance.line.playerId}/current`} className="hover:text-court-orange-bright">{name(story.performance.line.playerId)}</Link>
-              </h2>
-              <p className="mt-3 flex items-baseline gap-2">
-                <span className="font-display text-5xl leading-none text-ink tabular">{story.performance.line.pts}</span>
-                <span className="text-sm text-stone">points · {abbrev(story.performance.line.teamId)} {story.performance.line.home ? "vs" : "at"} {abbrev(story.performance.line.oppTeamId)}, {resultText(story.performance.game, story.performance.line.teamId)}</span>
-              </p>
-              <p className="mt-3 text-ink-light">
-                {story.kind === "above_average" && story.delta != null && story.baseline.values.pts != null ? (
-                  <>
-                    That&rsquo;s <strong className="text-ink">{story.delta.toFixed(1)} above</strong> the {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games.
-                  </>
-                ) : (
-                  <>Most points on the slate. Comparisons with a pregame average start once players have {MIN_BASELINE_GAMES} games.</>
-                )}
-              </p>
-              <div className="mt-4">
-                <PointsSeries series={story.series} average={story.baseline.values.pts ?? null} playerName={name(story.performance.line.playerId)} />
+            <article className="relative overflow-hidden rounded-3xl border border-line bg-arena-panel/70" style={{ boxShadow: `inset 6px 0 0 ${teamColors(abbrev(story.performance.line.teamId))[0]}` }}>
+              <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">
+                <PlayerPhoto playerId={photoIdFor(story.performance.line.playerId, name(story.performance.line.playerId))} name={name(story.performance.line.playerId)} team={abbrev(story.performance.line.teamId)} size={148} rounded="lg" priority decorative />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-court-orange-bright">
+                    {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
+                    {storyFromEarlier ? <span className="text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
+                  </p>
+                  <h2 id="story-h" className="font-display mt-2 text-5xl leading-[0.95] text-ink sm:text-6xl">
+                    <Link href={`/players/${story.performance.line.playerId}/current`} className="hover:text-court-orange-bright">{name(story.performance.line.playerId)}</Link>
+                  </h2>
+                  <p className="mt-4 flex items-baseline gap-3">
+                    <span className="font-display text-7xl leading-none text-court-orange-bright tabular">{story.performance.line.pts}</span>
+                    <span className="text-base text-stone">points<br />{abbrev(story.performance.line.teamId)} {story.performance.line.home ? "vs" : "at"} {abbrev(story.performance.line.oppTeamId)}, {resultText(story.performance.game, story.performance.line.teamId)}</span>
+                  </p>
+                  <p className="mt-3 text-ink-light">
+                    {story.kind === "above_average" && story.delta != null && story.baseline.values.pts != null ? (
+                      <><strong className="text-ink">{story.delta.toFixed(1)} more</strong> than his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games.</>
+                    ) : (
+                      <>Most points on the slate. Averages start after {MIN_BASELINE_GAMES} games.</>
+                    )}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-3 text-sm">
+                    <Link href={`/game/${story.performance.game.id}`} className="btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
+                    <Link href={`/players/${story.performance.line.playerId}/current`} className="btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <PointsSeries series={story.series} average={story.baseline.values.pts ?? null} playerName={name(story.performance.line.playerId)} />
+                </div>
               </div>
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                <Link href={`/game/${story.performance.game.id}`} className="link-accent inline-flex min-h-11 items-center">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
-                <Link href={`/players/${story.performance.line.playerId}/current`} className="link-accent inline-flex min-h-11 items-center">Player evolution <span aria-hidden="true" className="ml-1">→</span></Link>
+              <div className="border-t border-line px-5 pb-3 sm:px-8">
+                <RuleNote>
+                  Among final games that day, the most points above the player&rsquo;s own average from earlier games (at least {MIN_BASELINE_GAMES}). Ties go to more points, then the player id.
+                </RuleNote>
               </div>
-              <RuleNote>
-                Among final games that day, the performance with the most points above the player&rsquo;s own scoring average from earlier games of the same type (at least {MIN_BASELINE_GAMES} games). Ties go to more points, then the player id. Before anyone has {MIN_BASELINE_GAMES} games, the top scorer is shown and labeled.
-              </RuleNote>
             </article>
           ) : (
             <div className="border-y border-line py-6">
@@ -102,8 +107,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
               <p className="mt-1 text-sm text-stone">The featured story starts with the season&rsquo;s first final score.</p>
             </div>
           )}
-        </aside>
-      </div>
+      </section>
 
       {/* Standouts and trends */}
       {storyDate && (
@@ -197,8 +201,9 @@ function TrendList({ title, rows, name, abbrev, direction }: { title: string; ro
       ) : (
         <ol className="mt-2 divide-y divide-line border-y border-line">
           {rows.map((r) => (
-            <li key={r.playerId} className="flex items-baseline justify-between gap-3 py-2">
-              <span className="min-w-0">
+            <li key={r.playerId} className="flex items-center justify-between gap-3 py-2.5">
+              <PlayerPhoto playerId={photoIdFor(r.playerId, name(r.playerId))} name={name(r.playerId)} team={abbrev(r.teamId)} size={44} rounded="lg" decorative />
+              <span className="min-w-0 flex-1">
                 <Link href={`/players/${r.playerId}/current`} className="block truncate text-ink hover:text-court-orange-bright">{name(r.playerId)}</Link>
                 <span className="text-xs text-stone tabular">{abbrev(r.teamId)} · {r.recent.ppg.toFixed(1)} vs {r.prior.ppg.toFixed(1)} ppg ({r.prior.games} earlier games)</span>
               </span>

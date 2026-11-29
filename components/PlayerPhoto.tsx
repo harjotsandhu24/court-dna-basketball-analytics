@@ -1,5 +1,6 @@
 "use client";
 
+import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { getPhotoEntry, type PhotoEntry } from "@/lib/photoManifest";
@@ -14,6 +15,8 @@ interface PlayerPhotoProps {
   priority?: boolean;
   /** The name is already written next to the photo, so assistive technology can skip the picture and its initials. */
   decorative?: boolean;
+  /** Team abbreviation for the fallback tile's color field (season-specific; neutral when unknown). */
+  team?: string | null;
 }
 
 function initials(name: string): string {
@@ -43,6 +46,7 @@ export default function PlayerPhoto({
   showAttribution = false,
   priority = false,
   decorative = false,
+  team = null,
 }: PlayerPhotoProps) {
   const [loaded, setLoaded] = useState<{ id: string; entry: PhotoEntry | null } | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -78,8 +82,10 @@ export default function PlayerPhoto({
     };
   }, [playerId]);
 
-  const radiusClass = rounded === "full" ? "rounded-full" : "rounded-xl";
-  const hue = hueForPosGroup(posGroup);
+  const radiusClass = rounded === "full" ? "rounded-full" : size >= 96 ? "rounded-2xl" : "rounded-xl";
+  void hueForPosGroup;
+  void posGroup;
+  const [tc1, tc2] = teamColors(team);
   const src = entry && entry.verification_status === "usable" ? entry.thumbnail_url : null;
   const hasUsablePhoto = !!src && failedSrc !== src;
 
@@ -96,22 +102,23 @@ export default function PlayerPhoto({
           height={size}
           loading={priority ? "eager" : "lazy"}
           onError={() => setFailedSrc(src)}
-          className={`${radiusClass} object-cover border border-line-strong`}
-          style={{ width: size, height: size }}
+          className={`${radiusClass} object-cover border border-line-strong bg-arena-panel`}
+          style={{ width: size, height: size, objectPosition: "50% 20%" }}
         />
       ) : (
+        // Fallback "player tile": the team's color field, a half-court arc and a jersey-style monogram. Same size as
+        // the photo, so nothing moves when a photo fails or is missing.
         <div
-          className={`${radiusClass} flex items-center justify-center border border-line-strong font-display select-none`}
-          style={{
-            width: size,
-            height: size,
-            fontSize: size * 0.32,
-            background: `linear-gradient(160deg, hsl(${hue} 60% 18%), hsl(${hue} 70% 10%))`,
-            color: `hsl(${hue} 90% 72%)`,
-          }}
+          className={`${radiusClass} relative flex items-center justify-center overflow-hidden border border-line-strong font-display select-none`}
+          style={{ width: size, height: size, background: `color-mix(in srgb, ${tc1} 55%, #0d0f13)` }}
           {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": `No photo available for ${name}` })}
         >
-          {initials(name)}
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+            <circle cx="50" cy="104" r="44" fill="none" stroke={tc2} strokeOpacity="0.45" strokeWidth="1.5" />
+            <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
+            <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
+          </svg>
+          <span className="relative leading-none text-white" style={{ fontSize: size * 0.36, textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         </div>
       )}
 

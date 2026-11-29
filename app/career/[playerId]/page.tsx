@@ -49,7 +49,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
       <div className="mb-8 flex flex-wrap items-center gap-4">
-        <PlayerPhoto playerId={playerId!} name={active.player} posGroup={active.pos_group} size={72} />
+        <PlayerPhoto playerId={playerId!} name={active.player} posGroup={active.pos_group} team={active.team} size={112} rounded="lg" priority />
         <div>
           <p className="text-eyebrow text-court-orange-bright">How his game changed</p>
           <h1 className="font-display text-4xl text-ink leading-none">{active.player}</h1>

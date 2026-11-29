@@ -51,7 +51,6 @@
    "Add Team 15 to my teams 24x24",
    "Add Team 04 to my teams 24x24",
    "Add Team 28 to my teams 24x24",
-   "Test Player 5500 196x29",
    "Test Player 5500 114x29",
    "T18 vs T13 77x29",
    "Test Player 5309 114x29",
@@ -62,16 +61,16 @@
    "T08 @ T00 75x29",
    "Test Player 5902 114x29",
    "T22 @ T02 75x29",
-   "Test Player 4908 240x24",
-   "Test Player 4302 240x24",
-   "Test Player 5905 232x24",
-   "Test Player 6403 232x24",
-   "Test Player 6009 240x24",
-   "Test Player 4604 232x24",
-   "Test Player 4304 240x24",
-   "Test Player 3700 240x24",
-   "Test Player 6005 232x24",
-   "Test Player 5900 232x24"
+   "Test Player 4908 244x24",
+   "Test Player 4302 244x24",
+   "Test Player 5905 244x24",
+   "Test Player 6403 244x24",
+   "Test Player 6009 244x24",
+   "Test Player 4604 244x24",
+   "Test Player 4304 244x24",
+   "Test Player 3700 255x24",
+   "Test Player 6005 255x24",
+   "Test Player 5900 255x24"
   ],
   "phone/profile": [
    "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42",
@@ -109,13 +108,13 @@
  },
  "cls": {
   "desktop/home": {
-   "median": 0.001,
+   "median": 0.033,
    "runs": [
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001
+    0.033,
+    0.033,
+    0.033,
+    0.033,
+    0.033
    ]
   },
   "desktop/profile": {
@@ -129,13 +128,13 @@
    ]
   },
   "desktop/compare": {
-   "median": 0.001,
+   "median": 0.0,
    "runs": [
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
    ]
   },
   "desktop/galaxy": {
