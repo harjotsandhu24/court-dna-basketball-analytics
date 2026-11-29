@@ -272,9 +272,9 @@ export interface PlayerStyleSnapshot {
 }
 
 export type StyleMatchState =
-  | { kind: "open"; snapshots: PlayerStyleSnapshot[]; dataVersion: string }
-  | { kind: "cohort"; qualifiedNow: number; minCohort: number; through: string | null; progress: [number, number] | null }
-  | { kind: "player"; qualifiedNow: number; through: string | null; progress: [number, number] | null }
+  | { kind: "open"; snapshots: PlayerStyleSnapshot[]; dataVersion: string; updatedAt: string }
+  | { kind: "cohort"; qualifiedNow: number; minCohort: number; through: string | null; progress: [number, number] | null; updatedAt: string }
+  | { kind: "player"; qualifiedNow: number; through: string | null; progress: [number, number] | null; updatedAt: string }
   | { kind: "unavailable" };
 
 /** What the Player Evolution page shows for one player. */
@@ -282,11 +282,11 @@ export function playerStyleState(style: StyleSeason | null, playerId: string): S
   if (!style) return { kind: "unavailable" };
   const progress = style.progress[playerId] ?? null;
   if (!style.gateOpenedOn || style.snapshots.length === 0) {
-    return { kind: "cohort", qualifiedNow: style.qualifiedNow, minCohort: style.minCohort, through: style.through, progress };
+    return { kind: "cohort", qualifiedNow: style.qualifiedNow, minCohort: style.minCohort, through: style.through, progress, updatedAt: style.computedAt };
   }
   const snaps = playerSnapshots(style, playerId).map(({ id, through, qualified, g, mp, vector }) => ({ id, through, qualified, g, mp, vector }));
   const latest = style.snapshots[style.snapshots.length - 1];
   // A player who dropped out of the latest snapshot can't be: qualification only grows. Require the latest.
-  if (!snaps.length || snaps[snaps.length - 1].through !== latest.through) return { kind: "player", qualifiedNow: style.qualifiedNow, through: style.through, progress };
-  return { kind: "open", snapshots: snaps, dataVersion: style.dataVersion };
+  if (!snaps.length || snaps[snaps.length - 1].through !== latest.through) return { kind: "player", qualifiedNow: style.qualifiedNow, through: style.through, progress, updatedAt: style.computedAt };
+  return { kind: "open", snapshots: snaps, dataVersion: style.dataVersion, updatedAt: style.computedAt };
 }
