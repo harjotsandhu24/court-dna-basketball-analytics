@@ -32,3 +32,10 @@ export function nbaIdFor(courtDnaId: string): string | null {
 }
 
 export const BRIDGE_COUNTS = (bridge as unknown as { counts: Record<string, unknown> }).counts;
+
+/** The id PlayerPhoto should use for a current player: the verified historical id when linked (its licensed photo,
+ *  if any), otherwise a key with no photo so the team-colored fallback tile is shown. */
+export function photoIdFor(nbaId: string, currentName: string | null): string {
+  const l = historicalLink(nbaId, currentName);
+  return l.status === "linked" ? l.courtDnaId : `nba-${nbaId}`;
+}

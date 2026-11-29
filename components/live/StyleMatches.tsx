@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { loadSimilarityPool } from "@/lib/dataLoader";
@@ -12,6 +12,7 @@ import { HISTORY_WINDOWS, closerNow, currentMatches, profileShifts, type History
 import { formatInstantET, formatLeagueDate } from "@/lib/live/dates";
 import StatusPanel from "@/components/StatusPanel";
 import Explain from "@/components/Explain";
+import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { PLAIN_FEATURES, STANDING_PLAIN, STYLE_MATCH_PLAIN } from "@/lib/plain";
 import type { PlayerStyleSnapshot, StyleMatchState } from "@/lib/style/season";
 
@@ -26,6 +27,8 @@ interface Props {
   state: StyleMatchState;
   /** Extra query string for links (replay mode), e.g. "&season=2026". */
   linkSuffix?: string;
+  /** Current team abbreviation, for the player's fallback tile. */
+  team?: string | null;
 }
 
 const SCALE = 3; // bars show standardized values on a shared -3..+3 scale
@@ -70,9 +73,13 @@ function ClosedView({ state, name }: Props) {
           <p className="text-lg font-semibold text-ink">Historical matches will appear when enough players qualify.</p>
           <p className="mt-1 text-sm text-stone">A player qualifies after 20 games and 500 minutes. Waiting for {state.minCohort} keeps this season as fair a comparison as past seasons.</p>
           <div className="mt-3" data-testid="style-cohort-progress">
-            <p className="text-sm text-ink-light tabular">
-              <span className="font-display text-2xl text-ink">{state.qualifiedNow}</span> of {state.minCohort} players qualified{through ? <span className="text-stone"> · games through {through}</span> : null}
-            </p>
+            <div className="flex items-center gap-4">
+              <PoolRing value={state.qualifiedNow} max={state.minCohort} />
+              <p className="text-sm text-ink-light tabular">
+                <span className="font-display block text-4xl leading-none text-ink">{state.qualifiedNow} <span className="text-stone">/ {state.minCohort}</span></span>
+                players qualified{through ? <span className="text-stone"> · games through {through}</span> : null}
+              </p>
+            </div>
             <div className="mt-1 h-2 rounded-full bg-arena-panel-strong" role="progressbar" aria-label="Qualified players" aria-valuemin={0} aria-valuemax={state.minCohort} aria-valuenow={Math.min(state.qualifiedNow, state.minCohort)}>
               <div className="h-full rounded-full bg-court-orange" style={{ width: `${Math.min(100, (state.qualifiedNow / state.minCohort) * 100)}%` }} />
             </div>
@@ -106,7 +113,7 @@ function Progress({ label, value, target }: { label: string; value: number; targ
   );
 }
 
-function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, linkSuffix = "" }: Props & { snapshots: PlayerStyleSnapshot[]; updatedAt: string }) {
+function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, team, linkSuffix = "" }: Props & { snapshots: PlayerStyleSnapshot[]; updatedAt: string }) {
   const [poolState, retry] = useLoad<SimilarityPoolEntry[]>("similarity-pool", loadSimilarityPool);
   const pool = useMemo(() => (poolState.status === "ready" ? poolState.data : []), [poolState]);
   const [win, setWin] = useState<HistoryWindow>("all");
@@ -160,6 +167,7 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, lin
         <p className="mt-6 text-sm text-stone">No historical seasons in this window.</p>
       ) : (
         <>
+          <Matchup name={name} photoId={historicalId ?? `nba-${nbaId}`} team={team ?? null} season={season} top={top} />
           <PrimaryMatch name={name} vector={snap.vector} top={top} compareHref={`/compare/history?a=${nbaId}&b=${top.player_id}_${top.season}&at=${snap.through}${linkSuffix}`} />
           {snapshots.length > 1 && first !== snap && firstMatches[0] && (
             <Evolution name={name} first={first} snap={snap} firstTop={firstMatches[0]} top={top} matches={matches} />
@@ -190,14 +198,8 @@ function PrimaryMatch({ name, vector, top, compareHref }: { name: string; vector
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" data-testid="style-top">
       <div key={`${top.player_id}_${top.season}`} className="arrive" aria-live="polite">
-        <p className="text-xs text-stone">Closest match</p>
-        <p className="mt-1 flex items-baseline gap-3">
-          <span className="font-display text-3xl leading-none text-ink sm:text-4xl">{top.player}</span>
-          <span className="font-display text-3xl leading-none text-court-orange-bright tabular" aria-label={`Style Match ${Math.round(top.similarity)}`}>
-            {Math.round(top.similarity)}
-          </span>
-        </p>
-        <p className="mt-1 text-sm text-stone">{top.season_label} · {top.archetype}</p>
+        <p className="text-sm font-semibold text-ink">Why they match</p>
+        <p className="mt-1 text-sm text-stone">{top.player} {top.season_label} · {top.archetype}</p>
         <ul className="mt-4 space-y-1 text-sm text-ink-light">
           {similarities.slice(0, 2).map((s) => <li key={s}><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
           {differences.slice(0, 2).map((d) => <li key={d}><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}
@@ -304,6 +306,13 @@ function Evolution({ name, first, snap, firstTop, top, matches }: { name: string
  */
 function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerStyleSnapshot[]; idx: number; onSelect: (i: number) => void; topAt: (v: FeatureVector) => ReturnType<typeof currentMatches>[number] | undefined }) {
   const tops = useMemo(() => snapshots.map((s) => topAt(s.vector)), [snapshots, topAt]);
+  const listRef = useRef<HTMLOListElement>(null);
+  // Keep the selected stop in view (the latest is selected first and may sit off to the right).
+  useEffect(() => {
+    const el = listRef.current?.querySelectorAll("button")[idx] as HTMLElement | undefined;
+    const list = listRef.current;
+    if (el && list) list.scrollTo({ left: Math.max(0, el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2), behavior: "auto" });
+  }, [idx]);
   const onKey = (e: React.KeyboardEvent) => {
     const buttons = [...e.currentTarget.querySelectorAll("button")];
     const at = Math.max(0, buttons.indexOf(e.target as HTMLButtonElement));
@@ -317,21 +326,57 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   return (
     <div className="mt-5" data-testid="style-timeline">
       <p className="text-xs text-stone">His closest match, week by week since matches opened</p>
-      <ol aria-label="Style Match snapshots" onKeyDown={onKey} className="mt-2 flex gap-1 overflow-x-auto pb-1">
+      <ol ref={listRef} aria-label="Style Match snapshots" onKeyDown={onKey} className="relative mt-3 flex gap-0 overflow-x-auto pb-2 before:absolute before:left-0 before:right-0 before:top-[19px] before:h-px before:bg-line-strong before:content-['']">
         {snapshots.map((s, i) => {
           const t = tops[i];
           const changed = i > 0 && t && tops[i - 1] && (t.player_id !== tops[i - 1]!.player_id || t.season !== tops[i - 1]!.season);
           return (
             <li key={s.id}>
-              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="seg flex min-w-[7.5rem] flex-col items-start gap-0.5 py-1.5 text-left">
-                <span className={`text-[11px] tabular ${i === idx ? "" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
-                <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>
-                <span className={`font-display text-sm tabular ${i === idx ? "" : "text-court-orange-bright"}`}>{t ? Math.round(t.similarity) : ""}</span>
+              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="group relative flex min-w-[7.5rem] flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-0 text-center focus-visible:outline-2 focus-visible:outline-court-orange">
+                <span aria-hidden="true" className={`relative z-10 my-3 rounded-full border-2 transition-transform duration-150 ${i === idx ? "h-4 w-4 scale-125 border-court-orange-bright bg-court-orange-bright" : changed ? "h-3 w-3 border-court-orange-bright bg-arena-bg" : "h-3 w-3 border-line-strong bg-arena-bg group-hover:border-stone"}`} />
+                <span className={`text-[11px] tabular ${i === idx ? "text-ink" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
+                <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold text-ink" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>
+                <span className={`font-display text-base tabular ${i === idx ? "text-court-orange-bright" : "text-stone"}`}>{t ? Math.round(t.similarity) : ""}</span>
               </button>
             </li>
           );
         })}
       </ol>
     </div>
+  );
+}
+
+/** The discovery moment: the current player and his closest historical season, face to face, with the score. */
+function Matchup({ name, photoId, team, season, top }: { name: string; photoId: string; team: string | null; season: number; top: ReturnType<typeof currentMatches>[number] }) {
+  return (
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-line bg-arena-panel/60 p-4 sm:gap-8 sm:p-8" data-testid="style-matchup">
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <ResponsivePhoto playerId={photoId} name={name} team={team} mobile={72} desktop={136} />
+        <p className="font-display text-xl leading-none text-court-orange-bright sm:text-4xl">{name}</p>
+        <p className="text-xs text-stone sm:text-sm">{season - 1}-{String(season).slice(2)} · Provisional</p>
+      </div>
+      <div key={`${top.player_id}_${top.season}`} className="score-ring arrive h-20 w-20 sm:h-32 sm:w-32" aria-label={`Style Match ${Math.round(top.similarity)} out of 100`}>
+        <span className="font-display text-4xl leading-none text-court-orange-bright tabular sm:text-6xl">{Math.round(top.similarity)}</span>
+        <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
+      </div>
+      <div key={`p-${top.player_id}_${top.season}`} className="arrive flex min-w-0 flex-col items-end gap-2 text-right">
+        <ResponsivePhoto playerId={top.player_id} name={top.player} mobile={72} desktop={136} />
+        <p className="font-display text-xl leading-none text-[var(--series-b)] sm:text-4xl sm:text-ink">{top.player}</p>
+        <p className="text-xs text-stone sm:text-sm">{top.season_label}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Qualified pool as a ring that fills toward the threshold; the number beside it is the exact count. */
+function PoolRing({ value, max }: { value: number; max: number }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const f = Math.min(1, value / max);
+  return (
+    <svg viewBox="0 0 80 80" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx="40" cy="40" r={r} fill="none" stroke="var(--color-arena-panel-strong, #232833)" strokeWidth="8" />
+      <circle cx="40" cy="40" r={r} fill="none" stroke="var(--color-court-orange, #f36c21)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} />
+    </svg>
   );
 }

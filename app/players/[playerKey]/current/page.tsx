@@ -6,7 +6,8 @@ import FavoritePlayerButton from "@/components/live/FavoritePlayerButton";
 import { FreshnessNote, LiveUnavailable } from "@/components/live/parts";
 import { formatLeagueDate } from "@/lib/live/dates";
 import { playerLines } from "@/lib/live/derive";
-import { historicalLink } from "@/lib/live/identity";
+import { historicalLink, photoIdFor } from "@/lib/live/identity";
+import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { parsePlayerKey } from "@/lib/live/ids";
 import { formatMetric, metricOver } from "@/lib/live/metrics";
 import { loadLive } from "@/lib/live/page";
@@ -72,7 +73,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
   const styleState = playerStyleState(style.ok ? style.style : null, id);
 
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
+    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
       <header className="border-b border-line pb-6">
         <p className="text-sm text-stone">
           Player Evolution · {seasonText(s.season)} regular season
@@ -80,7 +81,10 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
           {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
         </p>
         {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
-        <h1 className="font-display mt-1 text-4xl leading-none text-ink sm:text-5xl">{name}</h1>
+        <div className="mt-3 flex items-center gap-4 sm:gap-6">
+          <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={84} desktop={128} priority />
+          <h1 className="font-display text-5xl leading-[0.92] text-ink sm:text-7xl">{name}</h1>
+        </div>
         <div className="mt-3">
           <FavoritePlayerButton playerId={id} name={name} />
         </div>
@@ -107,7 +111,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       </div>
 
       <div className="mt-12">
-        <StyleMatches season={s.season} seasonText={seasonText(s.season)} nbaId={id} name={name} historicalId={link.status === "linked" ? link.courtDnaId : null} state={styleState} />
+        <StyleMatches season={s.season} seasonText={seasonText(s.season)} nbaId={id} name={name} historicalId={link.status === "linked" ? link.courtDnaId : null} state={styleState} team={lastTeam?.abbrev ?? null} />
       </div>
 
       <p className="mt-10 max-w-prose text-xs leading-relaxed text-stone-light">
@@ -124,7 +128,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
     <div>
       <dt className="text-xs text-stone">{label}</dt>
       <dd className="mt-0.5">
-        <span className="text-2xl font-semibold tabular text-ink">{value}</span>
+        <span className="font-display text-4xl leading-none tabular text-ink">{value}</span>
         {note && <span className="block text-xs text-stone-light">{note}</span>}
       </dd>
     </div>

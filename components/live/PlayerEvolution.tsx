@@ -85,6 +85,11 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
       {/* The answer first: is he trending up, down or holding steady in this stat? */}
       <TrendVerdict cur={cur} prev={prev} n={n} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
 
+      {/* DNA Timeline */}
+      <div className="surface mt-4 p-3 sm:p-6">
+        <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game window`} playerName={playerName} />
+      </div>
+
       {/* Window readout */}
       <div className="mt-6 grid gap-6 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
         <Readout
@@ -99,11 +104,6 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
           note={n == null ? "Choose Last 5, 10 or 20 to compare" : w.previous ? `${w.previous.length} games, no overlap` : `Needs ${n} earlier games`}
         />
         <Readout label="Change" value={cur != null && prev != null ? formatDelta(metric, cur - prev) : "—"} note={cur != null && prev != null ? (def.percent ? "percentage points" : def.short) : "Not enough games to compare"} />
-      </div>
-
-      {/* DNA Timeline */}
-      <div className="surface mt-6 p-3 sm:p-4">
-        <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game window`} playerName={playerName} />
       </div>
 
       {/* Selected game */}

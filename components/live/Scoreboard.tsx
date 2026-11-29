@@ -1,5 +1,6 @@
 "use client";
 
+import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
 import { useState } from "react";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
@@ -39,9 +40,9 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
             : "None of your saved teams play on this date."}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line border-y border-line">
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((g) => (
-            <li key={g.id}>
+            <li key={g.id} className="rounded-2xl border border-line bg-arena-panel/60 px-4">
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -54,19 +55,19 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
 function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
   const final = g.homeScore != null && g.awayScore != null;
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_auto_auto]">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3">
       <div className="min-w-0">
         <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} fav={!!g.away.id && favTeams.includes(g.away.id)} />
         <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} fav={!!g.home.id && favTeams.includes(g.home.id)} home={!g.neutralSite} />
       </div>
-      <div className="max-w-[7.5rem] text-right text-sm sm:w-48 sm:max-w-none">
+      <div className="max-w-[7.5rem] text-right text-sm">
         <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
           <StatusMark status={g.status} />
           {g.statusLabel}
         </span>
         {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
       </div>
-      <div className="col-span-2 sm:col-span-1 sm:text-right">
+      <div className="col-span-2 -mt-1">
         <Link href={`/game/${g.id}`} className="link-quiet inline-flex min-h-11 items-center text-sm" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`}>
           {g.status === "final" ? "Game DNA" : "Preview"} <span aria-hidden="true">→</span>
         </Link>
@@ -91,12 +92,13 @@ function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; scor
       ) : (
         <span className="h-6 w-6 shrink-0 self-center" />
       )}
-      <span className={`w-11 shrink-0 font-semibold tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
+      <span aria-hidden="true" className="h-3 w-1.5 shrink-0 self-center rounded-sm" style={{ background: teamColors(team.abbrev)[0] === "#000000" ? teamColors(team.abbrev)[1] : teamColors(team.abbrev)[0] }} />
+      <span className={`font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
       <span className={`min-w-0 flex-1 truncate text-sm ${won ? "text-ink" : "text-stone"}`}>
         {team.name}
         {home && <span className="sr-only"> (home)</span>}
       </span>
-      <span className={`w-10 text-right text-lg tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
+      <span className={`font-display w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
         {final ? score : "–"}
       </span>
     </div>

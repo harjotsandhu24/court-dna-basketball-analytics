@@ -1,3 +1,6 @@
+import PlayerPhoto from "@/components/PlayerPhoto";
+import { photoIdFor } from "@/lib/live/identity";
+import { teamColors } from "@/lib/teamColors";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -65,7 +68,7 @@ export default async function GamePage({ params }: { params: Params }) {
   const periods = final && s.capabilities.playByPlay ? await gamePeriodScores(s.season, g.id, { home: row.homeScore!, away: row.awayScore! }) : null;
 
   return (
-    <div className="mx-auto max-w-[1100px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
+    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href={`/daily/${g.date}`} className="link-quiet inline-flex min-h-11 items-center"><span aria-hidden="true" className="mr-1">‹</span>DNA Daily, {formatLeagueDate(g.date)}</Link>
       </nav>
@@ -76,7 +79,7 @@ export default async function GamePage({ params }: { params: Params }) {
           {[TYPE_LABEL[g.type], g.label, g.subLabel].filter(Boolean).join(" · ")} · {seasonText(s.season)}
         </p>
         <h1 className="sr-only">{row.away.name} at {row.home.name}</h1>
-        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-6">
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
           <TeamScore team={row.away} score={row.awayScore} won={row.winner === "away"} side="Away" />
           <div className="max-w-[6.5rem] pb-1 text-center sm:max-w-none">
             <p className={`text-sm font-semibold ${g.status === "in_progress" ? "text-court-orange-bright" : "text-ink-light"}`}>{row.statusLabel}</p>
@@ -98,11 +101,12 @@ export default async function GamePage({ params }: { params: Params }) {
 }
 
 function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<typeof teamView>; score: number | null; won: boolean; side: string; alignEnd?: boolean }) {
+  const [c1, c2] = teamColors(team.abbrev);
   return (
-    <div className={alignEnd ? "text-right" : ""}>
+    <div className={`rounded-2xl border border-line p-3 sm:p-6 ${alignEnd ? "text-right" : ""}`} style={{ background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 28%, transparent), transparent 75%)`, boxShadow: `inset 0 4px 0 ${c1 === "#000000" ? c2 : c1}` }}>
       <p className="text-xs text-stone">{side}</p>
-      <p className="truncate text-base font-medium text-ink-light sm:text-lg"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
-      <p className={`font-display text-4xl leading-none tabular sm:text-6xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
+      <p className="font-display truncate text-2xl leading-none text-ink sm:text-4xl"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
+      <p className={`font-display mt-2 text-6xl leading-none tabular sm:text-8xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
         {score == null ? team.abbrev : score}
         {won && <span className="sr-only"> (winner)</span>}
       </p>
@@ -142,9 +146,10 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
   return (
     <>
       {edge && winner && (
-        <p className="mt-6 text-lg text-ink-light" data-testid="game-edge">
-          <span className="font-semibold text-ink">Biggest edge:</span> {winner.name} {edge}
-        </p>
+        <div className="mt-8" data-testid="game-edge">
+          <p className="text-sm font-medium text-court-orange-bright">The difference</p>
+          <p className="font-display mt-1 max-w-3xl text-3xl leading-tight text-ink sm:text-4xl">{winner.name} {edge}</p>
+        </div>
       )}
       {periods && (
         <section aria-labelledby="periods-h" className="mt-8">
@@ -162,21 +167,26 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
         </section>
       )}
 
-      <section aria-labelledby="summary-h" className="mt-10 grid gap-10 md:grid-cols-2">
+      <section aria-labelledby="summary-h" className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <SectionHeading id="summary-h">Leaders</SectionHeading>
-          <dl className="mt-3 divide-y divide-line border-y border-line">
+          <SectionHeading id="summary-h">Top performers</SectionHeading>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
             {(["pts", "reb", "ast"] as const).map((k) => {
               const r = leader(k);
+              if (!r) return null;
+              const team = teamView(s.teams, lines.find((l) => l.playerId === r.playerId)?.teamId ?? null).abbrev;
               return (
-                <div key={k} className="flex items-baseline justify-between gap-3 py-2.5">
-                  <dt className="text-sm text-stone">{k === "pts" ? "Points" : k === "reb" ? "Rebounds" : "Assists"}</dt>
-                  <dd className="text-right">
-                    {r ? <><Link href={`/players/${r.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{r.name}</Link> <span className="font-semibold tabular text-ink">{r[k]}</span></> : "—"}
-                  </dd>
-                </div>
+                <li key={k} className="flex items-center gap-3 rounded-2xl border border-line bg-arena-panel/60 p-3 sm:flex-col sm:items-start">
+                  <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={64} rounded="lg" decorative />
+                  <div className="min-w-0">
+                    <Link href={`/players/${r.playerId}/current`} className="block truncate font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
+                    <p className="flex items-baseline gap-1.5"><span className="font-display text-4xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{k === "pts" ? "points" : k === "reb" ? "rebounds" : "assists"} · {team}</span></p>
+                  </div>
+                </li>
               );
             })}
+          </ul>
+          <dl className="mt-3 divide-y divide-line">
             {biggest && biggest.vsAvg && biggest.vsAvg.delta > 0 && (
               <div className="flex items-baseline justify-between gap-3 py-2.5">
                 <dt className="text-sm text-stone">Furthest above own average</dt>

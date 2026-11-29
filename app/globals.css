@@ -432,3 +432,11 @@ li a.inline-text-link {
 @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .arrive { animation: arrive 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) { .arrive, .explain[open] > .explain-body { animation: none; } }
+
+/* Responsive player photo: one PlayerPhoto (one image request, one DOM node) sized per breakpoint. */
+.photo-resp { width: var(--m); height: var(--m); flex-shrink: 0; }
+@media (min-width: 1024px) { .photo-resp { width: var(--d); height: var(--d); } }
+.photo-resp > [data-photo-player], .photo-resp > [data-photo-player] > img, .photo-resp > [data-photo-player] > div { width: 100% !important; height: 100% !important; }
+
+/* Score ring: the one number a comparison is about. */
+.score-ring { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid color-mix(in srgb, var(--color-court-orange, #f36c21) 70%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color-court-orange, #f36c21) 16%, transparent), transparent 70%); }
