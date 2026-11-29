@@ -7,7 +7,7 @@ import "server-only";
  * Reads whole current-season files over HTTPS (all are well under 1 MB except the play-by-play, which is
  * read one row group or a few columns at a time). Nothing else in the app knows these column names.
  */
-import { asyncBufferFromUrl, parquetReadObjects, type AsyncBuffer } from "hyparquet";
+import { asyncBufferFromUrl, parquetMetadata, parquetReadObjects, type AsyncBuffer } from "hyparquet";
 import { compressors } from "hyparquet-compressors";
 import { LiveDataError } from "../types";
 import type { Row, TableName } from "../normalize";
@@ -158,5 +158,31 @@ export async function readEvents(season: number, columns: string[], filter?: Rec
   } catch (e) {
     rethrowFrameworkSignal(e);
     throw new LiveDataError("invalid_payload", `Could not read play-by-play: ${String((e as Error)?.message ?? e)}`);
+  }
+}
+
+/**
+ * Field-goal rows of a whole season's play-by-play, aggregated per player-game while reading, one row group at
+ * a time, so memory stays flat as the file grows (about 11 MB and 1.3 million rows by the end of a season).
+ * One full GET: fewer requests to the source than per-column range reads. Not stored in the Data Cache (over
+ * its 2 MB limit); the computed Style Match result is cached instead (lib/live/style.ts).
+ */
+export async function readSeasonShots(season: number, columns: string[], onRows: (rows: Row[]) => void): Promise<void> {
+  const res = await fetchWithRetry(tableUrl("game_events", season));
+  const buf = await res.arrayBuffer();
+  try {
+    const metadata = parquetMetadata(buf);
+    let start = 0;
+    for (const rg of metadata.row_groups) {
+      const end = start + Number(rg.num_rows);
+      const rows = (await parquetReadObjects({ file: buf, metadata, columns, compressors, rowStart: start, rowEnd: end })) as Row[];
+      onRows(rows);
+      start = end;
+    }
+  } catch (e) {
+    rethrowFrameworkSignal(e);
+    const msg = String((e as Error)?.message ?? e);
+    if (/column/i.test(msg) && /not found|missing|unknown/i.test(msg)) throw new LiveDataError("schema_changed", msg);
+    throw new LiveDataError("invalid_payload", `Could not read play-by-play: ${msg}`);
   }
 }

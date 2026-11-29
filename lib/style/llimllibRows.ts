@@ -78,8 +78,7 @@ export function teamGames(rows: readonly Row[]): Converted<TeamGameRow> {
  * Per player-game field-goal attempts from the play-by-play. Team shots (end-of-period heaves the NBA credits
  * to no player) have no person and are skipped, as they are absent from player box scores.
  */
-export function shotGames(rows: readonly Row[]): ShotGameRow[] {
-  const acc = new Map<string, ShotGameRow>();
+export function shotGames(rows: readonly Row[], acc: Map<string, ShotGameRow> = new Map()): ShotGameRow[] {
   for (const r of rows) {
     if (r.is_field_goal !== true || r.person_id == null || !isRegularSeasonGame(r.game_id)) continue;
     const playerId = String(r.person_id);
