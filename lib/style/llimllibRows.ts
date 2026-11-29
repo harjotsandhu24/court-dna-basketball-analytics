@@ -13,7 +13,7 @@ type Row = Record<string, unknown>;
 
 export const PLAYER_GAME_COLUMNS = ["game_id", "player_id", "team_id", "game_date", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "tov", "stl", "blk", "pts"];
 export const TEAM_GAME_COLUMNS = ["game_id", "team_id", "opp_team_id", "game_date", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "tov", "stl", "blk", "pts"];
-export const SHOT_EVENT_COLUMNS = ["game_id", "person_id", "is_field_goal", "shot_value", "shot_distance"];
+export const SHOT_EVENT_COLUMNS = ["game_id", "person_id", "is_field_goal", "shot_value", "x", "y"];
 
 export const isRegularSeasonGame = (gameId: unknown): boolean => String(gameId).startsWith("002");
 
@@ -89,12 +89,17 @@ export function shotGames(rows: readonly Row[]): ShotGameRow[] {
     if (!a) acc.set(k, (a = { playerId, gameId, attempts: 0, located: 0, distanceSum: 0, rim: 0, threes: 0 }));
     a.attempts++;
     if (Number(r.shot_value) === 3) a.threes++;
-    const d = r.shot_distance;
-    if (d != null && Number.isFinite(Number(d))) {
-      const n = Number(d);
+    // Distance from the basket from the shot's location (NBA xLegacy/yLegacy, tenths of a foot, basket at the
+    // origin). The NBA's own integer shot_distance column is NOT used: it disagrees with Basketball-Reference's
+    // distances by a median 1.6 ft for 2025-26 qualified players, while the coordinate distance matches within
+    // display rounding (docs/style-match-current.md).
+    const x = r.x;
+    const y = r.y;
+    if (x != null && y != null && Number.isFinite(Number(x)) && Number.isFinite(Number(y))) {
+      const feet = Math.hypot(Number(x), Number(y)) / 10;
       a.located++;
-      a.distanceSum += n;
-      if (n <= 3) a.rim++;
+      a.distanceSum += feet;
+      if (feet < 3) a.rim++;
     }
   }
   return [...acc.values()];
