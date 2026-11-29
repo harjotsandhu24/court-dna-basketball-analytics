@@ -72,3 +72,20 @@ Facts to check on the Vercel side (not verifiable from here):
 3. Known data gaps carried forward (see `docs/limitations.md`): 2008-09 to 2016-17 have 23–186 shots missing league-wide (up to 114 players per season labelled "Recorded shots"); one identity (Vincent Edwards 2019) is unmapped; playoffs are not integrated; about a quarter of shots in many seasons sit exactly at the hoop centre (a source artifact).
 4. Browser coverage: Chromium only. No Firefox/WebKit, real-device touch or screen-reader testing.
 5. The 331 reviewed distribution exceptions were reviewed by the assistant and still need human sign-off (`analysis/reviewed_distribution_exceptions.json`).
+
+
+## COURT DNA 2.0: current-season pages
+
+- **No new infrastructure.** No database, scheduler, cron job, API key or paid plan. Pages
+  fetch the free source server-side and regenerate at most every 15 minutes (Next.js ISR on
+  Vercel Hobby).
+- **Environment variables (all optional):** `LIVE_DATA_PROVIDER` (`llimllib` default, `off` to
+  disable), `LIVE_SHOTS` (`on`/`off`), `LIVE_DATA_BASE_URL` (mirror). Set them in Vercel → Project →
+  Settings → Environment Variables, per environment, then redeploy.
+- **Preview:** pushing the `court-dna-2` branch builds a Vercel preview through the existing Git
+  integration. It reads the same public source as production; nothing is written anywhere.
+- **Merge checklist:** CI-equivalent checks (`npm ci && npm run lint && npx tsc --noEmit && npm test
+  && npm run verify:data && npm run build`), then open `/`, a `/game/…` link and a
+  `/players/…/current` link on the preview.
+- **Rollback:** set `LIVE_DATA_PROVIDER=off` and redeploy (historical site unchanged), or revert the
+  merge commit. There's no database or migration history to undo.

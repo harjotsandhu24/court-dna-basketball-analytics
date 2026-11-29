@@ -7,13 +7,24 @@
 
 **Live app: [court-dna-basketball-analytics.vercel.app](https://court-dna-basketball-analytics.vercel.app/)**
 
-COURT DNA is an interactive NBA player comparison tool covering the
-advanced-stat era, 1996-97 to present, with one consistent 12-feature model.
-Search players, compare playing styles, find
-similar players, explore career changes, and build lineups.
+COURT DNA is a basketball analytics site with two halves:
+
+- **DNA Daily (the homepage):** today's NBA games, last night's results, the performance that
+  broke furthest from a player's own pattern, standout and trending players, and links into
+  Game DNA (box score, quarter scores, each player vs their pregame average) and Player
+  Evolution (last 5/10/20/season windows, one metric at a time, a keyboard- and touch-driven DNA
+  Timeline, current-season shot charts). Free data source, no API key, refreshed overnight. See
+  [`docs/live-data.md`](docs/live-data.md).
+- **The historical explorer:** an interactive NBA player comparison tool covering the
+  advanced-stat era, 1996-97 to 2025-26, with one consistent 12-feature model. Search players,
+  compare playing styles, find similar players, explore career changes, and build lineups.
 
 ## What it does
 
+- See today's games and last night's results, with a verified featured story (DNA Daily).
+- Open any game for its box score and how each player compared with their own average (Game DNA).
+- Follow how a current player's scoring, efficiency, playmaking and shot selection change (Player Evolution).
+- Compare two current players on the same metrics and windows (Compare this season).
 - Compare two NBA players side by side.
 - Find players with similar playing styles.
 - Explore how a player's game changed across their career.
@@ -37,9 +48,25 @@ formula and methodology: [`docs/methodology.md`](docs/methodology.md).
 Kaggle NBA Stats dataset (CC0). Full detail and reproduction steps:
 [`docs/data.md`](docs/data.md).
 
+## Routes
+
+| Route | What it is |
+|---|---|
+| `/` | DNA Daily, today's edition (league date in US Eastern time) |
+| `/daily/YYYY-MM-DD` | Any edition in the current season |
+| `/game/[gameId]` | Game DNA (NBA game id, e.g. `0022600298`) |
+| `/players/[nbaPlayerId]/current` | Player Evolution; `?metric=ts_pct&window=5&game=…` is shareable |
+| `/compare/current?a=&b=` | Current-season comparison (NBA ids) |
+| `/compare?a=jamesle01_2009&b=wadedw01_2009` | Historical comparison (unchanged) |
+| `/galaxy`, `/career/[id]`, `/player/[id]/[season]`, `/build-a-five`, `/methodology`, `/credits` | Historical tools (unchanged URLs and query strings) |
+
 ## Tech
 
-Next.js · React · TypeScript · D3 · Python · Pandas · NumPy · scikit-learn
+Next.js · React · TypeScript · D3 · Python · Pandas · NumPy · scikit-learn · hyparquet (current-season parquet reads, server-side)
+
+Current-season pages need no environment variables. Optional: `LIVE_DATA_PROVIDER=off` turns
+them off, `LIVE_SHOTS=off` hides current-season shot charts, `LIVE_DATA_BASE_URL` points at a
+mirror. No database, scheduler or paid service is used.
 
 ## Run locally
 
@@ -62,7 +89,7 @@ npm run build
 
 ## QA
 
-Current run: 119 Python tests, 190 TypeScript tests and 111 Chromium browser checks pass, along with lint, typecheck and the production build. Full results and what could not be tested: [`docs/qa.md`](docs/qa.md).
+COURT DNA 2.0 run (Nov 2026): 425 TypeScript tests (39 new for current-season data), the five existing Chromium browser suites (487 checks) and axe on desktop and phone, plus lint, typecheck, data verification and the production build. Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
 
 ## Known limitations
 
@@ -77,6 +104,7 @@ Full list: [`docs/limitations.md`](docs/limitations.md).
 
 ## Documentation
 
+- [Current-season data, sources and rollback](docs/live-data.md)
 - [Methodology](docs/methodology.md)
 - [Data & reproduction](docs/data.md)
 - [QA](docs/qa.md)
