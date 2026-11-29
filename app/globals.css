@@ -244,6 +244,14 @@ button {
 .status-live { color: var(--court-orange-bright); }
 .status-off { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--line-strong); }
 
+/* Links inside running text are underlined, so they never depend on color alone (WCAG 1.4.1). */
+p a:not(.btn):not(.seg),
+li a.inline-text-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .link-accent {
   color: var(--court-orange-bright);
   font-weight: 500;

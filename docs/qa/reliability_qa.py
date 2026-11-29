@@ -150,9 +150,10 @@ async def main():
         ok("a refresh keeps the season from the URL", await pg.locator('[data-testid="season-picker"] select').input_value() == "2009")
         tally(pg); await pg.close()
 
-        # ================= Discover / search opens display-eligible profiles =================
+        # ================= site search (header) opens display-eligible profiles =================
+        # COURT DNA 2.0: the homepage is DNA Daily; player search moved to the header's Search panel.
         pg = await page(ctx)
-        await pg.goto(B + "/"); inp = pg.get_by_role("combobox").first
+        await pg.goto(B + "/"); await pg.get_by_role("button", name=re.compile("search", re.I)).first.click(); inp = pg.get_by_role("combobox").first
         ok("the home search has an explicit accessible name", bool(await inp.get_attribute("aria-label")))
         await inp.fill("hassan adams")
         opt = pg.get_by_role("option").filter(has_text="Hassan Adams").first
@@ -161,7 +162,7 @@ async def main():
         ok("a small-sample-only player (Hassan Adams) is offered, labelled, at their only season", "2006-07" in txt and "Small sample" in txt, txt)
         await opt.click(); await pg.wait_for_url("**/player/adamsha01/2007")
         await pg.locator("h1").filter(has_text=re.compile("hassan adams", re.I)).wait_for(timeout=15000)
-        ok("Discover opens his profile (it used to do nothing)", "Small sample" in await pg.locator("body").inner_text())
+        ok("header search opens his profile (it used to do nothing)", "Small sample" in await pg.locator("body").inner_text())
         ok("a small-sample profile loads without an error state", await pg.locator("[data-testid=profile-error], [data-testid=profile-unavailable]").count() == 0)
         tally(pg); await pg.close()
 

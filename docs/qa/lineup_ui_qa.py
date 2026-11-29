@@ -3,7 +3,7 @@ Chromium only (Playwright): real mouse, keyboard and touch input.
 Needs `npm run build && npx next start -p 3100` and `pip install playwright`.
 Usage: QA_BASE=http://localhost:3100 python3 docs/qa/lineup_ui_qa.py
 Writes screenshots to docs/screenshots/phase9/. Exit code 1 if any check fails."""
-import asyncio, json, math, os, sys
+import asyncio, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.async_api import async_playwright
 from qa_common import settle, new_context
@@ -570,6 +570,8 @@ async def main():
         # small samples labelled); the Player Map keeps the stricter qualified pool.
         for path, q in [("/", "thybulle"), ("/galaxy?season=2026", "thybulle"), ("/compare", "thybulle")]:
             await pg.goto(B + path)
+            if path == "/":  # COURT DNA 2.0: home search lives in the header's Search panel
+                await pg.get_by_role("button", name=re.compile("search", re.I)).first.click()
             inp = pg.get_by_role("combobox").first; await inp.wait_for(); await inp.click(); await inp.fill(q)
             await pg.get_by_role("option").first.wait_for()
             row = await pg.get_by_role("option").first.inner_text()
@@ -586,10 +588,10 @@ async def main():
         pg = await new_page(ctx)
         await pg.goto(B + "/"); await settle(pg)
         links = await pg.locator("nav[aria-label='Primary'] a").all_inner_texts()
-        ok("desktop top menu has exactly the four links in order", links == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], links)
+        ok("desktop top menu has exactly the four links in order", links == ["Daily", "Compare", "Player Map", "Build a Five"], links)
         await pg.screenshot(path=f"{SHOTS}/desktop-home-nav-footer.png", full_page=False)
         hrefs = await pg.locator("nav[aria-label='Primary'] a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
-        ok("top menu hrefs", hrefs == ["/", "/galaxy", "/compare", "/build-a-five"], hrefs)
+        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/build-a-five"], hrefs)
         pages = ["/", "/galaxy", "/compare", "/build-a-five", "/methodology", "/credits", f"/player/{pid('Matisse Thybulle')}/2024", f"/career/{pid('Matisse Thybulle')}"]
         for path in pages:
             r = await pg.goto(B + path); await settle(pg)
@@ -597,13 +599,13 @@ async def main():
             fb = await pg.evaluate("(()=>{const f=document.querySelector('footer').getBoundingClientRect();const m=document.querySelector('main').getBoundingClientRect();return {ft:f.top+scrollY,mb:m.bottom+scrollY}})()")
             ok(f"{path.split('/')[1] or 'home'}: loads (HTTP {r.status}), footer has How It Works + Credits, footer sits below the content", r.status == 200 and foot[:2] == ["How It Works", "Credits"] and fb["ft"] >= fb["mb"] - 1, (r.status, foot, fb))
         # active styles
-        for path, label in [("/", "Discover"), ("/galaxy", "Player Map"), ("/compare", "Compare Players"), ("/build-a-five", "Build a Lineup")]:
+        for path, label in [("/", "Daily"), ("/galaxy", "Player Map"), ("/compare", "Compare"), ("/build-a-five", "Build a Five")]:
             await pg.goto(B + path); await settle(pg)
             cur = await pg.locator("nav[aria-label='Primary'] a[aria-current=page]").all_inner_texts()
             ok(f"active nav link on {path}", cur == [label], cur)
         # every link works
         await pg.goto(B + "/"); 
-        for label, href in [("Player Map", "/galaxy"), ("Compare Players", "/compare"), ("Build a Lineup", "/build-a-five"), ("Discover", "/")]:
+        for label, href in [("Player Map", "/galaxy"), ("Compare", "/compare"), ("Build a Five", "/build-a-five"), ("Daily", "/")]:
             await pg.locator("nav[aria-label='Primary']").get_by_role("link", name=label, exact=True).click(); await settle(pg)
             ok(f"top link '{label}' navigates to {href}", pg.url == B + href, pg.url)
         for label, href in [("How It Works", "/methodology"), ("Credits", "/credits")]:
@@ -620,7 +622,7 @@ async def main():
         seen = []
         for _ in range(6):
             seen.append(await pg.evaluate("document.activeElement?.textContent?.trim()")); await pg.keyboard.press("Tab")
-        ok("keyboard Tab reaches the four nav links in order", [x for x in seen if x in ("Discover", "Player Map", "Compare Players", "Build a Lineup")][:4] == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], seen)
+        ok("keyboard Tab reaches the four nav links in order", [x for x in seen if x in ("Daily", "Compare", "Player Map", "Build a Five")][:4] == ["Daily", "Compare", "Player Map", "Build a Five"], seen)
         await pg.close()
         # mobile nav
         mctx = await new_context(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -628,8 +630,8 @@ async def main():
         ok("phone: inline desktop menu is hidden", not await pg.locator("nav[aria-label='Primary']").is_visible())
         await pg.get_by_role("button", name="Toggle navigation menu").tap(); await settle(pg)
         mlinks = await pg.locator("nav[aria-label='Primary mobile'] a").all_inner_texts()
-        ok("phone menu has exactly the four links in order", mlinks == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], mlinks)
-        ok("phone menu marks the active page", await pg.locator("nav[aria-label='Primary mobile'] a[aria-current=page]").all_inner_texts() == ["Build a Lineup"])
+        ok("phone menu has exactly the four links in order", mlinks == ["Daily", "Compare", "Player Map", "Build a Five"], mlinks)
+        ok("phone menu marks the active page", await pg.locator("nav[aria-label='Primary mobile'] a[aria-current=page]").all_inner_texts() == ["Build a Five"])
         await pg.screenshot(path=f"{SHOTS}/phone-menu.png")
         await pg.keyboard.press("Escape"); await settle(pg)
         ok("phone menu closes with Escape", await pg.locator("nav[aria-label='Primary mobile']").count() == 0)

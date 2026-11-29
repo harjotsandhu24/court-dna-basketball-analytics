@@ -248,7 +248,7 @@ export default function MethodologyPage() {
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>
           <li>Steals and blocks are the only defensive box-score signals available; they are an incomplete measure of defensive activity, not a complete one.</li>
           <li>Correlation in a statistical profile is not causation, and a high Similarity Index is not a claim that two players play alike in ways beyond what these specific features measure.</li>
-          <li>Player photos are sourced only from Wikimedia Commons with verified license metadata; most players use a fallback graphic rather than a guessed or unverified image — see <a href="/credits" className="text-court-orange-bright hover:underline">Photo Credits</a>.</li>
+          <li>Player photos are sourced only from Wikimedia Commons with verified license metadata; most players use a fallback graphic rather than a guessed or unverified image — see <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
         </ul>
       </Section>
     </div>

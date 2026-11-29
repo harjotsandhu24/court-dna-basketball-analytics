@@ -14,10 +14,10 @@ function isBuildPhase(): boolean {
 }
 
 /**
- * Loads the season for a page. During `next build` a failure renders the explicit unavailable state (so a
- * source outage can't fail a deploy). At request time it rethrows, so an incremental regeneration that fails
- * keeps the last good page instead of replacing it; a first-ever failure reaches the route's error boundary,
- * which shows the same unavailable state with a retry. "disabled" and "offseason" are states, not failures.
+ * Loads the season for a page. A failure (after the data layer has already fallen back to this instance's
+ * last validated season, when it has one) renders the explicit unavailable state rather than an error page,
+ * during `next build` too, so a source outage can never fail a deploy or show a blank error. That state is
+ * regenerated like any page (at most 15 minutes later). "disabled" and "offseason" are states, not failures.
  */
 export async function loadLive(season?: number): Promise<LoadResult> {
   try {
@@ -26,12 +26,8 @@ export async function loadLive(season?: number): Promise<LoadResult> {
     rethrowFrameworkSignal(e);
     const reason: LiveUnavailableReason = e instanceof LiveDataError ? e.reason : "source_unreachable";
     const message = e instanceof Error ? e.message : String(e);
-    if (reason === "disabled" || reason === "offseason" || isBuildPhase()) {
-      if (reason !== "disabled") console.warn(`[live] ${reason}: ${message}`);
-      return { ok: false, reason, message };
-    }
-    console.error(`[live] ${reason}: ${message}`);
-    throw e;
+    if (reason !== "disabled") (isBuildPhase() || reason === "offseason" ? console.warn : console.error)(`[live] ${reason}: ${message}`);
+    return { ok: false, reason, message };
   }
 }
 

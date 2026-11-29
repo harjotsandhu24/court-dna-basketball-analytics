@@ -12,7 +12,10 @@ import { LiveDataError } from "./types";
 import * as llimllib from "./sources/llimllib";
 
 const MEMO_MS = 5 * 60 * 1000;
+/** How long this server instance may keep serving its last validated season when a refresh fails. */
+export const LAST_GOOD_MAX_MS = 6 * 60 * 60 * 1000;
 const memo = new Map<number, { at: number; promise: Promise<AssembledSeason> }>();
+const lastGood = new Map<number, { at: number; season: AssembledSeason }>();
 
 export type LiveConfig = { provider: "llimllib" | "off"; shots: boolean };
 
@@ -34,11 +37,24 @@ export async function getLiveSeason(season: number = currentSeason()): Promise<A
   if (cfg.provider === "off") throw new LiveDataError("disabled", "Current-season data is turned off on this deployment (LIVE_DATA_PROVIDER=off).");
   const hit = memo.get(season);
   if (hit && Date.now() - hit.at < MEMO_MS) return hit.promise;
-  const promise = loadSeason(season, cfg);
+  const promise = loadSeason(season, cfg).then(
+    (s) => {
+      lastGood.set(season, { at: Date.now(), season: s });
+      return s;
+    },
+    (e) => {
+      if (memo.get(season)?.promise === promise) memo.delete(season);
+      // A failed refresh never replaces validated data with nothing: keep serving the last good season
+      // (its own "checked" time is shown, so it can't look fresher than it is).
+      const good = lastGood.get(season);
+      if (good && Date.now() - good.at < LAST_GOOD_MAX_MS && !(e instanceof LiveDataError && e.reason === "disabled")) {
+        console.warn(`[live] refresh failed, serving the last good data from ${new Date(good.at).toISOString()}: ${String((e as Error)?.message ?? e)}`);
+        return { ...good.season, warnings: [...good.season.warnings, "The latest refresh failed; showing the last validated data."] };
+      }
+      throw e;
+    },
+  );
   memo.set(season, { at: Date.now(), promise });
-  promise.catch(() => {
-    if (memo.get(season)?.promise === promise) memo.delete(season);
-  });
   return promise;
 }
 
