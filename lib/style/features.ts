@@ -54,11 +54,11 @@ export interface ShotGameRow {
   gameId: string;
   /** Field-goal attempts in the play-by-play credited to this player. */
   attempts: number;
-  /** Attempts with a recorded shot distance. */
+  /** Attempts with a recorded location. */
   located: number;
-  /** Sum of the recorded shot distances, in feet. */
+  /** Sum of the attempts' distances from the basket, in feet (from the shot coordinates). */
   distanceSum: number;
-  /** Attempts with a recorded distance of 0, 1, 2 or 3 feet (Basketball-Reference's "0-3 ft" band). */
+  /** Attempts less than 3 feet from the basket (Basketball-Reference's "0-3 ft" band). */
   rim: number;
   /** Attempts worth three points. */
   threes: number;

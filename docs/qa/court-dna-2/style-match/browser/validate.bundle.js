@@ -229,7 +229,7 @@ function standardize(members) {
 // lib/style/llimllibRows.ts
 var PLAYER_GAME_COLUMNS = ["game_id", "player_id", "team_id", "game_date", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "tov", "stl", "blk", "pts"];
 var TEAM_GAME_COLUMNS = ["game_id", "team_id", "opp_team_id", "game_date", "min", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "tov", "stl", "blk", "pts"];
-var SHOT_EVENT_COLUMNS = ["game_id", "person_id", "is_field_goal", "shot_value", "shot_distance"];
+var SHOT_EVENT_COLUMNS = ["game_id", "person_id", "is_field_goal", "shot_value", "x", "y"];
 var isRegularSeasonGame = (gameId) => String(gameId).startsWith("002");
 function day(v) {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
@@ -286,12 +286,13 @@ function shotGames(rows) {
     if (!a) acc.set(k, a = { playerId, gameId, attempts: 0, located: 0, distanceSum: 0, rim: 0, threes: 0 });
     a.attempts++;
     if (Number(r.shot_value) === 3) a.threes++;
-    const d = r.shot_distance;
-    if (d != null && Number.isFinite(Number(d))) {
-      const n = Number(d);
+    const x = r.x;
+    const y = r.y;
+    if (x != null && y != null && Number.isFinite(Number(x)) && Number.isFinite(Number(y))) {
+      const feet = Math.hypot(Number(x), Number(y)) / 10;
       a.located++;
-      a.distanceSum += n;
-      if (n <= 3) a.rim++;
+      a.distanceSum += feet;
+      if (feet < 3) a.rim++;
     }
   }
   return [...acc.values()];
