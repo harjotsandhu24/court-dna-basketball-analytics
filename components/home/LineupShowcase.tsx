@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import TeamLogo from "@/components/TeamLogo";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { findPlayerSeason } from "@/lib/dataLoader";
 import { POSITIONS } from "@/lib/lineupBoard";
@@ -19,6 +20,10 @@ export default function LineupShowcase() {
   const [ref, near] = useNearView<HTMLElement>();
   const [recs, setRecs] = useState<(PlayerSeasonRecord | null)[] | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (confirm) confirmRef.current?.focus();
+  }, [confirm]);
   useEffect(() => {
     if (!near || recs) return;
     Promise.all(LINEUP_FEATURE.map((p) => findPlayerSeason(p.id, p.season).catch(() => null))).then(setRecs);
@@ -37,7 +42,9 @@ export default function LineupShowcase() {
   }
 
   return (
-    <section ref={ref} aria-labelledby="five-show-h" className="min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6">
+    <section ref={ref} aria-labelledby="five-show-h" className={`ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6 ${confirm ? "ix-flat" : ""}`} data-showcase="lineup">
+      {/* The whole showcase opens this exact five (an action, so a button). Hidden while the replace question is open. */}
+      {!confirm && <button type="button" className="ix-hit rounded-3xl" aria-label="Open this five in Build a Five: Nash, Bryant, Durant, Garnett, O'Neal" onClick={() => open()} tabIndex={-1} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center">
         {/* The court: same hardwood treatment as Build a Five */}
         <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: "500 / 400" }}>
@@ -76,19 +83,19 @@ export default function LineupShowcase() {
 
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Build a Five</p>
-          <h2 id="five-show-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Assemble an all-time five</h2>
+          <h2 id="five-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Assemble an all-time five</h2>
           <p className="mt-2 text-sm text-stone">Five seasons from five eras. Open them in Build a Five to see the lineup&rsquo;s combined style and simulate its games.</p>
           <ol className="mt-4 divide-y divide-white/5">
             {LINEUP_FEATURE.map((f, i) => (
               <li key={f.id} className="flex items-center gap-3 py-2 text-sm">
                 <span className="w-7 text-xs font-semibold text-stone">{f.pos}</span>
                 <span className="min-w-0 flex-1 truncate text-ink">{recs?.[i]?.player ?? " "}</span>
-                <span className="text-xs text-stone tabular">{recs?.[i]?.season_label ?? ""} · {f.team}</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-stone tabular"><TeamLogo abbrev={f.team} season={f.season} size={16} />{recs?.[i]?.season_label ?? ""} · {f.team}</span>
               </li>
             ))}
           </ol>
           {confirm ? (
-            <div role="group" aria-label="Replace your saved lineup?" className="mt-4 rounded-2xl border border-court-orange/60 bg-court-orange/10 p-3 text-sm text-ink-light">
+            <div ref={confirmRef} tabIndex={-1} role="group" aria-label="Replace your saved lineup?" className="ix-above mt-4 rounded-2xl border border-court-orange/60 bg-court-orange/10 p-3 text-sm text-ink-light">
               <p>You have a different lineup saved in Build a Five. Replace it with this five?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-primary min-h-11 px-4" onClick={() => open(true)}>Replace and open</button>
@@ -97,7 +104,7 @@ export default function LineupShowcase() {
               </div>
             </div>
           ) : (
-            <button type="button" className="btn btn-primary mt-4 inline-flex min-h-12 items-center px-5" onClick={() => open()}>Open this five in Build a Five <span aria-hidden="true" className="ml-1.5">→</span></button>
+            <button type="button" className="ix-above btn btn-primary mt-4 inline-flex min-h-12 items-center px-5" onClick={() => open()}>Open this five in Build a Five <span aria-hidden="true" className="ix-arrow ml-1.5">→</span></button>
           )}
         </div>
       </div>

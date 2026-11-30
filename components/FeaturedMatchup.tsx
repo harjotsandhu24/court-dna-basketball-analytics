@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import TeamLogo from "@/components/TeamLogo";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { findPlayerSeason } from "@/lib/dataLoader";
 import { similarityIndex } from "@/lib/similarity";
@@ -94,7 +95,7 @@ function Side({ r, right }: { r: PlayerSeasonRecord; right?: boolean }) {
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
           <p className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)] xl:text-ink" : "text-court-orange-bright xl:text-ink"}`}>{r.player}</p>
-          <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>
+          <p className={`mt-1.5 flex items-center gap-1.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><TeamLogo abbrev={r.team} season={r.season} size={18} /><span><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</span></p>
           <p className="text-[11px] text-stone sm:text-sm">{r.archetype}</p>
         </div>
         <div className="stand order-1 xl:order-none">
@@ -114,17 +115,20 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
   const { similarities, differences } = explainMatch(sa, a.vector, sb, b.vector);
   return (
     <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`}>
-      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70">
+      {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
+      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="ix-card arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
         <Side r={a} />
         <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
           <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100`}>
             <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
             <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
           </div>
+          <span className="ix-cta mt-2 hidden text-xs font-semibold text-stone-light sm:inline" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
         </div>
         <Side r={b} right />
+        <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim}`} />
       </div>
-      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are each player&rsquo;s most recent headshot; the season and team shown come from the data.</p>
+      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
         <div className="min-w-0 space-y-5">
@@ -140,7 +144,7 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
               {differences.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-stone">→</span><span>{x}</span></li>)}
             </ul>
           </div>
-          <Link href={href} className="btn btn-primary inline-flex min-h-11 items-center px-5 text-sm">Open the full comparison <span aria-hidden="true" className="ml-1">→</span></Link>
+          <Link href={href} className="btn btn-primary inline-flex min-h-11 items-center px-5 text-sm">Open the full comparison <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
 
         {/* Both players on one 0-100 scale per trait (rank within his own season); bars move when the matchup changes */}

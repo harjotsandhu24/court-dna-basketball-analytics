@@ -47,9 +47,9 @@ export default function CareerIndex() {
           const last = p.seasons[p.seasons.length - 1];
           return (
             <li key={id}>
-              <Link href={`/career/${id}`} className="group block rounded-2xl bg-arena-panel/70 p-3 transition-colors hover:bg-arena-panel">
+              <Link href={`/career/${id}`} className="ix-card group block h-full rounded-2xl bg-arena-panel/70 p-3">
                 <PlayerPhoto playerId={id} name={p.name} team={p.latest_team} size={260} shape="wide" rounded="lg" decorative fluid />
-                <p className="mt-3 truncate font-display text-xl leading-tight text-ink group-hover:text-court-orange-bright">{p.name}</p>
+                <p className="ix-title mt-3 truncate font-display text-xl leading-tight text-ink">{p.name}</p>
                 <p className="text-xs text-stone tabular">
                   {seasonLabel(first)} – {seasonLabel(last)} · {p.seasons.length} seasons
                 </p>

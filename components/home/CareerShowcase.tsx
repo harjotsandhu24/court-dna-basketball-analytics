@@ -28,9 +28,9 @@ export default function CareerShowcase() {
   const name = list?.[0]?.player ?? "Dirk Nowitzki";
 
   return (
-    <section ref={ref} aria-labelledby="career-show-h" className="min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6">
+    <section ref={ref} aria-labelledby="career-show-h" className="ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="career">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
-      <h2 id="career-show-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>How his game developed</h2>
+      <h2 id="career-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>How his game developed</h2>
 
       <div className="mt-4 flex items-end gap-4">
         <PlayerPhoto playerId={CAREER_FEATURE.id} name={name} team={CAREER_FEATURE.team} size={150} shape="wide" rounded="lg" decorative />
@@ -62,7 +62,7 @@ export default function CareerShowcase() {
               </div>
             );
           })}
-          {seasons === "error" && <p className="self-center p-4 text-sm text-stone-light">Couldn&rsquo;t load the career preview.</p>}
+          {seasons === "error" && <p className="flex items-center gap-3 self-center p-4 text-sm text-stone-light">Couldn&rsquo;t load the career preview. <button type="button" className="ix-above btn btn-secondary min-h-11 px-4" onClick={() => setSeasons(null)}>Retry</button></p>}
         </div>
         <div className="mt-1.5 flex h-4 justify-between text-[11px] leading-4 text-stone tabular">
           <span>{list?.[0].season_label}</span>
@@ -71,7 +71,8 @@ export default function CareerShowcase() {
         </div>
       </div>
       <p className="mt-3 min-h-10 text-sm text-ink-light">{callout ? `${callout}.` : "\u00a0"}</p>
-      <Link href={href} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm">Explore {name.split(" ")[0]}&rsquo;s career from {feat?.season_label ?? "2010-11"} <span aria-hidden="true" className="ml-1">→</span></Link>
+      <span className="ix-cta mt-2 inline-flex min-h-11 items-center text-sm font-medium text-court-orange-bright" aria-hidden="true">Explore {name.split(" ")[0]}&rsquo;s career from {feat?.season_label ?? "2010-11"} <span className="ix-arrow ml-1">→</span></span>
+      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Explore ${name}'s career, opened at ${feat?.season_label ?? "2010-11"}`} />
     </section>
   );
 }
