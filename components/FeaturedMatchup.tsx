@@ -69,7 +69,8 @@ export default function FeaturedMatchup() {
           <button type="button" className="btn btn-secondary min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
         </div>
       ) : !view ? (
-        <div className="mt-3 h-[22rem] animate-pulse rounded-3xl bg-arena-panel/70" role="status" aria-label="Loading matchup" />
+        // Same footprint as the loaded matchup (band, notes and bars), so nothing below moves when it arrives.
+        <div className="mt-3 h-[75rem] animate-pulse rounded-3xl bg-arena-panel/70 sm:h-[52rem] lg:h-[47rem] xl:h-[40rem]" role="status" aria-label="Loading matchup" />
       ) : (
         <Matchup pair={view} busy={!pair} href={`/compare?a=${MATCHUPS[pick].a.id}_${MATCHUPS[pick].a.season}&b=${MATCHUPS[pick].b.id}_${MATCHUPS[pick].b.season}`} />
       )}

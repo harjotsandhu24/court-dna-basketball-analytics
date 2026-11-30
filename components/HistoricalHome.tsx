@@ -15,7 +15,9 @@ export default function HistoricalHome() {
             {seasonLabel(SEASON_MIN)} to {seasonLabel(SEASON_MAX)} · every qualified player-season
           </p>
           <h1 className="masthead font-display mt-2 text-[2.75rem] leading-[0.9] text-ink sm:text-7xl">
-            Compare NBA players by how they play<span aria-hidden="true" className="ml-3 text-court-orange">/</span>
+            {/* Two fixed lines from 640 px, so the swap from the fallback font to Anton never changes the line count (CLS). */}
+            <span className="sm:block sm:whitespace-nowrap">Compare NBA players</span>{" "}
+            <span className="sm:block sm:whitespace-nowrap">by how they play<span aria-hidden="true" className="ml-3 text-court-orange">/</span></span>
           </h1>
         </div>
         <div className="min-w-0 max-w-xl">
