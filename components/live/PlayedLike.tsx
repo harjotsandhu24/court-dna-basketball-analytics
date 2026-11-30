@@ -24,13 +24,25 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
   if (view.status !== "ok" || view.matches.length === 0) return null;
   const m = view.matches[Math.min(pick, view.matches.length - 1)];
   const detailHref = `/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`;
+  const intro = (
+    <div className="min-w-0">
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+      <p className="mt-1 text-[11px] leading-snug text-stone">Based on this one game, against {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26</p>
+    </div>
+  );
+  const foot = (
+    <>
+      <span>One game&rsquo;s stats against season-long profiles; not a claim the players are alike overall.</span>
+      {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium">See the game next to {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
+    </>
+  );
   return (
-    <div className={compact ? "" : "border-t border-white/5 px-5 pb-5 pt-4 sm:px-6"} data-played-like>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
-        <p className="text-[11px] text-stone">Based on this one game, against {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26</p>
-      </div>
-      <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-stretch">
+    <div className={compact ? "" : "border-t border-white/5 px-5 pb-5 pt-4 sm:px-6 xl:px-8"} data-played-like>
+      <div className={`grid gap-3 ${compact ? "" : "xl:grid-cols-[14rem_minmax(0,36rem)_minmax(0,1fr)] xl:items-stretch xl:gap-5"}`}>
+        <div className={compact ? "" : "xl:flex xl:flex-col xl:justify-between xl:py-1"}>
+          {intro}
+          {!compact && <p className="mt-3 hidden flex-col items-start gap-1 text-[11px] leading-snug text-stone xl:flex">{foot}</p>}
+        </div>
         {/* Featured match: the whole card opens that exact historical season */}
         <div key={`${m.id}_${m.season}`} className="ix-card arrive relative flex min-w-0 items-center gap-4 rounded-2xl bg-arena-bg/60 p-3 pr-4" data-match-primary>
           <div className="w-[5.5rem] shrink-0 sm:w-24">
@@ -38,7 +50,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</p>
-            <p className="ix-title masthead truncate font-display text-2xl leading-none text-ink sm:text-3xl" data-match-name>{m.name}</p>
+            <p className="ix-title masthead font-display text-2xl leading-none text-ink [overflow-wrap:anywhere] sm:text-3xl" data-match-name>{m.name}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-light">
               <TeamLogo abbrev={m.team} season={m.season} size={18} />
               <span className="tabular" data-match-season>{m.seasonLabel}</span>
@@ -54,30 +66,27 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
         </div>
 
         {view.matches.length > 1 && (
-          <div className="flex min-w-0 gap-2 md:flex-col md:justify-center" role="group" aria-label="Other close matches">
+          <div className={`grid min-w-0 content-center gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"} ${compact ? "" : "xl:grid-cols-1"}`} role="group" aria-label="Close matches: pick one to see it above">
             {view.matches.map((x, i) => (
               <button
                 key={`${x.id}_${x.season}`}
                 type="button"
                 aria-pressed={i === pick}
                 onClick={() => setPick(i)}
-                className={`group flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors duration-150 active:scale-[0.98] md:w-56 md:flex-none ${i === pick ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:bg-arena-panel-strong"}`}
+                className={`group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${i === pick ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:bg-arena-panel-strong"}`}
                 data-match-option={i}
               >
                 <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={36} rounded="lg" decorative /></span>
                 <span className="min-w-0">
                   <span className={`block truncate text-[13px] font-semibold leading-tight ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
-                  <span className="block text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
+                  <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
                 </span>
               </button>
             ))}
           </div>
         )}
       </div>
-      <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone">
-        <span>Game-level stats against season-long profiles; not a claim the players are alike overall.</span>
-        {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium">See the game next to {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
-      </p>
+      <p className={`mt-2 flex flex-wrap items-center justify-between gap-x-3 text-[11px] text-stone ${compact ? "" : "xl:hidden"}`}>{foot}</p>
     </div>
   );
 }
