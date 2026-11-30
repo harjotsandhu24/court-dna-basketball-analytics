@@ -18,7 +18,6 @@
     "stl_percent": 0.3,
     "blk_percent": 0.3
   },
-  "altDelta": 3,
   "noiseScale": {
     "pts_per_100_poss": 1,
     "usg_percent": 1,
@@ -30,5 +29,6 @@
     "trb_percent": 1,
     "stl_percent": 1,
     "blk_percent": 1
-  }
+  },
+  "altZ": 1.0
 }

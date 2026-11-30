@@ -14,8 +14,13 @@ const RANK_LABEL = ["Closest match", "#2", "#3"];
  * aria-pressed); the featured match itself is a link to that exact season. Nothing is shown when the game had too
  * small a sample: the story stays as it is.
  */
-export default function PlayedLike({ view, gameId, playerNbaId, compact = false }: { view: MatchView; gameId: string; playerNbaId: string; compact?: boolean }) {
-  const [pick, setPick] = useState(0);
+export default function PlayedLike({ view, gameId, playerNbaId, compact = false, initialPick = 0, onPick, detailLink = true }: { view: MatchView; gameId: string; playerNbaId: string; compact?: boolean; initialPick?: number; onPick?: (i: number) => void; detailLink?: boolean }) {
+  const [pickState, setPickState] = useState<number | null>(null);
+  const pick = pickState ?? initialPick;
+  const setPick = (i: number) => {
+    setPickState(i);
+    onPick?.(i);
+  };
   if (view.status !== "ok" || view.matches.length === 0) return null;
   const m = view.matches[Math.min(pick, view.matches.length - 1)];
   const detailHref = `/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`;
@@ -71,7 +76,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false 
       </div>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone">
         <span>Game-level stats against season-long profiles; not a claim the players are alike overall.</span>
-        <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium">See the game next to {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+        {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium">See the game next to {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
       </p>
     </div>
   );

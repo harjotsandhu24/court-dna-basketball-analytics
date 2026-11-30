@@ -20,7 +20,7 @@
  *  5. Missing features: drop each feature in turn and measure the retrieval change.
  *  6. Alternatives: distribution of the gap between the closest and the 2nd/3rd closest seasons, and the tolerance.
  */
-import { GAME_FEATURES, candidatesFrom, distance, gameProfile as baseProfile, matchGame, DEFAULT_PARAMS, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type ModelParams, type Pool } from "./model";
+import { GAME_FEATURES, candidatesFrom, distance, gameProfile as baseProfile, matchGame, gapStandardError, DEFAULT_PARAMS, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type ModelParams, type Pool } from "./model";
 
 export interface BacktestGame extends GameInput {
   gameId: string;
@@ -221,42 +221,58 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
         ptsGap[m].push(Math.abs(prof.z[PTS] - best.z[PTS]));
       }
     }
-    const res = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: Infinity });
+    const res = matchGame(prof, cands, { excludePlayerId: g.playerId, altZ: Infinity });
     if (res.matches.length >= 3) {
       gaps2.push(res.matches[1].distance - res.matches[0].distance);
       gaps3.push(res.matches[2].distance - res.matches[0].distance);
     }
     // How far the player's own previous season sits from the closest season, when it is a strong candidate (top 5%).
     const dTarget = distance(prof, target);
-    const all = matchGame(prof, cands, { delta: Infinity, max: 1 });
+    const all = matchGame(prof, cands, { altZ: Infinity, max: 1 });
     if (pct.model[pct.model.length - 1] <= 0.05) truthGap.push(dTarget - all.matches[0].distance);
     if (evalEligible <= 400) GAME_FEATURES.forEach((_, k) => dropPct[k].push(percentileOfTarget(prof, target, "model", g, k)));
   }
 
-  // ---- Alternative tolerance: the median gap between the closest season and the player's own previous season when
-  // that season is itself a top-5% candidate. Within that gap, a season is as plausible as the truth typically is.
-  const altDelta = r3(median(truthGap));
+  const truthGapMedian = r3(median(truthGap));
 
-  // ---- Stability (parametric bootstrap) on a subsample.
+  // ---- Stability (parametric bootstrap) and the alternative threshold. For each game, the closest three seasons are
+  // fixed; the game's counts are re-sampled; we record how often the closest stays closest and how often each
+  // alternative comes out ahead of it, against the alternative's gap measured in standard errors (gap / SE).
   const u = rng(20261129);
-  const bootN = opts.bootstrapSample ?? 120;
-  const reps = opts.bootstrapReps ?? 10;
+  const bootN = opts.bootstrapSample ?? 150;
+  const reps = opts.bootstrapReps ?? 12;
   let sameTop = 0;
   let inTop3 = 0;
   let trials = 0;
+  const altObs: Array<{ ratio: number; wins: number; n: number }> = [];
   for (const g of evalSet.slice(0, bootN)) {
     const prof = gameProfile(g, pool);
     if (!prof.eligible) continue;
-    const base = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: Infinity }).matches[0]?.candidate;
+    const top = matchGame(prof, cands, { excludePlayerId: g.playerId, altZ: Infinity }).matches;
+    const base = top[0]?.candidate;
+    if (!base) continue;
+    const alts = top.slice(1).map((m) => ({ c: m.candidate, ratio: (m.distance - top[0].distance) / gapStandardError(prof, base, m.candidate), wins: 0, n: 0 }));
     for (let r = 0; r < reps; r++) {
       const p2 = gameProfile({ ...g, player: resample(g.player, u) }, pool);
-      if (!p2.eligible || !base) continue;
-      const m = matchGame(p2, cands, { excludePlayerId: g.playerId, delta: Infinity }).matches;
+      if (!p2.eligible) continue;
+      const m = matchGame(p2, cands, { excludePlayerId: g.playerId, altZ: Infinity }).matches;
       trials++;
       if (m[0]?.candidate.playerId === base.playerId && m[0]?.candidate.season === base.season) sameTop++;
       if (m.some((x) => x.candidate.playerId === base.playerId && x.candidate.season === base.season)) inTop3++;
+      const dBase = distance(p2, base);
+      for (const a of alts) {
+        a.n++;
+        if (distance(p2, a.c) < dBase) a.wins++;
+      }
     }
+    for (const a of alts) altObs.push({ ratio: a.ratio, wins: a.wins, n: a.n });
   }
+  const thresholds = [0.25, 0.5, 0.75, 1, 1.5, 2, 3].map((c) => {
+    const inn = altObs.filter((a) => a.ratio <= c);
+    const out = altObs.filter((a) => a.ratio > c);
+    const rate = (xs: typeof altObs) => xs.reduce((s, a) => s + a.wins, 0) / Math.max(1, xs.reduce((s, a) => s + a.n, 0));
+    return { altZ: c, alternativesShownShare: r3(inn.length / Math.max(1, altObs.length)), shownBeatClosestRate: r3(rate(inn)), hiddenBeatClosestRate: r3(rate(out)) };
+  });
 
   // ---- Archetype cases on the evaluation half (any player, not only those with a previous season).
   const Z = (f: GameFeature) => GAME_FEATURES.indexOf(f);
@@ -278,7 +294,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     for (const g of hits) {
       const prof = gameProfile(g, pool);
       if (!prof.eligible) continue;
-      const m = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: altDelta });
+      const m = matchGame(prof, cands, { excludePlayerId: g.playerId });
       const top = m.matches[0]?.candidate;
       if (!top) continue;
       n++;
@@ -304,7 +320,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   for (const g of evalSet.slice(0, 400)) {
     const prof = gameProfile(g, pool);
     if (!prof.eligible) continue;
-    const n = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: altDelta }).matches.length;
+    const n = matchGame(prof, cands, { excludePlayerId: g.playerId }).matches.length;
     if (n === 1) shown.one++;
     else if (n === 2) shown.two++;
     else shown.three++;
@@ -319,7 +335,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     eligibilityGrid: grid,
     retrievalOfOwnPreviousSeason: Object.fromEntries(methods.map((m) => [m, summary(m)])),
     missingFeature: Object.fromEntries(GAME_FEATURES.map((f, k) => [f, { medianPercentileWithoutIt: r3(median(dropPct[k])), n: dropPct[k].length }])),
-    alternatives: { gap2: { p25: r3(quantile(gaps2, 0.25)), median: r3(median(gaps2)), p75: r3(quantile(gaps2, 0.75)) }, gap3: { p25: r3(quantile(gaps3, 0.25)), median: r3(median(gaps3)), p75: r3(quantile(gaps3, 0.75)) }, truthGapMedian: altDelta, truthGapN: truthGap.length, matchesShown: shown },
+    alternatives: { gap2: { p25: r3(quantile(gaps2, 0.25)), median: r3(median(gaps2)), p75: r3(quantile(gaps2, 0.75)) }, gap3: { p25: r3(quantile(gaps3, 0.25)), median: r3(median(gaps3)), p75: r3(quantile(gaps3, 0.75)) }, truthGapMedian, truthGapN: truthGap.length, matchesShown: shown, thresholds },
     stability: { trials, closestUnchanged: r3(sameTop / Math.max(1, trials)), closestStaysInTop3: r3(inTop3 / Math.max(1, trials)) },
     archetypeCases: caseOut,
   };

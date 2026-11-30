@@ -80,6 +80,7 @@ export interface Candidate {
   posGroup: string;
   archetype: string;
   z: number[]; // in GAME_FEATURES order
+  raw: number[]; // the season's own values, same order
 }
 
 /** Minimum game sample before any match is produced (see docs/daily-dna-match.md for the backtest behind them). */
@@ -95,8 +96,12 @@ export interface ModelParams {
   eligibility: { minMinutes: number; minPlays: number; minFga: number };
 }
 export const DEFAULT_PARAMS: ModelParams = { tau2: TAU2, scale: NOISE_SCALE, eligibility: ELIGIBILITY };
-/** An alternative is shown only when its distance is within this many units of the closest match. */
-export const ALT_DELTA = calibration.altDelta as number;
+/**
+ * An alternative is shown only when the closest match is not clearly closer: its distance gap to the closest match is
+ * at most ALT_Z standard errors of that gap (the gap's spread under one game's sampling uncertainty). Calibrated in
+ * the backtest so that alternatives shown would themselves come out closest in a meaningful share of re-sampled games.
+ */
+export const ALT_Z = calibration.altZ as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
 
 const IDX = (pool: Pool) => GAME_FEATURES.map((f) => pool.features.indexOf(f));
@@ -123,6 +128,7 @@ export function candidatesFrom(pool: Pool): Candidate[] {
       posGroup: r[4] as string,
       archetype: r[5] as string,
       z: raw.map((v, k) => zOf(pool, season, idx[k], v as number)),
+      raw: raw as number[],
     });
   }
   return out;
@@ -254,12 +260,19 @@ export interface MatchResult {
 
 /**
  * The closest historical seasons for a game. One season per historical player (his closest), the game's own player
- * excluded. Alternatives appear only when within ALT_DELTA of the closest match and inside the top 5% of seasons; the
+ * excluded. Alternatives appear only when within ALT_Z standard errors of the closest match and inside the top 5% of seasons; the
  * number shown is whatever qualifies (1, 2 or 3), never padded.
  */
-export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; delta?: number } = {}): MatchResult {
+/** Standard error of D(b) - D(a) for this game: 2 * sqrt(sum (a_k - b_k)^2 / variance_k). */
+export function gapStandardError(g: GameProfile, a: Candidate, b: Candidate): number {
+  let s = 0;
+  for (let k = 0; k < GAME_FEATURES.length; k++) s += (a.z[k] - b.z[k]) ** 2 / g.variance[k];
+  return 2 * Math.sqrt(s);
+}
+
+export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; altZ?: number } = {}): MatchResult {
   const max = opts.max ?? 3;
-  const delta = opts.delta ?? ALT_DELTA;
+  const altZ = opts.altZ ?? ALT_Z;
   const scored = candidates
     .filter((c) => c.playerId !== opts.excludePlayerId)
     .map((c) => ({ c, d: distance(g, c) }))
@@ -278,7 +291,8 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
       best.push({ candidate: c, distance: d, rank });
       continue;
     }
-    if (d - best[0].distance <= delta && rank <= top5) best.push({ candidate: c, distance: d, rank });
+    const se = gapStandardError(g, best[0].candidate, c);
+    if (d - best[0].distance <= altZ * se && rank <= top5) best.push({ candidate: c, distance: d, rank });
     else {
       nextExcluded = { distance: d, rank };
       break;
@@ -332,5 +346,5 @@ export function reasons(g: GameProfile, c: Candidate): string[] {
 
 /** Per-feature comparison for the detail view: raw game value, the season's z, the game's z and its precision. */
 export function featureRows(g: GameProfile, c: Candidate) {
-  return GAME_FEATURES.map((f, k) => ({ feature: f, gameRaw: g.raw[f], gameZ: g.z[k], seasonZ: c.z[k], sd: Math.sqrt(g.variance[k]), weight: g.weight[k] }));
+  return GAME_FEATURES.map((f, k) => ({ feature: f, gameRaw: g.raw[f], seasonRaw: c.raw[k], gameZ: g.z[k], seasonZ: c.z[k], sd: Math.sqrt(g.variance[k]), weight: g.weight[k] }));
 }
