@@ -318,6 +318,8 @@ function ComparePageInner() {
         </div>
       </section>
 
+      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are each player&rsquo;s most recent headshot; the season and team shown come from the data.</p>
+
       {/* Pinned identities while scrolling on phones (the matchup scrolls away) */}
       <div className="sticky top-[4.25rem] z-10 -mx-4 mt-4 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-4 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
         <span className="truncate font-semibold text-court-orange-bright">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
