@@ -77,9 +77,9 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
             <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-              <div className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+              <div className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
                 <div className="story-photo flex items-end justify-center px-5 pt-5 sm:justify-start sm:px-0 sm:pt-6">
-                  <ResponsivePhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} mobile={210} desktop={300} shape="wide" rounded="lg" priority />
+                  <ResponsivePhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} mobile={210} desktop={352} shape="wide" rounded="lg" priority />
                 </div>
                 <div className="min-w-0 px-5 pb-6 pt-5 sm:py-8 sm:pr-6 sm:pl-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
@@ -95,7 +95,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
                   </p>
                   <p className="mt-3 text-sm text-stone">
                     {story.kind === "above_average" && story.delta != null && story.baseline.values.pts != null ? (
-                      <><strong className="font-display text-xl font-normal text-ink tabular">+{story.delta.toFixed(1)}</strong> over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games</>
+                      <><strong className="font-semibold text-ink tabular">+{story.delta.toFixed(1)} points</strong> over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games</>
                     ) : (
                       <>Most points on the slate. Averages start after {MIN_BASELINE_GAMES} games.</>
                     )}
@@ -216,7 +216,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
               <span className="block text-xs text-stone tabular">{abbrev(r.teamId)} · {r.recent.ppg.toFixed(1)} ppg, was {r.prior.ppg.toFixed(1)}</span>
             </span>
             <span className={`shrink-0 font-display text-xl leading-none tabular ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`}>
-              <span aria-hidden="true">{direction === "up" ? "↑" : "↓"}</span>
+              <span aria-hidden="true" className="mr-0.5 font-sans text-base">{direction === "up" ? "↑" : "↓"}</span>
               <span className="sr-only">{direction === "up" ? "up" : "down"} </span>
               {Math.abs(r.delta).toFixed(1)}
             </span>
