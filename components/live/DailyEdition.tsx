@@ -81,7 +81,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-              <div className="flex min-w-0 flex-col">
+              <div className="order-1 flex min-w-0 flex-col">
               <div
                 className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
@@ -124,9 +124,10 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                   </div>
                 </div>
               </div>
-              {match && <PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} />}
               </div>
-              <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:border-l xl:border-t-0 xl:py-7">
+              {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
+              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
+              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7">
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
                 <div className="mt-3 max-w-2xl xl:max-w-none">
