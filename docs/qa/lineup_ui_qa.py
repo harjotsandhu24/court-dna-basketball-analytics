@@ -614,10 +614,17 @@ async def main():
         # every link works
         await pg.goto(B + "/"); 
         for label, href in [("Player Map", "/galaxy"), ("Compare", "/compare"), ("Build a Five", "/build-a-five"), ("Daily", "/")]:
-            await pg.locator("nav[aria-label='Primary']").get_by_role("link", name=label, exact=True).click(); await settle(pg)
+            await pg.locator("nav[aria-label='Primary']").get_by_role("link", name=label, exact=True).click()
+            # Root cause of a rare failure: settle() can return before Next's client-side navigation commits the URL.
+            try: await pg.wait_for_url(B + href, timeout=10000)
+            except Exception: pass
+            await settle(pg)
             ok(f"top link '{label}' navigates to {href}", pg.url == B + href, pg.url)
         for label, href in [("How It Works", "/methodology"), ("Credits", "/credits")]:
-            await pg.locator("footer").get_by_role("link", name=label, exact=True).click(); await settle(pg)
+            await pg.locator("footer").get_by_role("link", name=label, exact=True).click()
+            try: await pg.wait_for_url(B + href, timeout=10000)
+            except Exception: pass
+            await settle(pg)
             ok(f"footer link '{label}' navigates to {href}", pg.url == B + href, pg.url)
             ok(f"footer marks '{label}' as the current page", await pg.locator(f"footer a[aria-current=page]").all_inner_texts() == [label])
         # hover state on a nav link
