@@ -1,0 +1,36 @@
+/**
+ * Featured player-seasons for the homepage's historical showcases. Every entry is checked against the real season
+ * files, the qualified comparison pool and the Player Map by tests/showcase.test.ts (exists, qualified, team, on the
+ * map), and no player appears in two showcase sections. Numbers are never stored here: they are loaded at view time.
+ */
+export type FeaturedSeason = { id: string; season: number; team: string };
+
+export const COMPARE_MATCHUPS: ReadonlyArray<{ tag: string; a: FeaturedSeason; b: FeaturedSeason }> = [
+  { tag: "2008-09", a: { id: "jamesle01", season: 2009, team: "CLE" }, b: { id: "wadedw01", season: 2009, team: "MIA" } },
+  { tag: "Scorers", a: { id: "iversal01", season: 2001, team: "PHI" }, b: { id: "mcgratr01", season: 2003, team: "ORL" } },
+  { tag: "Bigs", a: { id: "duncati01", season: 2003, team: "SAS" }, b: { id: "olajuha01", season: 1997, team: "HOU" } },
+  { tag: "Point guards", a: { id: "paulch01", season: 2008, team: "NOH" }, b: { id: "kiddja01", season: 2002, team: "NJN" } },
+];
+
+export const MAP_FEATURE: FeaturedSeason = { id: "curryst01", season: 2016, team: "GSW" };
+
+export const CAREER_FEATURE = { id: "nowitdi01", season: 2011, team: "DAL" };
+
+/** In Build a Five's own slot order: PG, SG, SF, PF, C. */
+export const LINEUP_FEATURE: ReadonlyArray<FeaturedSeason & { pos: "PG" | "SG" | "SF" | "PF" | "C" }> = [
+  { pos: "PG", id: "nashst01", season: 2005, team: "PHO" },
+  { pos: "SG", id: "bryanko01", season: 2006, team: "LAL" },
+  { pos: "SF", id: "duranke01", season: 2014, team: "OKC" },
+  { pos: "PF", id: "garneke01", season: 2004, team: "MIN" },
+  { pos: "C", id: "onealsh01", season: 2000, team: "LAL" },
+];
+
+/** Players per showcase section, for the no-repeats rule. */
+export function showcasePlayers(): Record<string, string[]> {
+  return {
+    compare: COMPARE_MATCHUPS.flatMap((m) => [m.a.id, m.b.id]),
+    map: [MAP_FEATURE.id],
+    career: [CAREER_FEATURE.id],
+    lineup: LINEUP_FEATURE.map((p) => p.id),
+  };
+}
