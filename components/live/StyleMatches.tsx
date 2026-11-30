@@ -315,7 +315,21 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   useEffect(() => {
     const el = listRef.current?.querySelectorAll("button")[idx] as HTMLElement | undefined;
     const list = listRef.current;
-    if (el && list) list.scrollTo({ left: Math.max(0, el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2), behavior: "auto" });
+    if (!el || !list) return;
+    // Position from the rendered boxes (each stop sits in its own positioned item, so offsetLeft is not the row's).
+    const center = () => {
+      const lr = list.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      list.scrollTo({ left: Math.max(0, list.scrollLeft + (er.left - lr.left) - lr.width / 2 + er.width / 2), behavior: "auto" });
+    };
+    center();
+    // Again after layout settles (fonts and the match chips above can change the row's width on first paint).
+    const raf = requestAnimationFrame(center);
+    const t = window.setTimeout(center, 300);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
   }, [idx, tops]);
   const onKey = (e: React.KeyboardEvent) => {
     const buttons = [...e.currentTarget.querySelectorAll("button")];

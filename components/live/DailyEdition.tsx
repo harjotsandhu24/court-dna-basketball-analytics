@@ -111,7 +111,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
               <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:border-l xl:border-t-0 xl:py-7">
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
-                <div className="mt-3">
+                <div className="mt-3 max-w-2xl xl:max-w-none">
                   <PointsSeries series={story.series} average={story.baseline.values.pts ?? null} playerName={spName} />
                 </div>
                 <RuleNote>
