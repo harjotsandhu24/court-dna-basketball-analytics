@@ -85,8 +85,9 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
                     band above the head whatever the headline's length; the team's logo sits large and faint behind it. */}
                 <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
-                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-1/2 top-[4%] h-[86%] w-[86%] max-w-[17rem] -translate-x-1/2 sm:left-[52%] sm:top-[6%] sm:h-[78%] sm:max-w-none" />
-                  <div className="relative z-10 h-full w-full max-w-[19rem] sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-1/2 top-[3%] h-[62%] w-[62%] max-w-[13rem] -translate-x-1/2 sm:top-[4%] sm:h-[64%] sm:w-[84%] sm:max-w-none" />
+                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high, the faint logo fills the band above it. */}
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[26/25] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
