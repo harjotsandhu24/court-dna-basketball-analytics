@@ -75,9 +75,9 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
       <section className="mt-6 min-w-0" aria-labelledby="story-h">
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
-            <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div
-                className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
+                className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
                 <div className="story-photo flex items-end justify-center px-5 pt-5 sm:justify-start sm:px-0 sm:pt-6">
@@ -108,7 +108,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 lg:border-l lg:border-t-0 lg:py-7">
+              <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:border-l xl:border-t-0 xl:py-7">
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
                 <div className="mt-3">

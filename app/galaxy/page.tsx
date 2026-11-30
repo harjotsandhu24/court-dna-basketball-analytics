@@ -731,7 +731,7 @@ function GalaxyPageInner() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start xl:grid-cols-[minmax(0,1fr)_360px]">
       <div ref={containerRef} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-arena-bg-raised" style={{ height: size.h }}>
         <canvas
           ref={canvasRef}
