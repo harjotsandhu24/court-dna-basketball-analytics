@@ -59,7 +59,8 @@ async def scores(pg):
     for l in LABELS:
         row = pg.locator(f"xpath=//span[text()='{l}']/..")
         if await row.count() == 0: return None
-        out.append(await row.locator("span").nth(1).inner_text())
+        # text_content: the six scores live in the "All six scores" disclosure, which may be closed.
+        out.append(((await row.locator("span").nth(1).text_content()) or "").strip())
     return out
 async def goto(pg, path="/build-a-five"):
     await pg.goto(B + path); await pg.wait_for_selector('button[data-slot="PG"]' if "build" in path else "body"); await settle(pg)
@@ -333,7 +334,7 @@ async def main():
         same = [r["player"] for r in groups[gname][:5]]
         pg = await new_page(ctx); await goto(pg)
         OBS = "xpath=//p[text()='Observations']/following-sibling::ul//li"
-        async def obs_text(): return [t.lstrip("• ").strip() for t in await pg.locator(OBS).all_inner_texts()]
+        async def obs_text(): return [t.lstrip("• ").strip() for t in await pg.locator(OBS).all_text_contents()]
         for n, code in zip([1, 2, 3, 4, 5], CODES):
             await add_to(pg, code, same[n - 1], same[n - 1])
             if n >= 3:
@@ -347,6 +348,9 @@ async def main():
 
         # ---------- "How this is calculated" link ----------
         pg = await new_page(ctx); await goto(pg); await add_to(pg, "PG", "Matisse Thybulle")
+        # The six scores, the link and the observations sit in the "All six scores" disclosure: open it first.
+        if not await pg.locator("details.lineup-more").evaluate("d => d.open"): await pg.locator("details.lineup-more > summary").click(); await settle(pg)
+        ok("the lineup card leads with its three strongest scores", await pg.get_by_text("What this group does most").count() == 1)
         link = pg.get_by_role("link", name="How this is calculated", exact=True)
         card_box = await pg.locator("xpath=//p[text()='Lineup Identity Card']/..").bounding_box(); lb = await link.bounding_box()
         last_bar = await pg.locator("xpath=//span[text()='How Much They Handle the Ball']/../..").bounding_box()
@@ -379,7 +383,11 @@ async def main():
         await spot(pg, "C").click(); await pg.locator("section[aria-label='Controls for C'] select").select_option("2024"); await settle(pg)
         await pg.keyboard.press("Escape")
         snap = {c: await stext(pg, c) for c in CODES}; sc0 = await scores(pg)
-        await pg.reload(); await pg.wait_for_selector('button[data-slot="PG"]'); await settle(pg)
+        await pg.reload(); await pg.wait_for_selector('button[data-slot="PG"]')
+        # Root cause of the old intermittent failure: the saved lineup is restored after the page renders (it is
+        # validated and its season files are fetched), so the spots were sometimes read while still empty.
+        await pg.wait_for_function("(() => { const b = document.querySelector('button[data-slot=PG]'); return b && !b.getAttribute('aria-label').includes('empty') && !document.body.innerText.includes('Restoring your saved lineup'); })()", timeout=15000)
+        await settle(pg)
         ok("refresh keeps the lineup: same positions, players and seasons", {c: await stext(pg, c) for c in CODES} == snap, {c: await stext(pg, c) for c in CODES})
         ok("refresh keeps the scores", await scores(pg) == sc0)
         # clear lineup: confirm / cancel

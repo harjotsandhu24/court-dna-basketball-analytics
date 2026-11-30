@@ -459,3 +459,5 @@ li a.inline-text-link {
 @media (min-width: 1024px) { .stand [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; } }
 .score-ring { background: var(--arena-bg) !important; border-width: 3px !important; border-color: var(--court-orange) !important; }
 .stand-always [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
+.edge-fade-start { mask-image: linear-gradient(to right, transparent, #000 3rem); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem); }
+.edge-fade-both { mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }

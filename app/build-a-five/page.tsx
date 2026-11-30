@@ -58,6 +58,8 @@ export default function BuildAFivePage() {
   // (the saved copy is kept untouched until the user retries or starts fresh).
   const [restore, setRestore] = useState<"idle" | "restoring" | "failed">("idle");
   const [confirmClear, setConfirmClearState] = useState(false);
+  // "All six scores" disclosure: stays as the user left it while players change.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   function setConfirmClear(v: boolean) {
     confirmClearRef.current = v;
     setConfirmClearState(v);
@@ -616,50 +618,79 @@ export default function BuildAFivePage() {
               </h2>
 
               {staleNote && <p role="status" className="mb-4 text-xs font-medium text-court-orange-bright">{staleNote}</p>}
-              <div aria-busy={staleNote != null} className={`grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-1 ${staleNote ? "opacity-60" : ""}`}>
-                {DIMENSIONS.map((dim) => {
-                  const raw = dimensionScores[dim.key];
-                  const v = raw == null ? null : Math.max(0, Math.min(100, raw));
-                  return (
-                    <div key={dim.key}>
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-stone">{dim.label}</span>
-                        <span className="tabular font-semibold text-ink-light">{v == null ? "Unavailable" : Math.round(v)}</span>
-                      </div>
-                      {dim.note && <p className="mb-1 text-[11px] text-stone-light">{dim.note}</p>}
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-arena-panel-strong">
-                        {v != null && (
-                          <div
-                            className="h-full rounded-full bg-court-orange-bright transition-[width] duration-200 ease-out"
-                            style={{ width: `${v}%` }}
-                          />
-                        )}
-                      </div>
+              {/* The answer first: the three styles this group leans on most, from the same six scores shown below. */}
+              {(() => {
+                const top = DIMENSIONS.map((d) => ({ d, v: dimensionScores[d.key] })).filter((x): x is { d: (typeof DIMENSIONS)[number]; v: number } => x.v != null).sort((a, b) => b.v - a.v).slice(0, 3);
+                if (!top.length) return null;
+                return (
+                  <div className={`transition-opacity ${staleNote ? "opacity-60" : ""}`}>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">What this group does most</p>
+                    <dl className="mt-2 grid grid-cols-3 gap-3">
+                      {top.map(({ d, v }) => (
+                        <div key={d.key} className="rounded-2xl bg-arena-bg/60 px-3 py-3">
+                          <dd className="font-display text-4xl leading-none text-court-orange-bright tabular">{Math.round(Math.max(0, Math.min(100, v)))}</dd>
+                          <dt className="mt-1.5 text-xs leading-tight text-ink-light">{d.label}</dt>
+                        </div>
+                      ))}
+                    </dl>
+                    {observations[0] && <p className="mt-3 text-sm text-ink-light">{observations[0]}</p>}
+                  </div>
+                );
+              })()}
+
+              <details className="lineup-more group mt-4" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink-light hover:text-ink">
+                  <span aria-hidden="true" className="transition-transform duration-150 group-open:rotate-90">›</span>
+                  All six scores{observations.length > 0 ? " and observations" : ""}
+                </summary>
+                <div className="mt-3">
+                  <div aria-busy={staleNote != null} className={`grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-1 ${staleNote ? "opacity-60" : ""}`}>
+                    {DIMENSIONS.map((dim) => {
+                      const raw = dimensionScores[dim.key];
+                      const v = raw == null ? null : Math.max(0, Math.min(100, raw));
+                      return (
+                        <div key={dim.key}>
+                          <div className="mb-1 flex justify-between text-xs">
+                            <span className="text-stone">{dim.label}</span>
+                            <span className="tabular font-semibold text-ink-light">{v == null ? "Unavailable" : Math.round(v)}</span>
+                          </div>
+                          {dim.note && <p className="mb-1 text-[11px] text-stone-light">{dim.note}</p>}
+                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-arena-panel-strong">
+                            {v != null && (
+                              <div
+                                className="h-full rounded-full bg-court-orange-bright transition-[width] duration-200 ease-out"
+                                style={{ width: `${v}%` }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-5 text-xs">
+                    <Link href="/methodology#lineup-scores" className="font-medium text-court-orange-bright hover:underline">
+                      How this is calculated
+                    </Link>
+                  </p>
+
+                  {observations.length > 0 && (
+                    <div className="mt-6">
+                      <p className="text-eyebrow mb-2">Observations</p>
+                      <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
+                        {observations.map((o, i) => <li key={i}>• {o}</li>)}
+                      </ul>
                     </div>
-                  );
-                })}
-              </div>
+                  )}
 
-              <p className="mt-5 text-xs">
-                <Link href="/methodology#lineup-scores" className="font-medium text-court-orange-bright hover:underline">
-                  How this is calculated
-                </Link>
-              </p>
+                  {anyUnavailable && (
+                    <p className="mt-6 text-xs text-stone-light">
+                      Unavailable means at least one selected player has no value for that stat.
+                    </p>
+                  )}
 
-              {observations.length > 0 && (
-                <div className="mt-6">
-                  <p className="text-eyebrow mb-2">Observations</p>
-                  <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
-                    {observations.map((o, i) => <li key={i}>• {o}</li>)}
-                  </ul>
                 </div>
-              )}
-
-              {anyUnavailable && (
-                <p className="mt-6 text-xs text-stone-light">
-                  Unavailable means at least one selected player has no value for that stat.
-                </p>
-              )}
+              </details>
 
               <p className="mt-6 text-xs text-stone-light">
                 These scores describe the combined playing style of the selected players. They are not used to predict wins;

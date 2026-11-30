@@ -77,16 +77,19 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
             <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-              <div className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+              <div
+                className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
+                style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
+              >
                 <div className="story-photo flex items-end justify-center px-5 pt-5 sm:justify-start sm:px-0 sm:pt-6">
-                  <ResponsivePhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} mobile={210} desktop={352} shape="wide" rounded="lg" priority />
+                  <ResponsivePhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} mobile={230} desktop={400} shape="wide" rounded="lg" priority bare />
                 </div>
-                <div className="min-w-0 px-5 pb-6 pt-5 sm:py-8 sm:pr-6 sm:pl-6">
+                <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
                     {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
                     {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
                   </p>
-                  <h2 id="story-h" className="masthead font-display mt-2 text-[2.6rem] leading-[0.92] text-ink sm:text-5xl xl:text-6xl">
+                  <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
                     <Link href={`/players/${sp.line.playerId}/current`} className="hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>

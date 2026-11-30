@@ -25,6 +25,14 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const [state, retry] = useLoad<PlayerSeasonRecord[]>(playerId ? `career/${playerId}` : null, () => loadCareer(playerId!));
   // The chosen season belongs to one player: another player's page starts from their latest season.
   const [choice, setChoice] = useState<{ id: string; season: number } | null>(null);
+  // Which ends of the season strip are scrolled out of view, for the edge fades.
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const trackEdges = (el: HTMLElement | null) => {
+    if (!el) return;
+    const start = el.scrollLeft > 4;
+    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
+  };
 
   if (route.kind === "invalid-player") {
     return <StatusPanel tone="invalid" testId="career-invalid" title="That link isn't valid" message="The player in this address isn't recognised." actions={BACK} />;
@@ -74,10 +82,25 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
 
       {/* One season timeline: each season's label and style print in a single row; click, tap, or arrow keys */}
       <div className="mb-8 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6">
-        <h2 className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Career timeline</h2>
-        <p className="mb-3 text-xs text-stone-light">Bar height is points per game; color is that season&rsquo;s team.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Career timeline</h2>
+            <p className="text-xs text-stone-light">Bar height is points per game; color is that season&rsquo;s team.</p>
+          </div>
+          {/* Season stepper: always shows which season is open and steps through all of them, so a long career never needs the scrollbar. */}
+          <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
+            <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx > 0 && pick(activeIdx - 1)} disabled={activeIdx === 0} aria-label="Previous season">‹</button>
+            <p className="min-w-[7.5rem] text-center" aria-live="polite">
+              <span className="block font-display text-xl leading-none text-ink tabular">{active.season_label}</span>
+              <span className="text-[11px] text-stone tabular">Season {activeIdx + 1} of {seasons.length}</span>
+            </p>
+            <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx < seasons.length - 1 && pick(activeIdx + 1)} disabled={activeIdx === seasons.length - 1} aria-label="Next season">›</button>
+          </div>
+        </div>
         <div
-          className="relative overflow-x-auto pb-2"
+          ref={trackEdges}
+          onScroll={(e) => trackEdges(e.currentTarget)}
+          className={`relative mt-3 overflow-x-auto pb-3 ${edges.start && edges.end ? "edge-fade-both" : edges.start ? "edge-fade-start" : edges.end ? "edge-fade" : ""}`}
           role="group"
           aria-label="Choose a season (left and right arrow keys move between seasons)"
           onKeyDown={(e) => {

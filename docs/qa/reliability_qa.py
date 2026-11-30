@@ -221,6 +221,8 @@ async def main():
         pg = await page(ctx, inject=[r"seasons/2012\.json"], routes=[("**/data/seasons/2012.json", once_abort(c))])
         await pg.goto(B + "/compare?a=nashst01_2005&b=jamesle01_2012")
         await pg.locator("[data-testid=compare-slot-b-error]").wait_for(timeout=15000)
+        # Root cause of the old intermittent failure: the aborted request fails instantly, so Player 2's error could appear
+        # while Player 1's season file was still downloading. Wait for Player 1 to finish (or the check below fails).
         try: await pg.locator("[data-testid=compare-slot-a]").filter(has_text="Steve Nash").wait_for(timeout=10000)
         except Exception: pass
         ok("Compare: a failed download on one side shows a connection error with Retry and keeps the other player", await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").count() == 1 and "Steve Nash" in await pg.locator("[data-testid=compare-slot-a]").inner_text())

@@ -249,14 +249,41 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
+            <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeDasharray={t === 0 ? undefined : "3 5"} />
             <text x={P.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--stone-light)" className="tabular">{def.percent ? `${Math.round(t * 100)}%` : Math.round(t)}</text>
           </g>
         ))}
         <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--line-strong)" strokeWidth={1.5} />
-        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 4.5 : 3} fill={i === sel ? "var(--ink)" : "#64748b"} />))}
-        <path d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-        {tween[sel] != null && <circle cx={x(sel)} cy={y(tween[sel]!)} r={5} fill="var(--arena-bg-raised)" stroke="var(--court-orange-bright)" strokeWidth={2.5} />}
+        {/* Single games are the context (quiet dots); the rolling window is the story (bold line, soft fill, value tag). */}
+        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 4.5 : 2.75} fill={i === sel ? "var(--ink)" : "#7b879b"} fillOpacity={i === sel ? 1 : 0.6} />))}
+        {d && (() => {
+          const pts = tween.map((v, i) => (v == null ? null : [x(i), y(v)] as const)).filter((p): p is readonly [number, number] => p != null);
+          if (pts.length < 2 || pts.length !== tween.filter((v) => v != null).length) return null;
+          const first = pts[0];
+          const last = pts[pts.length - 1];
+          const contiguous = tween.slice(tween.findIndex((v) => v != null)).every((v, i, arr) => v != null || arr.slice(i).every((u) => u == null));
+          if (!contiguous) return null;
+          return <path d={`M${first[0]} ${y(0)} ${pts.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ")} L${last[0]} ${y(0)} Z`} fill="var(--court-orange)" fillOpacity={0.1} />;
+        })()}
+        <path d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={3.25} strokeLinejoin="round" strokeLinecap="round" />
+        {tween[sel] != null && (
+          <g>
+            <circle cx={x(sel)} cy={y(tween[sel]!)} r={6} fill="var(--arena-bg-raised)" stroke="var(--court-orange-bright)" strokeWidth={3} />
+            {(() => {
+              const label = formatMetric(metric, rolling[sel]);
+              const w = Math.max(38, label.length * 8 + 14);
+              const lx = Math.min(W - P.r - w, Math.max(P.l, x(sel) - w / 2));
+              // Above both the window value and that game's dot, so the tag never hides the selected game.
+              const ly = Math.max(2, Math.min(y(tween[sel]!), perGame[sel] != null ? y(perGame[sel]!) : Infinity) - 32);
+              return (
+                <g aria-hidden="true">
+                  <rect x={lx} y={ly} width={w} height={22} rx={5} fill="var(--court-orange)" />
+                  <text x={lx + w / 2} y={ly + 15.5} textAnchor="middle" fontSize={13} fontWeight={700} fill="#14100a" className="tabular">{label}</text>
+                </g>
+              );
+            })()}
+          </g>
+        )}
         <text x={P.l} y={H - 8} fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[0].date, { weekday: false })}</text>
         <text x={W - P.r} y={H - 8} textAnchor="end" fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[n - 1].date, { weekday: false })}</text>
       </svg>
