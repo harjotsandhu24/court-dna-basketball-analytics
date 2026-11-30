@@ -415,13 +415,13 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
   return (
     <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-testid="style-matchup">
       <div className="flex min-w-0 flex-col justify-end" style={side(team, false)}>
-        <div className="flex min-w-0 flex-col items-start gap-2 px-3 pt-4 lg:flex-row lg:items-end lg:gap-0 lg:px-0 lg:pt-0">
-          <div className="order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 lg:pl-8">
+        <div className="flex min-w-0 flex-col items-start gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0">
+          <div className="order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 xl:pl-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">This season</p>
-            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl lg:text-ink xl:text-5xl">{name}</p>
+            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl xl:text-ink">{name}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm">{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
           </div>
-          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" bare /></div>
+          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
       <div className="flex items-center px-1 py-4 sm:px-4">
@@ -431,13 +431,13 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
         </div>
       </div>
       <div key={`p-${top.player_id}_${top.season}`} className="arrive flex min-w-0 flex-col justify-end" style={side(histTeam, true)}>
-        <div className="flex min-w-0 flex-col items-end gap-2 px-3 pt-4 text-right lg:flex-row-reverse lg:items-end lg:gap-0 lg:px-0 lg:pt-0">
-          <div className="order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 lg:pr-8">
+        <div className="flex min-w-0 flex-col items-end gap-2 px-3 pt-4 text-right xl:flex-row-reverse xl:items-end xl:gap-0 xl:px-0 xl:pt-0">
+          <div className="order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 xl:pr-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Closest in history</p>
-            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl lg:text-ink xl:text-5xl">{top.player}</p>
+            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl xl:text-ink">{top.player}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
           </div>
-          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" bare /></div>
+          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
     </div>
