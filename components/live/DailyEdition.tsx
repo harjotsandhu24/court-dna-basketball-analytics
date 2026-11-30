@@ -1,5 +1,4 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
-import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -82,7 +81,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
                 <div className="story-photo flex items-end justify-center px-5 pt-5 sm:justify-start sm:px-0 sm:pt-6">
-                  <ResponsivePhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} mobile={230} desktop={400} shape="wide" rounded="lg" priority bare />
+                  <div className="w-full max-w-[15rem] sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fluid /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">

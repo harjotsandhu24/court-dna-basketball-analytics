@@ -625,11 +625,11 @@ export default function BuildAFivePage() {
                 return (
                   <div className={`transition-opacity ${staleNote ? "opacity-60" : ""}`}>
                     <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">What this group does most</p>
-                    <dl className="mt-2 grid grid-cols-3 gap-3">
+                    <dl className="mt-2 grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-2 xl:grid-cols-3 xl:gap-3">
                       {top.map(({ d, v }) => (
-                        <div key={d.key} className="rounded-2xl bg-arena-bg/60 px-3 py-3">
+                        <div key={d.key} className="rounded-2xl bg-arena-bg/60 px-3 py-3 lg:flex lg:items-center lg:gap-3 lg:py-2 xl:block xl:py-3">
                           <dd className="font-display text-4xl leading-none text-court-orange-bright tabular">{Math.round(Math.max(0, Math.min(100, v)))}</dd>
-                          <dt className="mt-1.5 text-xs leading-tight text-ink-light">{d.label}</dt>
+                          <dt className="mt-1.5 text-xs leading-tight text-ink-light lg:mt-0 xl:mt-1.5">{d.label}</dt>
                         </div>
                       ))}
                     </dl>

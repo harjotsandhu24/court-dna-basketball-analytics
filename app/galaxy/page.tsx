@@ -365,10 +365,10 @@ function GalaxyPageInner() {
     ctx.clearRect(0, 0, size.w, size.h);
     labelRectsRef.current = new Map();
 
-    // Dots: a touch larger than before with a thin dark rim, so they separate in dense areas. Positions are untouched.
+    // Dots: a touch larger and brighter than before, so they read in dense areas. Positions are untouched.
     const dotR = visiblePoints.length > 2500 ? 2.25 : 3.5;
     // With a player selected, the background steps back so he and his matches stand out.
-    const dim = selectedPoint ? 0.55 : 1;
+    const dim = selectedPoint ? 0.72 : 1;
     const refSeason = view.season;
     // Batch the background dots by (hue, same-season) -> a handful of paths.
     const batches = new Map<string, { hue: number; alpha: number; pts: [number, number][] }>();
@@ -390,18 +390,13 @@ function GalaxyPageInner() {
       b.pts.push([sx, sy]);
     }
     for (const b of batches.values()) {
-      ctx.fillStyle = `hsl(${b.hue} 90% 58% / ${b.alpha})`;
+      ctx.fillStyle = `hsl(${b.hue} 92% 62% / ${b.alpha})`;
       ctx.beginPath();
       for (const [sx, sy] of b.pts) {
         ctx.moveTo(sx + dotR, sy);
         ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
       }
       ctx.fill();
-      if (dotR >= 3) {
-        ctx.strokeStyle = `rgba(11,13,18,${Math.min(0.7, b.alpha)})`;
-        ctx.lineWidth = 0.75;
-        ctx.stroke();
-      }
     }
 
     if (selectedPoint) {

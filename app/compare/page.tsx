@@ -445,15 +445,15 @@ function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "
       // One continuous team-color field per side; the cut-out portrait stands on it rather than in a box of its own.
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
-      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 lg:flex-row lg:items-end lg:px-0 lg:pt-0 ${right ? "items-end text-right lg:flex-row-reverse" : "items-start"}`}>
-        <div className={`order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 ${right ? "lg:pr-8" : "lg:pl-8"}`}>
-          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-6xl ${right ? "text-[var(--series-b)] lg:text-ink" : "text-court-orange-bright lg:text-ink"}`}>{record.player}</h2>
+      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 xl:flex-row xl:items-end xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
+        <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)] xl:text-ink" : "text-court-orange-bright xl:text-ink"}`}>{record.player}</h2>
           <p className="mt-1.5 text-xs text-ink-light sm:mt-3 sm:text-base">
             <span className="tabular">{record.season_label}</span> · {teamLabel(record.team)}
           </p>
           <p className="text-[11px] text-stone sm:text-sm">{record.pos} · {record.archetype}</p>
         </div>
-        <div className="stand order-1 lg:order-none">
+        <div className="stand order-1 xl:order-none">
           <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={320} shape="wide" priority bare />
         </div>
       </div>

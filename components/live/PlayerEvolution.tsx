@@ -263,7 +263,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
           const last = pts[pts.length - 1];
           const contiguous = tween.slice(tween.findIndex((v) => v != null)).every((v, i, arr) => v != null || arr.slice(i).every((u) => u == null));
           if (!contiguous) return null;
-          return <path d={`M${first[0]} ${y(0)} ${pts.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ")} L${last[0]} ${y(0)} Z`} fill="var(--court-orange)" fillOpacity={0.1} />;
+          return <path d={`M${first[0]} ${y(0)} ${pts.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ")} L${last[0]} ${y(0)} Z`} fill="var(--court-orange)" fillOpacity={0.07} />;
         })()}
         <path d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={3.25} strokeLinejoin="round" strokeLinecap="round" />
         {tween[sel] != null && (
