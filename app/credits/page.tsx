@@ -21,12 +21,17 @@ export default function CreditsPage() {
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-eyebrow mb-2">Photo Credits</p>
       <h1 className="font-display text-5xl text-ink mb-4">Attribution</h1>
-      <p className="mb-8 max-w-xl text-sm text-stone-light">
-        Every real player photo in COURT DNA is sourced from Wikimedia Commons with verified license and attribution
-        metadata, resolved via <code className="rounded bg-arena-panel px-1.5 py-0.5 text-ink-light">scripts/resolve_photos.py</code>.
-        Players without a confidently-resolved photo use a fallback silhouette graphic instead of a guessed image —
-        this is not a claim that Wikimedia hosts a photo for every player in the dataset.
-      </p>
+      <div className="mb-8 max-w-xl space-y-3 text-sm text-stone-light">
+        <p>
+          Player headshots are loaded from the image hosts below and linked to players only by id, never by name:
+          NBA.com&rsquo;s headshot CDN (by NBA player id), ESPN (where a community id map and ESPN&rsquo;s own athlete
+          record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
+          Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
+          noncommercial project. Historical seasons show photos in black and white, since a current photo may show a
+          different team.
+        </p>
+        <p>Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
+      </div>
 
       <input
         type="search"

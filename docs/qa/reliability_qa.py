@@ -20,8 +20,10 @@ async def page(ctx, inject=(), routes=(), photos="block", init=None):
     E.attach(pg)
     await pg.add_init_script("try{if(!sessionStorage.getItem('qa_init')){localStorage.clear();sessionStorage.setItem('qa_init','1')}}catch(e){}")
     if init: await pg.add_init_script(init)  # after the clear, so a seeded lineup/setting survives
-    if photos == "block": await pg.route("**/upload.wikimedia.org/**", lambda r: r.abort())
-    elif photos == "ok": await pg.route("**/upload.wikimedia.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
+    # Every photo host the shared resolver can use (NBA CDN, ESPN, Basketball-Reference, Wikimedia).
+    for host in ("**/upload.wikimedia.org/**", "**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**"):
+        if photos == "block": await pg.route(host, lambda r: r.abort())
+        elif photos == "ok": await pg.route(host, lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
     for pat, h in routes: await pg.route(pat, h)
     pg._E = E
     return pg
@@ -260,11 +262,11 @@ async def main():
         tally(pg); await pg.close()
 
         # ================= photo state follows the player =================
-        # LeBron's photo is refused, Curry's is the PNG fixture: the replacement must show Curry's photo, not initials.
+        # LeBron's photo is refused (NBA id 2544), Curry's is the PNG fixture: the replacement must show Curry's photo.
         async def photo_route(route):
-            if "LeBron" in route.request.url: await route.abort()
+            if "LeBron" in route.request.url or "/2544.png" in route.request.url or "jamesle01" in route.request.url: await route.abort()
             else: await route.fulfill(status=200, content_type="image/png", body=PHOTO_PNG)
-        pg = await page(ctx, inject=[r"LeBron_James"], photos="pass", routes=[("**/upload.wikimedia.org/**", photo_route)])
+        pg = await page(ctx, inject=[r"LeBron_James", r"/2544\.png", r"jamesle01"], photos="pass", routes=[(h, photo_route) for h in ("**/upload.wikimedia.org/**", "**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**")])
         await pg.goto(B + "/build-a-five"); await pg.wait_for_selector('button[data-slot="PG"]'); await settle(pg)
         async def add(code, q, name):
             await pg.locator(f'button[data-slot="{code}"]').click(); await settle(pg)
@@ -273,12 +275,13 @@ async def main():
             await pg.wait_for_function("!document.querySelector('button[data-slot][aria-busy=true]')", timeout=20000); await settle(pg)
         await add("PG", "lebron", "LeBron James")
         await pg.locator('button[data-slot="PG"] [data-photo-player] div[aria-hidden="true"]').wait_for(timeout=15000)
-        ok("a failed photo falls back to initials at the same size", await pg.locator('button[data-slot="PG"] img').count() == 0)
+        await pg.wait_for_timeout(800)
+        ok("a failed photo falls back to initials at the same size", await pg.locator('button[data-slot="PG"] [data-photo-player]').get_attribute("data-photo-source") == "tile")
         await pg.locator('button[data-slot="PG"]').click(); await settle(pg)
         await pg.get_by_role("button", name="Change player", exact=True).click(); await settle(pg)
         await pg.get_by_role("combobox").fill("stephen curry"); await pg.get_by_role("option").filter(has_text="Stephen Curry").first.click()
         await pg.wait_for_function("!document.querySelector('button[data-slot][aria-busy=true]')", timeout=20000); await settle(pg)
-        await pg.locator('button[data-slot="PG"] img').wait_for(timeout=15000)
+        await pg.locator('button[data-slot="PG"] [data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
         ok("the replacement (Curry) shows his own photo, not the previous player's failed state", await pg.locator('button[data-slot="PG"] img').count() == 1 and "Curry" in await pg.locator('button[data-slot="PG"]').inner_text())
         ok("the photo is decorative to assistive technology on the lineup card (name is written beside it)", (await pg.locator('button[data-slot="PG"] img').get_attribute("alt")) == "")
         tally(pg); await pg.close()
@@ -286,7 +289,11 @@ async def main():
         pg = await page(ctx, photos="ok")
         await pg.goto(B + "/player/curryst01/2016"); await pg.locator("h1").filter(has_text=re.compile("curry", re.I)).wait_for(timeout=15000)
         await pg.locator('[data-photo-player="curryst01"] img').wait_for(timeout=15000)
-        ok("a controlled photo fixture loads and keeps its attribution control", await pg.get_by_role("button", name=re.compile("Photo credit for")).count() >= 1)
+        await pg.locator('[data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
+        src = await pg.locator('[data-photo-player="curryst01"]').get_attribute("data-photo-source")
+        credit = await pg.get_by_role("button", name=re.compile("Photo credit for")).count()
+        # A per-photo credit button exists for Wikimedia photos (individually licensed); other sources are credited on /credits.
+        ok("a controlled photo fixture loads; a credit control appears exactly when the photo is from Wikimedia", (credit >= 1) == (src == "wikimedia"), (src, credit))
         w0 = await pg.locator('[data-photo-player="curryst01"]').bounding_box()
         pg2 = await page(ctx, photos="block")
         await pg2.goto(B + "/player/curryst01/2016"); await pg2.locator('[data-photo-player="curryst01"] [role=img]').wait_for(timeout=15000)
