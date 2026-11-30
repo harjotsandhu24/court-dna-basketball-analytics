@@ -84,8 +84,17 @@ export interface Candidate {
 
 /** Minimum game sample before any match is produced (see docs/daily-dna-match.md for the backtest behind them). */
 export const ELIGIBILITY = calibration.eligibility as { minMinutes: number; minPlays: number; minFga: number };
-/** Game-to-game variance beyond sampling noise, per feature, in z units (estimated on held-out 2025-26 games). */
+/** Game-to-game variance beyond sampling noise, per feature, in z units (fitted on the calibration half of 2025-26 games). */
 export const TAU2 = calibration.tau2 as Record<GameFeature, number>;
+/** Multiplier on each feature's analytic sampling variance (fitted with TAU2: residual^2 = scale * sampling + tau^2). */
+export const NOISE_SCALE = calibration.noiseScale as Record<GameFeature, number>;
+
+export interface ModelParams {
+  tau2: Record<GameFeature, number>;
+  scale: Record<GameFeature, number>;
+  eligibility: { minMinutes: number; minPlays: number; minFga: number };
+}
+export const DEFAULT_PARAMS: ModelParams = { tau2: TAU2, scale: NOISE_SCALE, eligibility: ELIGIBILITY };
 /** An alternative is shown only when its distance is within this many units of the closest match. */
 export const ALT_DELTA = calibration.altDelta as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
@@ -127,6 +136,8 @@ export interface GameProfile {
   z: number[];
   /** Total variance per feature (sampling + game-to-game), z units. */
   variance: number[];
+  /** The analytic sampling variance alone (before calibration), z units; used by the backtest to fit the calibration. */
+  sampling: number[];
   /** The share of each feature in the distance (1 / variance, normalized). */
   weight: number[];
 }
@@ -146,11 +157,12 @@ export function possessions(t: Box, o: Box): number {
  * The game's profile with per-feature uncertainty, or why it is not eligible. `pool` supplies the reference season's
  * transform (mean, spread, winsor bounds) used to standardize the game and to smooth tiny samples.
  */
-export function gameProfile(g: GameInput, pool: Pool, tau2: Record<GameFeature, number> = TAU2): GameProfile | Ineligible {
+export function gameProfile(g: GameInput, pool: Pool, params: ModelParams = DEFAULT_PARAMS): GameProfile | Ineligible {
   const { player: p, team: t, opp: o } = g;
-  if (!(p.min >= ELIGIBILITY.minMinutes)) return { eligible: false, reason: "minutes" };
-  if (!(plays(p) >= ELIGIBILITY.minPlays)) return { eligible: false, reason: "plays" };
-  if (!(p.fga >= ELIGIBILITY.minFga)) return { eligible: false, reason: "attempts" };
+  const { tau2, scale, eligibility } = params;
+  if (!(p.min >= eligibility.minMinutes)) return { eligible: false, reason: "minutes" };
+  if (!(plays(p) >= eligibility.minPlays)) return { eligible: false, reason: "plays" };
+  if (!(p.fga >= eligibility.minFga)) return { eligible: false, reason: "attempts" };
   const poss = possessions(t, o);
   if (!(t.min > 0 && poss > 0 && t.fgm > 0 && t.reb + o.reb > 0 && o.fga - o.fg3a > 0)) return { eligible: false, reason: "team_context" };
 
@@ -206,14 +218,16 @@ export function gameProfile(g: GameInput, pool: Pool, tau2: Record<GameFeature, 
 
   const z: number[] = [];
   const variance: number[] = [];
+  const sampling: number[] = [];
   GAME_FEATURES.forEach((f, k) => {
     const j = idx[k];
     z.push(zOf(pool, REFERENCE_SEASON, j, raw[f]));
-    variance.push(v[f] / ref.sd[j] ** 2 + (tau2[f] ?? 0));
+    sampling.push(v[f] / ref.sd[j] ** 2);
+    variance.push((scale[f] ?? 1) * (v[f] / ref.sd[j] ** 2) + (tau2[f] ?? 0));
   });
   const inv = variance.map((x) => 1 / x);
   const tot = inv.reduce((a, b) => a + b, 0);
-  return { eligible: true, raw, z, variance, weight: inv.map((x) => x / tot) };
+  return { eligible: true, raw, z, variance, sampling, weight: inv.map((x) => x / tot) };
 }
 
 export function distance(g: GameProfile, c: Candidate): number {

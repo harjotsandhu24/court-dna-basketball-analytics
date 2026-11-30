@@ -20,7 +20,7 @@
  *  5. Missing features: drop each feature in turn and measure the retrieval change.
  *  6. Alternatives: distribution of the gap between the closest and the 2nd/3rd closest seasons, and the tolerance.
  */
-import { GAME_FEATURES, candidatesFrom, distance, gameProfile, matchGame, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type Pool } from "./model";
+import { GAME_FEATURES, candidatesFrom, distance, gameProfile as baseProfile, matchGame, DEFAULT_PARAMS, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type ModelParams, type Pool } from "./model";
 
 export interface BacktestGame extends GameInput {
   gameId: string;
@@ -91,36 +91,52 @@ function resample(b: Box, u: () => number): Box {
 
 type Method = "model" | "unweighted" | "points_only" | "box_only";
 
-export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSample?: number; bootstrapSample?: number; bootstrapReps?: number } = {}) {
+export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSample?: number; bootstrapSample?: number; bootstrapReps?: number; eligibility?: ModelParams["eligibility"]; skipGrid?: boolean } = {}) {
   const evalSample = opts.evalSample ?? 1500;
   const cands = candidatesFrom(pool);
   const bySeason = new Map<string, Candidate>(cands.map((c) => [`${c.playerId}_${c.season}`, c]));
   const calib = games.filter((g) => hash(g.gameId) % 2 === 0);
   const evalAll = games.filter((g) => hash(g.gameId) % 2 === 1);
 
-  // ---- 1. tau^2 from the calibration half: residual variance beyond sampling noise, against the player's own season.
-  const zero = Object.fromEntries(GAME_FEATURES.map((f) => [f, 0])) as Record<GameFeature, number>;
+  // ---- 1. Noise calibration on the calibration half, against the player's own season: for each feature fit
+  // residual^2 = scale * (analytic sampling variance) + tau^2 by least squares (scale clamped to [0.2, 3], tau^2 >= 0.02).
+  const elig = opts.eligibility ?? DEFAULT_PARAMS.eligibility;
+  const raw0: ModelParams = { tau2: Object.fromEntries(GAME_FEATURES.map((f) => [f, 0])) as Record<GameFeature, number>, scale: Object.fromEntries(GAME_FEATURES.map((f) => [f, 1])) as Record<GameFeature, number>, eligibility: elig };
   const resid: number[][] = GAME_FEATURES.map(() => []);
   const samp: number[][] = GAME_FEATURES.map(() => []);
   let calibUsed = 0;
   for (const g of calib) {
     const own = bySeason.get(`${g.playerId}_2026`);
     if (!own) continue;
-    const prof = gameProfile(g, pool, zero);
+    const prof = baseProfile(g, pool, raw0);
     if (!prof.eligible) continue;
     calibUsed++;
     GAME_FEATURES.forEach((_, k) => {
       resid[k].push((prof.z[k] - own.z[k]) ** 2);
-      samp[k].push(prof.variance[k]);
+      samp[k].push(prof.sampling[k]);
     });
   }
-  const tau2 = Object.fromEntries(
-    GAME_FEATURES.map((f, k) => {
-      const mr = resid[k].reduce((a, b) => a + b, 0) / Math.max(1, resid[k].length);
-      const ms = samp[k].reduce((a, b) => a + b, 0) / Math.max(1, samp[k].length);
-      return [f, r3(Math.max(0.05, mr - ms))];
-    }),
-  ) as Record<GameFeature, number>;
+  const fit = GAME_FEATURES.map((f, k) => {
+    const xs = samp[k];
+    const ys = resid[k];
+    const n = Math.max(1, xs.length);
+    const mx = xs.reduce((a, b) => a + b, 0) / n;
+    const my = ys.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0;
+    let sxx = 0;
+    for (let i = 0; i < xs.length; i++) {
+      sxy += (xs[i] - mx) * (ys[i] - my);
+      sxx += (xs[i] - mx) ** 2;
+    }
+    let scale = sxx > 0 ? sxy / sxx : 1;
+    scale = Math.min(3, Math.max(0.2, scale));
+    const tau = Math.max(0.02, my - scale * mx);
+    return { f, scale: r3(scale), tau2: r3(tau), meanResidual2: r3(my), meanSampling: r3(mx) };
+  });
+  const tau2 = Object.fromEntries(fit.map((x) => [x.f, x.tau2])) as Record<GameFeature, number>;
+  const scale = Object.fromEntries(fit.map((x) => [x.f, x.scale])) as Record<GameFeature, number>;
+  const params: ModelParams = { tau2, scale, eligibility: elig };
+  const gameProfile = (g: GameInput, p: Pool, prm: ModelParams = params) => baseProfile(g, p, prm);
 
   // ---- eligibility grid on the calibration half: share of player-games eligible and own-prior-season retrieval.
   const evalTargets = (list: BacktestGame[]) => list.filter((g) => bySeason.has(`${g.playerId}_2025`));
@@ -152,19 +168,21 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     return (c: Candidate) => distance(prof, c);
   }
 
-  const grid: Array<{ minMinutes: number; minPlays: number; eligibleShare: number; medianPercentile: number; n: number }> = [];
-  const calibTargets = evalTargets(calib).filter((_, i) => i % 6 === 0).slice(0, 500);
-  for (const minMinutes of [12, 16, 20, 24]) {
-    for (const minPlays of [6, 9, 12, 15]) {
-      const elig = calib.filter((g) => g.player.min >= minMinutes && g.player.fga + 0.44 * g.player.fta + g.player.tov >= minPlays && g.player.fga >= Math.min(8, minPlays));
-      const pcts: number[] = [];
-      for (const g of calibTargets) {
-        if (!(g.player.min >= minMinutes && g.player.fga + 0.44 * g.player.fta + g.player.tov >= minPlays)) continue;
-        const prof = gameProfile(g, pool, tau2);
-        if (!prof.eligible) continue;
-        pcts.push(percentileOfTarget(prof, bySeason.get(`${g.playerId}_2025`)!, "model", g));
+  const grid: Array<{ minMinutes: number; minPlays: number; eligibleShare: number; medianPercentile: number; top5pct: number; n: number }> = [];
+  const calibTargets = evalTargets(calib).filter((_, i) => i % 5 === 0).slice(0, 400);
+  if (!opts.skipGrid) {
+    for (const minMinutes of [10, 15, 20, 25]) {
+      for (const minPlays of [5, 8, 12, 16]) {
+        const e = { minMinutes, minPlays, minFga: Math.min(elig.minFga, minPlays) };
+        const share = calib.filter((g) => baseProfile(g, pool, { ...params, eligibility: e }).eligible).length / Math.max(1, calib.length);
+        const pcts: number[] = [];
+        for (const g of calibTargets) {
+          const prof = baseProfile(g, pool, { ...params, eligibility: e });
+          if (!prof.eligible) continue;
+          pcts.push(percentileOfTarget(prof, bySeason.get(`${g.playerId}_2025`)!, "model", g));
+        }
+        grid.push({ minMinutes, minPlays, eligibleShare: r3(share), medianPercentile: r3(median(pcts)), top5pct: r3(pcts.filter((x) => x <= 0.05).length / Math.max(1, pcts.length)), n: pcts.length });
       }
-      grid.push({ minMinutes, minPlays, eligibleShare: r3(elig.length / Math.max(1, calib.length)), medianPercentile: r3(median(pcts)), n: pcts.length });
     }
   }
 
@@ -180,7 +198,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   const dropPct: number[][] = GAME_FEATURES.map(() => []);
   let evalEligible = 0;
   for (const g of evalSet) {
-    const prof = gameProfile(g, pool, tau2);
+    const prof = gameProfile(g, pool);
     if (!prof.eligible) continue;
     evalEligible++;
     const target = bySeason.get(`${g.playerId}_2025`)!;
@@ -227,11 +245,11 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   let inTop3 = 0;
   let trials = 0;
   for (const g of evalSet.slice(0, bootN)) {
-    const prof = gameProfile(g, pool, tau2);
+    const prof = gameProfile(g, pool);
     if (!prof.eligible) continue;
     const base = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: Infinity }).matches[0]?.candidate;
     for (let r = 0; r < reps; r++) {
-      const p2 = gameProfile({ ...g, player: resample(g.player, u) }, pool, tau2);
+      const p2 = gameProfile({ ...g, player: resample(g.player, u) }, pool);
       if (!p2.eligible || !base) continue;
       const m = matchGame(p2, cands, { excludePlayerId: g.playerId, delta: Infinity }).matches;
       trials++;
@@ -258,7 +276,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     let n = 0;
     const examples: Array<{ gameId: string; date: string; playerId: string; line: string; matches: string[] }> = [];
     for (const g of hits) {
-      const prof = gameProfile(g, pool, tau2);
+      const prof = gameProfile(g, pool);
       if (!prof.eligible) continue;
       const m = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: altDelta });
       const top = m.matches[0]?.candidate;
@@ -284,7 +302,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   // How many matches each evaluation game would show with the fitted tolerance.
   const shown = { one: 0, two: 0, three: 0 };
   for (const g of evalSet.slice(0, 400)) {
-    const prof = gameProfile(g, pool, tau2);
+    const prof = gameProfile(g, pool);
     if (!prof.eligible) continue;
     const n = matchGame(prof, cands, { excludePlayerId: g.playerId, delta: altDelta }).matches.length;
     if (n === 1) shown.one++;
@@ -295,6 +313,9 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   return {
     data: { games: games.length, calibrationGames: calib.length, evaluationGames: evalAll.length, calibrationUsedForTau: calibUsed, evaluationWithPreviousSeason: evalSet.length, evaluationEligible: evalEligible, candidates: cands.length },
     tau2,
+    noiseScale: scale,
+    noiseFit: fit,
+    eligibility: elig,
     eligibilityGrid: grid,
     retrievalOfOwnPreviousSeason: Object.fromEntries(methods.map((m) => [m, summary(m)])),
     missingFeature: Object.fromEntries(GAME_FEATURES.map((f, k) => [f, { medianPercentileWithoutIt: r3(median(dropPct[k])), n: dropPct[k].length }])),
