@@ -418,7 +418,8 @@ function GalaxyPageInner() {
       ctx.font = "600 12px Inter Variable, ui-sans-serif, system-ui, sans-serif";
       ctx.textBaseline = "middle";
       // The selected-player card is reserved space, like an already-placed label.
-      const placed: Rect[] = [selectedCardRect(rx, ry, size.w, size.h)];
+      // The selected-player card and his ring are reserved space, like already-placed labels.
+      const placed: Rect[] = [selectedCardRect(rx, ry, size.w, size.h), { x: rx - 19, y: ry - 19, w: 38, h: 38 }];
       neighbors.forEach((n, i) => {
         const np = pointByKey.get(playerSeasonKey(n.player_id, n.season));
         if (!np) return;
