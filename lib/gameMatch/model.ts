@@ -102,7 +102,7 @@ export const DEFAULT_PARAMS: ModelParams = { tau2: TAU2, scale: NOISE_SCALE, eli
  * the backtest so that alternatives shown would themselves come out closest in a meaningful share of re-sampled games.
  */
 export const ALT_Z = calibration.altZ as number;
-/** No season farther than this is shown: the 95th percentile of D for a season that truly produced the game (chi-square, 10 df). */
+/** No season farther than this is shown: the 95th percentile of the closest-season distance in the 2025-26 backtest. Beyond it a game has no convincing historical analogue. */
 export const MAX_DISTANCE = calibration.maxDistance as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
 
@@ -262,7 +262,7 @@ export interface MatchResult {
 
 /**
  * The closest historical seasons for a game. One season per historical player (his closest), the game's own player
- * excluded. Alternatives appear only when within ALT_Z standard errors of the closest match and inside the top 5% of seasons; the
+ * excluded. Alternatives appear only when within ALT_Z standard errors of the closest match, inside MAX_DISTANCE and inside the top 5% of seasons; the
  * number shown is whatever qualifies (1, 2 or 3), never padded.
  */
 /** Standard error of D(b) - D(a) for this game: 2 * sqrt(sum (a_k - b_k)^2 / variance_k). */
