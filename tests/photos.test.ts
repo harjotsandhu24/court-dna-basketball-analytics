@@ -45,3 +45,15 @@ describe("last-10 record", () => {
     expect(last10Record(f([false, false]))).toBe("0–2");
   });
 });
+
+import hist from "../public/photos/historical_headshots.json";
+describe("historical headshot list", () => {
+  it("is keyed by Basketball-Reference ids only, with numeric ESPN ids", () => {
+    const h = hist as { espn: Record<string, number>; bbref: string[] };
+    for (const id of [...h.bbref, ...Object.keys(h.espn)]) expect(id).toMatch(/^[a-z.'-]{1,9}\d{2}$/);
+    for (const v of Object.values(h.espn)) expect(Number.isInteger(v)).toBe(true);
+    expect(h.bbref).toContain("ewingpa01");
+    // The four ESPN pairs whose names did not match ESPN's own record are excluded.
+    for (const dropped of ["ayongu01", "favervi01", "mbengdj01", "jordaje01"]) expect(h.espn[dropped]).toBeUndefined();
+  });
+});
