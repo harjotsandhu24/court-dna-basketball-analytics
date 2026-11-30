@@ -401,7 +401,13 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
  * same" is a change under 5% of the earlier value; it only words the comparison the readout already shows.
  */
 function TrendVerdict({ cur, prev, n, label, higherIsBetter }: { cur: number | null; prev: number | null; n: number | null; label: string; higherIsBetter: boolean | null }) {
-  if (n == null || cur == null || prev == null) return null;
+  if (n == null || cur == null) return null;
+  if (prev == null)
+    return (
+      <p className="mt-4 text-sm text-stone" data-testid="trend-verdict">
+        Not enough games yet to compare his last {n} with the {n} before. Try Last 5.
+      </p>
+    );
   const rel = prev === 0 ? (cur === 0 ? 0 : 1) : (cur - prev) / Math.abs(prev);
   const dir = Math.abs(rel) < 0.05 ? "same" : cur > prev ? "up" : "down";
   const good = dir === "same" || higherIsBetter == null ? null : (dir === "up") === higherIsBetter;

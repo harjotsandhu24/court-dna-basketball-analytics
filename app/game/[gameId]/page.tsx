@@ -68,7 +68,7 @@ export default async function GamePage({ params }: { params: Params }) {
   const periods = final && s.capabilities.playByPlay ? await gamePeriodScores(s.season, g.id, { home: row.homeScore!, away: row.awayScore! }) : null;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-8 sm:px-6 md:px-8 md:pt-10">
+    <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-6 sm:px-6 md:px-8 md:pt-8">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href={`/daily/${g.date}`} className="link-quiet inline-flex min-h-11 items-center"><span aria-hidden="true" className="mr-1">‹</span>DNA Daily, {formatLeagueDate(g.date)}</Link>
       </nav>
@@ -109,7 +109,7 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
     <div
       className={`flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-3 sm:items-center sm:gap-5 sm:px-6 sm:py-4 ${alignEnd ? "items-end text-right sm:flex-row-reverse" : "items-start sm:flex-row"}`}
       style={{
-        background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${stripe} 30%, var(--arena-panel)) 0%, var(--arena-panel) 70%)`,
+        background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${c1 === "#000000" ? "#4a505e" : c1} 30%, var(--arena-panel)) 0%, var(--arena-panel) 70%)`,
         boxShadow: `inset ${alignEnd ? "-5px" : "5px"} 0 0 ${stripe}`,
       }}
     >

@@ -44,6 +44,7 @@ const BACKGROUND_HIT_FACTOR = 0.5;
 const CLICK_SLOP = 6; // px of pointer travel beyond which a press is a pan, not a click
 const EMPTY_CLICK_DELAY = 220; // ms; lets a double-click zoom cancel the clear
 
+const WINDOW_SHORT: Record<CompareWindow, string> = { season: "Season", "5": "±5 yrs", "10": "±10 yrs", all: "All" };
 const WINDOW_LABELS: Record<CompareWindow, string> = {
   season: "Season",
   "5": "±5 years",
@@ -695,7 +696,7 @@ function GalaxyPageInner() {
                     : "border-line-strong text-ink-light hover:border-court-orange"
                 }`}
               >
-                {WINDOW_LABELS[w]}
+                <span className="sm:hidden">{WINDOW_SHORT[w]}</span><span className="hidden sm:inline">{WINDOW_LABELS[w]}</span>
               </button>
             );
           })}

@@ -59,7 +59,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         </div>
         <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
-          <h1 className="masthead font-display mt-1 text-4xl leading-[0.9] text-ink sm:text-6xl xl:text-7xl">{active.player}</h1>
+          <h1 className="masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl">{active.player}</h1>
           <p className="mt-2 text-sm text-ink-light tabular">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}</p>
         </div>
         <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
