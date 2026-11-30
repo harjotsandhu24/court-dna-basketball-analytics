@@ -1,8 +1,8 @@
 import { formatLeagueDate } from "@/lib/live/dates";
 
 /**
- * A player's points in every game of the season so far, with the featured game marked and the pregame
- * average drawn as a reference line. Real values only; a game without a points value is left as a gap.
+ * A player's points in every game of the season so far, drawn as a line with the featured game called out and the
+ * pregame average as a dashed reference. Real values only; a game without a points value breaks the line.
  */
 export default function PointsSeries({
   series,
@@ -13,36 +13,63 @@ export default function PointsSeries({
   average: number | null;
   playerName: string;
 }) {
-  const W = 480;
-  const H = 168;
-  const PAD = { l: 28, r: 8, t: 10, b: 22 };
+  const W = 520;
+  const H = 230;
+  const PAD = { l: 30, r: 16, t: 26, b: 24 };
   const vals = series.map((s) => s.pts ?? 0);
   const top = Math.max(10, Math.ceil(Math.max(...vals, average ?? 0) / 10) * 10);
   const n = series.length;
-  const step = (W - PAD.l - PAD.r) / Math.max(n, 1);
-  const bw = Math.max(2, Math.min(18, step * 0.7));
+  const x = (i: number) => (n <= 1 ? (PAD.l + W - PAD.r) / 2 : PAD.l + (i * (W - PAD.l - PAD.r)) / (n - 1));
   const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / top);
   const ticks = [0, top / 2, top];
-  const current = series.find((s) => s.current);
+  const currentIdx = series.findIndex((s) => s.current);
+  const current = currentIdx >= 0 ? series[currentIdx] : null;
+
+  // Line segments between consecutive games that both have a value; a missing value leaves a gap.
+  const segs: string[] = [];
+  let run: string[] = [];
+  series.forEach((s, i) => {
+    if (s.pts == null) {
+      if (run.length) segs.push(run.join(" "));
+      run = [];
+    } else run.push(`${run.length ? "L" : "M"}${x(i).toFixed(1)},${y(s.pts).toFixed(1)}`);
+  });
+  if (run.length) segs.push(run.join(" "));
+  const valid = series.map((s, i) => ({ s, i })).filter((p) => p.s.pts != null);
+  const area =
+    valid.length > 1 && valid.length === n
+      ? `M${x(0)},${y(0)} ` + valid.map((p) => `L${x(p.i).toFixed(1)},${y(p.s.pts!).toFixed(1)}`).join(" ") + ` L${x(n - 1)},${y(0)} Z`
+      : null;
 
   return (
     <figure className="m-0">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`${playerName}'s points in each of ${n} games this season${average != null ? `; pregame average ${average.toFixed(1)}` : ""}${current?.pts != null ? `; ${current.pts} in the featured game` : ""}.`}>
+        <defs>
+          <linearGradient id="pts-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--court-orange)" stopOpacity="0.28" />
+            <stop offset="1" stopColor="var(--court-orange)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--stone-light)" className="tabular">{t}</text>
+            <text x={PAD.l - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--stone-light)" className="tabular">{t}</text>
           </g>
         ))}
-        {series.map((s, i) => {
-          if (s.pts == null) return null;
-          const x = PAD.l + i * step + (step - bw) / 2;
-          return <rect key={s.gameId} x={x} y={y(s.pts)} width={bw} height={Math.max(0, y(0) - y(s.pts))} rx={1} fill={s.current ? "var(--court-orange-bright)" : "#64748b"} />;
-        })}
+        {area && <path d={area} fill="url(#pts-area)" />}
         {average != null && (
           <g>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(average)} y2={y(average)} stroke="#86B9F5" strokeWidth={1.5} />
-            <text x={W - PAD.r} y={y(average) - 5} textAnchor="end" fontSize={11} fill="#86B9F5">Pregame avg {average.toFixed(1)}</text>
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(average)} y2={y(average)} stroke="#86B9F5" strokeWidth={1.5} strokeDasharray="5 4" />
+            <text x={PAD.l + 4} y={y(average) - 6} fontSize={11} fill="#86B9F5">Pregame avg {average.toFixed(1)}</text>
+          </g>
+        )}
+        {segs.map((d, i) => <path key={i} d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
+        {series.map((s, i) => (s.pts == null || s.current ? null : <circle key={s.gameId} cx={x(i)} cy={y(s.pts)} r={3} fill="var(--arena-panel, #12151d)" stroke="var(--court-orange-bright)" strokeWidth={1.6} />))}
+        {current && current.pts != null && (
+          <g>
+            <circle cx={x(currentIdx)} cy={y(current.pts)} r={5.5} fill="var(--court-orange-bright)" stroke="#fff" strokeWidth={1.5} />
+            <rect x={Math.min(W - PAD.r - 34, Math.max(PAD.l, x(currentIdx) - 17))} y={y(current.pts) - 27} width={34} height={19} rx={4} fill="var(--court-orange)" />
+            <text x={Math.min(W - PAD.r - 17, Math.max(PAD.l + 17, x(currentIdx)))} y={y(current.pts) - 13} textAnchor="middle" fontSize={12} fontWeight={700} fill="#14100a" className="tabular">{current.pts}</text>
           </g>
         )}
         {n > 0 && (
@@ -52,11 +79,7 @@ export default function PointsSeries({
           </>
         )}
       </svg>
-      <figcaption className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone">
-        <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-court-orange-bright align-middle" />This game</span>
-        <span><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 bg-[#64748b] align-middle" />Other games</span>
-        {average != null && <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-[#86B9F5] align-middle" />Average before this game</span>}
-      </figcaption>
+      <figcaption className="sr-only">Points in each game this season, featured game highlighted{average != null ? ", with his average before it" : ""}.</figcaption>
     </figure>
   );
 }

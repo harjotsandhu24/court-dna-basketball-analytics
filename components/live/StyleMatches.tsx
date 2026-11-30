@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { loadSimilarityPool } from "@/lib/dataLoader";
+import { findPlayerSeason, loadSimilarityPool } from "@/lib/dataLoader";
+import { teamColors } from "@/lib/teamColors";
+import { teamLabel } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
-import { explainMatch } from "@/lib/explain";
+import { explainMatch, shortNames } from "@/lib/explain";
 import { SIMILARITY_FEATURES } from "@/lib/config";
 import type { FeatureVector, SimilarityPoolEntry } from "@/lib/similarity";
 import { HISTORY_WINDOWS, closerNow, currentMatches, profileShifts, type HistoryWindow } from "@/lib/style/matching";
@@ -38,7 +40,7 @@ export default function StyleMatches(props: Props) {
   return (
     <section aria-labelledby="style-matches" className="border-t border-line pt-8">
       <p className="text-sm text-stone">Historical Style Match · <span className="text-ink-light">Provisional</span></p>
-      <h2 id="style-matches" className="font-display mt-1 text-3xl text-ink">Who in NBA history played like {props.name}?</h2>
+      <h2 id="style-matches" className="masthead font-display mt-1 text-3xl leading-[0.95] text-ink sm:text-4xl">Who in NBA history played like {props.name}?</h2>
       <p className="mt-2 max-w-prose text-sm text-stone">
         His closest statistical matches from 1996-97 to {seasonLabelBefore(props.season)}. The season isn&rsquo;t over, so they can change.
       </p>
@@ -194,7 +196,8 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
 }
 
 function PrimaryMatch({ name, vector, top, compareHref }: { name: string; vector: FeatureVector; top: ReturnType<typeof currentMatches>[number]; compareHref: string }) {
-  const { similarities, differences } = explainMatch(name, vector, top.player, top.vector);
+  const [sa, sb] = shortNames(name, top.player);
+  const { similarities, differences } = explainMatch(sa, vector, sb, top.vector);
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" data-testid="style-top">
       <div key={`${top.player_id}_${top.season}`} className="arrive" aria-live="polite">
@@ -330,40 +333,84 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
         {snapshots.map((s, i) => {
           const t = tops[i];
           const changed = i > 0 && t && tops[i - 1] && (t.player_id !== tops[i - 1]!.player_id || t.season !== tops[i - 1]!.season);
+          // Names only where something happens (the first week, a new match, the selected week); other weeks are a date on the track.
+          const named = i === idx || i === 0 || changed;
           return (
             <li key={s.id} className="relative">
               <span aria-hidden="true" className={`absolute top-[19px] h-px bg-line-strong ${i === 0 ? "left-1/2 right-0" : i === snapshots.length - 1 ? "left-0 right-1/2" : "left-0 right-0"}`} />
-              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="group relative flex min-w-[7.5rem] flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-0 text-center focus-visible:outline-2 focus-visible:outline-court-orange">
+              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className={`group relative flex flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-0 text-center focus-visible:outline-2 focus-visible:outline-court-orange ${named ? "min-w-[8.5rem]" : "min-w-[3.75rem]"}`}>
                 <span aria-hidden="true" className={`relative z-10 my-3 rounded-full border-2 transition-transform duration-150 ${i === idx ? "h-4 w-4 scale-125 border-court-orange-bright bg-court-orange-bright" : changed ? "h-3 w-3 border-court-orange-bright bg-arena-bg" : "h-3 w-3 border-line-strong bg-arena-bg group-hover:border-stone"}`} />
                 <span className={`text-[11px] tabular ${i === idx ? "text-ink" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
-                <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold text-ink" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>
-                <span className={`font-display text-base tabular ${i === idx ? "text-court-orange-bright" : "text-stone"}`}>{t ? Math.round(t.similarity) : ""}</span>
+                {named && <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold text-ink" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>}
+                {named && <span className={`font-display text-base tabular ${i === idx ? "text-court-orange-bright" : "text-stone"}`}>{t ? Math.round(t.similarity) : ""}</span>}
               </button>
             </li>
           );
         })}
       </ol>
+      {(() => {
+        const t = tops[idx];
+        const p = idx > 0 ? tops[idx - 1] : undefined;
+        if (!t) return null;
+        const moved = p && (p.player_id !== t.player_id || p.season !== t.season);
+        return (
+          <p className="mt-1 text-sm text-ink-light" aria-live="polite">
+            <span className="text-stone">{formatLeagueDate(snapshots[idx].through, { weekday: false })}:</span> {t.player} {t.season_label}, {Math.round(t.similarity)}.{" "}
+            {p ? (moved ? <>New closest match (was {p.player} {p.season_label}).</> : <>Same as the week before ({Math.round(p.similarity)} then).</>) : <>The first week matches opened.</>}
+          </p>
+        );
+      })()}
     </div>
   );
 }
 
+/** The historical season's team, looked up from its own season file (the match pool doesn't carry teams). */
+function useSeasonTeam(playerId: string, season: number): string | null {
+  const [t, setT] = useState<{ key: string; team: string | null } | null>(null);
+  const key = `${playerId}_${season}`;
+  useEffect(() => {
+    let off = false;
+    findPlayerSeason(playerId, season)
+      .then((r) => !off && setT({ key, team: r?.team ?? null }))
+      .catch(() => !off && setT({ key, team: null }));
+    return () => {
+      off = true;
+    };
+  }, [playerId, season, key]);
+  return t && t.key === key ? t.team : null;
+}
+
 /** The discovery moment: the current player and his closest historical season, face to face, with the score. */
 function Matchup({ name, photoId, team, season, top }: { name: string; photoId: string; team: string | null; season: number; top: ReturnType<typeof currentMatches>[number] }) {
+  const histTeam = useSeasonTeam(top.player_id, top.season);
+  const side = (tc: string | null, right: boolean) => ({ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${teamColors(tc)[0]} 34%, transparent), transparent 85%)` });
   return (
-    <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-3xl border border-line bg-arena-panel/60 p-4 sm:gap-8 sm:p-8" data-testid="style-matchup">
-      <div className="flex min-w-0 flex-col items-start gap-2">
-        <ResponsivePhoto playerId={photoId} name={name} team={team} mobile={72} desktop={136} current />
-        <p className="font-display text-xl leading-none text-court-orange-bright sm:text-4xl">{name}</p>
-        <p className="text-xs text-stone sm:text-sm">{season - 1}-{String(season).slice(2)} · Provisional</p>
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-testid="style-matchup">
+      <div className="flex min-w-0 flex-col justify-end" style={side(team, false)}>
+        <div className="flex min-w-0 flex-col items-start gap-2 px-3 pt-4 lg:flex-row lg:items-end lg:gap-0 lg:px-0 lg:pt-0">
+          <div className="order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 lg:pl-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">This season</p>
+            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl lg:text-ink xl:text-5xl">{name}</p>
+            <p className="mt-1.5 text-xs text-ink-light sm:text-sm">{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
+          </div>
+          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" /></div>
+        </div>
       </div>
-      <div key={`${top.player_id}_${top.season}`} className="score-ring arrive h-20 w-20 sm:h-32 sm:w-32" aria-label={`Style Match ${Math.round(top.similarity)} out of 100`}>
-        <span className="font-display text-4xl leading-none text-court-orange-bright tabular sm:text-6xl">{Math.round(top.similarity)}</span>
-        <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
+      <div className="flex items-center px-1 py-4 sm:px-4">
+        <div key={`${top.player_id}_${top.season}`} className="score-ring arrive h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${Math.round(top.similarity)} out of 100`}>
+          <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{Math.round(top.similarity)}</span>
+          <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
+        </div>
       </div>
-      <div key={`p-${top.player_id}_${top.season}`} className="arrive flex min-w-0 flex-col items-end gap-2 text-right">
-        <ResponsivePhoto playerId={top.player_id} name={top.player} mobile={72} desktop={136} />
-        <p className="font-display text-xl leading-none text-[var(--series-b)] sm:text-4xl sm:text-ink">{top.player}</p>
-        <p className="text-xs text-stone sm:text-sm">{top.season_label}</p>
+      <div key={`p-${top.player_id}_${top.season}`} className="arrive flex min-w-0 flex-col justify-end" style={side(histTeam, true)}>
+        <div className="flex min-w-0 flex-col items-end gap-2 px-3 pt-4 text-right lg:flex-row-reverse lg:items-end lg:gap-0 lg:px-0 lg:pt-0">
+          <div className="order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 lg:pr-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Closest in history</p>
+            <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl lg:text-ink xl:text-5xl">{top.player}</p>
+            <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
+          </div>
+          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" /></div>
+        </div>
       </div>
     </div>
   );

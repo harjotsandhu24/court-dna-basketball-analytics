@@ -11,7 +11,9 @@ import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/componen
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SMALL_SAMPLE_LABEL } from "@/lib/lineup";
 import { isSamePlayerSeason, parsePlayerSeasonKey, playerSeasonKey, similarityIndex } from "@/lib/similarity";
-import { explainMatch } from "@/lib/explain";
+import { explainMatch, shortNames } from "@/lib/explain";
+import PageHeader from "@/components/PageHeader";
+import { teamColors } from "@/lib/teamColors";
 import { TRAIT_DIMENSIONS, seasonLabel } from "@/lib/config";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import type { PlayerSeasonRecord } from "@/lib/types";
@@ -286,99 +288,100 @@ function ComparePageInner() {
   }
 
   const sim = similarityIndex(a.vector, b.vector);
-  const { similarities, differences } = explainMatch(a.player, a.vector, b.player, b.vector);
+  const [shortA, shortB] = shortNames(a.player, b.player, a.season_label, b.season_label);
+  const { similarities, differences } = explainMatch(shortA, a.vector, shortB, b.vector);
 
   function swap() {
     router.push(`/compare?a=${bSlug}&b=${aSlug}`);
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-display text-4xl text-ink">Compare Players</h1>
-        <button onClick={swap} className="btn btn-secondary min-h-11 self-start px-4 py-2 text-sm sm:self-auto">Swap sides ⇄</button>
-      </div>
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+      <PageHeader
+        title="Compare Players"
+        sub="How two players’ styles, roles and production stack up."
+        aside={<button onClick={swap} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Swap sides ⇄</button>}
+      />
 
-      {/* Split header: both identities stay side by side at every width */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
-        <PlayerHeader record={a} align="left" />
-        <div className="flex flex-col items-center justify-center py-2 sm:py-4">
-          <div key={`${aSlug}|${bSlug}`} className="score-ring arrive h-24 w-24 sm:h-36 sm:w-36" aria-label={`Style Match ${Math.round(sim)} out of 100`}>
-            <div className="font-display text-5xl leading-none text-court-orange-bright tabular sm:text-7xl">{Math.round(sim)}</div>
-            <div className="mt-1 text-[10px] tracking-wide text-stone-light sm:text-xs">Style Match</div>
+      {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width. */}
+      <section aria-label="Matchup" key={`${aSlug}|${bSlug}`} className="arrive relative overflow-hidden rounded-3xl bg-arena-panel/70">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch">
+          <MatchSide record={a} side="a" />
+          <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
+            <div className="score-ring h-[5.5rem] w-[5.5rem] sm:h-40 sm:w-40" role="img" aria-label={`Style Match ${Math.round(sim)} out of 100`}>
+              <div className="font-display text-[2.6rem] leading-none text-ink tabular sm:text-8xl">{Math.round(sim)}</div>
+              <div className="mt-0.5 text-[10px] text-stone-light sm:mt-1 sm:text-sm">Style Match</div>
+            </div>
+            <p className="mt-3 hidden max-w-[11rem] text-center text-xs leading-snug text-stone-light lg:block">How similar their statistical styles are, out of 100.</p>
           </div>
-          <p className="mt-3 hidden max-w-[200px] text-center text-xs text-stone-light sm:block">
-            Out of 100. Higher means more alike; 100 would be identical numbers.
-          </p>
+          <MatchSide record={b} side="b" />
         </div>
-        <PlayerHeader record={b} align="right" />
-      </div>
+      </section>
 
-      {/* Pinned identities while scrolling on phones (the split header scrolls away) */}
-      <div className="sticky top-[4.25rem] z-10 -mx-5 mt-6 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-5 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
+      {/* Pinned identities while scrolling on phones (the matchup scrolls away) */}
+      <div className="sticky top-[4.25rem] z-10 -mx-4 mt-4 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-4 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
         <span className="truncate font-semibold text-court-orange-bright">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
         <span className="truncate text-right font-semibold text-[var(--series-b)]">{b.player} <span className="font-normal text-stone">{b.season_label}</span> ▨</span>
       </div>
 
-      {/* Similarities / differences */}
-      <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+      {/* Answer first: what matches and what doesn't, in a few words */}
+      <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-6 px-1 sm:grid-cols-2">
         <div>
-          <h3 className="mb-2 text-lg font-semibold text-ink">Where they match</h3>
-          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
-            {similarities.map((s, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
+          <h3 className="section-label text-[1.1rem]"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Where they match</h3>
+          <ul className="mt-2 space-y-1.5 text-[15px] text-ink-light">
+            {similarities.map((x, i) => <li key={i} className="flex gap-2"><span aria-hidden="true" className="text-court-orange-bright">✓</span><span>{x}</span></li>)}
           </ul>
         </div>
         <div>
-          <h3 className="mb-2 text-lg font-semibold text-ink">Where they separate</h3>
-          <ul className="divide-y divide-line border-y border-line text-sm text-ink-light">
-            {differences.map((d, i) => <li key={i} className="py-2.5"><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}
+          <h3 className="section-label text-[1.1rem]"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Where they differ</h3>
+          <ul className="mt-2 space-y-1.5 text-[15px] text-ink-light">
+            {differences.map((d, i) => <li key={i} className="flex gap-2"><span aria-hidden="true" className="text-stone">→</span><span>{d}</span></li>)}
           </ul>
         </div>
       </div>
 
-      {/* Trait comparison bars */}
-      <div className="mt-10 rounded-3xl border border-line bg-arena-panel/50 p-5 sm:p-8">
-        <h2 className="font-display mb-1 text-3xl text-ink">How their styles compare</h2>
-        <p className="mb-6 text-sm text-stone">Each bar ranks the player against everyone from his own season, from 0 to 100 (50 is average). <span className="text-court-orange-bright">■ {a.player}</span> on the left, <span className="text-[var(--series-b)]">▨ {b.player}</span> on the right.</p>
-        <div className="flex flex-col gap-4">
+      {/* Main visualization: the same 0-100 scale for both, side by side per trait */}
+      <section aria-labelledby="traits-h" className="mt-8 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-8 sm:py-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="traits-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Key style comparison <span className="text-stone-light">(0–100)</span></h2>
+            <p className="mt-1 text-sm text-stone">How each player compares with players from his own season. 50 is average.</p>
+          </div>
+          <p className="flex gap-4 text-sm">
+            <span className="text-ink-light"><span aria-hidden="true" className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-court-orange-bright align-middle" />{a.player}</span>
+            <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" />{b.player}</span>
+          </p>
+        </div>
+        <ul className="mt-5 flex flex-col gap-3.5">
           {TRAIT_DIMENSIONS.map((dim) => {
             const aRaw = a.traits[dim];
             const bRaw = b.traits[dim];
             const av = aRaw == null ? 0 : Math.max(0, Math.min(100, aRaw));
             const bv = bRaw == null ? 0 : Math.max(0, Math.min(100, bRaw));
             return (
-              <div key={dim}>
-                <div className="mb-1.5 flex items-center justify-between text-sm text-stone">
-                  <span className="tabular">{aRaw == null ? "Unavailable" : Math.round(av)}</span>
-                  <span>{DIMENSION_DISPLAY_LABEL[dim]}</span>
-                  <span className="tabular">{bRaw == null ? "Unavailable" : Math.round(bv)}</span>
-                </div>
-                <div className="flex h-4 w-full gap-1">
-                  <div className="flex flex-1 justify-end overflow-hidden rounded-l-full bg-arena-panel-strong">
-                    <motion.div
-                      className="h-full bg-court-orange-bright"
-                      initial={false}
-                      animate={{ width: `${av}%` }}
-                      transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }}
-                    />
+              <li key={dim} className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 sm:grid-cols-[11rem_minmax(0,1fr)_3rem]">
+                <span className="col-span-2 text-sm text-ink-light sm:col-span-1">{DIMENSION_DISPLAY_LABEL[dim]}</span>
+                <div className="relative flex flex-col gap-1" aria-hidden="true">
+                  <span className="absolute inset-y-[-2px] left-1/2 w-px bg-white/15" />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
+                    <motion.div className="h-full rounded-full bg-court-orange-bright" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
-                  <div className="flex-1 overflow-hidden rounded-r-full bg-arena-panel-strong">
-                    <motion.div
-                      className="compare-bar-b h-full"
-                      initial={false}
-                      animate={{ width: `${bv}%` }}
-                      transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }}
-                    />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
+                    <motion.div className="compare-bar-b h-full rounded-full" initial={false} animate={{ width: `${bv}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
                 </div>
-              </div>
+                <span className="flex flex-col text-right text-sm leading-[1.05rem] tabular">
+                  <span className="text-court-orange-bright"><span className="sr-only">{a.player}: </span>{aRaw == null ? "—" : Math.round(av)}</span>
+                  <span className="text-[var(--series-b)]"><span className="sr-only">{b.player}: </span>{bRaw == null ? "—" : Math.round(bv)}</span>
+                </span>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
 
       {/* Court Prints: the same ranks as a shape, kept as a secondary view */}
-      <h2 className="mt-12 text-lg font-semibold text-ink">Style shapes</h2>
+      <h2 className="section-label mt-12"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Style shapes</h2>
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex justify-center"><CourtPrint traits={a.traits} posGroup={a.pos_group} archetype={a.archetype} size={200} showLegend /></div>
         <div className="flex justify-center"><CourtPrint traits={b.traits} posGroup={b.pos_group} archetype={b.archetype} size={200} showLegend /></div>
@@ -390,8 +393,8 @@ function ComparePageInner() {
       <LimitationsNote className="mt-6" />
 
       {/* Raw stats table */}
-      <div className="mt-10 border-t border-line pt-10">
-        <h3 className="font-display text-xl text-ink mb-4">Basic Stats</h3>
+      <div className="mt-10 max-w-3xl pt-4">
+        <h3 className="section-label mb-4"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Basic stats</h3>
         <div className="grid grid-cols-3 gap-2 text-sm">
           <div />
           <div className="text-center font-semibold text-ink-light">{a.player}</div>
@@ -431,18 +434,26 @@ function RowStat({ label, a, b }: { label: string; a: number | null; b: number |
   );
 }
 
-function PlayerHeader({ record, align }: { record: PlayerSeasonRecord; align: "left" | "right" }) {
-  // Centered when the grid is stacked to one column on mobile; only
-  // actually left/right-aligned once the sm:+ three-column split layout
-  // kicks in (see the grid className below) -- previously these stayed
-  // left/right-aligned even while stacked, which read oddly on phones.
-  const alignClasses = align === "right" ? "items-end text-right" : "items-start text-left";
+function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "b" }) {
+  const [c1] = teamColors(record.team);
+  const right = side === "b";
   return (
-    <div className={`flex min-w-0 flex-col ${alignClasses} gap-2`}>
-      <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={84} desktop={176} priority />
-      <h2 className={`font-display text-2xl leading-[0.95] sm:text-5xl ${align === "left" ? "text-court-orange-bright sm:text-ink" : "text-[var(--series-b)] sm:text-ink"}`}>{record.player}</h2>
-      <p className="text-xs text-stone sm:text-base">{record.season_label} · {teamLabel(record.team)} · {record.pos}</p>
-      <p className="text-xs font-medium text-ink-light">{record.archetype}</p>
+    <div
+      className="relative flex min-w-0 flex-col justify-end"
+      style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 34%, transparent), transparent 85%)` }}
+    >
+      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 lg:flex-row lg:items-end lg:px-0 lg:pt-0 ${right ? "items-end text-right lg:flex-row-reverse" : "items-start"}`}>
+        <div className={`order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 ${right ? "lg:pr-8" : "lg:pl-8"}`}>
+          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-6xl ${right ? "text-[var(--series-b)] lg:text-ink" : "text-court-orange-bright lg:text-ink"}`}>{record.player}</h2>
+          <p className="mt-1.5 text-xs text-ink-light sm:mt-3 sm:text-base">
+            <span className="tabular">{record.season_label}</span> · {teamLabel(record.team)}
+          </p>
+          <p className="text-[11px] text-stone sm:text-sm">{record.pos} · {record.archetype}</p>
+        </div>
+        <div className="stand order-1 lg:order-none">
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={300} shape="wide" priority />
+        </div>
+      </div>
     </div>
   );
 }

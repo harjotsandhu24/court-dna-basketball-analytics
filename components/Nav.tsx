@@ -10,6 +10,7 @@ const linksFor = (live: boolean) => [
   { href: "/", label: live ? "Daily" : "Home", match: (p: string) => p === "/" || p.startsWith("/daily") || p.startsWith("/game") || p.startsWith("/players") },
   { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
   { href: "/galaxy", label: "Player Map", match: (p: string) => p.startsWith("/galaxy") },
+  { href: "/career", label: "Career", match: (p: string) => p.startsWith("/career") },
   { href: "/build-a-five", label: "Build a Five", match: (p: string) => p.startsWith("/build-a-five") },
 ];
 
@@ -91,8 +92,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  active ? "text-court-orange-bright" : "text-stone hover:bg-arena-panel hover:text-ink-light"
+                className={`relative whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full ${
+                  active ? "text-court-orange-bright after:bg-court-orange" : "text-stone after:bg-transparent hover:text-ink-light"
                 }`}
                 aria-current={active ? "page" : undefined}
               >
@@ -106,13 +107,14 @@ export default function Nav({ live = true }: { live?: boolean }) {
         <button
           ref={searchButtonRef}
           type="button"
-          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm"
+          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm xl:w-56 xl:justify-start xl:gap-2 xl:border-line xl:bg-arena-panel xl:font-normal xl:text-stone"
           onClick={() => { setSearchOpen((o) => !o); setOpen(false); }}
           aria-expanded={searchOpen}
           aria-controls="site-search"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" strokeLinecap="round" /></svg>
-          <span className="hidden sm:inline">Search</span>
+          <span className="hidden sm:inline xl:hidden">Search</span>
+          <span className="hidden xl:inline">Search players…</span>
           <span className="sr-only sm:hidden">Search players</span>
         </button>
         <button

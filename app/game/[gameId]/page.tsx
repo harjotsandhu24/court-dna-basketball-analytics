@@ -74,7 +74,7 @@ export default async function GamePage({ params }: { params: Params }) {
       </nav>
 
       {/* Score header: away left, home right, one baseline */}
-      <header className="border-b border-line pb-6">
+      <header className="pb-2">
         <p className="text-sm text-stone">
           {[TYPE_LABEL[g.type], g.label, g.subLabel].filter(Boolean).join(" · ")} · {seasonText(s.season)}
         </p>
@@ -107,8 +107,11 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
   // big color panels. The team color is a stripe on the outer edge.
   return (
     <div
-      className={`flex min-w-0 flex-col gap-1 rounded-2xl border border-line bg-arena-panel/60 px-3 py-3 sm:items-center sm:gap-5 sm:px-5 ${alignEnd ? "items-end text-right sm:flex-row-reverse" : "items-start sm:flex-row"}`}
-      style={{ [alignEnd ? "borderRightWidth" : "borderLeftWidth"]: 6, [alignEnd ? "borderRightColor" : "borderLeftColor"]: stripe }}
+      className={`flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-3 sm:items-center sm:gap-5 sm:px-6 sm:py-4 ${alignEnd ? "items-end text-right sm:flex-row-reverse" : "items-start sm:flex-row"}`}
+      style={{
+        background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${stripe} 30%, var(--arena-panel)) 0%, var(--arena-panel) 70%)`,
+        boxShadow: `inset ${alignEnd ? "-5px" : "5px"} 0 0 ${stripe}`,
+      }}
     >
       <div className="min-w-0 max-w-full sm:flex-1">
         <p className="text-xs text-stone">{side}</p>
@@ -151,16 +154,67 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
   const edge = away && home && g.awayScore != null && g.homeScore != null && g.awayScore !== g.homeScore ? biggestEdge(g.awayScore > g.homeScore ? away : home, g.awayScore > g.homeScore ? home : away) : null;
   const winner = g.awayScore != null && g.homeScore != null ? (g.awayScore > g.homeScore ? aV : hV) : null;
 
+  const perf = (["pts", "reb", "ast"] as const).map((k) => ({ k, r: leader(k) })).filter((x): x is { k: "pts" | "reb" | "ast"; r: BoxRow } => !!x.r);
+  const teamOf = (pid: string) => teamView(s.teams, lines.find((l) => l.playerId === pid)?.teamId ?? null).abbrev;
+  const LABEL = { pts: "points", reb: "rebounds", ast: "assists" } as const;
+
   return (
     <>
       {edge && winner && (
-        <div className="mt-8" data-testid="game-edge">
-          <p className="text-sm font-medium text-court-orange-bright">Biggest gap in the box score</p>
-          <p className="font-display mt-1 max-w-3xl text-3xl leading-tight text-ink sm:text-4xl">{winner.name} {edge}</p>
+        <div className="mt-6" data-testid="game-edge">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Biggest gap in the box score</p>
+          <p className="masthead font-display mt-1 max-w-4xl text-3xl leading-[0.95] text-ink sm:text-5xl">{winner.name} {edge}</p>
         </div>
       )}
+
+      <section aria-labelledby="summary-h" className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
+        {/* Top performers: the points leader is the featured card */}
+        <div className="min-w-0">
+          <SectionHeading id="summary-h">Top performers</SectionHeading>
+          <ul className="mt-3 grid grid-cols-2 gap-3">
+            {perf.map(({ k, r }, i) => {
+              const team = teamOf(r.playerId);
+              const featured = i === 0;
+              return (
+                <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
+                  {featured ? (
+                    <>
+                      <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={208} shape="wide" rounded="lg" decorative fluid /></div>
+                      <div className="min-w-0 p-4 sm:p-5">
+                        <Link href={`/players/${r.playerId}/current`} className="masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
+                        <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
+                        <p className="mt-2 text-sm text-stone tabular">{r.reb ?? "—"} reb · {r.ast ?? "—"} ast · {r.min != null ? `${Math.round(r.min)} min` : "—"}</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={56} rounded="lg" decorative />
+                      <div className="min-w-0">
+                        <Link href={`/players/${r.playerId}/current`} className="block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
+                        <p className="flex items-baseline gap-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>
+                      </div>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {biggest && biggest.vsAvg && biggest.vsAvg.delta > 0 && (
+            <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+              <span className="text-stone">Furthest above his own average</span>
+              <span className="text-right">
+                <Link href={`/players/${biggest.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
+                <span className="tabular text-ink">+{biggest.vsAvg.delta.toFixed(1)} pts</span>
+                <span className="block text-xs text-stone">{biggest.pts} vs {biggest.vsAvg.avg.toFixed(1)} average in {biggest.vsAvg.games} earlier games</span>
+              </span>
+            </p>
+          )}
+        </div>
+        {away && home && <TeamComparison away={away} home={home} awayAbbrev={aV.abbrev} homeAbbrev={hV.abbrev} />}
+      </section>
+
       {periods && (
-        <section aria-labelledby="periods-h" className="mt-8">
+        <section aria-labelledby="periods-h" className="mt-10 max-w-3xl">
           <SectionHeading id="periods-h">Score by period</SectionHeading>
           <div className="table-scroll mt-3" role="region" aria-label="Score by period" tabIndex={0}>
             <table className="data-table">
@@ -174,41 +228,6 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
           <p className="mt-2 text-xs text-stone-light">From the play-by-play; shown only because it adds up to the final score.</p>
         </section>
       )}
-
-      <section aria-labelledby="summary-h" className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="min-w-0">
-          <SectionHeading id="summary-h">Top performers</SectionHeading>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-            {(["pts", "reb", "ast"] as const).map((k) => {
-              const r = leader(k);
-              if (!r) return null;
-              const team = teamView(s.teams, lines.find((l) => l.playerId === r.playerId)?.teamId ?? null).abbrev;
-              return (
-                <li key={k} className="flex items-center gap-3 rounded-2xl border border-line bg-arena-panel/60 p-3 sm:flex-col sm:items-start">
-                  <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={64} rounded="lg" decorative current />
-                  <div className="min-w-0">
-                    <Link href={`/players/${r.playerId}/current`} className="block truncate font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
-                    <p className="flex items-baseline gap-1.5"><span className="font-display text-4xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{k === "pts" ? "points" : k === "reb" ? "rebounds" : "assists"} · {team}</span></p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <dl className="mt-3 divide-y divide-line">
-            {biggest && biggest.vsAvg && biggest.vsAvg.delta > 0 && (
-              <div className="flex items-baseline justify-between gap-3 py-2.5">
-                <dt className="text-sm text-stone">Furthest above own average</dt>
-                <dd className="text-right">
-                  <Link href={`/players/${biggest.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
-                  <span className="tabular text-ink">+{biggest.vsAvg.delta.toFixed(1)} pts</span>
-                  <span className="block text-xs text-stone">{biggest.pts} vs {biggest.vsAvg.avg.toFixed(1)} average in {biggest.vsAvg.games} earlier games</span>
-                </dd>
-              </div>
-            )}
-          </dl>
-        </div>
-        {away && home && <TeamComparison away={away} home={home} awayAbbrev={aV.abbrev} homeAbbrev={hV.abbrev} />}
-      </section>
 
       <section aria-labelledby="box-h" className="mt-12">
         <SectionHeading id="box-h">Box score</SectionHeading>
@@ -232,28 +251,41 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
 
 function TeamComparison({ away, home, awayAbbrev, homeAbbrev }: { away: TeamGameLine; home: TeamGameLine; awayAbbrev: string; homeAbbrev: string }) {
   const pct = (m: number | null, a: number | null) => (m == null || !a ? null : m / a);
-  const rows: Array<{ label: string; a: number | null; h: number | null; fmt: (v: number | null) => string; higherIsBetter?: boolean }> = [
-    { label: "Field goals", a: pct(away.fgm, away.fga), h: pct(home.fgm, home.fga), fmt: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`) },
-    { label: "Three-pointers", a: pct(away.fg3m, away.fg3a), h: pct(home.fg3m, home.fg3a), fmt: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`) },
-    { label: "Free throws", a: pct(away.ftm, away.fta), h: pct(home.ftm, home.fta), fmt: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`) },
-    { label: "Rebounds", a: away.reb, h: home.reb, fmt: (v) => (v == null ? "—" : String(v)) },
-    { label: "Assists", a: away.ast, h: home.ast, fmt: (v) => (v == null ? "—" : String(v)) },
-    { label: "Turnovers", a: away.tov, h: home.tov, fmt: (v) => (v == null ? "—" : String(v)), higherIsBetter: false },
-    { label: "Possessions", a: away.poss, h: home.poss, fmt: (v) => (v == null ? "—" : String(Math.round(v))) },
+  const P = (v: number | null) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
+  const N = (v: number | null) => (v == null ? "—" : String(Math.round(v)));
+  const rows: Array<{ label: string; a: number | null; h: number | null; fmt: (v: number | null) => string; isPct?: boolean; higherIsBetter?: boolean }> = [
+    { label: "Field goals", a: pct(away.fgm, away.fga), h: pct(home.fgm, home.fga), fmt: P, isPct: true },
+    { label: "Three-pointers", a: pct(away.fg3m, away.fg3a), h: pct(home.fg3m, home.fg3a), fmt: P, isPct: true },
+    { label: "Free throws", a: pct(away.ftm, away.fta), h: pct(home.ftm, home.fta), fmt: P, isPct: true },
+    { label: "Rebounds", a: away.reb, h: home.reb, fmt: N },
+    { label: "Assists", a: away.ast, h: home.ast, fmt: N },
+    { label: "Turnovers", a: away.tov, h: home.tov, fmt: N, higherIsBetter: false },
+    { label: "Possessions", a: away.poss, h: home.poss, fmt: N },
   ];
   return (
-    <div className="min-w-0">
-      <SectionHeading id="teams-h">Team comparison</SectionHeading>
-      <table className="data-table mt-3">
-        <thead><tr><th scope="col" className="num">{awayAbbrev}</th><th scope="col" className="text-center">Stat</th><th scope="col" className="num">{homeAbbrev}</th></tr></thead>
+    <div className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-7 sm:py-6">
+      <SectionHeading id="teams-h" aside={<span className="flex gap-3 text-xs"><span className="text-court-orange-bright">■ {awayAbbrev}</span><span className="text-[var(--series-b)]">▨ {homeAbbrev}</span></span>}>Team comparison</SectionHeading>
+      <p className="mt-1 text-xs text-stone">Shooting as a percentage of 100; counts against the larger of the two. Every bar starts at zero.</p>
+      <table className="mt-4 w-full border-separate border-spacing-y-2 text-sm">
+        <caption className="sr-only">Team comparison: {awayAbbrev} and {homeAbbrev}</caption>
+        <thead className="sr-only"><tr><th scope="col">{awayAbbrev}</th><th scope="col">Stat</th><th scope="col">{homeAbbrev}</th></tr></thead>
         <tbody>
           {rows.map((r) => {
             const better = r.a == null || r.h == null || r.a === r.h || r.label === "Possessions" ? null : (r.a > r.h) === (r.higherIsBetter !== false) ? "a" : "h";
+            const scale = r.isPct ? 1 : Math.max(r.a ?? 0, r.h ?? 0) || 1;
+            const wa = r.a == null ? 0 : (r.a / scale) * 100;
+            const wh = r.h == null ? 0 : (r.h / scale) * 100;
             return (
               <tr key={r.label}>
-                <td className={`num ${better === "a" ? "font-semibold text-ink" : ""}`}>{r.fmt(r.a)}</td>
-                <th scope="row" className="text-center text-sm font-normal text-stone">{r.label}</th>
-                <td className={`num ${better === "h" ? "font-semibold text-ink" : ""}`}>{r.fmt(r.h)}</td>
+                <td className={`w-16 text-right tabular ${better === "a" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.a)}</td>
+                <th scope="row" className="px-3 font-normal">
+                  <span className="mb-1 block text-center text-xs text-stone">{r.label}</span>
+                  <span aria-hidden="true" className="flex h-2 gap-1">
+                    <span className="flex flex-1 justify-end overflow-hidden rounded-l-full bg-arena-panel-strong"><span className="h-full rounded-l-full bg-court-orange-bright" style={{ width: `${wa}%` }} /></span>
+                    <span className="flex-1 overflow-hidden rounded-r-full bg-arena-panel-strong"><span className="compare-bar-b block h-full rounded-r-full" style={{ width: `${wh}%` }} /></span>
+                  </span>
+                </th>
+                <td className={`w-16 tabular ${better === "h" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.h)}</td>
               </tr>
             );
           })}

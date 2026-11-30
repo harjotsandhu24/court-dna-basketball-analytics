@@ -445,3 +445,17 @@ li a.inline-text-link {
 @keyframes spot-pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
 .spot-pop { animation: spot-pop 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) { .spot-pop { animation: none; } }
+.photo-resp.wide { height: calc(var(--m) * 0.73); }
+@media (min-width: 1024px) { .photo-resp.wide { height: calc(var(--d) * 0.73); } }
+/* Masthead: Anton set at a slight forward slant, like a sports-page headline. Uppercase via the face itself. */
+.masthead { font-style: italic; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+/* Section label: the masthead's slash at section size. Anton caps, so it reads as a sports-page rubric. */
+.section-label { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+/* Featured story: the portrait stands on the card's bottom edge. */
+.story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
+@media (min-width: 640px) { .story-photo { padding-left: 1.5rem; } }
+/* A sideways scroller says there is more: its last few pixels fade out. */
+.edge-fade { mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+@media (min-width: 1024px) { .stand [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; } }
+.score-ring { background: var(--arena-bg) !important; border-width: 3px !important; border-color: var(--court-orange) !important; }
+.stand-always [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }

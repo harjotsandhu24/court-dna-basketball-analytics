@@ -29,11 +29,14 @@ interface LineupCourtProps {
   controlsId: string;
   onSpotClick: (slot: number) => void;
   spotRefs: MutableRefObject<(HTMLButtonElement | null)[]>;
+  /** "wood": a restrained, darkened hardwood floor; "dark": the original COURT DNA floor. */
+  surface?: "wood" | "dark";
 }
 
 /** Simple half court with five clickable positions. Spots are real buttons, so
  * Enter/Space, Tab focus and touch all work without hovering or dragging. */
-export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot, locked, controlsId, onSpotClick, spotRefs }: LineupCourtProps) {
+export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot, locked, controlsId, onSpotClick, spotRefs, surface = "wood" }: LineupCourtProps) {
+  const wood = surface === "wood";
   const moving = movingSlot != null ? spots[movingSlot] : null;
   return (
     <div className="relative w-full overflow-hidden rounded-2xl border border-line bg-arena-panel" style={{ aspectRatio: "500 / 470" }}>
@@ -43,11 +46,34 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
             <stop offset="0" stopColor="#1c2130" />
             <stop offset="1" stopColor="#12151d" />
           </linearGradient>
+          {/* Hardwood: warm maple planks, darkened so white names and the orange accent keep their contrast. */}
+          <linearGradient id="lineup-wood" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#7a5232" />
+            <stop offset="0.55" stopColor="#6a4529" />
+            <stop offset="1" stopColor="#583820" />
+          </linearGradient>
+          <pattern id="lineup-planks" width="25" height="470" patternUnits="userSpaceOnUse">
+            <rect width="25" height="470" fill="none" />
+            <path d="M25 0V470" stroke="rgba(0,0,0,0.22)" strokeWidth="1" />
+            <path d="M0 120H25M0 300H25" stroke="rgba(0,0,0,0.12)" strokeWidth="1" />
+          </pattern>
+          <linearGradient id="lineup-vignette" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="rgba(10,12,18,0.25)" />
+            <stop offset="1" stopColor="rgba(10,12,18,0.55)" />
+          </linearGradient>
         </defs>
-        <rect width="500" height="470" fill="url(#lineup-floor)" />
-        <g fill="none" stroke="#333b4f" strokeWidth="2.5" strokeLinecap="round">
+        {wood ? (
+          <>
+            <rect width="500" height="470" fill="url(#lineup-wood)" />
+            <rect width="500" height="470" fill="url(#lineup-planks)" />
+            <rect width="500" height="470" fill="url(#lineup-vignette)" />
+          </>
+        ) : (
+          <rect width="500" height="470" fill="url(#lineup-floor)" />
+        )}
+        <g fill="none" stroke={wood ? "rgba(255,248,238,0.78)" : "#333b4f"} strokeWidth="2.5" strokeLinecap="round">
           {/* paint */}
-          <rect x="170" y="0" width="160" height="190" fill="rgba(255,106,26,0.07)" />
+          <rect x="170" y="0" width="160" height="190" fill={wood ? "rgba(120,36,12,0.38)" : "rgba(255,106,26,0.07)"} />
           {/* free-throw circle */}
           <path d="M190 190 a60 60 0 0 0 120 0" />
           <path d="M190 190 a60 60 0 0 1 120 0" strokeDasharray="7 7" />
@@ -106,14 +132,14 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
             onClick={() => onSpotClick(i)}
             // Inline radius: the site-wide :focus-visible rule would otherwise square the corners.
             style={{ left: `${pos.x}%`, top: `${pos.y}%`, borderRadius: "0.75rem" }}
-            className={`absolute flex w-[72px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 pb-1.5 pt-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court-orange-bright min-[420px]:w-[84px] sm:w-[116px] lg:w-[132px] sm:gap-1 sm:px-1.5 sm:pb-2 ${tone} ${blocked ? "opacity-60" : ""}`}
+            className={`absolute flex w-[72px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 pb-1.5 pt-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court-orange-bright min-[420px]:w-[84px] sm:w-[116px] lg:w-[150px] sm:gap-1 sm:px-1.5 sm:pb-2 ${tone} ${blocked ? "opacity-60" : ""}`}
           >
             <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full border border-line-strong bg-arena-bg px-2 py-0.5 text-[10px] font-semibold leading-none tracking-wide text-stone">
               {pos.code}
             </span>
             {spot ? (
               <span key={`${spot.playerId}-${spot.seasonLabel}`} className="spot-pop flex flex-col items-center gap-0.5 sm:gap-1">
-                <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={60} />
+                <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={84} />
                 <span className="line-clamp-2 break-words text-[10px] font-semibold leading-tight sm:text-[11px]">{spot.name}</span>
                 {/* Same line, same height: the season text is swapped for a status while loading. */}
                 <span className={`tabular text-[10px] leading-none ${spot.updating || isLoading ? "font-semibold text-court-orange-bright" : "text-stone-light"}`}>

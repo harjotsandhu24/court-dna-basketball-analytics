@@ -120,3 +120,18 @@ export function explainMatch(nameA: string, vecA: FeatureVector, nameB: string, 
 
   return { similarities, differences };
 }
+
+/**
+ * Short names for comparison sentences, so a line reads "LeBron rebounds more…" rather than repeating two full
+ * names. First names; last names when the first names match; the season label when it is the same player.
+ */
+export function shortNames(a: string, b: string, aSeason?: string, bSeason?: string): [string, string] {
+  const parts = (n: string) => n.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p));
+  const pa = parts(a);
+  const pb = parts(b);
+  if (a === b) return [`${pa[0]} (${aSeason ?? "A"})`, `${pb[0]} (${bSeason ?? "B"})`];
+  if (pa[0] && pb[0] && pa[0].toLowerCase() !== pb[0].toLowerCase()) return [pa[0], pb[0]];
+  const la = pa[pa.length - 1];
+  const lb = pb[pb.length - 1];
+  return la.toLowerCase() !== lb.toLowerCase() ? [la, lb] : [a, b];
+}

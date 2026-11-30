@@ -588,10 +588,10 @@ async def main():
         pg = await new_page(ctx)
         await pg.goto(B + "/"); await settle(pg)
         links = await pg.locator("nav[aria-label='Primary'] a").all_inner_texts()
-        ok("desktop top menu has exactly the four links in order", links == ["Daily", "Compare", "Player Map", "Build a Five"], links)
+        ok("desktop top menu has exactly the five links in order", links == ["Daily", "Compare", "Player Map", "Career", "Build a Five"], links)
         await pg.screenshot(path=f"{SHOTS}/desktop-home-nav-footer.png", full_page=False)
         hrefs = await pg.locator("nav[aria-label='Primary'] a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
-        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/build-a-five"], hrefs)
+        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/career", "/build-a-five"], hrefs)
         pages = ["/", "/galaxy", "/compare", "/build-a-five", "/methodology", "/credits", f"/player/{pid('Matisse Thybulle')}/2024", f"/career/{pid('Matisse Thybulle')}"]
         for path in pages:
             r = await pg.goto(B + path); await settle(pg)
