@@ -70,9 +70,9 @@ describe("Daily DNA Match model (game-to-season)", () => {
   it("shows alternatives only within the tolerance of the closest match, one per player, never padded", () => {
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
-    const r = matchGame(p, cands, { delta: 0 });
+    const r = matchGame(p, cands, { altZ: 0 });
     expect(r.matches.length).toBe(1);
-    const wide = matchGame(p, cands, { delta: 1e9 });
+    const wide = matchGame(p, cands, { altZ: 1e9 });
     expect(wide.matches.length).toBe(3);
     expect(new Set(wide.matches.map((m) => m.candidate.playerId)).size).toBe(3);
     for (const m of wide.matches) expect(m.distance).toBeCloseTo(distance(p, m.candidate), 9);
