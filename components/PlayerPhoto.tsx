@@ -17,8 +17,12 @@ interface PlayerPhotoProps {
   decorative?: boolean;
   /** Team abbreviation for the fallback tile's color field (season-specific; neutral when unknown). */
   team?: string | null;
-  /** Current-season view: show the photo in color. Historical views use a neutral black-and-white treatment. */
+  /** @deprecated Photos are always shown in color now; kept so older call sites still compile. */
   current?: boolean;
+  /** "square" (default) or "wide": the 1040x760 headshot frame, used for large matchup and feature portraits. */
+  shape?: "square" | "wide";
+  /** Fill the parent's width (keeping the shape's aspect ratio) instead of a fixed size; `size` then only picks the image resolution. */
+  fluid?: boolean;
 }
 
 function initials(name: string): string {
@@ -47,8 +51,10 @@ export default function PlayerPhoto({
   priority = false,
   decorative = false,
   team = null,
-  current = false,
+  shape = "square",
+  fluid = false,
 }: PlayerPhotoProps) {
+  const height = shape === "wide" ? Math.round(size * 0.73) : size;
   const [resolved, setResolved] = useState<{ id: string; size: number; candidates: PhotoCandidate[]; entry: PhotoEntry | null } | null>(null);
   const [failed, setFailed] = useState<{ id: string; srcs: string[] }>({ id: playerId, srcs: [] });
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -92,24 +98,28 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // Historical seasons get a neutral black-and-white treatment: the NBA image shows today's jersey, which would
-  // misread as the team of an old season. Current-season views keep color.
-  const filter = current ? undefined : "grayscale(1) contrast(1.06)";
-
+  // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
-    <div ref={rootRef} className="relative inline-block" style={{ width: size, height: size }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
+    <div ref={rootRef} className={fluid ? "relative block" : "relative inline-block align-top"} style={fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
       <div
-        className={`${radiusClass} relative flex items-center justify-center overflow-hidden border border-line-strong font-display select-none`}
-        style={{ width: size, height: size, background: `color-mix(in srgb, ${tc1} 55%, #0d0f13)`, containerType: "inline-size" }}
+        className={`${radiusClass} relative flex items-center justify-center overflow-hidden font-display select-none`}
+        style={{
+          width: fluid ? "100%" : size,
+          height: fluid ? "100%" : height,
+          // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box.
+          background: `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
+          boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
+          containerType: "inline-size",
+        }}
         {...(decorative || shown ? { "aria-hidden": true } : { role: "img", "aria-label": `No photo available for ${name}` })}
       >
-        <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+        <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${shown ? "opacity-0" : ""}`} preserveAspectRatio="none">
           <circle cx="50" cy="104" r="44" fill="none" stroke={tc2} strokeOpacity="0.45" strokeWidth="1.5" />
           <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
         </svg>
         {!shown && (
-          <span className="relative leading-none text-white" style={{ fontSize: "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
+          <span className="relative leading-none text-white" style={{ fontSize: shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         )}
         {candidate && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -119,7 +129,7 @@ export default function PlayerPhoto({
             alt={decorative ? "" : `Photo of ${name}`}
             aria-hidden={decorative || undefined}
             width={size}
-            height={size}
+            height={height}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             referrerPolicy="no-referrer"
@@ -128,8 +138,7 @@ export default function PlayerPhoto({
             className="photo-fade absolute inset-0 h-full w-full"
             style={{
               objectFit: "cover",
-              objectPosition: candidate.cutout ? "50% 0%" : "50% 20%",
-              filter,
+              objectPosition: candidate.cutout ? (shape === "wide" ? "50% 100%" : "50% 0%") : "50% 20%",
               opacity: shown ? 1 : 0,
             }}
           />

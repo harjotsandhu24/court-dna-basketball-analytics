@@ -20,7 +20,7 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
   return (
     <section aria-labelledby="scoreboard-h">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="scoreboard-h" className="text-lg font-semibold text-ink">{caption}</h2>
+        <h2 id="scoreboard-h" className="text-sm font-semibold text-ink-light">{caption}</h2>
         {games.length > 0 && (
           <div className="flex items-center gap-1 text-sm" role="group" aria-label="Which games">
             <button type="button" aria-pressed={!mine} onClick={() => setMine(false)} className={`seg ${!mine ? "seg-on" : ""}`}>All games</button>
@@ -40,9 +40,9 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
             : "None of your saved teams play on this date."}
         </p>
       ) : (
-        <ul className="relative mt-3 flex snap-x gap-2 overflow-x-auto pb-2" aria-label="Games" tabIndex={0}>
+        <ul className={`relative mt-2 flex snap-x gap-2 overflow-x-auto pb-2 ${shown.length > 4 ? "edge-fade" : ""}`} aria-label="Games (scroll sideways for more)" tabIndex={0}>
           {shown.map((g) => (
-            <li key={g.id} className="w-[15.5rem] shrink-0 snap-start rounded-2xl border border-line bg-arena-panel/60 px-3">
+            <li key={g.id} className="relative w-[14.5rem] shrink-0 snap-start rounded-2xl bg-arena-panel/80 px-3 transition-colors hover:bg-arena-panel">
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -55,23 +55,20 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
 function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
   const final = g.homeScore != null && g.awayScore != null;
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 py-2.5">
       <div className="min-w-0">
         <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} fav={!!g.away.id && favTeams.includes(g.away.id)} />
         <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} fav={!!g.home.id && favTeams.includes(g.home.id)} home={!g.neutralSite} />
       </div>
-      <div className="max-w-[7.5rem] text-right text-sm">
+      <div className="max-w-[6.5rem] text-right text-xs">
         <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
           <StatusMark status={g.status} />
           {g.statusLabel}
         </span>
         {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
       </div>
-      <div className="col-span-2 -mt-1">
-        <Link href={`/game/${g.id}`} className="link-quiet inline-flex min-h-11 items-center text-sm" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`}>
-          {g.status === "final" ? "Game DNA" : "Preview"} <span aria-hidden="true">→</span>
-        </Link>
-      </div>
+      {/* The whole card opens the game; the follow stars sit above this link. */}
+      <Link href={`/game/${g.id}`} className="absolute inset-0 rounded-2xl" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`} />
     </div>
   );
 }
@@ -85,7 +82,7 @@ function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; scor
           onClick={() => toggleFavorite("teams", team.id!)}
           aria-pressed={fav}
           aria-label={fav ? `Remove ${team.name} from my teams` : `Add ${team.name} to my teams`}
-          className="tap-target-44 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center self-center rounded text-stone-light hover:text-ink"
+          className="tap-target-44 relative z-10 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center self-center rounded text-stone-light hover:text-ink"
         >
           <StarIcon filled={fav} className={fav ? "text-court-orange-bright" : ""} />
         </button>

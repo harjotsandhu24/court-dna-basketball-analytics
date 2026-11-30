@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { useSearchParams, usePathname } from "next/navigation";
 import * as d3 from "d3";
-import { loadGalaxy, loadPlayersIndex, loadSimilarityPool } from "@/lib/dataLoader";
+import { findPlayerSeason, loadGalaxy, loadPlayersIndex, loadSimilarityPool } from "@/lib/dataLoader";
+import { fmt1, teamLabel } from "@/lib/format";
 import {
   COMPARE_WINDOWS,
   findClosestMatches,
@@ -18,9 +19,10 @@ import {
 } from "@/lib/similarity";
 import { computeSharedEmbedding } from "@/lib/embedding";
 import { hueForPosGroup } from "@/lib/courtPrint";
-import type { GalaxySeasonData, PlayersIndex } from "@/lib/types";
+import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
 import PlayerPhoto from "@/components/PlayerPhoto";
+import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
 
 const ASPECT = 700 / 1000;
@@ -102,16 +104,17 @@ interface Rect {
 /** Bounds of the selected-player name card for a dot at (sx, sy): above the
  * dot (below near the top edge), clamped inside the map. The rendered card and
  * the canvas label placement both use this, so they cannot disagree. */
+// The zoom buttons' corner (bottom-right): labels are kept out of it so a name never hides under a control.
+const ZOOM_ZONE = { w: 64, h: 152 };
+
 function selectedCardRect(sx: number, sy: number, mapW: number, mapH: number): Rect {
   const w = Math.min(190, Math.round(mapW * 0.5));
   const h = 56;
   const above = sy - h - 20 >= 4;
-  return {
-    x: Math.max(4, Math.min(mapW - w - 4, sx - w / 2)),
-    y: above ? sy - h - 20 : Math.min(mapH - h - 4, sy + 20),
-    w,
-    h,
-  };
+  const y = above ? sy - h - 20 : Math.min(mapH - h - 4, sy + 20);
+  const inZoomRows = y + h > mapH - ZOOM_ZONE.h;
+  const maxX = mapW - w - 4 - (inZoomRows ? ZOOM_ZONE.w : 0);
+  return { x: Math.max(4, Math.min(maxX, sx - w / 2)), y, w, h };
 }
 
 function rectsOverlap(a: Rect, b: Rect): boolean {
@@ -254,6 +257,20 @@ function GalaxyPageInner() {
   }, [pool, needsGalaxy, galaxyForSeason, embedding, view.season, windowFilters]);
 
   const selectedEntry = view.player ? poolByKey.get(playerSeasonKey(view.player, view.season)) ?? null : null;
+  // The selected season's verified team and box-score line, for the side panel. Tied to its player-season key.
+  const [selRec, setSelRec] = useState<{ key: string; rec: PlayerSeasonRecord | null } | null>(null);
+  const selKey = selectedEntry ? playerSeasonKey(selectedEntry.player_id, selectedEntry.season) : null;
+  useEffect(() => {
+    if (!selKey || !selectedEntry) return;
+    let off = false;
+    findPlayerSeason(selectedEntry.player_id, selectedEntry.season)
+      .then((rec) => !off && setSelRec({ key: selKey, rec }))
+      .catch(() => !off && setSelRec({ key: selKey, rec: null }));
+    return () => {
+      off = true;
+    };
+  }, [selKey, selectedEntry]);
+  const selRecord = selRec && selRec.key === selKey ? selRec.rec : null;
   const selectedKey = selectedEntry ? playerSeasonKey(selectedEntry.player_id, selectedEntry.season) : null;
 
   const archetypes = useMemo(() => {
@@ -294,7 +311,7 @@ function GalaxyPageInner() {
     const el = containerRef.current;
     if (!el) return;
     const measure = (w: number) => {
-      if (w > 0) setSize({ w, h: Math.round(Math.min(MAX_HEIGHT, w * ASPECT)) });
+      if (w > 0) setSize({ w, h: Math.round(w < 640 ? Math.min(460, w * 1.05) : Math.min(MAX_HEIGHT, w * ASPECT)) }); // phones get a taller map so dots stay tappable
     };
     const ro = new ResizeObserver((entries) => measure(entries[0]?.contentRect.width ?? 0));
     ro.observe(el);
@@ -595,15 +612,11 @@ function GalaxyPageInner() {
     "min-h-11 rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
-      <h1 className="font-display text-4xl text-ink mb-1">Player Map</h1>
-      <p className="mb-6 max-w-2xl text-sm text-stone-light">
-        {view.window === "season"
-          ? `Each dot represents a player from the ${seasonLabel(view.season)} season.`
-          : `Each dot is a qualified player-season from ${rangeLabel}.`}{" "}
-        The closer two dots are, the more alike they played. Select a dot to see who&rsquo;s nearest.{" "}
-        <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link>
-      </p>
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+      <PageHeader
+        title="Player Map"
+        sub={<>{view.window === "season" ? `Each dot is a player from ${seasonLabel(view.season)}.` : `Each dot is a qualified player-season, ${rangeLabel}.`} Closer dots played more alike. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
+      />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
         <PlayerAutocomplete
@@ -676,7 +689,7 @@ function GalaxyPageInner() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => update({ window: w })}
-                className={`min-h-11 rounded-md border px-3 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-md border px-2.5 py-2 text-sm transition-colors sm:px-3 ${
                   active
                     ? "border-court-orange bg-court-orange/15 font-medium text-ink"
                     : "border-line-strong text-ink-light hover:border-court-orange"
@@ -708,7 +721,7 @@ function GalaxyPageInner() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div ref={containerRef} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-arena-bg-raised" style={{ height: size.h }}>
         <canvas
           ref={canvasRef}
@@ -748,9 +761,9 @@ function GalaxyPageInner() {
           const [hx, hy] = screenOf(hoveredPoint);
           const tipW = 190;
           const tipH = 56;
-          const left = Math.max(4, Math.min(size.w - tipW - 4, hx - tipW / 2));
           const above = hy - tipH - 12 >= 4;
           const top = above ? hy - tipH - 12 : Math.min(size.h - tipH - 4, hy + 14);
+          const left = Math.max(4, Math.min(size.w - tipW - 4 - (top + tipH > size.h - ZOOM_ZONE.h ? ZOOM_ZONE.w : 0), hx - tipW / 2));
           return (
             <div
               className="pointer-events-none absolute rounded-lg border border-line-strong bg-arena-panel-strong px-3 py-2 text-sm leading-tight shadow-xl"
@@ -795,12 +808,13 @@ function GalaxyPageInner() {
       )}
 
       {selectedEntry && (
-        <div key={playerSeasonKey(selectedEntry.player_id, selectedEntry.season)} className="arrive rounded-2xl border border-line bg-arena-panel p-5" data-testid="map-selected">
+        <div key={playerSeasonKey(selectedEntry.player_id, selectedEntry.season)} className="arrive rounded-3xl bg-arena-panel/80 p-5" data-testid="map-selected">
           <div className="flex items-center gap-4">
-            <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} size={88} rounded="lg" decorative />
+            <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
-              <p className="font-display text-2xl leading-tight text-ink">{selectedEntry.player}</p>
-              <p className="text-sm text-stone">{selectedEntry.archetype} · {selectedEntry.pos_group}</p>
+              <p className="masthead font-display text-2xl leading-[0.95] text-ink">{selectedEntry.player}</p>
+              <p className="mt-1 text-sm text-ink-light">{selRecord ? `${teamLabel(selRecord.team)} · ` : ""}{selectedEntry.pos_group}</p>
+              <p className="text-xs text-stone">{selectedEntry.archetype}</p>
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
                   aria-label={`Season for ${selectedEntry.player}`}
@@ -815,16 +829,29 @@ function GalaxyPageInner() {
               )}
             </div>
           </div>
+          <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-white/5 py-3 text-center" aria-label={`${selectedEntry.player}, ${seasonLabel(selectedEntry.season)} per game`}>
+            {([["PTS", selRecord?.basic.pts, fmt1], ["AST", selRecord?.basic.ast, fmt1], ["3P%", selRecord?.basic.x3p_percent, (v: number | null) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`)]] as const).map(([k, v, f]) => (
+              <div key={k}>
+                <dt className="text-[11px] font-semibold tracking-[0.08em] text-stone">{k}</dt>
+                <dd className="font-display text-2xl leading-tight text-ink tabular">{selRecord ? f(v ?? null) : "…"}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link href={`/player/${selectedEntry.player_id}/${selectedEntry.season}`} className="btn btn-primary min-h-11 px-3 py-2 text-center text-sm">
               Profile →
             </Link>
-            <Link href={`/career/${selectedEntry.player_id}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm">
-              Career
-            </Link>
+            {neighbors[0] ? (
+              <Link href={`/compare?a=${playerSeasonKey(selectedEntry.player_id, selectedEntry.season)}&b=${playerSeasonKey(neighbors[0].player_id, neighbors[0].season)}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm" aria-label={`Compare with ${neighbors[0].player}, his closest match`}>
+                Compare
+              </Link>
+            ) : (
+              <Link href={`/career/${selectedEntry.player_id}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm">Career</Link>
+            )}
           </div>
+          <Link href={`/career/${selectedEntry.player_id}`} className="mt-2 inline-flex min-h-9 items-center text-sm text-stone hover:text-court-orange-bright">Career explorer →</Link>
 
-          <h2 className="mt-5 text-sm font-semibold text-ink-light">Closest playing styles</h2>
+          <h2 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-light">Closest playing styles</h2>
           <p className="text-xs text-stone-light">Across {rangeLabel} · select one to compare</p>
           {neighbors.length === 0 ? (
             <p className="mt-2 text-sm text-stone-light">No other qualified player-seasons to compare in this range.</p>

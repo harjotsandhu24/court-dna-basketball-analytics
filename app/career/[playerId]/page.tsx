@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import PlayerPhoto from "@/components/PlayerPhoto";
+import ResponsivePhoto from "@/components/ResponsivePhoto";
 import CourtPrint from "@/components/CourtPrint";
 import StatusPanel from "@/components/StatusPanel";
 import { loadCareer } from "@/lib/dataLoader";
@@ -49,15 +49,20 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const pick = (i: number) => setChoice({ id: playerId!, season: seasons[i].season });
 
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
-      <div className="mb-8 flex flex-wrap items-center gap-4">
-        <PlayerPhoto playerId={playerId!} name={active.player} posGroup={active.pos_group} team={active.team} size={112} rounded="lg" priority />
-        <div>
-          <p className="text-eyebrow text-court-orange-bright">How his game changed</p>
-          <h1 className="font-display text-4xl text-ink leading-none">{active.player}</h1>
-          <p className="mt-1 text-sm text-stone">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label}</p>
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+      <header
+        className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-end overflow-hidden rounded-3xl lg:grid-cols-[auto_minmax(0,1fr)_auto]"
+        style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(active.team)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 60%)` }}
+      >
+        <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
+          <ResponsivePhoto playerId={playerId!} name={active.player} team={active.team} mobile={128} desktop={248} shape="wide" priority />
         </div>
-        <div className="flex flex-wrap gap-2 sm:ml-auto">
+        <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
+          <h1 className="masthead font-display mt-1 text-4xl leading-[0.9] text-ink sm:text-6xl xl:text-7xl">{active.player}</h1>
+          <p className="mt-2 text-sm text-ink-light tabular">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}</p>
+        </div>
+        <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
           {seasons[seasons.length - 1].season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${playerId}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">{seasonLabel(SEASON_MAX + 1)} so far →</a>
           )}
@@ -65,11 +70,11 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
             View {active.season_label} Player Profile →
           </Link>
         </div>
-      </div>
+      </header>
 
       {/* One season timeline: each season's label and style print in a single row; click, tap, or arrow keys */}
-      <div className="mb-8">
-        <h2 className="mb-1 text-lg font-semibold text-ink">Career timeline</h2>
+      <div className="mb-8 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6">
+        <h2 className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Career timeline</h2>
         <p className="mb-3 text-xs text-stone-light">Bar height is points per game; color is that season&rsquo;s team.</p>
         <div
           className="relative overflow-x-auto pb-2"
@@ -83,7 +88,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
             (e.currentTarget.querySelectorAll("button")[next] as HTMLButtonElement | undefined)?.focus();
           }}
         >
-          <div className="flex min-w-max gap-1 border-b border-line">
+          <div className="flex min-w-max gap-1">
             {seasons.map((s, i) => (
               <button
                 key={s.season}
@@ -98,7 +103,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
                   i === activeIdx ? "border-court-orange-bright" : "border-transparent hover:border-line-strong"
                 }`}
               >
-                <span aria-hidden="true" className="flex h-16 w-9 items-end">
+                <span aria-hidden="true" className="flex h-24 w-10 items-end sm:h-32">
                   <span
                     className="block w-full rounded-t-sm transition-[height] duration-200"
                     style={{ height: `${Math.max(4, ((s.basic.pts ?? 0) / maxPts) * 100)}%`, background: `color-mix(in srgb, ${teamColors(s.team)[0]} 65%, #e8ecf4)`, opacity: i === activeIdx ? 1 : 0.6, outline: i === activeIdx ? "2px solid var(--color-court-orange-bright)" : undefined, outlineOffset: 1 }}
@@ -120,7 +125,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
 
       {callouts.length > 0 && (
         <div className="mb-10 border-y border-line py-5">
-          <h2 className="mb-3 text-lg font-semibold text-ink">What changed</h2>
+          <h2 className="section-label mb-3"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>What changed</h2>
           <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
             {callouts.map((c, i) => <li key={i}>• {c}</li>)}
           </ul>
@@ -147,7 +152,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
 
       {/* Season-by-season table */}
       <div className="mt-10 border-t border-line pt-10">
-        <h2 id="career-table-h" className="font-display text-xl text-ink mb-4">Season-by-Season</h2>
+        <h2 id="career-table-h" className="section-label mb-4"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Season by season</h2>
         <div className="relative overflow-x-auto" role="region" aria-labelledby="career-table-h" tabIndex={0}>
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">Team, playing style, points, rebounds and assists for each season. Scroll sideways for more columns.</caption>

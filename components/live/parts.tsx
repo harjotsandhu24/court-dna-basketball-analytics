@@ -39,7 +39,10 @@ export function LiveUnavailable({ reason, children }: { reason: LiveUnavailableR
 export function SectionHeading({ id, children, aside }: { id: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id={id} className="text-lg font-semibold text-ink">{children}</h2>
+      <h2 id={id} className="section-label">
+        <span aria-hidden="true" className="mr-2 text-court-orange">/</span>
+        {children}
+      </h2>
       {aside}
     </div>
   );
@@ -62,12 +65,12 @@ export function HistoricalDiscovery() {
   const links = [
     { href: "/compare", title: "Compare players", desc: "Two player-seasons, side by side, 1996-97 to 2025-26." },
     { href: "/galaxy", title: "Player Map", desc: "Every qualified season placed by statistical style." },
-    { href: "/career/jamesle01", title: "Career Explorer", desc: "How a player's game changed season by season." },
+    { href: "/career", title: "Career Explorer", desc: "How a player's game changed season by season." },
     { href: "/build-a-five", title: "Build a Five", desc: "Pick five players and simulate their lineup." },
   ];
   return (
-    <section aria-labelledby="history-h" className="mt-14 border-t border-line pt-8">
-      <h2 id="history-h" className="text-lg font-semibold text-ink">Explore 30 seasons of player DNA</h2>
+    <section aria-labelledby="history-h" className="mt-14 pt-2">
+      <h2 id="history-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Explore 30 seasons of player DNA</h2>
       <p className="mt-1 max-w-prose text-sm text-stone">The historical tools cover every player-season from 1996-97 through 2025-26 with one consistent 12-feature model.</p>
       <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
         {links.map((l) => (

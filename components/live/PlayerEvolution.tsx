@@ -62,17 +62,21 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
 
   return (
     <div>
-      {/* Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <label htmlFor="metric" className="block text-sm text-stone">Stat</label>
-          <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-arena-panel px-3 text-ink sm:w-72">
+      {/* DNA Timeline: the page's main attraction. Controls sit on the chart's own card. */}
+      <section aria-labelledby="timeline-h" className="rounded-3xl bg-arena-panel/60 px-3 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+          <h2 id="timeline-h" className="section-label w-full sm:w-auto"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>DNA Timeline</h2>
+          <div className="w-full sm:w-auto">
+          <label htmlFor="metric" className="sr-only">Stat</label>
+          <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="min-h-11 w-full rounded-lg border border-line-strong bg-arena-bg px-3 text-ink sm:w-72">
             {(["Scoring", "Efficiency", "Playmaking", "Rebounding", "Minutes", "Shot selection", "Defense"] as const).map((g) => (
               <optgroup key={g} label={g}>
                 {METRICS.filter((m) => m.group === g).map((m) => <option key={m.key} value={m.key}>{m.label} ({m.short})</option>)}
               </optgroup>
             ))}
           </select>
+          </div>
         </div>
         <div role="group" aria-label="Window" className="flex flex-wrap gap-1">
           {WINDOWS.map((o) => (
@@ -80,18 +84,17 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
           ))}
         </div>
       </div>
-      <p className="mt-2 text-sm text-stone">{def.definition}</p>
+      <p className="mt-2 text-xs text-stone">{def.definition}</p>
 
       {/* The answer first: is he trending up, down or holding steady in this stat? */}
       <TrendVerdict cur={cur} prev={prev} n={n} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
 
-      {/* DNA Timeline */}
-      <div className="surface mt-4 p-3 sm:p-6">
+      <div className="mt-3">
         <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game window`} playerName={playerName} />
       </div>
 
       {/* Window readout */}
-      <div className="mt-6 grid gap-6 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
+      <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-6" aria-live="polite" aria-atomic="true">
         <Readout
           label={n == null ? `Season through ${formatLeagueDate(selLine.date, { weekday: false })}` : `${w.current.length === 1 ? "Last game" : `Last ${w.current.length} games`} through ${formatLeagueDate(selLine.date, { weekday: false })}`}
           value={formatMetric(metric, cur)}
@@ -107,13 +110,14 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
       </div>
 
       {/* Selected game */}
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
         <p className="text-ink-light">
           <span className="text-stone">Selected:</span> {formatLeagueDate(selLine.date)} {selLine.home ? "vs" : "at"} {selLine.oppAbbrev}, {selLine.result} ·{" "}
           <strong className="text-ink">{formatMetric(metric, perGame[sel])}</strong> {def.short} that game
         </p>
         <Link href={`/game/${selLine.gameId}`} className="link-accent inline-flex min-h-11 items-center text-sm">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
       </div>
+      </section>
 
       {/* All metrics for this window */}
       <WindowTable lines={lines} sel={sel} n={n} />
@@ -129,9 +133,9 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
 
 function Readout({ label, value, note, strong }: { label: string; value: string; note: string; strong?: boolean }) {
   return (
-    <div className="border-t border-line pt-3">
-      <p className="text-sm text-stone">{label}</p>
-      <p className={`mt-1 tabular ${strong ? "font-display text-4xl text-ink" : "text-3xl text-ink-light"}`}>{value}</p>
+    <div className="border-t border-white/5 pt-3">
+      <p className="text-xs text-stone sm:text-sm">{label}</p>
+      <p className={`mt-1 tabular ${strong ? "font-display text-3xl text-ink sm:text-4xl" : "text-2xl text-ink-light sm:text-3xl"}`}>{value}</p>
       <p className="mt-1 text-xs text-stone-light">{note}</p>
     </div>
   );
@@ -147,8 +151,18 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
   lines: EvolutionLine[]; perGame: Array<number | null>; rolling: Array<number | null>; metric: MetricKey; sel: number; setSel: (i: number | ((prev: number) => number)) => void; windowLabel: string; playerName: string;
 }) {
   const def = METRIC_BY_KEY[metric];
-  const W = 760;
-  const H = 260;
+  // The drawing is laid out at the width it is shown at, so labels stay readable on a phone instead of shrinking.
+  const figRef = useRef<HTMLElement>(null);
+  const [boxW, setBoxW] = useState(760);
+  useEffect(() => {
+    const el = figRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBoxW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const W = Math.max(300, Math.min(1100, boxW));
+  const H = W < 560 ? 240 : 300;
   const P = { l: 44, r: 12, t: 14, b: 28 };
   // Stable scale per metric: the same y range for every window, so switching windows only moves the line.
   const top = useMemo(() => {
@@ -157,7 +171,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
   }, [perGame, def.percent]);
   const tween = useTweenedValues(rolling, 200);
   const n = lines.length;
-  const x = useCallback((i: number) => P.l + (n === 1 ? (W - P.l - P.r) / 2 : (i * (W - P.l - P.r)) / (n - 1)), [n, P.l, P.r]);
+  const x = useCallback((i: number) => P.l + (n === 1 ? (W - P.l - P.r) / 2 : (i * (W - P.l - P.r)) / (n - 1)), [n, P.l, P.r, W]);
   const y = (v: number) => P.t + (H - P.t - P.b) * (1 - Math.min(v, top) / top);
   const svgRef = useRef<SVGSVGElement>(null);
   const scrubbing = useRef(false);
@@ -209,7 +223,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
   const sl = lines[sel];
 
   return (
-    <figure className="m-0">
+    <figure ref={figRef} className="m-0">
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-full bg-[#64748b] align-middle" />Each game</span>
         <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-court-orange-bright align-middle" />{windowLabel}</span>
@@ -393,7 +407,7 @@ function TrendVerdict({ cur, prev, n, label, higherIsBetter }: { cur: number | n
   const good = dir === "same" || higherIsBetter == null ? null : (dir === "up") === higherIsBetter;
   const text = dir === "same" ? `${label}: about the same as the ${n} games before` : `${label}: ${dir} over his last ${n} games compared with the ${n} before`;
   return (
-    <p className="mt-5 flex items-center gap-2 text-lg font-semibold text-ink" data-testid="trend-verdict">
+    <p className="mt-4 flex items-center gap-2 text-base font-semibold text-ink sm:text-lg" data-testid="trend-verdict">
       <span aria-hidden="true" className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${good == null ? "bg-arena-panel-strong text-stone" : good ? "bg-court-orange/15 text-court-orange-bright" : "bg-arena-panel-strong text-ink-light"}`}>
         {dir === "same" ? "→" : dir === "up" ? "↑" : "↓"}
       </span>
