@@ -66,7 +66,12 @@ export default function MapShowcase() {
               {view.nb.map(({ p, m }, i) => (
                 <g key={`n-${m.player_id}`}>
                   <circle cx={view.sx(p!.x)} cy={view.sy(p!.y)} r={5.5} fill={`hsl(${hueForPosGroup(m.pos_group)} 92% 62%)`} stroke="#f4f1ea" strokeWidth={1.4} />
-                  {i < 3 && <text className="max-sm:hidden" x={view.sx(p!.x) + (view.sx(p!.x) > W - 130 ? -10 : 10)} y={view.sy(p!.y) + 4} textAnchor={view.sx(p!.x) > W - 130 ? "end" : "start"} fontSize={13} fontWeight={600} fill="#e7e4da" stroke="rgba(11,13,18,0.9)" strokeWidth={3} paintOrder="stroke">{m.player}</text>}
+                  {i < 3 && (() => {
+                    // Label on the side away from the selected player (and away from the edge), so it never covers his ring.
+                    const nx = view.sx(p!.x);
+                    const left = nx > W - 130 || (nx < view.sx(view.sel.x) && nx > 130);
+                    return <text className="max-sm:hidden" x={nx + (left ? -10 : 10)} y={view.sy(p!.y) + 4} textAnchor={left ? "end" : "start"} fontSize={13} fontWeight={600} fill="#e7e4da" stroke="rgba(11,13,18,0.9)" strokeWidth={3} paintOrder="stroke">{m.player}</text>;
+                  })()}
                 </g>
               ))}
               <circle cx={view.sx(view.sel.x)} cy={view.sy(view.sel.y)} r={16} fill="rgba(255,255,255,0.12)" stroke="#ff8a3d" strokeWidth={2} />
