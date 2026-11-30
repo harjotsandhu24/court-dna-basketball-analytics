@@ -72,14 +72,14 @@ export function HistoricalDiscovery() {
     <section aria-labelledby="history-h" className="mt-14 pt-2">
       <h2 id="history-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Explore 30 seasons of player DNA</h2>
       <p className="mt-1 max-w-prose text-sm text-stone">The historical tools cover every player-season from 1996-97 through 2025-26 with one consistent 12-feature model.</p>
-      <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {links.map((l) => (
-          <li key={l.href} className="border-t border-line">
-            <Link href={l.href} className="group flex min-h-14 flex-col justify-center py-3">
-              <span className="font-medium text-ink group-hover:text-court-orange-bright">
-                {l.title} <span aria-hidden="true" className="inline-block transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+          <li key={l.href}>
+            <Link href={l.href} className="group flex h-full min-h-28 flex-col justify-between rounded-2xl bg-arena-panel/70 p-4 transition-colors hover:bg-arena-panel">
+              <span className="masthead font-display text-2xl leading-none text-ink group-hover:text-court-orange-bright">
+                {l.title} <span aria-hidden="true" className="inline-block text-court-orange transition-transform duration-150 group-hover:translate-x-0.5">→</span>
               </span>
-              <span className="text-sm text-stone">{l.desc}</span>
+              <span className="mt-3 text-sm text-stone">{l.desc}</span>
             </Link>
           </li>
         ))}
