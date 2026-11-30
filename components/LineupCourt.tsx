@@ -132,14 +132,14 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
             onClick={() => onSpotClick(i)}
             // Inline radius: the site-wide :focus-visible rule would otherwise square the corners.
             style={{ left: `${pos.x}%`, top: `${pos.y}%`, borderRadius: "0.75rem" }}
-            className={`absolute flex w-[72px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 pb-1.5 pt-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court-orange-bright min-[420px]:w-[84px] sm:w-[116px] lg:w-[150px] sm:gap-1 sm:px-1.5 sm:pb-2 ${tone} ${blocked ? "opacity-60" : ""}`}
+            className={`absolute flex w-[72px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 pb-1.5 pt-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-court-orange-bright min-[420px]:w-[84px] sm:w-[116px] lg:w-[168px] sm:gap-1 sm:px-1.5 sm:pb-2 ${tone} ${blocked ? "opacity-60" : ""}`}
           >
             <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full border border-line-strong bg-arena-bg px-2 py-0.5 text-[10px] font-semibold leading-none tracking-wide text-stone">
               {pos.code}
             </span>
             {spot ? (
               <span key={`${spot.playerId}-${spot.seasonLabel}`} className="spot-pop flex flex-col items-center gap-0.5 sm:gap-1">
-                <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={84} />
+                <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={116} />
                 <span className="line-clamp-2 break-words text-[10px] font-semibold leading-tight sm:text-[11px]">{spot.name}</span>
                 {/* Same line, same height: the season text is swapped for a status while loading. */}
                 <span className={`tabular text-[10px] leading-none ${spot.updating || isLoading ? "font-semibold text-court-orange-bright" : "text-stone-light"}`}>
