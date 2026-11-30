@@ -12,14 +12,9 @@ import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { teamColors } from "@/lib/teamColors";
 import { teamLabel } from "@/lib/format";
 import type { PlayerSeasonRecord } from "@/lib/types";
+import { COMPARE_MATCHUPS } from "@/lib/showcase";
 
-/** Featured matchups: real player-seasons from the dataset. Every number shown is loaded from their season files. */
-const MATCHUPS = [
-  { a: ["jamesle01", 2009], b: ["wadedw01", 2009], tag: "2008-09" },
-  { a: ["curryst01", 2016], b: ["duranke01", 2014], tag: "MVP seasons" },
-  { a: ["duncati01", 2003], b: ["garneke01", 2004], tag: "Bigs" },
-  { a: ["nashst01", 2005], b: ["paulch01", 2008], tag: "Point guards" },
-] as const;
+const MATCHUPS = COMPARE_MATCHUPS;
 
 type Pair = { a: PlayerSeasonRecord; b: PlayerSeasonRecord };
 
@@ -33,7 +28,7 @@ export default function FeaturedMatchup() {
     if (pairs[pick] && pairs[pick] !== "error") return;
     let off = false;
     const m = MATCHUPS[pick];
-    Promise.all([findPlayerSeason(m.a[0], m.a[1]), findPlayerSeason(m.b[0], m.b[1])])
+    Promise.all([findPlayerSeason(m.a.id, m.a.season), findPlayerSeason(m.b.id, m.b.season)])
       .then(([a, b]) => !off && setPairs((p) => ({ ...p, [pick]: a && b ? { a, b } : "error" })))
       .catch(() => !off && setPairs((p) => ({ ...p, [pick]: "error" })));
     return () => {
@@ -55,7 +50,10 @@ export default function FeaturedMatchup() {
   return (
     <section aria-labelledby="matchup-h" className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="matchup-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Featured matchup</h2>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Compare Players</p>
+          <h2 id="matchup-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>How two players match</h2>
+        </div>
         <div role="group" aria-label="Choose a matchup" className="flex flex-wrap gap-1">
           {MATCHUPS.map((m, i) => (
             <button key={i} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg ${pick === i ? "seg-on" : ""}`}>
@@ -73,7 +71,7 @@ export default function FeaturedMatchup() {
       ) : !view ? (
         <div className="mt-3 h-[22rem] animate-pulse rounded-3xl bg-arena-panel/70" role="status" aria-label="Loading matchup" />
       ) : (
-        <Matchup pair={view} busy={!pair} href={`/compare?a=${MATCHUPS[pick].a[0]}_${MATCHUPS[pick].a[1]}&b=${MATCHUPS[pick].b[0]}_${MATCHUPS[pick].b[1]}`} />
+        <Matchup pair={view} busy={!pair} href={`/compare?a=${MATCHUPS[pick].a.id}_${MATCHUPS[pick].a.season}&b=${MATCHUPS[pick].b.id}_${MATCHUPS[pick].b.season}`} />
       )}
       {cur === "error" && view && (
         <p role="alert" className="mt-2 text-sm text-court-orange-bright">

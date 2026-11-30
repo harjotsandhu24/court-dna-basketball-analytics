@@ -18,7 +18,7 @@ import type { LiveGame } from "@/lib/live/types";
  * with final games (and say which date). Nothing here is written by hand: every sentence is filled in from
  * verified numbers by a disclosed rule.
  */
-export default function DailyEdition({ s, date, today }: { s: AssembledSeason; date: string; today: string }) {
+export default function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
@@ -187,7 +187,7 @@ export default function DailyEdition({ s, date, today }: { s: AssembledSeason; d
         </section>
       )}
 
-      <HistoricalDiscovery />
+      {after ?? <HistoricalDiscovery />}
     </div>
   );
 }

@@ -1,12 +1,10 @@
 import SearchBar from "@/components/SearchBar";
-import FeaturedMatchup from "@/components/FeaturedMatchup";
-import { HistoricalDiscovery } from "@/components/live/parts";
+import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
 /**
  * The homepage when current-season data is turned off (the production default until its usage rights are settled).
- * Historical tools only: search first, then one featured historical matchup -- two color portraits, the real Style
- * Match score and both players' trait bars, switchable between a few real comparisons -- then the four tools.
+ * Historical tools only: search first, then the same four showcases the live homepage shows under DNA Daily.
  */
 export default function HistoricalHome() {
   return (
@@ -26,9 +24,7 @@ export default function HistoricalHome() {
         </div>
       </header>
 
-      <FeaturedMatchup />
-
-      <HistoricalDiscovery />
+      <HistoricalShowcases heading={false} />
     </div>
   );
 }
