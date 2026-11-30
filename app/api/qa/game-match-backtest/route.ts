@@ -36,6 +36,8 @@ export async function GET(req: Request) {
     }
     games.push({ gameId: p.gameId, playerId: id, date: p.date, player: p, team: t, opp: o });
   }
-  const result = runBacktest(games, pool as unknown as Pool, { evalSample });
+  const num = (k: string) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : null);
+  const eligibility = num("minMinutes") != null ? { minMinutes: num("minMinutes")!, minPlays: num("minPlays") ?? 12, minFga: num("minFga") ?? 8 } : undefined;
+  const result = runBacktest(games, pool as unknown as Pool, { evalSample, eligibility, skipGrid: url.searchParams.get("grid") === "0" });
   return Response.json({ season, source: "llimllib/nba_data player_game_logs + team_game_logs", unmappedPlayerGames: unmapped, seconds: (Date.now() - t0) / 1000, ...result });
 }

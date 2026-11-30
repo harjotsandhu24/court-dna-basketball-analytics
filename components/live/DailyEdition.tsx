@@ -1,6 +1,8 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
+import PlayedLike from "./PlayedLike";
+import { liveGameMatch } from "@/lib/gameMatch/live";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -20,7 +22,7 @@ import type { LiveGame } from "@/lib/live/types";
  * with final games (and say which date). Nothing here is written by hand: every sentence is filled in from
  * verified numbers by a disclosed rule.
  */
-export default function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
+export default async function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
@@ -40,6 +42,7 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
   const spName = sp ? name(sp.line.playerId) : "";
   const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
   const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
+  const match = sp ? await liveGameMatch(s, sp.line) : null;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-7 sm:px-6 md:px-8 md:pt-9">
@@ -78,6 +81,7 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              <div className="flex min-w-0 flex-col">
               <div
                 className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
@@ -119,6 +123,8 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
                     <Link href={`/players/${sp.line.playerId}/current`} className="btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
+              </div>
+              {match && <PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} />}
               </div>
               <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:border-l xl:border-t-0 xl:py-7">
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>

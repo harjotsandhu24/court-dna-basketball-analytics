@@ -1,7 +1,34 @@
 {
   "note": "Provisional values; replaced by the 2025-26 backtest (lib/gameMatch/backtest.ts via /api/qa/game-match-backtest). See docs/daily-dna-match.md.",
   "referenceSeason": 2026,
-  "eligibility": { "minMinutes": 20, "minPlays": 12, "minFga": 8 },
-  "tau2": { "pts_per_100_poss": 0.3, "usg_percent": 0.3, "ts_percent": 0.3, "f_tr": 0.3, "percent_fga_from_x3p_range": 0.3, "ast_percent": 0.3, "tov_percent": 0.3, "trb_percent": 0.3, "stl_percent": 0.3, "blk_percent": 0.3 },
-  "altDelta": 3
+  "eligibility": {
+    "minMinutes": 20,
+    "minPlays": 12,
+    "minFga": 8
+  },
+  "tau2": {
+    "pts_per_100_poss": 0.3,
+    "usg_percent": 0.3,
+    "ts_percent": 0.3,
+    "f_tr": 0.3,
+    "percent_fga_from_x3p_range": 0.3,
+    "ast_percent": 0.3,
+    "tov_percent": 0.3,
+    "trb_percent": 0.3,
+    "stl_percent": 0.3,
+    "blk_percent": 0.3
+  },
+  "altDelta": 3,
+  "noiseScale": {
+    "pts_per_100_poss": 1,
+    "usg_percent": 1,
+    "ts_percent": 1,
+    "f_tr": 1,
+    "percent_fga_from_x3p_range": 1,
+    "ast_percent": 1,
+    "tov_percent": 1,
+    "trb_percent": 1,
+    "stl_percent": 1,
+    "blk_percent": 1
+  }
 }
