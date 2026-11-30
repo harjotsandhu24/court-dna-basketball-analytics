@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ELIGIBILITY } from "@/lib/gameMatch/model";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { METRICS, METRIC_BY_KEY, formatDelta, formatMetric, isMetricKey, metricForGame, metricOver, type MetricKey } from "@/lib/live/metrics";
 import { WINDOWS, isWindowKey, rollingSeries, windowAt, type WindowKey } from "@/lib/live/derive";
@@ -115,7 +116,14 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
           <span className="text-stone">Selected:</span> {formatLeagueDate(selLine.date)} {selLine.home ? "vs" : "at"} {selLine.oppAbbrev}, {selLine.result} ·{" "}
           <strong className="text-ink">{formatMetric(metric, perGame[sel])}</strong> {def.short} that game
         </p>
-        <Link href={`/game/${selLine.gameId}`} className="link-accent inline-flex min-h-11 items-center text-sm">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
+        <span className="flex flex-wrap items-center gap-x-4">
+          {matchEligible(selLine) && (
+            <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}#played-like`} className="link-accent inline-flex min-h-11 items-center text-sm" data-evolution-match-link>
+              Who did this game play like? <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+            </Link>
+          )}
+          <Link href={`/game/${selLine.gameId}`} className="link-accent inline-flex min-h-11 items-center text-sm">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+        </span>
       </div>
       </section>
 
@@ -447,4 +455,11 @@ function TrendVerdict({ cur, prev, n, label, higherIsBetter }: { cur: number | n
       {text}
     </p>
   );
+}
+
+/** The Daily DNA Match's own sample rule (lib/gameMatch/calibration.json), so the link only appears where Game DNA shows a match. */
+function matchEligible(l: EvolutionLine): boolean {
+  const { minMinutes, minPlays, minFga } = ELIGIBILITY;
+  const fga = l.fga ?? 0;
+  return (l.min ?? 0) >= minMinutes && fga >= minFga && fga + 0.44 * (l.fta ?? 0) + (l.tov ?? 0) >= minPlays;
 }

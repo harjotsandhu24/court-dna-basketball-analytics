@@ -253,13 +253,50 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
+      <Section id="daily-dna-match" title="Daily DNA Match: which season did one game resemble?">
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong>What it compares.</strong> One current game against qualified historical player-seasons (1996&ndash;97 to
+            2025&ndash;26). It is not a game-to-game comparison, it doesn&rsquo;t say two players are alike overall, and it is separate
+            from the Similarity Index above, which it does not use or change.
+          </li>
+          <li>
+            <strong>The ten features.</strong> Points per 100 possessions, usage, true shooting, free throws per shot, three-point share
+            of shots, assist, turnover, rebound, steal and block rates. They use the same Basketball-Reference formulas for the game and for
+            the seasons, so minutes and pace are already accounted for. Each value is measured against its own era: the game against
+            2025&ndash;26, each season against that season.
+          </li>
+          <li>
+            <strong>One game is a small sample.</strong> Each feature counts in proportion to how precisely this game measured it. Four free
+            throws say little; twenty shots say more. How much a feature varies from game to game was fitted on 4,549 real 2025&ndash;26
+            player-games. Points never decide a match alone: they are one feature of ten.
+          </li>
+          <li>
+            <strong>Who is eligible.</strong> At least 20 minutes, 8 field-goal attempts and 12 plays (shots, free-throw trips and
+            turnovers), with complete box scores for both teams. Smaller games get no match.
+          </li>
+          <li>
+            <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. A
+            game gets no match when even its closest season is farther than 95% of closest matches were in testing. Up to two more seasons
+            are shown only when they are about as close: within half a standard error of the closest one, and inside the top 5% of all
+            seasons. If only one qualifies, only one is shown. There is no percentage score.
+          </li>
+          <li>
+            <strong>How it was tested.</strong> On held-out 2025&ndash;26 games, the player&rsquo;s own previous season ranked in the top 5%
+            of about 10,000 seasons 39% of the time (median: top 9%). A points-only comparison managed 16% (median: top 29%), and a
+            points-rebounds-assists comparison managed 24%. When the game&rsquo;s numbers were re-sampled, the closest season stayed closest
+            only about 5% of the time. One game can&rsquo;t single out one season, so treat the closest season as one of several similar ones.
+          </li>
+        </ul>
+      </Section>
+
       <Section id="limitations" title="Limitations">
         <LimitationsNote className="mb-4" />
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>
           <li>Steals and blocks are the only defensive box-score signals available; they are an incomplete measure of defensive activity, not a complete one.</li>
           <li>Correlation in a statistical profile is not causation, and a high Similarity Index is not a claim that two players play alike in ways beyond what these specific features measure.</li>
-          <li>Player photos are sourced only from Wikimedia Commons with verified license metadata; most players use a fallback graphic rather than a guessed or unverified image — see <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
+          <li>Player photos come from the NBA, ESPN and Basketball-Reference headshot libraries and verified Wikimedia Commons files, matched by player id (never by name). A historical season never shows a photo of the player as a coach or broadcaster. Players without a verified photo get a team-color graphic. See <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
         </ul>
       </Section>
     </div>
