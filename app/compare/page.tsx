@@ -442,7 +442,8 @@ function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "
   return (
     <div
       className="relative flex min-w-0 flex-col justify-end"
-      style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 34%, transparent), transparent 85%)` }}
+      // One continuous team-color field per side; the cut-out portrait stands on it rather than in a box of its own.
+      style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 lg:flex-row lg:items-end lg:px-0 lg:pt-0 ${right ? "items-end text-right lg:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 lg:order-none lg:flex-1 lg:self-center lg:pb-6 ${right ? "lg:pr-8" : "lg:pl-8"}`}>
@@ -453,7 +454,7 @@ function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "
           <p className="text-[11px] text-stone sm:text-sm">{record.pos} · {record.archetype}</p>
         </div>
         <div className="stand order-1 lg:order-none">
-          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={300} shape="wide" priority />
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={320} shape="wide" priority bare />
         </div>
       </div>
     </div>

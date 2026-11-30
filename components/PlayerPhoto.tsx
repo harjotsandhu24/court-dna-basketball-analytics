@@ -23,6 +23,8 @@ interface PlayerPhotoProps {
   shape?: "square" | "wide";
   /** Fill the parent's width (keeping the shape's aspect ratio) instead of a fixed size; `size` then only picks the image resolution. */
   fluid?: boolean;
+  /** No frame of its own once the photo loads: the cut-out stands directly on its container (matchup bands). */
+  bare?: boolean;
 }
 
 function initials(name: string): string {
@@ -53,6 +55,7 @@ export default function PlayerPhoto({
   team = null,
   shape = "square",
   fluid = false,
+  bare = false,
 }: PlayerPhotoProps) {
   const height = shape === "wide" ? Math.round(size * 0.73) : size;
   const [resolved, setResolved] = useState<{ id: string; size: number; candidates: PhotoCandidate[]; entry: PhotoEntry | null } | null>(null);
@@ -107,8 +110,9 @@ export default function PlayerPhoto({
           width: fluid ? "100%" : size,
           height: fluid ? "100%" : height,
           // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box.
-          background: `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
-          boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
+          background: bare && shown && candidate?.cutout ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
+          boxShadow: bare ? "none" : "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
+          transition: "background 200ms ease-out",
           containerType: "inline-size",
         }}
         {...(decorative || shown ? { "aria-hidden": true } : { role: "img", "aria-label": `No photo available for ${name}` })}

@@ -330,20 +330,47 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   return (
     <div className="mt-5" data-testid="style-timeline">
       <p className="text-xs text-stone">His closest match, week by week since matches opened</p>
-      <ol ref={listRef} aria-label="Style Match snapshots" onKeyDown={onKey} className="mt-3 flex gap-0 overflow-x-auto pb-2">
+      {/* The story in one line: each stretch of weeks with the same closest match. Choosing one jumps to its first week. */}
+      {(() => {
+        const eras: { start: number; end: number; t: NonNullable<(typeof tops)[number]> }[] = [];
+        tops.forEach((t, i) => {
+          if (!t) return;
+          const last = eras[eras.length - 1];
+          if (last && last.end === i - 1 && last.t.player_id === t.player_id && last.t.season === t.season) last.end = i;
+          else eras.push({ start: i, end: i, t });
+        });
+        return (
+          <ol className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm" aria-label="Closest match over time">
+            {eras.map((e, k) => {
+              const on = idx >= e.start && idx <= e.end;
+              return (
+                <li key={e.start} className="flex items-center gap-1">
+                  {k > 0 && <span aria-hidden="true" className="px-0.5 text-stone">→</span>}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(on ? idx : e.end)}
+                    className={`min-h-9 rounded-full px-3 transition-colors ${on ? "bg-court-orange/15 text-ink ring-1 ring-court-orange" : "bg-arena-panel text-ink-light hover:text-ink"}`}
+                  >
+                    {e.t.player} {e.t.season_label}
+                    <span className="ml-1.5 text-xs text-stone tabular">{e.start === e.end ? formatLeagueDate(snapshots[e.start].through, { weekday: false }) : `${formatLeagueDate(snapshots[e.start].through, { weekday: false })}–${formatLeagueDate(snapshots[e.end].through, { weekday: false })}`}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        );
+      })()}
+      <ol ref={listRef} aria-label="Style Match snapshots" onKeyDown={onKey} className="mt-3 flex gap-0 overflow-x-auto pb-1">
         {snapshots.map((s, i) => {
           const t = tops[i];
           const changed = i > 0 && t && tops[i - 1] && (t.player_id !== tops[i - 1]!.player_id || t.season !== tops[i - 1]!.season);
-          // Names only where something happens (the first week, a new match, the selected week); other weeks are a date on the track.
-          const named = i === idx || i === 0 || changed;
+          const dated = i === idx || i === 0 || i === snapshots.length - 1 || changed;
           return (
             <li key={s.id} className="relative">
-              <span aria-hidden="true" className={`absolute top-[19px] h-px bg-line-strong ${i === 0 ? "left-1/2 right-0" : i === snapshots.length - 1 ? "left-0 right-1/2" : "left-0 right-0"}`} />
-              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className={`group relative flex flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-0 text-center focus-visible:outline-2 focus-visible:outline-court-orange ${named ? "min-w-[8.5rem]" : "min-w-[3.75rem]"}`}>
-                <span aria-hidden="true" className={`relative z-10 my-3 rounded-full border-2 transition-transform duration-150 ${i === idx ? "h-4 w-4 scale-125 border-court-orange-bright bg-court-orange-bright" : changed ? "h-3 w-3 border-court-orange-bright bg-arena-bg" : "h-3 w-3 border-line-strong bg-arena-bg group-hover:border-stone"}`} />
-                <span className={`text-[11px] tabular ${i === idx ? "text-ink" : "text-stone"}`}>{formatLeagueDate(s.through, { weekday: false })}{changed ? " · new" : ""}</span>
-                {named && <span className={`max-w-[9rem] truncate text-xs ${i === idx ? "font-semibold text-ink" : "text-ink-light"}`}>{t ? `${t.player} ${t.season_label}` : "—"}</span>}
-                {named && <span className={`font-display text-base tabular ${i === idx ? "text-court-orange-bright" : "text-stone"}`}>{t ? Math.round(t.similarity) : ""}</span>}
+              <span aria-hidden="true" className={`absolute top-[21px] h-px bg-line-strong ${i === 0 ? "left-1/2 right-0" : i === snapshots.length - 1 ? "left-0 right-1/2" : "left-0 right-0"}`} />
+              <button type="button" tabIndex={i === idx ? 0 : -1} onClick={() => onSelect(i)} aria-pressed={i === idx} aria-label={`${formatLeagueDate(s.through, { weekday: false })}: ${t ? `${t.player} ${t.season_label}, ${Math.round(t.similarity)}` : "no match"}`} className="group relative flex min-h-11 min-w-[3rem] flex-col items-center rounded-xl px-1 pb-1 text-center focus-visible:outline-2 focus-visible:outline-court-orange">
+                <span aria-hidden="true" className={`relative z-10 my-[15px] rounded-full border-2 transition-transform duration-150 ${i === idx ? "h-3.5 w-3.5 scale-125 border-court-orange-bright bg-court-orange-bright" : changed ? "h-3 w-3 border-court-orange-bright bg-arena-bg" : "h-2.5 w-2.5 border-line-strong bg-arena-bg group-hover:border-stone"}`} />
+                <span aria-hidden="true" className={`whitespace-nowrap text-[11px] tabular ${i === idx ? "font-semibold text-ink" : "text-stone"} ${dated ? "" : "invisible"}`}>{formatLeagueDate(s.through, { weekday: false })}</span>
               </button>
             </li>
           );
@@ -384,7 +411,7 @@ function useSeasonTeam(playerId: string, season: number): string | null {
 /** The discovery moment: the current player and his closest historical season, face to face, with the score. */
 function Matchup({ name, photoId, team, season, top }: { name: string; photoId: string; team: string | null; season: number; top: ReturnType<typeof currentMatches>[number] }) {
   const histTeam = useSeasonTeam(top.player_id, top.season);
-  const side = (tc: string | null, right: boolean) => ({ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${teamColors(tc)[0]} 34%, transparent), transparent 85%)` });
+  const side = (tc: string | null, right: boolean) => ({ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${teamColors(tc)[0]} 46%, transparent) 0%, color-mix(in srgb, ${teamColors(tc)[0]} 26%, transparent) 55%, transparent 100%)` });
   return (
     <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-testid="style-matchup">
       <div className="flex min-w-0 flex-col justify-end" style={side(team, false)}>
@@ -394,7 +421,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl lg:text-ink xl:text-5xl">{name}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm">{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
           </div>
-          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" /></div>
+          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
       <div className="flex items-center px-1 py-4 sm:px-4">
@@ -410,7 +437,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl lg:text-ink xl:text-5xl">{top.player}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
           </div>
-          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" /></div>
+          <div className="stand order-1 lg:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
     </div>

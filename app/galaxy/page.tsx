@@ -365,7 +365,10 @@ function GalaxyPageInner() {
     ctx.clearRect(0, 0, size.w, size.h);
     labelRectsRef.current = new Map();
 
-    const dotR = visiblePoints.length > 2500 ? 2 : 3;
+    // Dots: a touch larger than before with a thin dark rim, so they separate in dense areas. Positions are untouched.
+    const dotR = visiblePoints.length > 2500 ? 2.25 : 3.5;
+    // With a player selected, the background steps back so he and his matches stand out.
+    const dim = selectedPoint ? 0.55 : 1;
     const refSeason = view.season;
     // Batch the background dots by (hue, same-season) -> a handful of paths.
     const batches = new Map<string, { hue: number; alpha: number; pts: [number, number][] }>();
@@ -380,9 +383,10 @@ function GalaxyPageInner() {
           : view.window === "all"
             ? ALPHA_OTHER_SEASON_FULL_HISTORY
             : ALPHA_OTHER_SEASON;
-      const bk = `${hue}-${alpha}`;
+      const a = +(alpha * dim).toFixed(3);
+      const bk = `${hue}-${a}`;
       let b = batches.get(bk);
-      if (!b) batches.set(bk, (b = { hue, alpha, pts: [] }));
+      if (!b) batches.set(bk, (b = { hue, alpha: a, pts: [] }));
       b.pts.push([sx, sy]);
     }
     for (const b of batches.values()) {
@@ -393,12 +397,17 @@ function GalaxyPageInner() {
         ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
       }
       ctx.fill();
+      if (dotR >= 3) {
+        ctx.strokeStyle = `rgba(11,13,18,${Math.min(0.7, b.alpha)})`;
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+      }
     }
 
     if (selectedPoint) {
       const [rx, ry] = screenOf(selectedPoint);
-      ctx.strokeStyle = "rgba(255,106,26,0.5)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,138,61,0.7)";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       for (const n of neighbors) {
         const np = pointByKey.get(playerSeasonKey(n.player_id, n.season));
@@ -421,9 +430,9 @@ function GalaxyPageInner() {
         const [nx, ny] = screenOf(np);
         ctx.fillStyle = `hsl(${hueForPosGroup(n.pos_group)} 90% 58%)`;
         ctx.beginPath();
-        ctx.arc(nx, ny, 5, 0, Math.PI * 2);
+        ctx.arc(nx, ny, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#0b0d12";
+        ctx.strokeStyle = "#f4f1ea";
         ctx.lineWidth = 1.5;
         ctx.stroke();
         if (i >= (size.w < 560 ? 2 : LABELLED_MATCHES)) return; // fewer labels on a narrow map
@@ -448,11 +457,16 @@ function GalaxyPageInner() {
         ctx.fillText(n.player, box.x + 3, ny);
       });
 
-      // Reference player-season: halo + white dot.
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      // Reference player-season: an orange ring, a soft disc and a white dot.
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
       ctx.beginPath();
-      ctx.arc(rx, ry, 15, 0, Math.PI * 2);
+      ctx.arc(rx, ry, 16, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#ff8a3d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 16, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = `hsl(${hueForPosGroup(selectedPoint.entry.pos_group)} 90% 60%)`;
       ctx.lineWidth = 2;

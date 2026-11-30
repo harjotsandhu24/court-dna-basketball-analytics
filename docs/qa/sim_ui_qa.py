@@ -98,9 +98,12 @@ async def main():
         ok("the asterisk explanation is visible without hovering and reads exactly '*Rough simulation—not a reliable prediction.'", await note.is_visible() and ROUGH in await note.inner_text(), await note.inner_text())
         hl = results(pg).locator('[data-testid="sim-headline"] p.font-display')
         nid = await note.get_attribute("id")
+        # Root cause of the old intermittent failure: the results card was still in its entrance transition, so the
+        # three bounding-box reads came from different frames. Measure once, after every animation has finished.
+        await pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')", timeout=5000)
         ok("the explanation is attached to its number for screen readers (aria-describedby) and sits directly below it",
            (await hl.get_attribute("aria-describedby")) == nid
-           and (await hl.bounding_box())["y"] < (await note.bounding_box())["y"] < (await hl.bounding_box())["y"] + (await hl.bounding_box())["height"] + 60)
+           and (lambda h, n: h["y"] < n["y"] < h["y"] + h["height"] + 60)(await hl.bounding_box(), await note.bounding_box()))
         ok("a supported lineup does not claim to be unlike the tested teams", UNLIKE not in v)
         ok("no 'Show the numbers anyway' button exists", await pg.get_by_role("button", name=re.compile("Show the numbers", re.I)).count() == 0)
         n_str = await results(pg).locator('[data-testid="takeaways"] h3:has-text("Strengths") + ul > li').count()

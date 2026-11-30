@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
@@ -270,23 +271,30 @@ function TeamComparison({ away, home, awayAbbrev, homeAbbrev }: { away: TeamGame
         <caption className="sr-only">Team comparison: {awayAbbrev} and {homeAbbrev}</caption>
         <thead className="sr-only"><tr><th scope="col">{awayAbbrev}</th><th scope="col">Stat</th><th scope="col">{homeAbbrev}</th></tr></thead>
         <tbody>
-          {rows.map((r) => {
+          {rows.map((r, i) => {
+            const primary = !!r.isPct;
+            const groupHead = i === 0 ? "Shooting" : i === 3 ? "Other numbers" : null;
             const better = r.a == null || r.h == null || r.a === r.h || r.label === "Possessions" ? null : (r.a > r.h) === (r.higherIsBetter !== false) ? "a" : "h";
             const scale = r.isPct ? 1 : Math.max(r.a ?? 0, r.h ?? 0) || 1;
             const wa = r.a == null ? 0 : (r.a / scale) * 100;
             const wh = r.h == null ? 0 : (r.h / scale) * 100;
             return (
-              <tr key={r.label}>
-                <td className={`w-16 text-right tabular ${better === "a" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.a)}</td>
+              <Fragment key={r.label}>
+              {groupHead && (
+                <tr aria-hidden="true"><td colSpan={3} className={`pb-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone ${i ? "pt-4" : ""}`}>{groupHead}</td></tr>
+              )}
+              <tr>
+                <td className={`w-16 text-right tabular ${primary ? "text-base" : "text-sm"} ${better === "a" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.a)}</td>
                 <th scope="row" className="px-3 font-normal">
-                  <span className="mb-1 block text-center text-xs text-stone">{r.label}</span>
-                  <span aria-hidden="true" className="flex h-2 gap-1">
+                  <span className={`mb-1 block text-center ${primary ? "text-sm text-ink-light" : "text-xs text-stone"}`}>{r.label}</span>
+                  <span aria-hidden="true" className={`flex gap-1 ${primary ? "h-3" : "h-1.5"}`}>
                     <span className="flex flex-1 justify-end overflow-hidden rounded-l-full bg-arena-panel-strong"><span className="h-full rounded-l-full bg-court-orange-bright" style={{ width: `${wa}%` }} /></span>
                     <span className="flex-1 overflow-hidden rounded-r-full bg-arena-panel-strong"><span className="compare-bar-b block h-full rounded-r-full" style={{ width: `${wh}%` }} /></span>
                   </span>
                 </th>
-                <td className={`w-16 tabular ${better === "h" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.h)}</td>
+                <td className={`w-16 tabular ${primary ? "text-base" : "text-sm"} ${better === "h" ? "font-semibold text-ink" : "text-ink-light"}`}>{r.fmt(r.h)}</td>
               </tr>
+              </Fragment>
             );
           })}
         </tbody>
