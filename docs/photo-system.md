@@ -35,8 +35,11 @@ There is no name matching at display time, so a photo cannot attach to the wrong
   Slow, failed or missing images never move the layout or show a broken-image icon.
 * On error the next candidate is tried once; when the list runs out the tile stays. No retry loop (tested: each
   address is requested at most twice across page navigations).
-* Historical views show photos in black and white, because a current photo can show a different team than the season
-  on screen. The team, season and color field come from the data, not the photo. Current-season views use color.
+* Photos are shown in their own color everywhere (an earlier version greyed historical ones out). The image is usually a
+  player's most recent headshot, so the team, season and color field always come from the data, never from the photo,
+  and matchup pages say so under the portraits.
+* Two frames: `square` (small tiles) and `wide`, the 1040×760 headshot frame used for matchups, featured stories and
+  page headers. The NBA and ESPN cut-outs stand on the team-color field.
 * `alt` is "Photo of {name}"; decorative uses (name written next to it) are hidden from assistive technology.
 
 ## Coverage

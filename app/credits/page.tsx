@@ -27,8 +27,8 @@ export default function CreditsPage() {
           NBA.com&rsquo;s headshot CDN (by NBA player id), ESPN (where a community id map and ESPN&rsquo;s own athlete
           record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
           Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
-          noncommercial project. Historical seasons show photos in black and white, since a current photo may show a
-          different team.
+          noncommercial project. Photos are shown in their own color and are usually a player&rsquo;s most recent headshot,
+          so the jersey may not match the season on screen; the team and season always come from the data.
         </p>
         <p>Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
       </div>
