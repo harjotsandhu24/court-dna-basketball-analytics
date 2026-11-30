@@ -39,6 +39,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const p = q.get("player");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the starting player and match from the URL
     if (p && usable.some((e) => e.playerId === p)) setSel(p);
     setMatchKey(q.get("match"));
     // eslint-disable-next-line react-hooks/exhaustive-deps

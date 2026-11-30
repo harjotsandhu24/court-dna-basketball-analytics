@@ -234,6 +234,14 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
   }
 
   const truthGapMedian = r3(median(truthGap));
+  const bestD: number[] = [];
+  for (const g of evalSet) {
+    const prof = gameProfile(g, pool);
+    if (!prof.eligible) continue;
+    const m = matchGame(prof, cands, { excludePlayerId: g.playerId, altZ: Infinity, max: 1 });
+    if (m.matches[0]) bestD.push(m.matches[0].distance);
+    else bestD.push(Infinity);
+  }
 
   // ---- Stability (parametric bootstrap) and the alternative threshold. For each game, the closest three seasons are
   // fixed; the game's counts are re-sampled; we record how often the closest stays closest and how often each
@@ -336,6 +344,7 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     retrievalOfOwnPreviousSeason: Object.fromEntries(methods.map((m) => [m, summary(m)])),
     missingFeature: Object.fromEntries(GAME_FEATURES.map((f, k) => [f, { medianPercentileWithoutIt: r3(median(dropPct[k])), n: dropPct[k].length }])),
     alternatives: { gap2: { p25: r3(quantile(gaps2, 0.25)), median: r3(median(gaps2)), p75: r3(quantile(gaps2, 0.75)) }, gap3: { p25: r3(quantile(gaps3, 0.25)), median: r3(median(gaps3)), p75: r3(quantile(gaps3, 0.75)) }, truthGapMedian, truthGapN: truthGap.length, matchesShown: shown, thresholds },
+    closestDistance: { median: r3(median(bestD.filter(Number.isFinite))), p95: r3(quantile(bestD.filter(Number.isFinite), 0.95)), noPlausibleMatchShare: r3(bestD.filter((d) => !Number.isFinite(d)).length / Math.max(1, bestD.length)) },
     stability: { trials, closestUnchanged: r3(sameTop / Math.max(1, trials)), closestStaysInTop3: r3(inTop3 / Math.max(1, trials)) },
     archetypeCases: caseOut,
   };

@@ -102,6 +102,8 @@ export const DEFAULT_PARAMS: ModelParams = { tau2: TAU2, scale: NOISE_SCALE, eli
  * the backtest so that alternatives shown would themselves come out closest in a meaningful share of re-sampled games.
  */
 export const ALT_Z = calibration.altZ as number;
+/** No season farther than this is shown: the 95th percentile of D for a season that truly produced the game (chi-square, 10 df). */
+export const MAX_DISTANCE = calibration.maxDistance as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
 
 const IDX = (pool: Pool) => GAME_FEATURES.map((f) => pool.features.indexOf(f));
@@ -253,7 +255,7 @@ export interface MatchResult {
   version: string;
   /** Qualified historical seasons the game was compared with (after excluding the player's own seasons). */
   pool: number;
-  matches: RankedMatch[]; // closest first: 1 primary + 0-2 alternatives that pass the threshold
+  matches: RankedMatch[]; // closest first: 1 primary + 0-2 alternatives that pass the threshold; empty when even the closest season is implausibly far
   /** Where the closest alternative that did NOT qualify sits, for transparency (null when all three qualified). */
   nextExcluded: { distance: number; rank: number } | null;
 }
@@ -287,6 +289,10 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
     if (seen.has(c.playerId)) continue;
     seen.add(c.playerId);
     const rank = i + 1;
+    if (d > MAX_DISTANCE) {
+      if (best.length > 0) nextExcluded = { distance: d, rank };
+      break;
+    }
     if (best.length === 0) {
       best.push({ candidate: c, distance: d, rank });
       continue;

@@ -85,6 +85,7 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
   const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId });
+  if (res.matches.length === 0) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: "no historical season is a convincing match for this game" };
   return {
     status: "ok",
     version: GAME_MATCH_MODEL_VERSION,
