@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import DailyEdition from "@/components/live/DailyEdition";
-import { HistoricalDiscovery, LiveUnavailable } from "@/components/live/parts";
+import { LiveUnavailable } from "@/components/live/parts";
 import { leagueDateOf } from "@/lib/live/dates";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 import HistoricalHome from "@/components/HistoricalHome";
+import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 
 export const revalidate = 900; // seconds; matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
 
@@ -36,9 +37,9 @@ export default async function HomePage() {
         <div className="mt-6">
           <LiveUnavailable reason={live.reason} />
         </div>
-        <HistoricalDiscovery />
+        <HistoricalShowcases />
       </div>
     );
   }
-  return <DailyEdition s={live.season} date={today} today={today} />;
+  return <DailyEdition s={live.season} date={today} today={today} after={<HistoricalShowcases />} />;
 }
