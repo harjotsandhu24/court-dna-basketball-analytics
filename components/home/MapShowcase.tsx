@@ -82,7 +82,7 @@ export default function MapShowcase() {
         {!view && <div className={`absolute inset-0 flex items-center justify-center text-sm text-stone-light ${data === "error" ? "" : "animate-pulse"}`}>{data === "error" ? "Couldn’t load the map preview." : ""}</div>}
 
         {/* Featured player card, pinned over the map's emptiest corner */}
-        <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4 sm:absolute sm:bottom-3 sm:left-3 sm:max-w-[calc(100%-1.5rem)] sm:rounded-2xl sm:border-t-0 sm:shadow-xl sm:ring-1 sm:ring-white/10 sm:backdrop-blur">
+        <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4 xl:absolute xl:bottom-3 xl:left-3 xl:max-w-[calc(100%-1.5rem)] xl:rounded-2xl xl:border-t-0 xl:shadow-xl xl:ring-1 xl:ring-white/10 xl:backdrop-blur">
           <PlayerPhoto playerId={MAP_FEATURE.id} name={rec?.player ?? "Stephen Curry"} team={MAP_FEATURE.team} size={64} rounded="lg" decorative />
           <div className="min-w-0">
             <p className="masthead truncate font-display text-xl leading-none text-ink">{rec?.player ?? " "}</p>
