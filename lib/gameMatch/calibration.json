@@ -30,5 +30,7 @@
     "stl_percent": 1,
     "blk_percent": 1
   },
-  "altZ": 1.0
+  "altZ": 0.75,
+  "maxDistance": 18.307,
+  "maxDistanceNote": "Chi-square 95th percentile with 10 degrees of freedom: a season farther than this is not a plausible source of the game under the model, so it is never shown (and a game whose closest season is farther gets no match)."
 }

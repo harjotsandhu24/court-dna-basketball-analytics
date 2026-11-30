@@ -80,6 +80,17 @@ describe("Daily DNA Match model (game-to-season)", () => {
     for (const m of wide.matches) expect(m.rank).toBeLessThanOrEqual(Math.ceil(r.pool * 0.05));
   });
 
+  it("never shows an implausibly distant season, even as the only option", () => {
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const k3 = GAME_FEATURES.indexOf("percent_fga_from_x3p_range");
+    const kr = GAME_FEATURES.indexOf("trb_percent");
+    // Only non-shooting, high-rebounding big men available: none is a plausible source of a 15-three-attempt game.
+    const bigs = cands.filter((c) => c.z[k3] < -1.2 && c.z[kr] > 1.5);
+    expect(bigs.length).toBeGreaterThan(50);
+    expect(matchGame(p, bigs).matches).toEqual([]);
+  });
+
   it("reasons come only from shared standout features", () => {
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
