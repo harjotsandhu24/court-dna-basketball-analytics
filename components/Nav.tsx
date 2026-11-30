@@ -78,14 +78,14 @@ export default function Nav({ live = true }: { live?: boolean }) {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-arena-bg/85 backdrop-blur">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3 md:px-8">
-        <Link href="/" className="flex min-h-11 items-center gap-2 group" aria-label="COURTDNA home">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-3 md:px-8">
+        <Link href="/" className="group flex min-h-11 shrink-0 items-center gap-2" aria-label="COURTDNA home">
           <span className="font-display text-2xl tracking-wide text-ink group-hover:text-court-orange-bright transition-colors">
             COURT<span className="text-court-orange">DNA</span>
           </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
+        <nav className="hidden min-w-0 items-center gap-1 overflow-x-clip lg:flex" aria-label="Primary">
           {LINKS.map((l) => {
             const active = l.match(pathname);
             return (
@@ -103,11 +103,11 @@ export default function Nav({ live = true }: { live?: boolean }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
         <button
           ref={searchButtonRef}
           type="button"
-          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm xl:w-56 xl:justify-start xl:gap-2 xl:border-line xl:bg-arena-panel xl:font-normal xl:text-stone"
+          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm xl:w-[224px] xl:justify-start xl:overflow-hidden xl:whitespace-nowrap xl:gap-2 xl:border-line xl:bg-arena-panel xl:font-normal xl:text-stone"
           onClick={() => { setSearchOpen((o) => !o); setOpen(false); }}
           aria-expanded={searchOpen}
           aria-controls="site-search"
