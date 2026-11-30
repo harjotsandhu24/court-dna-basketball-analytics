@@ -50,12 +50,12 @@ export default function MapShowcase() {
   const href = `/galaxy?season=${MAP_FEATURE.season}&player=${MAP_FEATURE.id}`;
 
   return (
-    <section ref={ref} aria-labelledby="map-show-h" className="min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6">
+    <section ref={ref} aria-labelledby="map-show-h" className="ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="map">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Player Map</p>
-      <h2 id="map-show-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who played like whom</h2>
+      <h2 id="map-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who played like whom</h2>
       <p className="mt-1 text-sm text-stone">Every {seasonLabel(MAP_FEATURE.season)} player as a dot. Closer dots played more alike.</p>
 
-      <Link href={href} className="group relative mt-4 block overflow-hidden rounded-2xl bg-arena-bg-raised" aria-label={`Open the Player Map for ${seasonLabel(MAP_FEATURE.season)} with ${rec?.player ?? "the featured player"} selected`}>
+      <div className="relative mt-4 block overflow-hidden rounded-2xl bg-arena-bg-raised">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden="true">
           {view && (
             <>
@@ -79,7 +79,7 @@ export default function MapShowcase() {
             </>
           )}
         </svg>
-        {!view && <div className={`absolute inset-0 flex items-center justify-center text-sm text-stone-light ${data === "error" ? "" : "animate-pulse"}`}>{data === "error" ? "Couldn’t load the map preview." : ""}</div>}
+        {!view && <div className={`ix-above absolute inset-0 flex items-center justify-center text-sm text-stone-light ${data === "error" ? "" : "animate-pulse"}`}>{data === "error" ? <>Couldn&rsquo;t load the map preview. <button type="button" className="ix-above btn btn-secondary ml-3 min-h-11 px-4" onClick={() => setData(null)}>Retry</button></> : ""}</div>}
 
         {/* Featured player card, pinned over the map's emptiest corner */}
         <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4 xl:absolute xl:bottom-3 xl:left-3 xl:max-w-[calc(100%-1.5rem)] xl:rounded-2xl xl:border-t-0 xl:shadow-xl xl:ring-1 xl:ring-white/10 xl:backdrop-blur">
@@ -94,11 +94,13 @@ export default function MapShowcase() {
             )}
           </div>
         </div>
-      </Link>
+      </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         {view && <p className="text-xs text-stone">Closest styles: {view.nb.slice(0, 3).map((x) => x.m.player).join(", ")}</p>}
-        <Link href={href} className="link-accent inline-flex min-h-11 items-center text-sm">Explore the Player Map <span aria-hidden="true" className="ml-1">→</span></Link>
+        <span className="ix-cta inline-flex min-h-11 items-center text-sm font-medium text-court-orange-bright" aria-hidden="true">Explore the Player Map <span className="ix-arrow ml-1">→</span></span>
       </div>
+      {/* One link covers the whole showcase: the map, the player card and the call to action. */}
+      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Explore the Player Map: ${seasonLabel(MAP_FEATURE.season)} with ${rec?.player ?? "Stephen Curry"} selected`} />
     </section>
   );
 }

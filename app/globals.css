@@ -188,6 +188,7 @@ button {
 
 /* Linked cards: a border change on hover, no lift or glow. */
 .card-interactive {
+  position: relative;
   transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease;
   border: 1px solid var(--line);
 }
@@ -461,3 +462,55 @@ li a.inline-text-link {
 .stand-always [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
 .edge-fade-start { mask-image: linear-gradient(to right, transparent, #000 3rem); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem); }
 .edge-fade-both { mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+
+/* ==========================================================================
+   Interaction system (one language for every clickable surface)
+   - ix-card: a whole surface that opens something (a card, a showcase, a list row). Hover (fine pointers only):
+     brighter panel, warmer border, title to white, 2px lift, arrow nudges toward the destination. Press: settles
+     back with a darker panel within 100ms (also on touch). Focus: the same 2px ring around the whole surface.
+   - ix-hit: the primary link of a surface whose ::after covers the surface, so the whole area is the target while
+     buttons inside (marked ix-above) keep their own clicks. No nested links.
+   - ix-row: a compact list target (search result, table row link): no lift, panel + text only.
+   - Selected states (aria-pressed / aria-current / aria-selected) use solid ink or orange fills, never just hover.
+   Timing: hover 170ms, press 100ms, natural ease-out; reduced motion removes the lift (colors still change).
+   ========================================================================== */
+:root { --ix-hover: 170ms; --ix-press: 100ms; --ix-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.ix-card {
+  position: relative;
+  border: 1px solid var(--line);
+  transition: background-color var(--ix-hover) var(--ix-ease), border-color var(--ix-hover) var(--ix-ease), box-shadow var(--ix-hover) var(--ix-ease), transform var(--ix-hover) var(--ix-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ix-card .ix-title { transition: color var(--ix-hover) var(--ix-ease); }
+.ix-arrow { display: inline-block; transition: transform var(--ix-hover) var(--ix-ease), color var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .ix-card:hover {
+    background-color: color-mix(in srgb, var(--arena-panel-strong) 88%, white 4%);
+    border-color: color-mix(in srgb, var(--court-orange) 55%, var(--line-strong));
+    box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.75);
+    transform: translateY(-2px);
+  }
+  .ix-card.ix-flat:hover { transform: none; }
+  .ix-card:hover .ix-title { color: #fff; }
+  .ix-card:hover .ix-arrow, .btn:hover .ix-arrow, .ix-row:hover .ix-arrow { transform: translateX(3px); color: var(--court-orange-bright); }
+  .ix-card:hover .ix-cta { color: var(--court-orange-bright); }
+}
+.ix-card:active { transform: translateY(0) scale(0.995); transition-duration: var(--ix-press); background-color: var(--arena-panel); }
+.ix-card:has(.ix-above:active) { transform: none; }
+.ix-hit { outline: none; }
+.ix-hit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.ix-above { position: relative; z-index: 2; }
+.ix-card:has(.ix-hit:focus-visible), a.ix-card:focus-visible, button.ix-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.ix-row { transition: background-color var(--ix-hover) var(--ix-ease), color var(--ix-hover) var(--ix-ease); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .ix-row:hover { background-color: var(--arena-panel); color: var(--ink); } }
+.ix-row:active { background-color: var(--arena-panel-strong); transition-duration: var(--ix-press); }
+/* Buttons arrive at the press state on the same frame (Doherty: feedback well under 400ms). */
+.btn:active { transition-duration: var(--ix-press); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ix-card:hover, .ix-card:active { transform: none !important; }
+  .ix-arrow { transition: none; }
+}
+/* Featured story: the team's logo, large and faint, behind the portrait. */
+.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.11; filter: saturate(0.85); }
+.story-watermark img { width: 100%; height: 100%; object-fit: contain; }

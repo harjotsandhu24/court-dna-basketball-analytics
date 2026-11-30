@@ -45,6 +45,8 @@ export async function getAllPhotoEntries(): Promise<Manifest> {
  * Centralized headshot resolver.
  *
  * One ordered list of image candidates per player, shared by every page through <PlayerPhoto>:
+ *   0. Era first: images reviewed as post-career (coach/staff portraits) are dropped, and an image whose jersey matches
+ *      the season's own team is preferred (see rankCandidates below and public/photos/photo_eras.json).
  *   1. NBA headshot CDN -- only for NBA person ids whose image was checked and is a real headshot (not the generic
  *      silhouette the CDN returns with HTTP 200 for unknown ids). See public/photos/nba_headshots.json.
  *   2. ESPN headshot -- only where the Basketball-GM community map pairs the player with an ESPN id AND ESPN's own
@@ -60,8 +62,15 @@ export async function getAllPhotoEntries(): Promise<Manifest> {
 export interface PhotoCandidate {
   src: string;
   source: "nba" | "espn" | "bbref" | "wikimedia";
-  /** The NBA image is a landscape cut-out on a transparent background; Wikimedia photos are full-bleed. */
+  /** The NBA and ESPN images are cut-outs on a transparent background; Basketball-Reference and Wikimedia photos are full-bleed portraits. */
   cutout: boolean;
+  /** Team jersey visible in the image, when it was checked by eye (public/photos/photo_eras.json). Used only for ranking. */
+  team?: string;
+}
+
+/** Which player-season the picture is for. The team is the season's own team from the data (never inferred from a photo). */
+export interface PhotoContext {
+  team?: string | null;
 }
 
 interface HeadshotIndex {
@@ -69,6 +78,11 @@ interface HeadshotIndex {
   verified: Set<number>;
   espn: Record<string, number>;
   bbref: Set<string>;
+  postCareerNba: Set<number>;
+  postCareerBbref: Set<string>;
+  espnPlaying: Record<string, number>;
+  bbrefPlaying: Set<string>;
+  imageTeam: Record<string, string>;
 }
 
 let indexPromise: Promise<HeadshotIndex> | null = null;
@@ -79,15 +93,28 @@ function loadHeadshotIndex(): Promise<HeadshotIndex> {
       fetch(u)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
-    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json")]).then(([ids, shots, hist]) => ({
-      bbrefToNba: (ids && ids.map) || {},
-      verified: new Set<number>((shots && shots.ids) || []),
-      espn: (hist && hist.espn) || {},
-      bbref: new Set<string>((hist && hist.bbref) || []),
-    }));
+    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json"), get("/photos/photo_eras.json")]).then(([ids, shots, hist, eras]) =>
+      buildHeadshotIndex(ids, shots, hist, eras),
+    );
   }
   return indexPromise;
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any): HeadshotIndex {
+  return {
+    bbrefToNba: (ids && ids.map) || {},
+    verified: new Set<number>((shots && shots.ids) || []),
+    espn: (hist && hist.espn) || {},
+    bbref: new Set<string>(((hist && hist.bbref) || []).filter((b: string) => !(eras?.placeholder_bbref ?? []).includes(b))),
+    postCareerNba: new Set<number>(eras?.post_career_nba ?? []),
+    postCareerBbref: new Set<string>([...(eras?.post_career_bbref ?? []), ...(eras?.placeholder_bbref ?? [])]),
+    espnPlaying: eras?.espn_playing ?? {},
+    bbrefPlaying: new Set<string>(eras?.bbref_playing_fallback ?? []),
+    imageTeam: eras?.image_team ?? {},
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** NBA person id for a COURT DNA player key ("nba-1629029" or a Basketball-Reference id), or null. */
 export function nbaIdFromKey(playerId: string, bbrefToNba: Record<string, number | string>): number | null {
@@ -105,6 +132,10 @@ export function bbrefHeadshotUrl(bbrefId: string): string {
   return `https://www.basketball-reference.com/req/202106291/images/headshots/${bbrefId}.jpg`;
 }
 
+export function espnHeadshotUrl(espnId: number): string {
+  return `https://a.espncdn.com/i/headshots/nba/players/full/${espnId}.png`;
+}
+
 export function wikimediaUrl(entry: PhotoEntry | null, size: number): string | null {
   if (!entry || entry.verification_status !== "usable" || !entry.thumbnail_url) return null;
   // Wikimedia serves only its standard thumbnail widths (250, 330, 500, 960...); pick the smallest that covers 2x.
@@ -112,15 +143,35 @@ export function wikimediaUrl(entry: PhotoEntry | null, size: number): string | n
   return entry.thumbnail_url.replace(/\/\d+px-/, `/${want}px-`);
 }
 
-export async function resolvePhoto(playerId: string, size: number): Promise<{ candidates: PhotoCandidate[]; entry: PhotoEntry | null }> {
-  const [idx, entry] = await Promise.all([loadHeadshotIndex(), getPhotoEntry(playerId)]);
-  const candidates: PhotoCandidate[] = [];
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
+ * The ordered, era-aware candidate list (pure; exported for tests).
+ *  - A photo that shows the player after his career (coach or staff portrait) is never used: every COURT DNA view of a
+ *    player is a view of a playing season. When the NBA image is post-career, the reviewed ESPN and Basketball-Reference
+ *    playing-career photos take its place; when neither exists the caller shows the team tile instead.
+ *  - Among the remaining (all playing-career) images, one whose jersey matches the season's own team comes first
+ *    (Steve Nash 2004-05 -> his Phoenix Suns photo); otherwise the source order (sharpest first) is kept.
+ */
+export function rankCandidates(playerId: string, size: number, idx: HeadshotIndex, entry: PhotoEntry | null, ctx: PhotoContext = {}): PhotoCandidate[] {
+  const out: PhotoCandidate[] = [];
+  const tag = (source: PhotoCandidate["source"]) => (own(idx.imageTeam, `${source}:${playerId}`) ? idx.imageTeam[`${source}:${playerId}`] : undefined);
   const nbaId = nbaIdFromKey(playerId, idx.bbrefToNba);
-  if (nbaId !== null && idx.verified.has(nbaId)) candidates.push({ src: nbaHeadshotUrl(nbaId, size > 130), source: "nba", cutout: true });
-  const espnId = Object.prototype.hasOwnProperty.call(idx.espn, playerId) ? idx.espn[playerId] : null;
-  if (typeof espnId === "number") candidates.push({ src: `https://a.espncdn.com/i/headshots/nba/players/full/${espnId}.png`, source: "espn", cutout: true });
-  if (idx.bbref.has(playerId) && /^[a-z.'-]{1,9}\d{2}$/.test(playerId)) candidates.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false });
+  const nbaPost = nbaId !== null && idx.postCareerNba.has(nbaId);
+  if (nbaId !== null && idx.verified.has(nbaId) && !nbaPost) out.push({ src: nbaHeadshotUrl(nbaId, size > 130), source: "nba", cutout: true, team: tag("nba") });
+  const espnId = own(idx.espnPlaying, playerId) ? idx.espnPlaying[playerId] : own(idx.espn, playerId) ? idx.espn[playerId] : null;
+  if (typeof espnId === "number") out.push({ src: espnHeadshotUrl(espnId), source: "espn", cutout: true, team: tag("espn") });
+  const bbrefOk = /^[a-z.'-]{1,9}\d{2}$/.test(playerId) && !idx.postCareerBbref.has(playerId) && (idx.bbref.has(playerId) || (nbaPost && idx.bbrefPlaying.has(playerId)) || own(idx.imageTeam, `bbref:${playerId}`));
+  if (bbrefOk) out.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false, team: tag("bbref") });
   const wm = wikimediaUrl(entry, size);
-  if (wm) candidates.push({ src: wm, source: "wikimedia", cutout: false });
-  return { candidates, entry };
+  if (wm) out.push({ src: wm, source: "wikimedia", cutout: false });
+  const want = ctx.team ? ctx.team.toUpperCase() : null;
+  if (!want) return out;
+  // Stable sort: same-team images first, everything else keeps its order.
+  return out.map((c, i) => ({ c, i, k: c.team && c.team === want ? 0 : 1 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
+}
+
+export async function resolvePhoto(playerId: string, size: number, ctx: PhotoContext = {}): Promise<{ candidates: PhotoCandidate[]; entry: PhotoEntry | null }> {
+  const [idx, entry] = await Promise.all([loadHeadshotIndex(), getPhotoEntry(playerId)]);
+  return { candidates: rankCandidates(playerId, size, idx, entry, ctx), entry };
 }

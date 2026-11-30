@@ -170,7 +170,7 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
       ) : (
         <>
           <Matchup name={name} photoId={historicalId ?? `nba-${nbaId}`} team={team ?? null} season={season} top={top} />
-          <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are each player&rsquo;s most recent headshot; the season and team shown come from the data.</p>
+          <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
           <PrimaryMatch name={name} vector={snap.vector} top={top} compareHref={`/compare/history?a=${nbaId}&b=${top.player_id}_${top.season}&at=${snap.through}${linkSuffix}`} />
           {snapshots.length > 1 && first !== snap && firstMatches[0] && (
             <Evolution name={name} first={first} snap={snap} firstTop={firstMatches[0]} top={top} matches={matches} />
