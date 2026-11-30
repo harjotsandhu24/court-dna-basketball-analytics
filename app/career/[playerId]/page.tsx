@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
 import CourtPrint from "@/components/CourtPrint";
@@ -25,6 +25,12 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const [state, retry] = useLoad<PlayerSeasonRecord[]>(playerId ? `career/${playerId}` : null, () => loadCareer(playerId!));
   // The chosen season belongs to one player: another player's page starts from their latest season.
   const [choice, setChoice] = useState<{ id: string; season: number } | null>(null);
+  // ?season=2011 opens that season first (a shareable starting point); ignored when the player has no such season.
+  useEffect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get("season"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the starting season from the URL
+    if (playerId && Number.isInteger(q) && q > 0) setChoice({ id: playerId, season: q });
+  }, [playerId]);
   // Which ends of the season strip are scrolled out of view, for the edge fades.
   const [edges, setEdges] = useState({ start: false, end: false });
   const trackEdges = (el: HTMLElement | null) => {
