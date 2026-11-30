@@ -16,7 +16,16 @@ const linksFor = (live: boolean) => [
 
 export default function Nav({ live = true }: { live?: boolean }) {
   const LINKS = linksFor(live);
-  const pathname = usePathname();
+  // The prerendered homepage can be generated under "/index" on Vercel, and hydration keeps server attributes, so the
+  // active link is normalized here and re-checked once mounted (the browser's real path always wins).
+  const rawPath = usePathname() ?? "/";
+  const [clientPath, setClientPath] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync with the browser's actual path
+    setClientPath(window.location.pathname);
+  }, [rawPath]);
+  const norm = (p: string) => (p === "/index" || p === "" ? "/" : p);
+  const pathname = norm(clientPath ?? rawPath);
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
