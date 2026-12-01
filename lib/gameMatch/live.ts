@@ -13,7 +13,7 @@ import "server-only";
  */
 import { unstable_cache } from "next/cache";
 import poolJson from "./pool.json";
-import { candidatesFrom, featureRows, gameProfile, matchGame, reasons, GAME_MATCH_MODEL_VERSION, type Box, type Candidate, type GameInput, type Pool } from "./model";
+import { candidatesFrom, explain, featureRows, gameProfile, matchGame, reasons, styleResemblance, surname, GAME_MATCH_MODEL_VERSION, type Box, type Candidate, type GameInput, type MatchPoint, type Pool } from "./model";
 import bridge from "../live/data/historical-bridge.json";
 import type { AssembledSeason } from "../live/assemble";
 import type { BoxCounts, PlayerGameLine, TeamGameLine } from "../live/types";
@@ -32,7 +32,11 @@ export interface MatchCard {
   archetype: string;
   rank: number;
   distance: number;
+  /** Style Resemblance, 0-100 (see styleResemblance in model.ts); null only if the calibration is missing. */
+  resemblance: number | null;
   reasons: string[];
+  similarities: MatchPoint[];
+  differences: MatchPoint[];
   rows: ReturnType<typeof featureRows>;
 }
 
@@ -78,7 +82,7 @@ function revisionOf(input: GameInput): string {
 const label = (season: number) => `${season - 1}-${String(season).slice(-2)}`;
 
 /** Pure computation (exported for tests and the QA replay). */
-export function computeMatchView(input: GameInput, gameId: string, playerId: string, excludeHistoricalId: string | null): MatchView {
+export function computeMatchView(input: GameInput, gameId: string, playerId: string, excludeHistoricalId: string | null, playerName = "This game"): MatchView {
   const prof = gameProfile(input, pool);
   if (!prof.eligible) {
     const why: Record<string, string> = { minutes: "fewer than 20 minutes", plays: "too few shots, free throws and turnovers", attempts: "too few field-goal attempts", team_context: "team box score incomplete" };
@@ -103,7 +107,9 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
       archetype: m.candidate.archetype,
       rank: m.rank,
       distance: Math.round(m.distance * 1000) / 1000,
+      resemblance: styleResemblance(m.distance),
       reasons: reasons(prof, m.candidate),
+      ...explain(prof, m.candidate, { game: playerName, season: surname(m.candidate.name) }),
       rows: featureRows(prof, m.candidate),
     })),
   };
@@ -111,15 +117,16 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
 
 /** The match for one player's line in one game, cached per (version, game, player, data revision). */
 export async function liveGameMatch(s: AssembledSeason, line: PlayerGameLine): Promise<MatchView> {
+  const last = surname(s.players?.get(line.playerId)?.name ?? "He");
   const got = gameInputFor(s, line);
   if ("reason" in got) return { status: "unavailable", version: GAME_MATCH_MODEL_VERSION, gameId: line.gameId, playerId: line.playerId, reason: got.reason };
   const rev = revisionOf(got.input);
   const exclude = BRIDGE[line.playerId]?.[0] ?? null;
-  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude), ["game-match", GAME_MATCH_MODEL_VERSION, line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
+  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last), ["game-match", GAME_MATCH_MODEL_VERSION, line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
   try {
     return await run();
   } catch {
     // Outside a request (tests, scripts) there is no Data Cache: compute directly.
-    return computeMatchView(got.input, line.gameId, line.playerId, exclude);
+    return computeMatchView(got.input, line.gameId, line.playerId, exclude, last);
   }
 }

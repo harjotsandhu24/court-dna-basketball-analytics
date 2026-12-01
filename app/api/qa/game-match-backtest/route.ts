@@ -2,7 +2,7 @@ import * as llimllib from "@/lib/live/sources/llimllib";
 import { playerGames, teamGames, PLAYER_GAME_COLUMNS, TEAM_GAME_COLUMNS } from "@/lib/style/llimllibRows";
 import bridge from "@/lib/live/data/historical-bridge.json";
 import pool from "@/lib/gameMatch/pool.json";
-import { runBacktest, type BacktestGame } from "@/lib/gameMatch/backtest";
+import { calibrateResemblance, runBacktest, type BacktestGame } from "@/lib/gameMatch/backtest";
 import type { Pool } from "@/lib/gameMatch/model";
 
 /**
@@ -35,6 +35,9 @@ export async function GET(req: Request) {
       continue;
     }
     games.push({ gameId: p.gameId, playerId: id, date: p.date, player: p, team: t, opp: o });
+  }
+  if (url.searchParams.get("part") === "resemblance") {
+    return Response.json({ season, unmappedPlayerGames: unmapped, seconds: (Date.now() - t0) / 1000, ...calibrateResemblance(games, pool as unknown as Pool) });
   }
   const num = (k: string) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : null);
   const eligibility = num("minMinutes") != null ? { minMinutes: num("minMinutes")!, minPlays: num("minPlays") ?? 12, minFga: num("minFga") ?? 8 } : undefined;
