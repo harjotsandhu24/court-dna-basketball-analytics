@@ -7,7 +7,7 @@ from qa_common import B, ok, finish, settle
 
 IMG = ["**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**", "**/upload.wikimedia.org/**"]
 LINEUP = json.dumps({"v": 1, "slots": [{"id": "nashst01", "season": 2005}, None, None, None, None]})
-BAR = "section[aria-labelledby=traits-h] ul li:first-child .bg-court-orange-bright"
+BAR = "section[aria-labelledby=traits-h] ul li:first-child .bg-\\[var\\(--series-a\\)\\]"
 
 async def page(b, reduced=False):
     ctx = await b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce" if reduced else "no-preference")
