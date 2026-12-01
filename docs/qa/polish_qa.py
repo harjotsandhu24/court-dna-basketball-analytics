@@ -96,9 +96,9 @@ async def main():
         ok("Derrick Rose 2010-11 leads the homepage five with a verified NBA cut-out like the other four", src.get("rosede01") == "nba", src.get("rosede01"))
         ok("other featured stars use their verified playing-career NBA photos", all(src.get(k) == "nba" for k in ["bryanko01", "duranke01", "garneke01", "onealsh01", "curryst01", "nowitdi01", "jamesle01", "wadedw01"]), src)
         kinds = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-lineup-row], li')].flatMap(li=>{const l=li.querySelector('[data-team-logo]'); return l? [[li.textContent.trim().slice(0,40), l.dataset.logoKind]]:[]}))")
-        pho = [v for k, v in kinds.items() if "Nash" in k]
+        lal = [v for k, v in kinds.items() if "Kobe Bryant" in k]
         okc = [v for k, v in kinds.items() if "Durant" in k]
-        ok("historical logos: Phoenix 2004-05 gets the monogram (today's Suns logo dates from 2013-14)", pho and pho[0] == "monogram", kinds)
+        ok("historical logos: Lakers 2005-06 gets the monogram (today's logo isn't confirmed for that season)", lal and lal[0] == "monogram", kinds)
         ok("historical logos: Oklahoma City 2013-14 gets the real logo (in use since 2008-09)", okc and okc[0] == "logo", kinds)
         # A logo host that fails (offline, blocked): every logo falls back to its monogram, never a broken-image icon,
         # including server-rendered logos whose error fires before hydration.
