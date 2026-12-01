@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
-import { MADE_COLOR, MISSED_COLOR } from "@/components/ShotDna";
+import { MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 import { findPlayerSeason } from "@/lib/dataLoader";
 import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
 import { seasonLabel } from "@/lib/config";
