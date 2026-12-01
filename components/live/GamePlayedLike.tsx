@@ -72,11 +72,12 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
         </div>
       )}
       <div className="mt-4 rounded-3xl bg-arena-panel/70 p-4 sm:p-5">
-        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact initialPick={mi} onPick={(i) => setMatchKey(`${view.matches[i].id}_${view.matches[i].season}`)} detailLink={false} />
+        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact playerName={cur.name} initialPick={mi} onPick={(i) => setMatchKey(`${view.matches[i].id}_${view.matches[i].season}`)} detailLink={false} />
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
-        <p className="text-sm font-semibold text-ink">{cur.name} in this game vs. {m.name}, {m.seasonLabel}</p>
+        <p className="text-sm font-semibold text-ink">{cur.name} in this game vs. {m.name}&rsquo;s {m.seasonLabel} season{m.resemblance != null ? <span className="ml-2 font-normal text-stone-light">Style Resemblance <span className="font-semibold text-ink tabular">{m.resemblance}</span></span> : null}</p>
+        <p className="mt-0.5 text-xs text-stone">One game against one historical season&rsquo;s averages: a different comparison from Compare Players&rsquo; season-to-season Style Match.</p>
         <p className="mt-0.5 text-xs text-stone">Both on the same scale: each against his own era (the season for {m.name}, 2025-26 for this game). The middle line is the league average for the era. A feature counts more when one game measures it well.</p>
         <div className="mt-3 flex gap-4 text-xs">
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />This game</span>

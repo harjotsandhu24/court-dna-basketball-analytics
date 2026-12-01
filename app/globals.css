@@ -560,14 +560,20 @@ li a.inline-text-link {
 /* The player a Daily link points to, marked in the box score. */
 .data-table tr.box-focus > * { background-color: color-mix(in srgb, var(--court-orange) 12%, var(--arena-bg)); }
 .data-table tr.box-focus > th { box-shadow: inset 3px 0 0 var(--court-orange-bright); }
-/* The Daily story's main performance: the one region that navigates gets the lighter hover, nothing else. */
+/* The Daily story's main performance: the one region that navigates gets the lighter hover, nothing else. The whole
+   region (portrait, headline, text and their surrounding space) lightens, gets a clear 2px soft-white edge, and the
+   Game DNA button lights up as the destination. */
 .story-main { position: relative; transition: background-color var(--ix-hover) var(--ix-ease), box-shadow var(--ix-hover) var(--ix-ease); }
+.story-main .story-cta { transition: box-shadow var(--ix-hover) var(--ix-ease), background-color var(--ix-hover) var(--ix-ease); }
 @media (hover: hover) and (pointer: fine) {
   .story-main { cursor: pointer; }
-  .story-main:hover { background-color: rgb(255 255 255 / 0.035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32); }
-  .story-main:hover .story-cta { color: #fff; }
-  .story-main:hover .story-cta .ix-arrow { transform: translateX(3px); color: var(--court-orange-bright); }
+  .story-main:hover { background-color: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6), inset 0 0 60px rgb(255 255 255 / 0.04); }
+  .story-main:hover .story-cta { box-shadow: 0 0 0 2px #fff; }
+  .story-main:hover .story-cta .ix-arrow { transform: translateX(4px); }
   .story-main .ix-above { cursor: pointer; }
 }
-.story-main:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .story-main:hover .story-cta .ix-arrow { transform: none; } }
 .story-main:active { background-color: rgb(255 255 255 / 0.05); transition-duration: var(--ix-press); }
+
+/* A box-score row the page scrolls to stops below the sticky header. */
+.data-table tr.box-focus { scroll-margin-top: 7rem; }

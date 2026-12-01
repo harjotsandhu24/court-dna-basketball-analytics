@@ -64,6 +64,16 @@ export default function BoxScoreTable({ caption, rows, incomplete }: { caption: 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the linked player from the URL
     if (p && /^\d{1,10}$/.test(p)) setFocus(p);
   }, []);
+  // ...and brings it into view once, when the link has no other target (#played-like goes to the match instead).
+  // Only with ?player=; a plain game link never scrolls.
+  useEffect(() => {
+    if (!focus || window.location.hash) return;
+    const row = document.querySelector<HTMLElement>(`tr.box-focus[data-box-player="${focus}"]`);
+    if (!row) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(() => row.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }), 150);
+    return () => window.clearTimeout(id);
+  }, [focus]);
 
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "min", desc: true });
   const sorted = useMemo(() => {
