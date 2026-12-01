@@ -596,10 +596,10 @@ async def main():
         pg = await new_page(ctx)
         await pg.goto(B + "/"); await settle(pg)
         links = await pg.locator("nav[aria-label='Primary'] a").all_inner_texts()
-        ok("desktop top menu has exactly the five links in order", links == ["Daily", "Compare", "Player Map", "Career", "Build a Five"], links)
+        ok("desktop top menu has exactly the six links in order", links == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], links)
         await pg.screenshot(path=f"{SHOTS}/desktop-home-nav-footer.png", full_page=False)
         hrefs = await pg.locator("nav[aria-label='Primary'] a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
-        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/career", "/build-a-five"], hrefs)
+        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/career", "/shots", "/build-a-five"], hrefs)
         pages = ["/", "/galaxy", "/compare", "/build-a-five", "/methodology", "/credits", f"/player/{pid('Matisse Thybulle')}/2024", f"/career/{pid('Matisse Thybulle')}"]
         for path in pages:
             r = await pg.goto(B + path); await settle(pg)
@@ -637,7 +637,7 @@ async def main():
         seen = []
         for _ in range(8):
             seen.append(await pg.evaluate("document.activeElement?.textContent?.trim()")); await pg.keyboard.press("Tab")
-        ok("keyboard Tab reaches the five nav links in order", [x for x in seen if x in ("Daily", "Compare", "Player Map", "Career", "Build a Five")][:5] == ["Daily", "Compare", "Player Map", "Career", "Build a Five"], seen)
+        ok("keyboard Tab reaches the six nav links in order", [x for x in seen if x in ("Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five")][:6] == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], seen)
         await pg.close()
         # mobile nav
         mctx = await new_context(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -645,7 +645,7 @@ async def main():
         ok("phone: inline desktop menu is hidden", not await pg.locator("nav[aria-label='Primary']").is_visible())
         await pg.get_by_role("button", name="Toggle navigation menu").tap(); await settle(pg)
         mlinks = await pg.locator("nav[aria-label='Primary mobile'] a").all_inner_texts()
-        ok("phone menu has exactly the five links in order", mlinks == ["Daily", "Compare", "Player Map", "Career", "Build a Five"], mlinks)
+        ok("phone menu has exactly the six links in order", mlinks == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], mlinks)
         ok("phone menu marks the active page", await pg.locator("nav[aria-label='Primary mobile'] a[aria-current=page]").all_inner_texts() == ["Build a Five"])
         await pg.screenshot(path=f"{SHOTS}/phone-menu.png")
         await pg.keyboard.press("Escape"); await settle(pg)

@@ -40,7 +40,8 @@
 
   --focus-ring: #ff8a3d;
 
-  /* comparison series B (series A is the brand orange) */
+  /* comparison series: brand orange and blue by default; matchups set both from the two seasons' teams */
+  --series-a: #ff8a3d;
   --series-b: #86b9f5;
 
   /* motion tokens: one easing for entries, one for moves between stable positions */
@@ -275,7 +276,7 @@ li a.inline-text-link {
   transition: transform var(--dur-compare) var(--ease-move);
 }
 .compare-bar-b {
-  background: repeating-linear-gradient(135deg, var(--series-b) 0 4px, #6a9fdc 4px 6px);
+  background: repeating-linear-gradient(135deg, var(--series-b) 0 4px, color-mix(in srgb, var(--series-b) 72%, #000) 4px 6px);
 }
 
 /* Dense tables: an explicit, focusable scroll region with a visible overflow cue. */
@@ -518,3 +519,19 @@ li a.inline-text-link {
 @media (hover: none) {
   a:active, button:not(:disabled):active, [role="option"]:active, summary:active { opacity: 0.78; transition: opacity 80ms ease-out; }
 }
+
+/* Scoreboard previous/next: white on hover, dim and inert at the end of the strip. */
+.strip-btn { transition: color var(--ix-hover) var(--ix-ease), background-color var(--ix-hover) var(--ix-ease), border-color var(--ix-hover) var(--ix-ease), opacity var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) { .strip-btn:not(:disabled):hover { color: #fff; border-color: rgb(255 255 255 / 0.45); background-color: var(--arena-panel-strong); } }
+.strip-btn:not(:disabled):active { background-color: var(--arena-panel-strong); transition-duration: var(--ix-press); }
+.strip-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Standout rows: the whole row opens that player's game (stretched link on the name). */
+.standout-table tbody tr { cursor: pointer; }
+.standout-table tbody tr:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* Career preview bars: each bar is a link to its season; focus draws a ring around the bar. */
+.career-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.standout-table a.ix-hit { display: flex; }
+.standout-table tbody th { white-space: normal; min-width: 8.5rem; }
+@media (max-width: 639px) { .standout-table th, .standout-table td { padding-inline: 0.4rem; } }

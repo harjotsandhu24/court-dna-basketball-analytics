@@ -11,6 +11,7 @@ const linksFor = (live: boolean) => [
   { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
   { href: "/galaxy", label: "Player Map", match: (p: string) => p.startsWith("/galaxy") },
   { href: "/career", label: "Career", match: (p: string) => p.startsWith("/career") },
+  { href: "/shots", label: "Shot Profiles", match: (p: string) => p.startsWith("/shots") },
   { href: "/build-a-five", label: "Build a Five", match: (p: string) => p.startsWith("/build-a-five") },
 ];
 

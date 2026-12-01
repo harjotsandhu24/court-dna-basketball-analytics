@@ -2,6 +2,10 @@
 
 import type { MutableRefObject } from "react";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
+import TeamLogo from "@/components/TeamLogo";
+
+/** "2004-05" -> 2005 (the season's end year, as the data keys it). */
+const seasonEnd = (label: string) => (/^\d{4}/.test(label) ? Number(label.slice(0, 4)) + 1 : null);
 import { POSITIONS } from "@/lib/lineupBoard";
 import { SMALL_SAMPLE_LABEL } from "@/lib/lineup";
 
@@ -139,7 +143,11 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
             </span>
             {spot ? (
               <span key={`${spot.playerId}-${spot.seasonLabel}`} className="spot-pop flex flex-col items-center gap-0.5 sm:gap-1">
-                <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={116} />
+                <span className="relative">
+                  <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={116} preferCutout />
+                  {/* The season's own team (from the data, never from the photo): logo when era-correct, else its monogram. */}
+                  <span className="absolute -bottom-1 -right-1.5 hidden rounded-md bg-arena-bg p-0.5 ring-1 ring-line sm:block" data-court-logo={spot.team ?? ""}><TeamLogo abbrev={spot.team} season={seasonEnd(spot.seasonLabel)} size={20} /></span>
+                </span>
                 <span className="line-clamp-2 break-words text-[10px] font-semibold leading-tight sm:text-[11px]">{spot.name}</span>
                 {/* Same line, same height: the season text is swapped for a status while loading. */}
                 <span className={`tabular text-[10px] leading-none ${spot.updating || isLoading ? "font-semibold text-court-orange-bright" : "text-stone-light"}`}>

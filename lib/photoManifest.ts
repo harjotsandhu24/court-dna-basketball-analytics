@@ -71,6 +71,12 @@ export interface PhotoCandidate {
 /** Which player-season the picture is for. The team is the season's own team from the data (never inferred from a photo). */
 export interface PhotoContext {
   team?: string | null;
+  /**
+   * "cutout": in groups of portraits drawn side by side (lineup cards, homepage matchups), a playing-career cut-out
+   * (NBA / ESPN) ranks ahead of a full-bleed white-background portrait, so the group reads as one set. Same-team
+   * cut-outs still come first; coach and staff portraits are never candidates either way.
+   */
+  prefer?: "cutout" | null;
 }
 
 interface HeadshotIndex {
@@ -166,9 +172,14 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   const wm = wikimediaUrl(entry, size);
   if (wm) out.push({ src: wm, source: "wikimedia", cutout: false });
   const want = ctx.team ? ctx.team.toUpperCase() : null;
-  if (!want) return out;
-  // Stable sort: same-team images first, everything else keeps its order.
-  return out.map((c, i) => ({ c, i, k: c.team && c.team === want ? 0 : 1 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
+  const cut = ctx.prefer === "cutout";
+  if (!want && !cut) return out;
+  // Stable sort: same-team images first (with "cutout", cut-outs ahead of full-bleed portraits), the rest keep order.
+  const key = (c: PhotoCandidate) => {
+    const same = !!want && !!c.team && c.team === want;
+    return cut ? (c.cutout ? (same ? 0 : 1) : same ? 2 : 3) : same ? 0 : 1;
+  };
+  return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }
 
 export async function resolvePhoto(playerId: string, size: number, ctx: PhotoContext = {}): Promise<{ candidates: PhotoCandidate[]; entry: PhotoEntry | null }> {

@@ -177,6 +177,7 @@ export default function PlayerDnaPage({
         </div>
         <div>
           <ShotDna data={record.shot_dna} season={record.season} playerId={record.player_id} />
+          <Link href={`/shots?player=${record.player_id}&season=${record.season}`} className="link-accent mt-3 inline-flex min-h-11 items-center text-sm" data-shots-link>Open his full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
+import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, SHOT_FEATURE, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
 import { POSITIONS } from "../lib/lineupBoard";
 import { SEASON_MAX, SEASON_MIN } from "../lib/config";
 
@@ -35,6 +35,13 @@ describe("homepage showcases", () => {
     check(MAP_FEATURE);
     check(CAREER_FEATURE);
     for (const p of LINEUP_FEATURE) check(p);
+    check(SHOT_FEATURE);
+  });
+  it("the Shot Profiles feature has a real shot file for that exact season", () => {
+    const f = read(`shots/${SHOT_FEATURE.season}/${SHOT_FEATURE.id}.json`) as { season: number; attempts: number; makes: number; trusted_fga: number };
+    expect(f.season).toBe(SHOT_FEATURE.season);
+    expect(f.attempts).toBeGreaterThan(500);
+    expect(f.makes).toBeLessThan(f.attempts);
   });
   it("the map feature is on that season's Player Map", () => {
     const g = read(`galaxy/${MAP_FEATURE.season}.json`) as { points: Array<{ player_id: string }> };
