@@ -29,7 +29,7 @@ recorded fixture server), then the Vercel previews of the final commit.
   seasons.", a "Points per game" label, and one plain sentence computed from the data: "Dirk took more threes later in
   his career: about 26% of his shots in his first three seasons, 43% in his last three." Each bar opens that season;
   hover or focus names it. The full career page shows the same sentence above its detailed ranks.
-* **Build a Five:** cut-out photos for all five and a team badge (era-correct logo or monogram) on each court card.
+* **Build a Five:** Derrick Rose 2010-11 (CHI) replaces Steve Nash at point guard; cut-out photos for all five and a team badge (era-correct logo or monogram) on each court card.
 * **Player Map page:** opens with a real example (the season's highest scorer per 100 possessions) labelled
   "Example", without writing it into the link; a deep link or a choice always wins. Plainer intro line, richer empty state.
 * **Compare page:** two large picking areas with a portrait frame each and a VS ring, the first search box focused;
@@ -83,3 +83,22 @@ and Shot Profiles); the Shot Profiles preview itself imports only the court geom
 * In the homepage five, Steve Nash shows his playing-career ESPN cut-out (Lakers) so all five photos match; his Suns
   photo is a white-background portrait. The team shown is always the season's (PHO), from the data.
 * Some photos show a player with a later team (LeBron, Durant); team and season on screen come from the data.
+
+## Interaction corrections (2026-12-01, later)
+
+* Whole feature surfaces: the Compare showcase (matchup band, notes and chart), Shot Profiles, Player Map, Career,
+  Build a Five and the Daily story each respond as one surface on hover (soft-white border, slightly lighter surface,
+  white headings, 2 px lift, arrow nudge, pointer) and open their destination from any open area. Controls sit above
+  that link and keep their own actions: matchup pills, Open buttons, Game DNA / His season, the historical match cards,
+  career season bars and the points chart. Inner cards' arrows move only on their own hover.
+* Daily chart: every game is inspectable. The nearest game to the pointer (anywhere over the plot) gets a highlighted
+  dot, a guide line and a tooltip with date, points and opponent from the game log (e.g. "Nov 9, 2026 · 24 PTS · vs.
+  Washington Wizards"); tap on phones; focus plus Left/Right on keyboards, Escape to close; a live region reads it.
+  Clicks inside the chart never open the game.
+* Featured five: Derrick Rose 2010-11 (Chicago, qualified, verified NBA cut-out) replaces Steve Nash; Build a Five
+  opens with Rose, Bryant, Durant, Garnett, O'Neal in position (checked on the preview), the saved-lineup question is
+  unchanged and no simulation code changed.
+* QA: final suite 90/90 (20 new checks: hover on every surface, pills don't navigate, chart-area click opens the exact
+  comparison, story click opens the game, historical match opens the season, His season keeps its link, chart
+  tooltips across the season, keyboard, phone tap stays on screen, label above line); all other suites unchanged and
+  passing in both modes.

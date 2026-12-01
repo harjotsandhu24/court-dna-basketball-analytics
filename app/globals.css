@@ -548,3 +548,11 @@ li a.inline-text-link {
 }
 /* The Daily story keeps its team-color field on hover: only the border, shadow and a faint lift change. */
 .story.ix-card { border-color: rgb(255 255 255 / 0.06); }
+/* A feature surface's hover never animates the separate cards and buttons inside it: only their own hover does. */
+@media (hover: hover) and (pointer: fine) {
+  .ix-card.ix-feature:hover .ix-above .ix-card:not(:hover) .ix-arrow,
+  .ix-card.ix-feature:hover .ix-above.btn:not(:hover) .ix-arrow,
+  .ix-card.ix-feature:hover .ix-above .btn:not(:hover) .ix-arrow { transform: none; color: inherit; }
+  .ix-card.ix-feature:hover .ix-above .ix-card:not(:hover) .ix-cta { color: inherit; }
+}
+.btn-primary .ix-arrow { color: inherit !important; }
