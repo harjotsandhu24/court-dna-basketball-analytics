@@ -109,3 +109,61 @@ describe("Daily DNA Match model (game-to-season)", () => {
     expect(JSON.parse(sp).length).toBe(10121);
   });
 });
+
+describe("Style Resemblance (gsr-2)", () => {
+  it("is a monotone 0-99 transform of the distance: closer is higher, ranking unchanged", async () => {
+    const { styleResemblance, MAX_DISTANCE: B } = await import("../lib/gameMatch/model");
+    const ds = [0.5, 2, 4, 6, B, 8, 12, 40];
+    const rs = ds.map((d) => styleResemblance(d)!);
+    for (let i = 1; i < rs.length; i++) expect(rs[i]).toBeLessThanOrEqual(rs[i - 1]);
+    expect(rs[0]).toBe(99);
+    expect(rs[rs.length - 1]).toBe(0);
+    // the own-season median distance maps to about 50
+    expect(styleResemblance(8.504)).toBe(51);
+    // the quality bound sits at about 77
+    expect(styleResemblance(B)).toBeGreaterThanOrEqual(75);
+    expect(styleResemblance(B)).toBeLessThanOrEqual(78);
+  });
+  it("was validated on held-out games: own-season scores spread evenly (each decile 8-12%, KS within the 95% limit)", async () => {
+    const cal = (await import("../lib/gameMatch/calibration.json")).default as unknown as { resemblance: { validation: { checkDeciles: number[]; ksMaxDeviation: number; ks95Critical: number } } };
+    const v = cal.resemblance.validation;
+    for (const d of v.checkDeciles) { expect(d).toBeGreaterThan(0.08); expect(d).toBeLessThan(0.12); }
+    expect(v.ksMaxDeviation).toBeLessThan(v.ks95Critical);
+  });
+});
+
+describe("similarities and differences", () => {
+  it("similarities are the closest features (within 0.75 SD of one game), differences the clearly separated ones, with the right player named", async () => {
+    const { explain } = await import("../lib/gameMatch/model");
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    for (const m of matchGame(p, cands).matches) {
+      const c = m.candidate;
+      const e = explain(p, c, { game: "Shooter", season: "Hist" });
+      expect(e.similarities.length).toBeLessThanOrEqual(3);
+      expect(e.differences.length).toBeLessThanOrEqual(2);
+      for (const s of e.similarities) {
+        const k = GAME_FEATURES.indexOf(s.feature);
+        expect(Math.abs(p.z[k] - c.z[k]) / Math.sqrt(p.variance[k])).toBeLessThanOrEqual(0.75);
+        expect(s.text.startsWith("Similar")).toBe(true);
+      }
+      for (const d of e.differences) {
+        const k = GAME_FEATURES.indexOf(d.feature);
+        const gap = (p.z[k] - c.z[k]) / Math.sqrt(p.variance[k]);
+        expect(Math.abs(gap)).toBeGreaterThanOrEqual(1.5);
+        expect(d.text.startsWith(gap > 0 ? "Shooter" : "Hist")).toBe(true);
+        // the plain values agree in direction with the claim
+        expect(Math.sign(p.raw[d.feature] - c.raw[k])).toBe(Math.sign(gap));
+      }
+    }
+  });
+  it("names a difference against a clearly different season (a rebounding big vs this shooting game)", async () => {
+    const { explain } = await import("../lib/gameMatch/model");
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const k3 = GAME_FEATURES.indexOf("percent_fga_from_x3p_range");
+    const big = cands.find((c) => c.z[k3] < -1.5)!;
+    const e = explain(p, big, { game: "Shooter", season: "Big" });
+    expect(e.differences.some((d) => d.text === "Shooter took more of his shots from three")).toBe(true);
+  });
+});

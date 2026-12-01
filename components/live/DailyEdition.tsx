@@ -127,7 +127,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     )}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
                     <Link href={`/players/${sp.line.playerId}/current`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
@@ -137,7 +137,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
               </div>
               </div>
               {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
-              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
+              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>}
               <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
