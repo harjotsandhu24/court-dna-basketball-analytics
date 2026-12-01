@@ -62,7 +62,7 @@ async def main():
         # ---------- fewer than five players: one short line, no controls ----------
         pg = await new_page(ctx, E, lineup=REAL[:3])
         await goto(pg, ready=False)
-        ok("top-level navigation still has five links", await pg.locator('nav[aria-label="Primary"] a').count() == 5)
+        ok("top-level navigation has its six links", await pg.locator('nav[aria-label="Primary"] a').count() == 6)
         ok("under five players the panel says only 'Add five players to simulate your lineup.'",
            (await panel(pg).locator('[data-testid="sim-need-five"]').inner_text()).strip() == "Add five players to simulate your lineup.")
         ok("no mode choices, settings or Simulate button until five players are chosen",

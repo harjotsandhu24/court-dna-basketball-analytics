@@ -147,12 +147,12 @@ function GalaxyPageInner() {
     latestRef.current = view;
   }, [view]);
   const update = useCallback(
-    (patch: Partial<MapView> | ((cur: MapView) => Partial<MapView>)) => {
+    (patch: Partial<MapView> | ((cur: MapView) => Partial<MapView>), opts?: { url?: boolean }) => {
       const cur = latestRef.current;
       const next = { ...cur, ...(typeof patch === "function" ? patch(cur) : patch) };
       latestRef.current = next;
       setView(next);
-      window.history.replaceState(window.history.state, "", `${pathname}?${serializeView(next)}`);
+      if (opts?.url !== false) window.history.replaceState(window.history.state, "", `${pathname}?${serializeView(next)}`);
     },
     [pathname],
   );
@@ -275,7 +275,8 @@ function GalaxyPageInner() {
     }
     if (best) {
       setExampleId(best.player_id);
-      update({ player: best.player_id });
+      // Shown, not written into the link: the address stays the visitor's own until they pick something.
+      update({ player: best.player_id }, { url: false });
     }
   }, [pool, update]);
   const selectedEntry = view.player ? poolByKey.get(playerSeasonKey(view.player, view.season)) ?? null : null;

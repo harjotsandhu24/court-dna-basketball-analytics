@@ -16,16 +16,20 @@ const circleBox = (cx: number, cy: number, r: number): Box => ({ x: cx - r, y: c
 
 export function placeLabels(
   labels: LabelInput[],
-  opts: { width: number; height: number; fontSize?: number; charWidth?: number; ring?: { x: number; y: number; r: number }; dots?: Array<{ x: number; y: number; r: number }>; reserved?: Box[] },
+  opts: { width: number; height: number; fontSize?: number; charWidth?: number; ring?: { x: number; y: number; r: number }; dots?: Array<{ x: number; y: number; r: number }>; dotClearance?: number; reserved?: Box[] },
 ): PlacedLabel[] {
   const fs = opts.fontSize ?? 13;
   const cw = opts.charWidth ?? fs * 0.58;
   const h = fs + 4;
   const obstacles: Box[] = [...(opts.reserved ?? [])];
   if (opts.ring) obstacles.push(circleBox(opts.ring.x, opts.ring.y, opts.ring.r + 2));
-  for (const d of opts.dots ?? []) obstacles.push(circleBox(d.x, d.y, d.r + 1));
+  // Other highlighted dots keep a wider berth than the label's own dot, so a name never sits where it could be read
+  // as belonging to a neighbouring dot.
+  const clear = opts.dotClearance ?? 8;
+  const dots = opts.dots ?? [];
   const placed: PlacedLabel[] = [];
   for (const l of labels) {
+    const local = [...obstacles, ...dots.filter((d) => Math.hypot(d.x - l.x, d.y - l.y) > 0.5).map((d) => circleBox(d.x, d.y, d.r + clear)), ...dots.filter((d) => Math.hypot(d.x - l.x, d.y - l.y) <= 0.5).map((d) => circleBox(d.x, d.y, d.r + 1))];
     const w = Math.ceil(l.text.length * cw);
     let done: PlacedLabel | null = null;
     for (const gap of [9, 24, 40]) {
@@ -43,7 +47,7 @@ export function placeLabels(
       for (const [bx, by, anchor] of dirs) {
         const box = { x: bx, y: by, w, h };
         if (box.x < 2 || box.y < 2 || box.x + w > opts.width - 2 || box.y + h > opts.height - 2) continue;
-        if (obstacles.some((o) => overlap(box, o)) || placed.some((p) => overlap(box, p.box))) continue;
+        if (local.some((o) => overlap(box, o)) || placed.some((p) => overlap(box, p.box))) continue;
         const tx = anchor === "start" ? bx : anchor === "end" ? bx + w : bx + w / 2;
         const ty = by + h / 2 + fs * 0.35;
         // Leader from the dot's edge to the nearest point of the box, only when the label sits away from its dot.

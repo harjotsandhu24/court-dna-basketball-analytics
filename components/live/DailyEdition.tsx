@@ -191,7 +191,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative" data-standout-row>
                       <th scope="row" className="min-w-0">
                         <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}: ${p.line.pts ?? "—"} points${top ? `; played most like ${top.name} ${top.seasonLabel}` : ""}. Open his game in Game DNA.`}>
-                          <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow text-stone">→</span>
+                          <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
                         {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span></span>}

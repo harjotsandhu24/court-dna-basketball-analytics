@@ -39,7 +39,9 @@ function SlotPicker({
   confirmLabel,
   blockedKey,
   onConfirm,
+  autoFocus = true,
 }: {
+  autoFocus?: boolean;
   placeholder: string;
   confirmLabel: string;
   blockedKey?: string;
@@ -105,7 +107,7 @@ function SlotPicker({
           </button>
         </div>
       ) : (
-        <PlayerAutocomplete onSelect={handleSelect} seasonPool="all" label={placeholder} placeholder={placeholder} autoFocus />
+        <PlayerAutocomplete onSelect={handleSelect} seasonPool="all" label={placeholder} placeholder={placeholder} autoFocus={autoFocus} />
       )}
       {message && (
         <p role="status" className="mt-2 text-sm text-court-orange-bright">
@@ -139,7 +141,9 @@ function SlotView({
   confirmLabel,
   onPick,
   onClear,
+  autoFocus = true,
 }: {
+  autoFocus?: boolean;
   label: string;
   slug: string | null;
   side: Side;
@@ -172,7 +176,7 @@ function SlotView({
             <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] sm:text-3xl">{r.player}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>
             <div className="mt-2 flex gap-3">
-              <button type="button" onClick={onClear} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white">Replace</button>
+              <button type="button" onClick={onClear} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Change ${label}`}>Change</button>
               <button type="button" onClick={onClear} className="tap-target-44 text-xs text-stone hover:text-white" aria-label={`Clear ${label}`}>Clear</button>
             </div>
           </div>
@@ -198,12 +202,19 @@ function SlotView({
     );
   }
   return (
-    <div data-testid={testId} className="flex h-full flex-col">
-      <p className="text-eyebrow mb-2">{label} — search to choose</p>
-      {parsed && state.status === "notfound" && (
-        <div className="mb-3"><StatusPanel inline tone="notfound" title={`That ${label.toLowerCase()} isn't available.`} message="Choose a different player or season." testId={`${testId}-notfound`} /></div>
-      )}
-      <SlotPicker placeholder={placeholder} confirmLabel={confirmLabel} blockedKey={blockedKey} onConfirm={onPick} />
+    <div data-testid={testId} className="flex h-full items-center gap-4">
+      {/* An empty portrait frame the same size as a picked player's, so the two areas stay balanced. */}
+      <div className="hidden aspect-[1040/760] w-32 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-strong text-stone sm:flex sm:w-40" aria-hidden="true">
+        <svg viewBox="0 0 64 64" className="h-12 w-12" fill="currentColor" opacity="0.6"><circle cx="32" cy="22" r="11" /><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" /></svg>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-eyebrow mb-2">{label}</p>
+        {parsed && state.status === "notfound" && (
+          <div className="mb-3"><StatusPanel inline tone="notfound" title={`That ${label.toLowerCase()} isn't available.`} message="Choose a different player or season." testId={`${testId}-notfound`} /></div>
+        )}
+        <SlotPicker placeholder={placeholder} confirmLabel={confirmLabel} blockedKey={blockedKey} onConfirm={onPick} autoFocus={autoFocus} />
+        <p className="mt-2 text-xs text-stone">Type a name, then pick the season.</p>
+      </div>
     </div>
   );
 }
@@ -296,6 +307,7 @@ function ComparePageInner() {
               confirmLabel="Compare"
               onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
               onClear={() => go(keepA, null)}
+              autoFocus={!!keepA}
             />
           </div>
         </div>
