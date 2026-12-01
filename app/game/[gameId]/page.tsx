@@ -5,6 +5,8 @@ import { teamColors } from "@/lib/teamColors";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import GamePlayedLike, { type GameMatchEntry } from "@/components/live/GamePlayedLike";
+import { liveGameMatch } from "@/lib/gameMatch/live";
 import BoxScoreTable, { type BoxRow } from "@/components/live/BoxScoreTable";
 import { FreshnessNote, LiveUnavailable, RuleNote, SectionHeading } from "@/components/live/parts";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
@@ -126,7 +128,7 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
   );
 }
 
-function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods: PeriodScore[] | null }) {
+async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods: PeriodScore[] | null }) {
   const idx = seasonIndex(s);
   const teamLines = idx.teamLinesByGame.get(g.id) ?? [];
   const away = teamLines.find((t) => t.teamId === g.awayTeamId);
@@ -158,6 +160,14 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
   const perf = (["pts", "reb", "ast"] as const).map((k) => ({ k, r: leader(k) })).filter((x): x is { k: "pts" | "reb" | "ast"; r: BoxRow } => !!x.r);
   const teamOf = (pid: string) => teamView(s.teams, lines.find((l) => l.playerId === pid)?.teamId ?? null).abbrev;
   const LABEL = { pts: "points", reb: "rebounds", ast: "assists" } as const;
+  // Daily DNA Match for the game's players with a large enough sample (most points first, at most eight).
+  const matchEntries: GameMatchEntry[] = [];
+  if (!incomplete) {
+    for (const l of [...lines].filter((l) => l.min != null && l.min >= 20).sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || a.playerId.localeCompare(b.playerId)).slice(0, 10)) {
+      const view = await liveGameMatch(s, l);
+      if (view.status === "ok" && matchEntries.length < 8) matchEntries.push({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), pts: l.pts, view });
+    }
+  }
 
   return (
     <>
@@ -213,6 +223,14 @@ function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; periods
         </div>
         {away && home && <TeamComparison away={away} home={home} awayAbbrev={aV.abbrev} homeAbbrev={hV.abbrev} />}
       </section>
+
+      {matchEntries.length > 0 && (
+        <section aria-labelledby="played-like" className="mt-12 max-w-5xl">
+          <SectionHeading id="played-like">Who did they play like?</SectionHeading>
+          <p className="mt-1 text-sm text-stone">Each player&rsquo;s game against every qualified season from 1996-97 to 2025-26. Based on one game only.</p>
+          <GamePlayedLike gameId={g.id} entries={matchEntries} />
+        </section>
+      )}
 
       {periods && (
         <section aria-labelledby="periods-h" className="mt-10 max-w-3xl">

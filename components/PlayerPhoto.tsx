@@ -23,6 +23,8 @@ interface PlayerPhotoProps {
   shape?: "square" | "wide";
   /** Fill the parent's width (keeping the shape's aspect ratio) instead of a fixed size; `size` then only picks the image resolution. */
   fluid?: boolean;
+  /** Fill the parent's box (width and height) instead of keeping an aspect ratio: the featured story's portrait column. */
+  fill?: boolean;
   /** No frame of its own once the photo loads: the cut-out stands directly on its container (matchup bands). */
   bare?: boolean;
 }
@@ -55,16 +57,18 @@ export default function PlayerPhoto({
   team = null,
   shape = "square",
   fluid = false,
+  fill = false,
   bare = false,
 }: PlayerPhotoProps) {
   const height = shape === "wide" ? Math.round(size * 0.73) : size;
-  const [resolved, setResolved] = useState<{ id: string; size: number; candidates: PhotoCandidate[]; entry: PhotoEntry | null } | null>(null);
+  const ctxTeam = team ? team.toUpperCase() : "";
+  const [resolved, setResolved] = useState<{ id: string; size: number; team: string; candidates: PhotoCandidate[]; entry: PhotoEntry | null } | null>(null);
   const [failed, setFailed] = useState<{ id: string; srcs: string[] }>({ id: playerId, srcs: [] });
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [creditFor, setCreditFor] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const mine = resolved && resolved.id === playerId && resolved.size === size ? resolved : null;
+  const mine = resolved && resolved.id === playerId && resolved.size === size && resolved.team === ctxTeam ? resolved : null;
   const failedSrcs = failed.id === playerId ? failed.srcs : [];
   const candidate = mine ? mine.candidates.find((c) => !failedSrcs.includes(c.src)) ?? null : null;
   const entry = mine ? mine.entry : null;
@@ -89,63 +93,74 @@ export default function PlayerPhoto({
 
   useEffect(() => {
     let cancelled = false;
-    resolvePhoto(playerId, size).then((r) => {
-      if (!cancelled) setResolved({ id: playerId, size, ...r });
+    resolvePhoto(playerId, size, { team: ctxTeam || null }).then((r) => {
+      if (!cancelled) setResolved({ id: playerId, size, team: ctxTeam, ...r });
     });
     return () => {
       cancelled = true;
     };
-  }, [playerId, size]);
+  }, [playerId, size, ctxTeam]);
 
+  // Portrait sources keep their own proportions inside wide frames and large square frames (see the image below).
+  const portrait = !!candidate && !candidate.cutout && (shape === "wide" || fill || size > 180);
   const radiusClass = rounded === "full" ? "rounded-full" : size >= 96 ? "rounded-2xl" : "rounded-xl";
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
-    <div ref={rootRef} className={fluid ? "relative block" : "relative inline-block align-top"} style={fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
+    <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
       <div
         className={`${radiusClass} relative flex items-center justify-center overflow-hidden font-display select-none`}
         style={{
-          width: fluid ? "100%" : size,
-          height: fluid ? "100%" : height,
+          width: fluid || fill ? "100%" : size,
+          height: fluid || fill ? "100%" : height,
           // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box.
-          background: bare && shown && candidate?.cutout ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
+          background: bare && ((shown && candidate?.cutout) || fill) ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
           boxShadow: bare ? "none" : "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
           transition: "background 200ms ease-out",
           containerType: "inline-size",
         }}
         {...(decorative || shown ? { "aria-hidden": true } : { role: "img", "aria-label": `No photo available for ${name}` })}
       >
-        <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${shown ? "opacity-0" : ""}`} preserveAspectRatio="none">
+        {!(fill && bare) && <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${shown ? "opacity-0" : ""}`} preserveAspectRatio="none">
           <circle cx="50" cy="104" r="44" fill="none" stroke={tc2} strokeOpacity="0.45" strokeWidth="1.5" />
           <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
-        </svg>
+        </svg>}
         {!shown && (
-          <span className="relative leading-none text-white" style={{ fontSize: shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
+          <span className="relative leading-none text-white" style={{ fontSize: fill ? "min(22cqw, 5rem)" : shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         )}
         {candidate && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={candidate.src}
-            src={candidate.src}
-            alt={decorative ? "" : `Photo of ${name}`}
-            aria-hidden={decorative || undefined}
-            width={size}
-            height={height}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onLoad={() => setLoadedSrc(candidate.src)}
-            onError={() => setFailed((f) => ({ id: playerId, srcs: [...(f.id === playerId ? f.srcs : []), candidate.src] }))}
-            className="photo-fade absolute inset-0 h-full w-full"
-            style={{
-              objectFit: "cover",
-              objectPosition: candidate.cutout ? (shape === "wide" ? "50% 100%" : "50% 0%") : "50% 20%",
-              opacity: shown ? 1 : 0,
-            }}
-          />
+          // A full-bleed portrait (Basketball-Reference / Wikimedia, often only 120x180) is never stretched to cover a
+          // wide or large frame: it stands as a portrait card at the bottom of the frame, at most ~1.7x its own size, so
+          // faces keep their head-and-shoulders framing instead of becoming an oversized, blurry crop.
+          <span
+            className={portrait ? "absolute bottom-0 left-1/2 block -translate-x-1/2 overflow-hidden" : "absolute inset-0 block"}
+            style={portrait ? { height: "100%", maxHeight: 300, aspectRatio: "2 / 3", borderRadius: shape === "wide" ? "10px 10px 0 0" : undefined, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.08)" } : undefined}
+            data-photo-fit={portrait ? "portrait" : "fill"}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={candidate.src}
+              src={candidate.src}
+              alt={decorative ? "" : `Photo of ${name}`}
+              aria-hidden={decorative || undefined}
+              width={size}
+              height={height}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onLoad={() => setLoadedSrc(candidate.src)}
+              onError={() => setFailed((f) => ({ id: playerId, srcs: [...(f.id === playerId ? f.srcs : []), candidate.src] }))}
+              className="photo-fade absolute inset-0 h-full w-full"
+              style={{
+                objectFit: "cover",
+                objectPosition: candidate.cutout ? (shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
+                opacity: shown ? 1 : 0,
+              }}
+            />
+          </span>
         )}
       </div>
 

@@ -1,4 +1,8 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
+import TeamLogo from "@/components/TeamLogo";
+import TeamWatermark from "./TeamWatermark";
+import PlayedLike from "./PlayedLike";
+import { liveGameMatch } from "@/lib/gameMatch/live";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -18,7 +22,7 @@ import type { LiveGame } from "@/lib/live/types";
  * with final games (and say which date). Nothing here is written by hand: every sentence is filled in from
  * verified numbers by a disclosed rule.
  */
-export default function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
+export default async function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
@@ -38,6 +42,7 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
   const spName = sp ? name(sp.line.playerId) : "";
   const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
   const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
+  const match = sp ? await liveGameMatch(s, sp.line) : null;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-7 sm:px-6 md:px-8 md:pt-9">
@@ -76,12 +81,17 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
         {story && sp && spTeam && spOpp ? (
           <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              <div className="order-1 flex min-w-0 flex-col">
               <div
                 className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
-                <div className="story-photo flex items-end justify-center px-5 pt-5 sm:justify-start sm:px-0 sm:pt-6">
-                  <div className="w-full max-w-[15rem] sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fluid /></div>
+                {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
+                    band above the head whatever the headline's length; the team's logo sits large and faint behind it. */}
+                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-1/2 top-[3%] h-[62%] w-[62%] max-w-[13rem] -translate-x-1/2 sm:top-[4%] sm:h-[64%] sm:w-[84%] sm:max-w-none" />
+                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high, the faint logo fills the band above it. */}
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[26/25] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
@@ -89,9 +99,15 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
                     {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
                   </p>
                   <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
-                    <Link href={`/players/${sp.line.playerId}/current`} className="hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                    <Link href={`/players/${sp.line.playerId}/current`} className="transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
+                    <span>{sp.line.pts} PTS</span>
+                    {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
+                    {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
+                    <span className="ml-1 inline-flex items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}</span>
+                  </p>
                   <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
                     {spName} had {sp.line.pts} points{sp.line.reb != null ? `, ${sp.line.reb} rebounds` : ""}{sp.line.ast != null ? ` and ${sp.line.ast} assists` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
                   </p>
@@ -103,12 +119,15 @@ export default function DailyEdition({ s, date, today, after }: { s: AssembledSe
                     )}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}`} className="btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ml-1">→</span></Link>
+                    <Link href={`/game/${sp.game.id}`} className="btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
                     <Link href={`/players/${sp.line.playerId}/current`} className="btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:border-l xl:border-t-0 xl:py-7">
+              </div>
+              {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
+              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
+              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7">
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
                 <div className="mt-3 max-w-2xl xl:max-w-none">
@@ -208,23 +227,37 @@ function emptyDateMessage(s: AssembledSeason, date: string, dates: string[]): st
 function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof trendingAsOf>["risers"]; name: (id: string) => string; abbrev: (id: string | null) => string; direction: "up" | "down" }) {
   if (rows.length === 0) return <p className="mt-3 text-sm text-stone-light">Not enough games yet.</p>;
   return (
-    <ol className="relative mt-3 grid auto-cols-[16rem] grid-flow-col gap-3 overflow-x-auto pb-2 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
-      {rows.map((r) => (
-        <li key={r.playerId} className="min-w-0">
-          <Link href={`/players/${r.playerId}/current`} className="group flex h-full items-center gap-3 rounded-2xl bg-arena-panel/70 p-2.5 pr-3 transition-colors hover:bg-arena-panel">
-            <PlayerPhoto playerId={photoIdFor(r.playerId, name(r.playerId))} name={name(r.playerId)} team={abbrev(r.teamId)} size={direction === "up" ? 60 : 48} rounded="lg" decorative />
-            <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 font-semibold leading-tight text-ink group-hover:text-court-orange-bright">{name(r.playerId)}</span>
-              <span className="block text-xs text-stone tabular">{abbrev(r.teamId)} · {r.recent.ppg.toFixed(1)} ppg, was {r.prior.ppg.toFixed(1)}</span>
-            </span>
-            <span className={`shrink-0 font-display text-xl leading-none tabular ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`}>
-              <span aria-hidden="true" className="mr-0.5 font-sans text-base">{direction === "up" ? "↑" : "↓"}</span>
-              <span className="sr-only">{direction === "up" ? "up" : "down"} </span>
-              {Math.abs(r.delta).toFixed(1)}
-            </span>
-          </Link>
-        </li>
-      ))}
+    <ol className="relative mt-3 grid auto-cols-[16.5rem] grid-flow-col gap-3 overflow-x-auto px-0.5 pb-2 pt-1 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
+      {rows.map((r) => {
+        const n = name(r.playerId);
+        const ab = abbrev(r.teamId);
+        return (
+          <li key={r.playerId} className="min-w-0">
+            {/* Name on its own line; team and the two averages on one unbroken line under it (spanning under the change
+                value); the change value pinned right. The whole card is the link. */}
+            <Link
+              href={`/players/${r.playerId}/current`}
+              className="ix-card group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-arena-panel/70 p-2.5 pr-3 xl:gap-x-2.5 xl:pr-2.5 2xl:gap-x-3 2xl:pr-3"
+              aria-label={`${n}, ${ab}: ${r.recent.ppg.toFixed(1)} points per game in his last ${TREND_RECENT}, was ${r.prior.ppg.toFixed(1)} (${direction === "up" ? "up" : "down"} ${Math.abs(r.delta).toFixed(1)}). Open his current season.`}
+              data-trend-card
+            >
+              {/* The team logo rides on the photo's corner, so the line under the name keeps its width for the numbers. */}
+              <span className="relative row-span-2 w-12 xl:w-10 2xl:w-12">
+                <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} size={48} rounded="lg" decorative fluid />
+                <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-arena-bg ring-1 ring-line"><TeamLogo abbrev={ab} teamId={r.teamId} size={14} monogram={false} /></span>
+              </span>
+              <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink 2xl:text-base" data-trend-name>{n}</span>
+              <span className={`self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
+                <span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>
+                {Math.abs(r.delta).toFixed(1)}
+              </span>
+              <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
+                {ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -248,10 +281,10 @@ function Matchup({ s, g }: { s: AssembledSeason; g: LiveGame }) {
   const af = g.awayTeamId ? teamFormBefore(s, g.awayTeamId, g.date) : null;
   const hf = g.homeTeamId ? teamFormBefore(s, g.homeTeamId, g.date) : null;
   return (
-    <Link href={`/game/${g.id}`} className="group block">
+    <Link href={`/game/${g.id}`} className="ix-row group -mx-2 block rounded-xl px-2 py-1">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="font-medium text-ink group-hover:text-court-orange-bright">
-          {away.abbrev} at {home.abbrev}
+        <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+          <TeamLogo abbrev={away.abbrev} teamId={g.awayTeamId} size={18} className="self-center" />{away.abbrev} at <TeamLogo abbrev={home.abbrev} teamId={g.homeTeamId} size={18} className="self-center" />{home.abbrev}
           {g.neutralSite && <span className="text-stone"> · neutral site</span>}
         </span>
         <span className="text-sm text-stone tabular">{g.status === "scheduled" ? formatTipTime(g.startTime) : ""}</span>

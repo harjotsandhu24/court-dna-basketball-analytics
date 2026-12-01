@@ -1,0 +1,20 @@
+{
+  "note": "Era metadata for the headshot resolver (lib/photoManifest.ts). Every entry was checked by eye on 2026-11-29: post_career_nba lists NBA person ids whose cdn.nba.com 'latest' headshot shows the player after his playing career (coach or team-staff portrait in a polo, jacket or tee; all 890 retired players with a verified NBA headshot were reviewed). Those images are never used for a player-season. post_career_bbref / placeholder_bbref are Basketball-Reference headshots that show a staff portrait or the generic silhouette (all 461 Basketball-Reference headshots in use were reviewed). espn_playing maps a Basketball-Reference id to the ESPN athlete id of the same player (exact normalized name, ESPN debut year no later than the player's first COURT DNA season, ESPN headshot reviewed by eye and showing a playing-career photo). image_team records the team jersey visible in a reviewed image ('source:playerId' -> team abbreviation as used by the season data); it is only used to rank images, never as a label.",
+  "verified": "2026-11-29",
+  "post_career_nba": [17, 57, 422, 699, 722, 959, 1497, 1563, 1891, 2571, 2757, 2763, 101198, 101249, 200755, 200756, 201147, 201168, 201582, 201960, 201975, 202066, 202328, 202689, 203112, 203143, 203488],
+  "post_career_bbref": ["splitti01", "breweco01", "templga01"],
+  "placeholder_bbref": ["baglema02"],
+  "espn_playing": {
+    "billuch01": 63, "bynumwi01": 2816, "nashst01": 592, "lucasjo02": 2866, "prigipa01": 4182, "ajincal01": 3410,
+    "barbole01": 2166, "acyqu01": 6576, "terryja01": 841, "breweco01": 3191, "monrogr01": 4260, "carrode01": 3970,
+    "redicjj01": 3024, "walkeke02": 6479, "muscami01": 2490089, "templga01": 4023, "kiddja01": 429
+  },
+  "bbref_playing_fallback": ["drexlcl01", "johnsav01", "chrisdo01", "willico02", "barrybr01", "ollieke01", "armsthi01", "udrihbe01", "meeksjo01", "billuch01", "bynumwi01", "nashst01", "lucasjo02", "prigipa01", "ajincal01", "barbole01", "acyqu01", "terryja01", "monrogr01", "carrode01", "redicjj01", "walkeke02", "muscami01"],
+  "image_team": {
+    "nba:wadedw01": "MIA", "nba:iversal01": "PHI", "nba:duncati01": "SAS", "nba:bryanko01": "LAL", "nba:garneke01": "MIN",
+    "nba:nowitdi01": "DAL", "nba:curryst01": "GSW", "nba:olajuha01": "TOR", "nba:onealsh01": "LAL", "nba:mcgratr01": "HOU",
+    "nba:duranke01": "HOU",
+    "bbref:nashst01": "PHO", "bbref:kiddja01": "NJN", "bbref:olajuha01": "HOU", "bbref:mcgratr01": "TOR",
+    "espn:nashst01": "LAL", "espn:kiddja01": "NYK"
+  }
+}

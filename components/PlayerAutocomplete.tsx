@@ -363,8 +363,8 @@ export default function PlayerAutocomplete({
                   commitSelection(r);
                 }}
                 onMouseEnter={() => setActiveIndex(i)}
-                className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-sm ${
-                  isActive ? "bg-court-orange/15 text-ink" : "text-ink-light"
+                className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 border-l-2 px-4 py-2.5 text-sm transition-colors duration-150 active:bg-court-orange/25 ${
+                  isActive ? "border-court-orange bg-court-orange/15 text-ink" : "border-transparent text-ink-light"
                 }`}
               >
                 <span className="min-w-0">

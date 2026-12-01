@@ -170,7 +170,7 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
       ) : (
         <>
           <Matchup name={name} photoId={historicalId ?? `nba-${nbaId}`} team={team ?? null} season={season} top={top} />
-          <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are each player&rsquo;s most recent headshot; the season and team shown come from the data.</p>
+          <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
           <PrimaryMatch name={name} vector={snap.vector} top={top} compareHref={`/compare/history?a=${nbaId}&b=${top.player_id}_${top.season}&at=${snap.through}${linkSuffix}`} />
           {snapshots.length > 1 && first !== snap && firstMatches[0] && (
             <Evolution name={name} first={first} snap={snap} firstTop={firstMatches[0]} top={top} matches={matches} />
@@ -178,12 +178,12 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
           <h3 className="mt-8 text-sm font-semibold text-ink-light">Next closest</h3>
           <ol className="mt-2 divide-y divide-line border-y border-line" data-testid="style-list">
             {matches.slice(1).map((m, i) => (
-              <li key={`${m.player_id}_${m.season}`} className="flex items-center gap-3 py-2.5 text-sm">
+              <li key={`${m.player_id}_${m.season}`} className="ix-row group relative -mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 py-2.5 text-sm">
                 <span className="w-5 text-right text-stone tabular">{i + 2}</span>
-                <Link href={`/player/${m.player_id}/${m.season}`} className="min-w-0 flex-1 truncate text-ink-light hover:text-ink">
+                <Link href={`/player/${m.player_id}/${m.season}`} className="ix-hit min-w-0 flex-1 truncate text-ink-light group-hover:text-ink">
                   {m.player} <span className="text-stone">{m.season_label}</span>
                 </Link>
-                <Link href={`/compare/history?a=${nbaId}&b=${m.player_id}_${m.season}&at=${snap.through}${linkSuffix}`} className="link-accent hidden text-xs sm:inline">
+                <Link href={`/compare/history?a=${nbaId}&b=${m.player_id}_${m.season}&at=${snap.through}${linkSuffix}`} className="ix-above link-accent hidden text-xs sm:inline">
                   Compare
                 </Link>
                 <span className="font-display w-9 text-right text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>

@@ -35,9 +35,21 @@ There is no name matching at display time, so a photo cannot attach to the wrong
   Slow, failed or missing images never move the layout or show a broken-image icon.
 * On error the next candidate is tried once; when the list runs out the tile stays. No retry loop (tested: each
   address is requested at most twice across page navigations).
-* Photos are shown in their own color everywhere (an earlier version greyed historical ones out). The image is usually a
-  player's most recent headshot, so the team, season and color field always come from the data, never from the photo,
-  and matchup pages say so under the portraits.
+* Photos are shown in their own color everywhere (an earlier version greyed historical ones out). The team, season and
+  color field always come from the data, never from the photo, and matchup pages say so under the portraits.
+* Era rules (`public/photos/photo_eras.json`, `rankCandidates` in `lib/photoManifest.ts`), reviewed by eye 2026-11-29:
+  * Every retired player with a verified NBA headshot (890) was reviewed: 27 "latest" images are coach or staff
+    portraits (Steve Nash, Chauncey Billups, JJ Redick...). They are never used. Their reviewed ESPN or
+    Basketball-Reference playing-career photos take over; with none, the team tile shows (Lionel Chalmers).
+  * All 461 Basketball-Reference headshots in use were reviewed: all playing-career except one generic silhouette
+    (dropped). Three Basketball-Reference staff portraits (Splitter, Brewer, Temple) are blocked too.
+  * Among playing-career images, one whose jersey (reviewed) matches the season's own team comes first: Nash 2004-05 →
+    Phoenix Suns photo; Jason Kidd 2001-02 → New Jersey Nets photo; Olajuwon 1996-97 → Houston photo. Otherwise the
+    sharpest source stays first. No name matching; ESPN ids were added only with an exact name and a debut year no later
+    than the player's first season, then reviewed by eye.
+* Full-bleed portraits (Basketball-Reference 120×180, Wikimedia) are never stretched to cover a wide or large frame: they
+  stand as a 2:3 portrait card at the bottom of the frame, at most 300 px tall (about 1.7× the source), so a face is not
+  blown up or cut off (the old Jason Kidd matchup crop).
 * Two frames: `square` (small tiles) and `wide`, the 1040×760 headshot frame used for matchups, featured stories and
   page headers. The NBA and ESPN cut-outs stand on the team-color field.
 * `alt` is "Photo of {name}"; decorative uses (name written next to it) are hidden from assistive technology.
