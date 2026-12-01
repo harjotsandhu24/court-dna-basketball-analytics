@@ -7,6 +7,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import GamePlayedLike, { type GameMatchEntry } from "@/components/live/GamePlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
+import PregameTrends from "@/components/live/PregameTrends";
+import { teamTrendsBefore } from "@/lib/live/pregameTrends";
 import BoxScoreTable, { type BoxRow } from "@/components/live/BoxScoreTable";
 import { FreshnessNote, LiveUnavailable, RuleNote, SectionHeading } from "@/components/live/parts";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
@@ -345,6 +347,20 @@ function Pregame({ s, g }: { s: AssembledSeason; g: LiveGame }) {
         <FormBlock name={hV.name} f={hf} side="home" />
       </div>
       <RuleNote>Records and form use only regular-season games that finished before this date, so the game being previewed is never counted. No predictions, betting lines or projected lineups are shown.</RuleNote>
+      {g.status !== "cancelled" && g.awayTeamId && g.homeTeamId && (
+        <>
+          <PregameTrends
+            name={(id) => s.players.get(id)?.name ?? `Player ${id}`}
+            teams={[
+              { trends: teamTrendsBefore(s, g.awayTeamId, g.date), abbrev: aV.abbrev, teamName: aV.name, side: "Away" },
+              { trends: teamTrendsBefore(s, g.homeTeamId, g.date), abbrev: hV.abbrev, teamName: hV.name, side: g.neutralSite ? "Neutral site" : "Home" },
+            ]}
+          />
+          <RuleNote>
+            Regular-season games before {formatLeagueDate(g.date, { weekday: false })} only. A player is listed with the team he last played for, if that game was within the last 7 days, and needs at least 15 games, averaging 15+ minutes in both his last 5 and the games before. Each percentage is (last-5 average − earlier average) ÷ earlier average; when the earlier average is under 3 points, 1 rebound or 1 assist the percentage isn&rsquo;t shown, only both averages. Players are ranked by the combined change in points, rebounds and assists, each scaled by the square root of the earlier average so small numbers can&rsquo;t dominate; a player needs a clear combined change to be listed, so a list can have fewer than two. Each stat shows its own direction.
+          </RuleNote>
+        </>
+      )}
     </section>
   );
 }

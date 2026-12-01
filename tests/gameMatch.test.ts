@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import poolJson from "../lib/gameMatch/pool.json";
-import { candidatesFrom, gameProfile, matchGame, reasons, distance, possessions, ELIGIBILITY, GAME_FEATURES, type Box, type Pool } from "../lib/gameMatch/model";
+import { candidatesFrom, gameProfile, matchGame, reasons, distance, possessions, ELIGIBILITY, GAME_FEATURES, MAX_DISTANCE, type Box, type Pool } from "../lib/gameMatch/model";
 
 const pool = poolJson as unknown as Pool;
 const cands = candidatesFrom(pool);
@@ -67,11 +67,13 @@ describe("Daily DNA Match model (game-to-season)", () => {
     }
   });
 
-  it("shows alternatives only within the tolerance of the closest match, one per player, never padded", () => {
+  it("ranked alternatives (gsr-2): up to three distinct players inside the quality bound; the old near-tie rule still available", () => {
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
-    const r = matchGame(p, cands, { altZ: 0 });
+    const r = matchGame(p, cands, { altZ: 0, nearTie: true });
     expect(r.matches.length).toBe(1);
+    const ranked = matchGame(p, cands);
+    for (const m of ranked.matches) expect(m.distance).toBeLessThanOrEqual(MAX_DISTANCE);
     const wide = matchGame(p, cands, { altZ: 1e9 });
     expect(wide.matches.length).toBe(3);
     expect(new Set(wide.matches.map((m) => m.candidate.playerId)).size).toBe(3);
