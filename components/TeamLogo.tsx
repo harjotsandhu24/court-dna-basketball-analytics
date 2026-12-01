@@ -8,6 +8,7 @@ import { teamLogo } from "@/lib/teamLogos";
  * A team's logo at a fixed size, or its team-color monogram when no era-correct logo exists (see lib/teamLogos.ts) or
  * the image fails. The box is always the same size, so a logo arriving late never moves the layout. Decorative by
  * default: callers write the team abbreviation or name next to it.
+ * A server-rendered image can fail before hydration attaches onError, so the ref also checks for an already-failed image.
  */
 export default function TeamLogo({ abbrev, teamId, season = null, size = 20, label, className = "", monogram = true }: { abbrev: string | null | undefined; teamId?: string | null; season?: number | null; size?: number; label?: string; className?: string; monogram?: boolean }) {
   const src = teamLogo({ abbrev, teamId, season });
@@ -18,7 +19,7 @@ export default function TeamLogo({ abbrev, teamId, season = null, size = 20, lab
     return (
       <span className={`inline-flex shrink-0 items-center justify-center ${className}`} style={{ width: size, height: size }} {...a11y} data-team-logo={ab} data-logo-kind="logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(src)} className="h-full w-full object-contain" />
+        <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(src)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setFailed(src); }} className="h-full w-full object-contain" />
       </span>
     );
   }

@@ -34,9 +34,11 @@
   "phone/career": [],
   "phone/compare-empty": [],
   "phone/compare": [
-   "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42"
+   "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 43x43"
   ],
-  "phone/galaxy": [],
+  "phone/galaxy": [
+   "All 38x44"
+  ],
   "phone/methodology": [
    "Current season: DNA Daily, Game DNA, Pla 350x40",
    "Data source 80x36",
@@ -54,52 +56,52 @@
    "Limitations 72x36"
   ],
   "phone/build": [
-   "_R_2dbsnnb_-mode 13x13",
-   "_R_2dbsnnb_-mode 13x13",
-   "_R_2dbsnnb_-mode 13x13",
-   "_R_2dbsnnb_-league 13x13",
-   "_R_2dbsnnb_-league 13x13"
+   "_R_25bsnnb_-mode 13x13",
+   "_R_25bsnnb_-mode 13x13",
+   "_R_25bsnnb_-mode 13x13",
+   "_R_25bsnnb_-league 13x13",
+   "_R_25bsnnb_-league 13x13"
   ]
  },
  "cls": {
   "desktop/home": {
-   "median": 0.002,
+   "median": 0.003,
    "runs": [
-    0.002,
-    0.002,
-    0.002,
-    0.002,
-    0.002
+    0.003,
+    0.003,
+    0.003,
+    0.003,
+    0
    ]
   },
   "desktop/profile": {
-   "median": 0.01,
+   "median": 0.009,
    "runs": [
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01
+    0.009,
+    0.009,
+    0.009,
+    0.009,
+    0.009
    ]
   },
   "desktop/compare": {
-   "median": 0.0,
+   "median": 0.004,
    "runs": [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004
    ]
   },
   "desktop/galaxy": {
-   "median": 0.001,
+   "median": 0.007,
    "runs": [
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007
    ]
   },
   "phone/home": {
@@ -123,13 +125,13 @@
    ]
   },
   "phone/compare": {
-   "median": 0,
+   "median": 0.002,
    "runs": [
-    0,
-    0,
-    0,
-    0,
-    0
+    0.002,
+    0.002,
+    0.002,
+    0.002,
+    0.002
    ]
   },
   "phone/galaxy": {
