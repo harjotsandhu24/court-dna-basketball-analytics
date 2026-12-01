@@ -38,7 +38,7 @@ export default function ShotShowcase() {
   const href = `/shots?player=${SHOT_FEATURE.id}&season=${SHOT_FEATURE.season}`;
 
   return (
-    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="shots">
+    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="shots">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center">
         <div className="relative min-w-0">
           <ShotCourtPreview shots={shots} season={SHOT_FEATURE.season} label={shots ? `${name}'s ${att.toLocaleString("en-US")} recorded shots in ${seasonLabel(SHOT_FEATURE.season)}: ${made} made, ${att - made} missed` : "Loading shot chart"} />

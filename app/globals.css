@@ -535,3 +535,16 @@ li a.inline-text-link {
 .standout-table a.ix-hit { display: flex; }
 .standout-table tbody th { white-space: normal; min-width: 8.5rem; }
 @media (max-width: 639px) { .standout-table th, .standout-table td { padding-inline: 0.4rem; } }
+
+/* Large feature surfaces (homepage showcases, the Daily story): the whole surface is one entry point. On hover it
+   lightens a little, its border turns soft white, headings go white and the arrow moves; no solid white fill. */
+@media (hover: hover) and (pointer: fine) {
+  .ix-card.ix-feature { cursor: pointer; }
+  .ix-card.ix-feature.ix-flat { cursor: auto; }
+  .ix-card.ix-feature:hover { border-color: rgb(255 255 255 / 0.42); background-color: color-mix(in srgb, var(--arena-panel) 82%, white 5%); box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.06); }
+  .ix-card.ix-feature:hover .section-label, .ix-card.ix-feature:hover .ix-title { color: #fff; }
+  .ix-card.ix-feature .ix-above { cursor: auto; }
+  .ix-card.ix-feature :is(a, button, [tabindex="0"]).ix-above, .ix-card.ix-feature .ix-above :is(a, button, select, [tabindex="0"]) { cursor: pointer; }
+}
+/* The Daily story keeps its team-color field on hover: only the border, shadow and a faint lift change. */
+.story.ix-card { border-color: rgb(255 255 255 / 0.06); }
