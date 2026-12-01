@@ -99,6 +99,15 @@ async def main():
         okc = [v for k, v in kinds.items() if "Durant" in k]
         ok("historical logos: Phoenix 2004-05 gets the monogram (today's Suns logo dates from 2013-14)", pho and pho[0] == "monogram", kinds)
         ok("historical logos: Oklahoma City 2013-14 gets the real logo (in use since 2008-09)", okc and okc[0] == "logo", kinds)
+        # A logo host that fails (offline, blocked): every logo falls back to its monogram, never a broken-image icon,
+        # including server-rendered logos whose error fires before hydration.
+        ctx2 = await b.new_context(viewport={"width": 1440, "height": 900}); pg2 = await ctx2.new_page()
+        await pg2.route("**/cdn.nba.com/logos/**", lambda r: r.fulfill(status=404, body=""))
+        await pg2.goto(B + "/"); await scroll_all(pg2); await pg2.wait_for_timeout(800)
+        broken = await pg2.evaluate("[...document.querySelectorAll('[data-team-logo] img, [data-watermark] img')].filter(i=>i.complete && i.naturalWidth===0).length")
+        mono = await pg2.evaluate("document.querySelectorAll('[data-logo-kind=monogram]').length")
+        ok("failed logos fall back to the monogram (no broken-image icons)", broken == 0 and mono > 0, (broken, mono))
+        await ctx2.close()
         await pg.goto(B + "/compare?a=paulch01_2008&b=kiddja01_2002"); await settle(pg); await pg.wait_for_timeout(800)
         kidd = pg.locator('[data-photo-player="kiddja01"]').first
         ok("Jason Kidd 2001-02 shows his Nets-era photo", await kidd.get_attribute("data-photo-source") == "bbref")

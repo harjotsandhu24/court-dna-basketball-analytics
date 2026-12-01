@@ -1,0 +1,34 @@
+{
+ "before (cfd165c) @1440": {
+  "js_kb": 306.667,
+  "css_kb": 13.203,
+  "img_requests": 12,
+  "lcp_ms": 152,
+  "cls": 0.046,
+  "tbt_ms": 20
+ },
+ "before (cfd165c) @390": {
+  "js_kb": 263.321,
+  "css_kb": 13.203,
+  "img_requests": 12,
+  "lcp_ms": 140,
+  "cls": 0.027,
+  "tbt_ms": 31
+ },
+ "after @1440": {
+  "js_kb": 313.878,
+  "css_kb": 14.594,
+  "img_requests": 38,
+  "lcp_ms": 196,
+  "cls": 0,
+  "tbt_ms": 21
+ },
+ "after @390": {
+  "js_kb": 269.481,
+  "css_kb": 14.594,
+  "img_requests": 38,
+  "lcp_ms": 148,
+  "cls": 0,
+  "tbt_ms": 18
+ }
+}

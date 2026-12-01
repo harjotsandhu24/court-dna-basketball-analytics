@@ -22,6 +22,8 @@ import type { LiveGame } from "@/lib/live/types";
  * with final games (and say which date). Nothing here is written by hand: every sentence is filled in from
  * verified numbers by a disclosed rule.
  */
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default async function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
@@ -103,13 +105,16 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
-                    <span>{sp.line.pts} PTS</span>
-                    {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
-                    {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
-                    <span className="ml-1 inline-flex items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}</span>
+                    {/* One unbreakable group, and the matchup on its own line on phones: the line count can't change when the display font arrives. */}
+                    <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
+                      <span>{sp.line.pts} PTS</span>
+                      {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
+                      {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
+                    </span>
+                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}</span>
                   </p>
                   <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
-                    {spName} had {sp.line.pts} points{sp.line.reb != null ? `, ${sp.line.reb} rebounds` : ""}{sp.line.ast != null ? ` and ${sp.line.ast} assists` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
+                    {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
                   </p>
                   <p className="mt-3 text-sm text-stone">
                     {story.kind === "above_average" && story.delta != null && story.baseline.values.pts != null ? (
