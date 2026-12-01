@@ -73,7 +73,7 @@ export default function FeaturedMatchup() {
         // Same footprint as the loaded matchup (band, notes and bars), so nothing below moves when it arrives.
         <div className="mt-3 h-[75rem] animate-pulse rounded-3xl bg-arena-panel/70 sm:h-[52rem] lg:h-[47rem] xl:h-[40rem]" role="status" aria-label="Loading matchup" />
       ) : (
-        <Matchup pair={view} busy={!pair} href={`/compare?a=${MATCHUPS[pick].a.id}_${MATCHUPS[pick].a.season}&b=${MATCHUPS[pick].b.id}_${MATCHUPS[pick].b.season}`} />
+        <Matchup pair={view} busy={!pair} href={`/compare?a=${view.a.player_id}_${view.a.season}&b=${view.b.player_id}_${view.b.season}`} />
       )}
       {cur === "error" && view && (
         <p role="alert" className="mt-2 text-sm text-court-orange-bright">

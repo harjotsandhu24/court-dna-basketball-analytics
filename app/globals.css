@@ -514,3 +514,8 @@ li a.inline-text-link {
 /* Featured story: the team's logo, large and faint, behind the portrait. */
 .story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.11; filter: saturate(0.85); }
 .story-watermark img { width: 100%; height: 100%; object-fit: contain; }
+.ix-row:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Touch screens: every link and button answers a press at once (no hover on these devices). */
+@media (hover: none) {
+  a:active, button:not(:disabled):active, [role="option"]:active, summary:active { opacity: 0.78; transition: opacity 80ms ease-out; }
+}
