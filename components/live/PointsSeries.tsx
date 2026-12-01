@@ -54,7 +54,7 @@ export default function PointsSeries({
       if (a == null) continue;
       pts.push([x(i), y(a)]);
       const b = i + 1 < n ? series[i + 1].pts : null;
-      if (b != null) for (let k = 1; k < 8; k++) pts.push([x(i) + ((x(i + 1) - x(i)) * k) / 8, y(a) + ((y(b) - y(a)) * k) / 8]);
+      if (b != null) for (let k = 1; k < 24; k++) pts.push([x(i) + ((x(i + 1) - x(i)) * k) / 24, y(a) + ((y(b) - y(a)) * k) / 24]);
     }
     if (current?.pts != null) for (let dx = -20; dx <= 20; dx += 4) for (let dy = -30; dy <= 6; dy += 4) pts.push([x(currentIdx) + dx, y(current.pts) + dy]);
     const lo = PAD.l + 8, hi = W - PAD.r - w - 8;
@@ -85,14 +85,19 @@ export default function PointsSeries({
         {average != null && (
           <g>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(average)} y2={y(average)} stroke="#86B9F5" strokeWidth={1.5} strokeDasharray="5 4" />
-            {/* The label sits on its own dark chip just above the dashed line, at the spot the season's line crosses
-                least, so neither line ever runs through the text. */}
-            <rect x={avgLabel!.x - 4} y={avgLabel!.top} width={avgLabel!.w + 8} height={16} rx={4} fill="var(--arena-panel, #12151d)" fillOpacity={0.92} data-avg-chip />
-            <text x={avgLabel!.x} y={avgLabel!.top + 12} fontSize={11} fill="#86B9F5" data-avg-label>{avgText}</text>
           </g>
         )}
         {segs.map((d, i) => <path key={i} d={d} fill="none" stroke="var(--court-orange-bright)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
         {series.map((s, i) => (s.pts == null || s.current ? null : <circle key={s.gameId} cx={x(i)} cy={y(s.pts)} r={3} fill="var(--arena-panel, #12151d)" stroke="var(--court-orange-bright)" strokeWidth={1.6} />))}
+        {/* Drawn after the line, so the chip sits above it. */}
+        {average != null && avgLabel && (
+          <g>
+              {/* The label sits on its own dark chip just above the dashed line, at the spot the season's line crosses
+                least, so neither line ever runs through the text. */}
+              <rect x={avgLabel!.x - 4} y={avgLabel!.top} width={avgLabel!.w + 8} height={16} rx={4} fill="var(--arena-panel, #12151d)" fillOpacity={0.92} data-avg-chip />
+              <text x={avgLabel!.x} y={avgLabel!.top + 12} fontSize={11} fill="#86B9F5" data-avg-label>{avgText}</text>
+          </g>
+        )}
         {current && current.pts != null && (
           <g>
             <circle cx={x(currentIdx)} cy={y(current.pts)} r={5.5} fill="var(--court-orange-bright)" stroke="#fff" strokeWidth={1.5} />

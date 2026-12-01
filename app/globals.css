@@ -532,3 +532,6 @@ li a.inline-text-link {
 
 /* Career preview bars: each bar is a link to its season; focus draws a ring around the bar. */
 .career-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.standout-table a.ix-hit { display: flex; }
+.standout-table tbody th { white-space: normal; min-width: 8.5rem; }
+@media (max-width: 639px) { .standout-table th, .standout-table td { padding-inline: 0.4rem; } }
