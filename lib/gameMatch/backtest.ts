@@ -20,7 +20,7 @@
  *  5. Missing features: drop each feature in turn and measure the retrieval change.
  *  6. Alternatives: distribution of the gap between the closest and the 2nd/3rd closest seasons, and the tolerance.
  */
-import { GAME_FEATURES, candidatesFrom, distance, gameProfile as baseProfile, matchGame, gapStandardError, DEFAULT_PARAMS, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type ModelParams, type Pool } from "./model";
+import { GAME_FEATURES, MAX_DISTANCE, candidatesFrom, distance, gameProfile as baseProfile, matchGame, gapStandardError, DEFAULT_PARAMS, type Box, type Candidate, type GameFeature, type GameInput, type GameProfile, type ModelParams, type Pool } from "./model";
 
 export interface BacktestGame extends GameInput {
   gameId: string;
@@ -347,5 +347,97 @@ export function runBacktest(games: BacktestGame[], pool: Pool, opts: { evalSampl
     closestDistance: { median: r3(median(bestD.filter(Number.isFinite))), p95: r3(quantile(bestD.filter(Number.isFinite), 0.95)), noPlausibleMatchShare: r3(bestD.filter((d) => !Number.isFinite(d)).length / Math.max(1, bestD.length)) },
     stability: { trials, closestUnchanged: r3(sameTop / Math.max(1, trials)), closestStaysInTop3: r3(inTop3 / Math.max(1, trials)) },
     archetypeCases: caseOut,
+  };
+}
+
+/**
+ * Style Resemblance calibration and validation (gsr-2), with the deployed model parameters (DEFAULT_PARAMS).
+ *
+ * Yardstick: D(game, the player's own 2025-26 season) over eligible games of the EVALUATION half (the half not used to
+ * fit tau^2). That half is split again by game id: the "fit" quarter gives the 101 quantiles stored in
+ * calibration.json; the "check" quarter tests them.
+ *
+ *  - Uniformity: if the scale means what it says, own-season resemblance in the check quarter is uniform on 0-100
+ *    (each decile ~10%), overall and within minutes terciles (so short and long games are on the same scale).
+ *  - Meaning in practice: resemblance of the closest, 2nd and 3rd shown matches, and of the player's own PREVIOUS
+ *    season (a real, leak-free analogue), on check games.
+ *  - The quality bound MAX_DISTANCE expressed on the new scale.
+ * Note: the own 2025-26 season includes the game itself (about 1/70 of it), which makes own-season distances a bit
+ * smaller and so the scale slightly stricter for every other season.
+ */
+export function calibrateResemblance(games: BacktestGame[], pool: Pool, quantilesOverride?: number[]) {
+  const cands = candidatesFrom(pool);
+  const bySeason = new Map<string, Candidate>(cands.map((c) => [`${c.playerId}_${c.season}`, c]));
+  const evalHalf = games.filter((g) => hash(g.gameId) % 2 === 1);
+  const fitQ = evalHalf.filter((g) => (hash(g.gameId) >>> 1) % 2 === 0);
+  const checkQ = evalHalf.filter((g) => (hash(g.gameId) >>> 1) % 2 === 1);
+  const own = (set: BacktestGame[]) => {
+    const out: Array<{ g: BacktestGame; d: number; prof: GameProfile }> = [];
+    for (const g of set) {
+      const o = bySeason.get(`${g.playerId}_2026`);
+      if (!o) continue;
+      const prof = baseProfile(g, pool);
+      if (!prof.eligible) continue;
+      out.push({ g, d: distance(prof, o), prof });
+    }
+    return out;
+  };
+  const fit = own(fitQ);
+  const sorted = fit.map((x) => x.d).sort((a, b) => a - b);
+  const quantiles = quantilesOverride ?? Array.from({ length: 101 }, (_, i) => r3(sorted[Math.min(sorted.length - 1, Math.round((i / 100) * (sorted.length - 1)))]));
+  const res = (d: number) => {
+    const q = quantiles;
+    const n = q.length - 1;
+    let f: number;
+    if (d <= q[0]) f = 0;
+    else if (d >= q[n]) f = 1;
+    else {
+      let i = 0;
+      while (i < n && q[i + 1] < d) i++;
+      const span = q[i + 1] - q[i];
+      f = (i + (span > 0 ? (d - q[i]) / span : 0)) / n;
+    }
+    return 100 * (1 - f);
+  };
+  const check = own(checkQ);
+  const deciles = (xs: number[]) => {
+    const c = Array(10).fill(0);
+    for (const x of xs) c[Math.min(9, Math.floor(x / 10))]++;
+    return c.map((v) => r3(v / Math.max(1, xs.length)));
+  };
+  const checkRes = check.map((x) => res(x.d));
+  const sortedRes = [...checkRes].sort((a, b) => a - b);
+  let ks = 0;
+  sortedRes.forEach((v, i) => (ks = Math.max(ks, Math.abs((i + 1) / sortedRes.length - v / 100), Math.abs(i / sortedRes.length - v / 100))));
+  const mins = check.map((x) => x.g.player.min).sort((a, b) => a - b);
+  const t1 = mins[Math.floor(mins.length / 3)];
+  const t2 = mins[Math.floor((2 * mins.length) / 3)];
+  const byMin = {
+    short: deciles(check.filter((x) => x.g.player.min < t1).map((x) => res(x.d))),
+    middle: deciles(check.filter((x) => x.g.player.min >= t1 && x.g.player.min < t2).map((x) => res(x.d))),
+    long: deciles(check.filter((x) => x.g.player.min >= t2).map((x) => res(x.d))),
+    cutoffs: [r3(t1), r3(t2)],
+  };
+  const shownRes: number[][] = [[], [], []];
+  const counts = { one: 0, two: 0, three: 0, none: 0 };
+  const prevRes: number[] = [];
+  for (const x of check.slice(0, 900)) {
+    const m = matchGame(x.prof, cands, { excludePlayerId: x.g.playerId });
+    if (m.matches.length === 0) counts.none++;
+    else if (m.matches.length === 1) counts.one++;
+    else if (m.matches.length === 2) counts.two++;
+    else counts.three++;
+    m.matches.forEach((mm, i) => shownRes[i].push(res(mm.distance)));
+    const prev = bySeason.get(`${x.g.playerId}_2025`);
+    if (prev) prevRes.push(res(distance(x.prof, prev)));
+  }
+  const dist = (xs: number[]) => ({ n: xs.length, p10: r3(quantile(xs, 0.1)), median: r3(median(xs)), p90: r3(quantile(xs, 0.9)) });
+  return {
+    fitGames: fit.length,
+    checkGames: check.length,
+    quantiles,
+    validation: { checkDeciles: deciles(checkRes), ksMaxDeviation: r3(ks), meanCheckResemblance: r3(checkRes.reduce((a, b) => a + b, 0) / Math.max(1, checkRes.length)), byMinutes: byMin },
+    meaning: { closest: dist(shownRes[0]), second: dist(shownRes[1]), third: dist(shownRes[2]), ownPreviousSeason: dist(prevRes), qualityBound: r3(res(MAX_DISTANCE)) },
+    matchesShownWithRankedRule: counts,
   };
 }

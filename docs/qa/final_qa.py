@@ -261,13 +261,21 @@ async def main():
         await pg.locator("tr.box-focus").wait_for(timeout=15000)
         pid = re.search(r"player=(\d+)", pg.url).group(1)
         ok("Game DNA marks his line in the box score", await pg.locator(f"tr.box-focus[data-box-player='{pid}']").count() == 1)
+        await pg.wait_for_timeout(1200)
+        rb = await pg.locator("tr.box-focus").bounding_box()
+        hdr = await pg.evaluate("() => { const h=document.querySelector('header'); return h ? h.getBoundingClientRect().bottom : 0 }")
+        vh = await pg.evaluate("innerHeight")
+        ok("his box-score row is scrolled into view, below the sticky header", rb and rb["y"] >= hdr - 1 and rb["y"] + rb["height"] <= vh + 1, (rb, hdr, vh))
+        await pg.goto(B + game.split("?")[0]); await settle(pg); await pg.wait_for_timeout(1000)
+        ok("a plain game link (no ?player) doesn't jump to the box score", await pg.evaluate("scrollY") < 50 and await pg.locator("tr.box-focus").count() == 0)
+        await pg.goto(B + game); await settle(pg)
         ok("Game DNA shows the final score and both box scores", await pg.locator("#box-h").count() == 1 and await pg.locator("table").count() >= 2)
         await pg.goto(B + "/"); await settle(pg)
-        prim = pg.locator("[data-match-primary] a").first
+        prim = pg.locator("[data-match-primary] a[data-match-season-link]").first
         if await prim.count():
             h = await prim.get_attribute("href")
             await pg.locator("[data-match-primary]").first.scroll_into_view_if_needed()
-            mb = await pg.locator("[data-match-primary]").first.bounding_box()
+            mb = await prim.bounding_box()
             await pg.mouse.click(mb["x"] + mb["width"] * 0.6, mb["y"] + mb["height"] / 2)
             await pg.wait_for_url(re.compile(r"/player/"), timeout=15000)
             ok("clicking the historical match opens that player's season, not the game", "/player/" in pg.url and pg.url.endswith(h), pg.url)

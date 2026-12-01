@@ -277,15 +277,51 @@ export default function MethodologyPage() {
           </li>
           <li>
             <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. A
-            game gets no match when even its closest season is farther than 95% of closest matches were in testing. Up to two more seasons
-            are shown only when they are about as close: within half a standard error of the closest one, and inside the top 5% of all
-            seasons. If only one qualifies, only one is shown. There is no percentage score.
+            game gets no match when even its closest season is farther than 95% of closest matches were in testing. The next two closest
+            seasons by other players are shown only if they also pass that bar and sit in the top 5% of all seasons. Fewer are shown when
+            fewer qualify; the list is never padded.
+          </li>
+          <li>
+            <strong>Style Resemblance (0&ndash;100).</strong> Each match shows how close it is compared with a reference: the gap between a
+            game and that player&rsquo;s <em>own</em> 2025&ndash;26 season. A score of 90 means the match is closer than 90% of real
+            games were to their own player&rsquo;s season. It is a percentile, not a probability or a chance that anything is true. It was
+            fitted on 2,269 held-out games and checked on 2,316 others: each tenth of the scale held 9&ndash;11% of them, the same for
+            short and long minutes. Typical values: closest match 98 (most 88&ndash;100), second 97, third 96; the player&rsquo;s own previous
+            season 39. The bar for showing a match corresponds to about 77. It is capped at 99 and does not change the order of matches.
+          </li>
+          <li>
+            <strong>Why they&rsquo;re alike.</strong> Up to three features where the game and the season were closest, measured against
+            how much each feature varies in one game, and up to two where they clearly differed (at least 1.5 standard errors apart, with
+            the plain numbers pointing the same way). The game&rsquo;s values are per 100 possessions or percentages of plays, so they can
+            be compared with season rates.
           </li>
           <li>
             <strong>How it was tested.</strong> On held-out 2025&ndash;26 games, the player&rsquo;s own previous season ranked in the top 5%
             of about 10,000 seasons 39% of the time (median: top 9%). A points-only comparison managed 16% (median: top 29%), and a
             points-rebounds-assists comparison managed 24%. When the game&rsquo;s numbers were re-sampled, the closest season stayed closest
             only about 5% of the time. One game can&rsquo;t single out one season, so treat the closest season as one of several similar ones.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="pregame-trends" title="Pregame: who is producing more or less lately">
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong>What it compares.</strong> A player&rsquo;s last five regular-season games before the game date against his earlier
+            games this season (at least ten). Nothing on or after the game date is used.
+          </li>
+          <li>
+            <strong>Who is listed.</strong> Players who played within the last seven days and averaged at least 15 minutes in both stretches.
+            At most two per list, and a player appears in only one list. If fewer players show a clear change, fewer are listed.
+          </li>
+          <li>
+            <strong>Percentages.</strong> Change in points, rebounds and assists per game from the earlier average to the last five. When
+            the earlier average is very small (under 3 points, 1 rebound or 1 assist), no percentage is shown, only both averages.
+          </li>
+          <li>
+            <strong>Ranking.</strong> Each change is scaled by how much that stat normally moves at that level (a square-root rule), then
+            the three are added. A player needs a combined change of at least 0.75 to be listed. This is a description of recent box scores,
+            not a forecast.
           </li>
         </ul>
       </Section>

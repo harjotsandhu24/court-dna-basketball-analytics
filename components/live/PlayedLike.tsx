@@ -4,20 +4,70 @@ import Link from "next/link";
 import { useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
-import type { MatchView } from "@/lib/gameMatch/live";
+import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 
 const RANK_LABEL = ["Closest match", "#2", "#3"];
+const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
+
+/** The Style Resemblance number with its label. Hidden when it can't be computed (never a placeholder number). */
+function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg" | "sm" }) {
+  if (value == null) return null;
+  return size === "lg" ? (
+    <span className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-3 py-2 text-center" data-match-resemblance={value}>
+      <span className="font-display text-4xl leading-none text-ink tabular">{value}</span>
+      <span className="mt-1 text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-court-orange-bright">Style<br />resemblance</span>
+    </span>
+  ) : (
+    <span className="shrink-0 text-right" data-match-resemblance={value}>
+      <span className="block font-display text-xl leading-none text-ink tabular">{value}</span>
+      <span className="block text-[9.5px] font-semibold uppercase tracking-[0.06em] text-stone">resemblance</span>
+    </span>
+  );
+}
+
+function WhyList({ m }: { m: MatchCard }) {
+  const sims = (m.similarities ?? []).slice(0, 2);
+  const diff = (m.differences ?? [])[0];
+  if (!sims.length && !diff) {
+    return <ul className="mt-2 space-y-0.5 text-[13px] leading-snug text-stone-light" data-match-reasons>{m.reasons.map((r) => <li key={r}>{r}</li>)}</ul>;
+  }
+  return (
+    <div className="mt-3 grid gap-3 text-[13px] leading-snug sm:grid-cols-2" data-match-why>
+      {sims.length > 0 && (
+        <div className="min-w-0">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Alike</p>
+          <ul className="mt-1 space-y-1.5" data-match-similar>
+            {sims.map((p) => (
+              <li key={p.feature} className="text-ink-light">
+                {p.text}
+                <span className="block text-[11.5px] text-stone tabular">{p.game} · {p.season}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {diff && (
+        <div className="min-w-0">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Different</p>
+          <p className="mt-1 text-ink-light" data-match-different>
+            {diff.text}
+            <span className="block text-[11.5px] text-stone tabular">{diff.game} · {diff.season}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
- * "His game played most like": the closest historical player-season to this one game, plus up to two alternatives that
- * passed the closeness threshold. Picking an alternative swaps the featured match and its reasons in place (buttons with
- * aria-pressed) in Game DNA; on DNA Daily the closest stays featured and each other close season is its own link.
- * The featured match itself is a link to that exact season. Nothing is shown when the game had too
- * small a sample: the story stays as it is.
+ * "His game played most like": the closest historical player-seasons to this one game (up to three, all inside the
+ * model's quality bound), each with its Style Resemblance. On DNA Daily the closest is featured with what was alike
+ * and what was different, and a button opens the full game-to-season comparison in Game DNA; the photo-and-name
+ * header opens that historical season; #2 and #3 open their own seasons. In Game DNA's compact view the three are
+ * buttons that switch the comparison shown below. Nothing is shown when no season qualifies.
  */
-export default function PlayedLike({ view, gameId, playerNbaId, compact = false, initialPick = 0, onPick, detailLink = true }: { view: MatchView; gameId: string; playerNbaId: string; compact?: boolean; initialPick?: number; onPick?: (i: number) => void; detailLink?: boolean }) {
+export default function PlayedLike({ view, gameId, playerNbaId, playerName, compact = false, initialPick = 0, onPick, detailLink = true }: { view: MatchView; gameId: string; playerNbaId: string; playerName?: string; compact?: boolean; initialPick?: number; onPick?: (i: number) => void; detailLink?: boolean }) {
   const [pickState, setPickState] = useState<number | null>(null);
-  // The Daily story always features the closest match; only Game DNA's compact view lets you swap it in place.
   const pick = compact ? pickState ?? initialPick : 0;
   const setPick = (i: number) => {
     setPickState(i);
@@ -26,88 +76,104 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
   if (view.status !== "ok" || view.matches.length === 0) return null;
   const m = view.matches[Math.min(pick, view.matches.length - 1)];
   const detailHref = `/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`;
-  const intro = (
-    <div className="min-w-0">
-      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
-      <p className="mt-1 text-[11px] leading-snug text-stone">{compact ? <>Based on this one game, against {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26</> : <>One game compared with the season-long profiles of {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26.</>}</p>
+  const fewer = view.matches.length < 3 ? (view.matches.length === 1 ? "No other season was a strong enough match." : "No third season was a strong enough match.") : null;
+
+  const primary = (
+    <div key={`${m.id}_${m.season}`} className="arrive min-w-0 rounded-2xl bg-arena-bg/60 p-3 sm:p-4" data-match-primary>
+      {/* Photo, name, team and season: one link to that historical season */}
+      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game${m.resemblance != null ? `, Style Resemblance ${m.resemblance}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
+        <span className="w-20 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} size={96} rounded="lg" decorative fluid /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
+          <span className="ix-title masthead block font-display text-2xl leading-none text-ink [overflow-wrap:anywhere] sm:text-3xl" data-match-name>{m.name}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-light">
+            <TeamLogo abbrev={m.team} season={m.season} size={18} />
+            <span className="tabular" data-match-season>{m.seasonLabel}</span>
+            <span className="text-stone">·</span>
+            <span>{m.team}</span>
+            <span aria-hidden="true" className="ix-arrow ml-1 text-xs text-stone">→</span>
+          </span>
+        </span>
+        <Resemblance value={m.resemblance} />
+      </Link>
+      <WhyList m={m} />
+      {detailLink && (
+        <Link href={detailHref} className="btn btn-secondary ix-cta mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto" data-match-detail-link>
+          Compare {playerName ? `${lastOf(playerName)}'s game` : "the game"} with {lastOf(m.name)}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
+        </Link>
+      )}
     </div>
   );
-  const foot = (
-    <>
-      {compact && <span>One game&rsquo;s stats against season-long profiles; not a claim the players are alike overall.</span>}
-      {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium" data-match-detail-link>Compare the game with {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
-    </>
-  );
-  return (
-    <div className={compact ? "" : "border-t border-white/5 px-5 pb-5 pt-4 sm:px-6 xl:px-8"} data-played-like>
-      <div className={`grid gap-3 ${compact ? "" : "xl:grid-cols-[14rem_minmax(0,36rem)_minmax(0,1fr)] xl:items-stretch xl:gap-5"}`}>
-        <div className={compact ? "" : "xl:flex xl:flex-col xl:justify-between xl:py-1"}>
-          {intro}
-          {!compact && <p className="mt-3 hidden flex-col items-start gap-1 text-[11px] leading-snug text-stone xl:flex">{foot}</p>}
-        </div>
-        {/* Featured match: the whole card opens that exact historical season */}
-        <div key={`${m.id}_${m.season}`} className="ix-card arrive relative flex min-w-0 items-center gap-4 rounded-2xl bg-arena-bg/60 p-3 pr-4" data-match-primary>
-          <div className="w-[5.5rem] shrink-0 sm:w-24">
-            <PlayerPhoto playerId={m.id} name={m.name} team={m.team} size={96} rounded="lg" decorative fluid />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</p>
-            <p className="ix-title masthead font-display text-2xl leading-none text-ink [overflow-wrap:anywhere] sm:text-3xl" data-match-name>{m.name}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-light">
-              <TeamLogo abbrev={m.team} season={m.season} size={18} />
-              <span className="tabular" data-match-season>{m.seasonLabel}</span>
-              <span className="text-stone">·</span>
-              <span>{m.team}</span>
-            </p>
-            <ul className="mt-1.5 space-y-0.5 text-[13px] leading-snug text-stone-light" data-match-reasons>
-              {m.reasons.map((r) => <li key={r}>{r}</li>)}
-            </ul>
-          </div>
-          <span className="ix-cta hidden shrink-0 self-end text-xs font-semibold text-stone-light sm:block" aria-hidden="true">His season <span className="ix-arrow">→</span></span>
-          <Link href={`/player/${m.id}/${m.season}`} className="ix-hit rounded-2xl" aria-label={`Open ${m.name}'s ${m.seasonLabel} season (${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game)`} />
-        </div>
 
-        {/* Daily: the other close seasons, each listed once (never the closest again), each opening its own season. */}
-        {!compact && view.matches.length > 1 && (
-          <div className="min-w-0 self-center" data-match-alternatives>
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Also close</p>
-            <ul className={`grid gap-2 ${view.matches.length === 3 ? "sm:grid-cols-2 xl:grid-cols-1" : ""}`}>
-              {view.matches.slice(1).map((x, i) => (
-                <li key={`${x.id}_${x.season}`} className="ix-card relative flex min-h-12 min-w-0 items-center gap-2 rounded-xl bg-arena-bg/40 px-2 py-1.5" data-match-option={i + 1}>
+  if (compact) {
+    return (
+      <div data-played-like>
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+        <div className="mt-3 grid gap-3">
+          {primary}
+          {view.matches.length > 1 && (
+            <div className={`grid min-w-0 gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`} role="group" aria-label="Closest matches: pick one to compare below">
+              {view.matches.map((x, i) => (
+                <button
+                  key={`${x.id}_${x.season}`}
+                  type="button"
+                  aria-pressed={i === pick}
+                  onClick={() => setPick(i)}
+                  className={`group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${i === pick ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:bg-arena-panel-strong"}`}
+                  data-match-option={i}
+                >
                   <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={36} rounded="lg" decorative /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="ix-title block truncate text-[13px] font-semibold leading-tight text-ink-light">{x.name}</span>
-                    <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
+                    <span className={`block truncate text-[13px] font-semibold leading-tight ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
+                    <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
                   </span>
-                  <span aria-hidden="true" className="ix-arrow text-xs text-stone">→</span>
-                  <Link href={`/player/${x.id}/${x.season}`} className="ix-hit rounded-xl" aria-label={`Open ${x.name}'s ${x.seasonLabel} season (${RANK_LABEL[i + 1]} to this game)`} />
-                </li>
+                  <Resemblance value={x.resemblance} size="sm" />
+                </button>
               ))}
-            </ul>
-          </div>
-        )}
-        {compact && view.matches.length > 1 && (
-          <div className={`grid min-w-0 content-center gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"} ${compact ? "" : "xl:grid-cols-1"}`} role="group" aria-label="Close matches: pick one to see it above">
-            {view.matches.map((x, i) => (
-              <button
-                key={`${x.id}_${x.season}`}
-                type="button"
-                aria-pressed={i === pick}
-                onClick={() => setPick(i)}
-                className={`group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${i === pick ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:bg-arena-panel-strong"}`}
-                data-match-option={i}
-              >
-                <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={36} rounded="lg" decorative /></span>
-                <span className="min-w-0">
-                  <span className={`block truncate text-[13px] font-semibold leading-tight ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
-                  <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+            </div>
+          )}
+          {fewer && <p className="text-xs text-stone" data-match-fewer>{fewer}</p>}
+        </div>
       </div>
-      <p className={`mt-2 flex flex-wrap items-center justify-between gap-x-3 text-[11px] text-stone ${compact ? "" : "xl:hidden"}`}>{foot}</p>
+    );
+  }
+
+  return (
+    <div className="border-t border-white/5 px-5 pb-5 pt-4 sm:px-6 xl:px-8" data-played-like>
+      <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,19rem)] xl:items-start xl:gap-5">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+          <p className="mt-1 text-[11.5px] leading-snug text-stone">This one game against the season-long profiles of {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26.</p>
+          <details className="mt-2 text-[11.5px] leading-snug text-stone" data-resemblance-help>
+            <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">What is Style Resemblance?</summary>
+            <p className="mt-1">How closely the game fits that season&rsquo;s style, 0 to 100. 80 means the game fits that season more closely than 80% of real games fit their own player&rsquo;s season; 50 is about as close as a typical game. It isn&rsquo;t a probability, and it doesn&rsquo;t mean the players were alike overall. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How this works</a></p>
+          </details>
+        </div>
+        {primary}
+        <div className="min-w-0" data-match-alternatives>
+          {view.matches.length > 1 && (
+            <>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Next closest</p>
+              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                {view.matches.slice(1).map((x, i) => (
+                  <li key={`${x.id}_${x.season}`} className="min-w-0">
+                    <Link href={`/player/${x.id}/${x.season}`} className="ix-card group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl bg-arena-bg/40 px-2.5 py-2" aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} to this game${x.resemblance != null ? `, Style Resemblance ${x.resemblance}` : ""}. Open his season.`} data-match-option={i + 1}>
+                      <span className="w-10 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={40} rounded="lg" decorative /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:anywhere]">{x.name}</span>
+                        <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
+                      </span>
+                      <Resemblance value={x.resemblance} size="sm" />
+                      <span aria-hidden="true" className="ix-arrow text-xs text-stone">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {fewer && <p className="mt-2 text-xs text-stone" data-match-fewer>{fewer}</p>}
+        </div>
+      </div>
     </div>
   );
 }
