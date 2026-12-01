@@ -556,3 +556,18 @@ li a.inline-text-link {
   .ix-card.ix-feature:hover .ix-above .ix-card:not(:hover) .ix-cta { color: inherit; }
 }
 .btn-primary .ix-arrow { color: inherit !important; }
+
+/* The player a Daily link points to, marked in the box score. */
+.data-table tr.box-focus > * { background-color: color-mix(in srgb, var(--court-orange) 12%, var(--arena-bg)); }
+.data-table tr.box-focus > th { box-shadow: inset 3px 0 0 var(--court-orange-bright); }
+/* The Daily story's main performance: the one region that navigates gets the lighter hover, nothing else. */
+.story-main { position: relative; transition: background-color var(--ix-hover) var(--ix-ease), box-shadow var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .story-main { cursor: pointer; }
+  .story-main:hover { background-color: rgb(255 255 255 / 0.035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32); }
+  .story-main:hover .story-cta { color: #fff; }
+  .story-main:hover .story-cta .ix-arrow { transform: translateX(3px); color: var(--court-orange-bright); }
+  .story-main .ix-above { cursor: pointer; }
+}
+.story-main:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.story-main:active { background-color: rgb(255 255 255 / 0.05); transition-duration: var(--ix-press); }
