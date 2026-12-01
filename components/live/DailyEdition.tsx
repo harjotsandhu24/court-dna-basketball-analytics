@@ -237,19 +237,22 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
                 value); the change value pinned right. The whole card is the link. */}
             <Link
               href={`/players/${r.playerId}/current`}
-              className="ix-card group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-arena-panel/70 p-2.5 pr-3"
+              className="ix-card group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-arena-panel/70 p-2.5 pr-3 xl:gap-x-2.5 xl:pr-2.5 2xl:gap-x-3 2xl:pr-3"
               aria-label={`${n}, ${ab}: ${r.recent.ppg.toFixed(1)} points per game in his last ${TREND_RECENT}, was ${r.prior.ppg.toFixed(1)} (${direction === "up" ? "up" : "down"} ${Math.abs(r.delta).toFixed(1)}). Open his current season.`}
               data-trend-card
             >
-              <span className="row-span-2"><PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} size={48} rounded="lg" decorative /></span>
-              <span className="ix-title line-clamp-2 self-end font-semibold leading-tight text-ink" data-trend-name>{n}</span>
-              <span className={`self-end text-right font-display text-xl leading-none tabular ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
+              {/* The team logo rides on the photo's corner, so the line under the name keeps its width for the numbers. */}
+              <span className="relative row-span-2 w-12 xl:w-10 2xl:w-12">
+                <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} size={48} rounded="lg" decorative fluid />
+                <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-arena-bg ring-1 ring-line"><TeamLogo abbrev={ab} teamId={r.teamId} size={14} monogram={false} /></span>
+              </span>
+              <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink 2xl:text-base" data-trend-name>{n}</span>
+              <span className={`self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
                 <span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>
                 {Math.abs(r.delta).toFixed(1)}
               </span>
-              <span className="col-span-2 flex min-w-0 items-center gap-1.5 self-start whitespace-nowrap text-xs text-stone tabular" aria-hidden="true" data-trend-sub>
-                <TeamLogo abbrev={ab} teamId={r.teamId} size={14} monogram={false} />
-                <span>{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}</span>
+              <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
+                {ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
               </span>
             </Link>
           </li>

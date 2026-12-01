@@ -65,6 +65,11 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
           <Link href={`/player/${m.id}/${m.season}`} className="ix-hit rounded-2xl" aria-label={`Open ${m.name}'s ${m.seasonLabel} season (${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game)`} />
         </div>
 
+        {view.matches.length === 1 && !compact && (
+          <p className="self-center text-[13px] leading-snug text-stone xl:max-w-xs" data-match-single>
+            No other season was about as close, so only the closest is shown.
+          </p>
+        )}
         {view.matches.length > 1 && (
           <div className={`grid min-w-0 content-center gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"} ${compact ? "" : "xl:grid-cols-1"}`} role="group" aria-label="Close matches: pick one to see it above">
             {view.matches.map((x, i) => (

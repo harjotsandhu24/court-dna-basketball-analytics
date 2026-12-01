@@ -408,7 +408,8 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.locator("nav[aria-label='Primary mobile']").wait_for(state="detached")
         ok("Escape closes the mobile menu and returns focus to the menu button", await pg.evaluate("document.activeElement.getAttribute('aria-label')") == "Toggle navigation menu")
-        bb = await menu.bounding_box()
+        # Layout size (offsetWidth), not the on-screen box: right after a tap the press scale (0.97) is still gliding back.
+        bb = await menu.evaluate("e => ({ width: e.offsetWidth, height: e.offsetHeight })")
         ok("the menu button is at least 44px", bb["width"] >= 44 and bb["height"] >= 44, bb)
         tally(pg); await pg.close(); await mctx.close()
 
