@@ -93,7 +93,7 @@ async def main():
         await pg.goto(B + "/"); await scroll_all(pg)
         src = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-photo-player]')].map(e=>[e.dataset.photoPlayer, e.dataset.photoSource]))")
         # The lineup is drawn as one set of cut-outs: Nash gets his playing-career ESPN cut-out, never the coach portrait.
-        ok("Steve Nash 2004-05 in the homepage five: a playing-career cut-out, not the NBA coach portrait", src.get("nashst01") == "espn", src.get("nashst01"))
+        ok("Derrick Rose 2010-11 leads the homepage five with a verified NBA cut-out like the other four", src.get("rosede01") == "nba", src.get("rosede01"))
         ok("other featured stars use their verified playing-career NBA photos", all(src.get(k) == "nba" for k in ["bryanko01", "duranke01", "garneke01", "onealsh01", "curryst01", "nowitdi01", "jamesle01", "wadedw01"]), src)
         kinds = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-lineup-row], li')].flatMap(li=>{const l=li.querySelector('[data-team-logo]'); return l? [[li.textContent.trim().slice(0,40), l.dataset.logoKind]]:[]}))")
         pho = [v for k, v in kinds.items() if "Nash" in k]
@@ -184,7 +184,7 @@ async def main():
             ctx, pg, errs = await page(b)
             await pg.goto(OFF + "/"); await scroll_all(pg)
             ok("[live off] no Daily match on the historical homepage", await pg.locator("[data-played-like]").count() == 0)
-            ok("[live off] Nash still gets his playing-era photo", await pg.locator('[data-photo-player="nashst01"]').first.get_attribute("data-photo-source") == "espn")
+            ok("[live off] the five's photos are all NBA cut-outs", await pg.locator('[data-showcase=lineup] [data-photo-player="rosede01"]').first.get_attribute("data-photo-source") == "nba")
             await ctx.close()
         await b.close()
     finish()

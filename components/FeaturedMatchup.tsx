@@ -50,13 +50,13 @@ export default function FeaturedMatchup({ eyebrow = "Compare Players", title = "
   const view = pair ?? shown;
 
   return (
-    <section aria-labelledby={id} className="min-w-0" data-featured-matchup>
+    <section aria-labelledby={id} className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/30 p-4 sm:p-6" data-featured-matchup>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">{eyebrow}</p>
           <h2 id={id} className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{title}</h2>
         </div>
-        <div role="group" aria-label="Choose a matchup" className="flex flex-wrap gap-1">
+        <div role="group" aria-label="Choose a matchup" className="ix-above flex flex-wrap gap-1">
           {MATCHUPS.map((m, i) => (
             <button key={i} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg ${pick === i ? "seg-on" : ""}`}>
               {m.tag}
@@ -127,7 +127,7 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
   return (
     <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`} style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
-      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="ix-card arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
+      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
         <Side r={a} framed={framed} onKind={kindA} />
         <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
           <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100`}>
@@ -137,7 +137,6 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
           <span className="ix-cta mt-2 hidden text-xs font-semibold text-stone-light sm:inline" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
         </div>
         <Side r={b} right framed={framed} onKind={kindB} />
-        <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim}`} />
       </div>
       <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
 
@@ -155,7 +154,7 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
               {differences.slice(0, 3).map((x) => <li key={x} className="flex gap-2"><span aria-hidden="true" className="text-stone">→</span><span>{x}</span></li>)}
             </ul>
           </div>
-          <Link href={href} className="btn btn-primary inline-flex min-h-11 items-center px-5 text-sm">Open the full comparison <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+          <Link href={href} className="ix-above btn btn-primary inline-flex min-h-11 items-center px-5 text-sm">Open the full comparison <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
 
         {/* Both players on one 0-100 scale per trait (rank within his own season); bars move when the matchup changes */}
@@ -195,6 +194,8 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
           </ul>
         </div>
       </div>
+      {/* One link covers the whole showcase (band, notes and chart); the matchup pills and the button sit above it. */}
+      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim}`} />
     </div>
   );
 }

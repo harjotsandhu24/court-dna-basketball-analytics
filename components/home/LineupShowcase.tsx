@@ -42,7 +42,7 @@ export default function LineupShowcase() {
   }
 
   return (
-    <section ref={ref} aria-labelledby="five-show-h" className={`ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6 ${confirm ? "ix-flat" : ""}`} data-showcase="lineup">
+    <section ref={ref} aria-labelledby="five-show-h" className={`ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6 ${confirm ? "ix-flat" : ""}`} data-showcase="lineup">
       {/* The whole showcase opens this exact five (an action, so a button). Hidden while the replace question is open. */}
       {!confirm && <button type="button" className="ix-hit rounded-3xl" aria-hidden="true" onClick={() => open()} tabIndex={-1} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center">

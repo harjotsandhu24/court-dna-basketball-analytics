@@ -56,7 +56,7 @@ export default function MapShowcase() {
   const href = `/galaxy?season=${MAP_FEATURE.season}&player=${MAP_FEATURE.id}`;
 
   return (
-    <section ref={ref} aria-labelledby="map-show-h" className="ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="map">
+    <section ref={ref} aria-labelledby="map-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="map">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Player Map</p>
       <h2 id="map-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who played like whom</h2>
       <p className="mt-1 text-sm text-stone">Every {seasonLabel(MAP_FEATURE.season)} player as a dot. Closer dots played more alike.</p>

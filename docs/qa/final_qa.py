@@ -198,6 +198,90 @@ async def main():
         ok("phone: no sideways scrolling", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         await ctx.close()
 
+        # ---------- Whole feature surfaces, the Daily story and chart tooltips ----------
+        ctx, pg, errs = await page(b)
+        await pg.goto(B + "/"); await scroll_all(pg)
+        for sel in ["[data-featured-matchup]", "[data-showcase=shots]", "[data-showcase=map]", "[data-showcase=career]", "[data-showcase=lineup]", "[data-story]"]:
+            el = pg.locator(sel).first
+            await el.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(250)
+            b0 = await el.evaluate("e => getComputedStyle(e).borderTopColor")
+            bx = await el.bounding_box()
+            await pg.mouse.move(bx["x"] + 12, bx["y"] + bx["height"] - 12); await pg.wait_for_timeout(300)
+            b1 = await el.evaluate("e => getComputedStyle(e).borderTopColor")
+            ok(f"{sel}: hovering any part of the surface turns its border soft white", b0 != b1 and re.search(r"255, 255, 255", b1) is not None, (b0, b1))
+        # Compare showcase: a click on the chart side opens the comparison; a pill switches without navigating.
+        await pg.goto(B + "/"); await scroll_all(pg)
+        fm = pg.locator("[data-featured-matchup]")
+        await fm.scroll_into_view_if_needed()
+        await pg.get_by_role("button", name="Point guards").click(); await pg.wait_for_timeout(1200)
+        ok("a matchup pill switches the example without navigating", pg.url.rstrip("/") == B.rstrip("/"))
+        chart = fm.locator("ul").last
+        cb = await chart.bounding_box()
+        await pg.mouse.click(cb["x"] + cb["width"] * 0.3, cb["y"] + cb["height"] * 0.5)
+        await pg.wait_for_url(re.compile(r"/compare\?a=paulch01_2008&b=willide01_2008"), timeout=15000)
+        ok("clicking the comparison chart area opens that exact comparison", "willide01_2008" in pg.url, pg.url)
+        await ctx.close()
+
+        ctx, pg, errs = await page(b)
+        await pg.goto(B + "/"); await settle(pg)
+        story = pg.locator("[data-story]")
+        game = await story.locator("a.btn-primary").get_attribute("href")
+        await story.locator("p.leading-relaxed").first.scroll_into_view_if_needed()
+        pb = await story.locator("p.leading-relaxed").first.bounding_box()
+        await pg.mouse.click(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)  # the open surface over the text
+        await pg.wait_for_url(re.compile(re.escape(game) + r"$"), timeout=15000)
+        ok("clicking the story's open surface opens the featured game in Game DNA", pg.url.endswith(game), (pg.url, game))
+        await pg.goto(B + "/"); await settle(pg)
+        prim = pg.locator("[data-match-primary] a").first
+        if await prim.count():
+            h = await prim.get_attribute("href")
+            await pg.locator("[data-match-primary]").first.scroll_into_view_if_needed()
+            mb = await pg.locator("[data-match-primary]").first.bounding_box()
+            await pg.mouse.click(mb["x"] + mb["width"] * 0.6, mb["y"] + mb["height"] / 2)
+            await pg.wait_for_url(re.compile(r"/player/"), timeout=15000)
+            ok("clicking the historical match opens that player's season, not the game", "/player/" in pg.url and pg.url.endswith(h), pg.url)
+            await pg.goto(B + "/"); await settle(pg)
+        await pg.locator("[data-story] a", has_text="His season").click()
+        await pg.wait_for_url(re.compile(r"/players/\d+/current"), timeout=15000)
+        ok("'His season' keeps its own destination", True)
+        await pg.goto(B + "/"); await settle(pg)
+        svg = pg.locator("[data-points-chart] svg").first
+        await svg.scroll_into_view_if_needed()
+        bx = await svg.bounding_box()
+        n = await pg.evaluate("document.querySelector('[data-points-chart] svg').getAttribute('aria-label').match(/each of (\\d+) games/)[1]")
+        seen = set()
+        for i in range(int(n) * 3):
+            await pg.mouse.move(bx["x"] + bx["width"] * (30 + i * (474 / (int(n) * 3 - 1))) / 520, bx["y"] + bx["height"] * 0.85); await pg.wait_for_timeout(25)
+            if await pg.locator("[data-points-tip]").count(): seen.add(await pg.locator("[data-points-tip]").text_content())
+        ok("hovering along the chart (not on the dots) shows a tooltip for games across the season", len(seen) >= min(int(n), 8), (n, len(seen)))
+        tip = list(seen)[0]
+        ok("tooltips read date, points and opponent", re.search(r"\d{4}\d+ PTS(vs\.|at|against) ", tip) is not None, tip)
+        await pg.mouse.click(bx["x"] + bx["width"] * 0.5, bx["y"] + bx["height"] * 0.5); await pg.wait_for_timeout(500)
+        ok("clicking inside the chart doesn't navigate (the chart sits above the story link)", pg.url.rstrip("/") == B.rstrip("/"))
+        await pg.mouse.move(bx["x"] - 40, bx["y"] - 60); await pg.wait_for_timeout(200)
+        ok("leaving the chart closes the tooltip", await pg.locator("[data-points-tip]").count() == 0)
+        chip = await pg.locator("[data-avg-chip]").bounding_box()
+        line_y = await pg.evaluate("[...document.querySelectorAll('[data-points-chart] svg line')].find(l=>l.getAttribute('stroke-dasharray')==='5 4').getBoundingClientRect().top")
+        ok("the pregame label still sits above its line", chip["y"] + chip["height"] <= line_y + 0.5)
+        await svg.focus(); await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(150)
+        k1 = await pg.locator("[data-points-tip]").text_content()
+        await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(150)
+        k2 = await pg.locator("[data-points-tip]").text_content()
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(150)
+        ok("keyboard: arrows step through games, Escape closes", k1 != k2 and await pg.locator("[data-points-tip]").count() == 0, (k1, k2))
+        ok("no page errors (story and chart)", not errs, errs[:2])
+        await ctx.close()
+
+        ctx, pg, errs = await page(b, w=390, touch=True)
+        await pg.goto(B + "/"); await settle(pg)
+        svg = pg.locator("[data-points-chart] svg").first
+        await svg.scroll_into_view_if_needed(); bx = await svg.bounding_box()
+        await pg.touchscreen.tap(bx["x"] + bx["width"] * 0.4, bx["y"] + bx["height"] * 0.6); await pg.wait_for_timeout(300)
+        ok("phone: tapping the chart shows that game's tooltip", await pg.locator("[data-points-tip]").count() == 1)
+        tb = await pg.locator("[data-points-tip]").bounding_box()
+        ok("phone: the tooltip stays on screen", tb["x"] >= 0 and tb["x"] + tb["width"] <= 390, tb)
+        await ctx.close()
+
         # ---------- Overflow at six widths ----------
         for w in [320, 390, 768, 1024, 1440, 1920]:
             ctx, pg, errs = await page(b, w=w)

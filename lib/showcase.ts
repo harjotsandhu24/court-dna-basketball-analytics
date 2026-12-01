@@ -18,7 +18,7 @@ export const CAREER_FEATURE = { id: "nowitdi01", season: 2011, team: "DAL" };
 
 /** In Build a Five's own slot order: PG, SG, SF, PF, C. */
 export const LINEUP_FEATURE: ReadonlyArray<FeaturedSeason & { pos: "PG" | "SG" | "SF" | "PF" | "C" }> = [
-  { pos: "PG", id: "nashst01", season: 2005, team: "PHO" },
+  { pos: "PG", id: "rosede01", season: 2011, team: "CHI" },
   { pos: "SG", id: "bryanko01", season: 2006, team: "LAL" },
   { pos: "SF", id: "duranke01", season: 2014, team: "OKC" },
   { pos: "PF", id: "garneke01", season: 2004, team: "MIN" },

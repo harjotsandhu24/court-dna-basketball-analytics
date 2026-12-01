@@ -30,7 +30,7 @@ export default function CareerShowcase() {
   const name = list?.[0]?.player ?? "Dirk Nowitzki";
 
   return (
-    <section ref={ref} aria-labelledby="career-show-h" className="ix-card min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="career">
+    <section ref={ref} aria-labelledby="career-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="career">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
       <h2 id="career-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{first}&rsquo;s scoring, season by season</h2>
       <p className="mt-1 text-sm text-stone">{list ? `See how ${first}'s game changed across ${list.length} NBA seasons.` : "\u00a0"}</p>

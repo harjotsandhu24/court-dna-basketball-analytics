@@ -170,7 +170,7 @@ export interface FeaturedStory {
   /** points minus the pregame scoring average (only for above_average) */
   delta: number | null;
   /** The player's points in every game of that type through this one, for the chart. */
-  series: Array<{ gameId: string; date: string; pts: number | null; current: boolean }>;
+  series: Array<{ gameId: string; date: string; pts: number | null; current: boolean; oppTeamId: string | null; home: boolean | null }>;
 }
 
 /**
@@ -201,7 +201,7 @@ export function featuredStory(s: LiveSeason, date: string): FeaturedStory | null
   if (!chosen) return null;
   const series = (seasonIndex(s).linesByPlayer.get(chosen.p.line.playerId) ?? [])
     .filter((l) => l.type === chosen.p.line.type && l.date <= date)
-    .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === chosen.p.line.gameId }));
+    .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === chosen.p.line.gameId, oppTeamId: l.oppTeamId ?? null, home: l.home ?? null }));
   return { kind: best ? "above_average" : "top_scorer", performance: chosen.p, baseline: chosen.base, delta: chosen.delta, series };
 }
 
