@@ -75,9 +75,9 @@ export function HistoricalDiscovery() {
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="group flex h-full min-h-28 flex-col justify-between rounded-2xl bg-arena-panel/70 p-4 transition-colors hover:bg-arena-panel">
-              <span className="masthead font-display text-2xl leading-none text-ink group-hover:text-court-orange-bright">
-                {l.title} <span aria-hidden="true" className="inline-block text-court-orange transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+            <Link href={l.href} className="ix-card group flex h-full min-h-28 flex-col justify-between rounded-2xl bg-arena-panel/70 p-4">
+              <span className="ix-title masthead font-display text-2xl leading-none text-ink">
+                {l.title} <span aria-hidden="true" className="ix-arrow text-court-orange">→</span>
               </span>
               <span className="mt-3 text-sm text-stone">{l.desc}</span>
             </Link>

@@ -1,0 +1,37 @@
+{
+  "note": "Fitted on the real 2025-26 regular season by lib/gameMatch/backtest.ts (run 2026-11-30 on the court-dna-2 preview via /api/qa/game-match-backtest?n=800): tau2 and noiseScale by least squares on the calibration half of games (4,549 eligible player-games against the player's own 2025-26 season). altZ and maxDistance from the evaluation half. See docs/daily-dna-match.md.",
+  "referenceSeason": 2026,
+  "eligibility": {
+    "minMinutes": 20,
+    "minPlays": 12,
+    "minFga": 8
+  },
+  "tau2": {
+    "pts_per_100_poss": 0.338,
+    "usg_percent": 0.02,
+    "ts_percent": 1.956,
+    "f_tr": 1.279,
+    "percent_fga_from_x3p_range": 0.325,
+    "ast_percent": 0.263,
+    "tov_percent": 1.39,
+    "trb_percent": 0.02,
+    "stl_percent": 0.476,
+    "blk_percent": 0.02
+  },
+  "noiseScale": {
+    "pts_per_100_poss": 0.539,
+    "usg_percent": 1.489,
+    "ts_percent": 0.2,
+    "f_tr": 0.49,
+    "percent_fga_from_x3p_range": 0.2,
+    "ast_percent": 0.76,
+    "tov_percent": 0.262,
+    "trb_percent": 0.83,
+    "stl_percent": 0.262,
+    "blk_percent": 0.453
+  },
+  "altZ": 0.5,
+  "maxDistance": 6.025,
+  "maxDistanceNote": "95th percentile of the closest-season distance over eligible evaluation games (median 2.86). A game whose closest season is farther than this is an unusual line with no convincing historical analogue: no match is shown. Every alternative must also be inside this bound.",
+  "altZNote": "An alternative is shown when its distance is within 0.5 standard errors of the closest match's. In the bootstrap (738 re-sampled games) alternatives inside 0.5 SE came out ahead of the closest match 45% of the time (a near coin flip, so they are comparably strong); those outside it 36%."
+}

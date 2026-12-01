@@ -1,6 +1,6 @@
 "use client";
 
-import { teamColors } from "@/lib/teamColors";
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import { useState } from "react";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
@@ -40,9 +40,9 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
             : "None of your saved teams play on this date."}
         </p>
       ) : (
-        <ul className={`relative mt-2 flex snap-x gap-2 overflow-x-auto pb-2 ${shown.length > 4 ? "edge-fade" : ""}`} aria-label="Games (scroll sideways for more)" tabIndex={0}>
+        <ul className={`relative mt-2 flex snap-x gap-2 overflow-x-auto px-0.5 pb-2 pt-1 ${shown.length > 4 ? "edge-fade" : ""}`} aria-label="Games (scroll sideways for more)" tabIndex={0}>
           {shown.map((g) => (
-            <li key={g.id} className="relative w-[14.5rem] shrink-0 snap-start rounded-2xl bg-arena-panel/80 px-3 transition-colors hover:bg-arena-panel">
+            <li key={g.id} className="ix-card relative w-[15rem] shrink-0 snap-start rounded-2xl bg-arena-panel/80 px-3" data-score-card>
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -68,7 +68,7 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
         {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
       </div>
       {/* The whole card opens the game; the follow stars sit above this link. */}
-      <Link href={`/game/${g.id}`} className="absolute inset-0 rounded-2xl" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`} />
+      <Link href={`/game/${g.id}`} className="absolute inset-0 z-[1] rounded-2xl" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`} />
     </div>
   );
 }
@@ -89,7 +89,7 @@ function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; scor
       ) : (
         <span className="h-6 w-6 shrink-0 self-center" />
       )}
-      <span aria-hidden="true" className="h-3 w-1.5 shrink-0 self-center rounded-sm" style={{ background: teamColors(team.abbrev)[0] === "#000000" ? teamColors(team.abbrev)[1] : teamColors(team.abbrev)[0] }} />
+      <TeamLogo abbrev={team.abbrev} teamId={team.id} size={22} className="self-center" />
       <span className={`font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
       <span className="sr-only">
         {team.name}
