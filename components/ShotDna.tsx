@@ -30,13 +30,13 @@ import {
 import { isHoverPointer, placeTooltip, previewZone, tooltipContent, type CountBasis } from "@/lib/shotTooltip";
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, ZONE_ORDER, SHORT_LINE_LAST_SEASON, boundaryPathsFor, threeLineFor, threePointLinePath, zonePathsFor } from "@/lib/courtGeometry";
 
-const COURT_BG = "#111820";
-const LINE_COLOR = "#64748B";
+export const COURT_BG = "#111820";
+export const LINE_COLOR = "#64748B";
 const HOVER_COLOR = "#93C5FD";
 const SELECT_COLOR = "#60A5FA";
 const UNAVAILABLE = "Shot locations aren’t available for this season.";
-const MADE_COLOR = "#5eead4";
-const MISSED_COLOR = "#fb923c";
+export const MADE_COLOR = "#5eead4";
+export const MISSED_COLOR = "#fb923c";
 const DOT_R = 3.2;
 const FILTERS: { key: ShotFilter; label: string }[] = [
   { key: "all", label: "All" },
@@ -89,11 +89,17 @@ export default function ShotDna({
   season,
   playerId,
   compact = false,
+  defaultDots = false,
+  wide = false,
 }: {
   data: ShotDnaData;
   season?: number;
   playerId?: string;
   compact?: boolean;
+  /** Shot Profiles: every recorded shot is on from the start (the visitor can still switch them off). */
+  defaultDots?: boolean;
+  /** Let the court grow past its usual 520 px cap (the Shot Profiles page). */
+  wide?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const clipId = `shotdna-clip-${uid}`;
@@ -108,7 +114,7 @@ export default function ShotDna({
   if (uiState.data !== data) setUi(ui);
   const { zone, filter } = ui;
   const [baselines, setBaselines] = useState<ShotBaselines | null>(null);
-  const [wantDots, setWantDots] = useState(false);
+  const [wantDots, setWantDots] = useState(defaultDots);
   const [retry, setRetry] = useState(0);
   const [shotState, setShotState] = useState<{ key: string; retry: number; status: "ok" | "error"; shots?: Shot[] } | null>(null);
 
@@ -316,7 +322,7 @@ export default function ShotDna({
       <svg
         ref={svgRef}
         viewBox={`0 0 ${COURT_W} ${COURT_H}`}
-        className="mx-auto block w-full max-w-[520px] rounded-md border border-line"
+        className={`mx-auto block w-full rounded-md border border-line ${wide ? "max-w-[760px]" : "max-w-[520px]"}`}
         style={{ background: COURT_BG }}
         role="group"
         aria-label="Shooting profile half-court by zone"

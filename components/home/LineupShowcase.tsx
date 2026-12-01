@@ -71,7 +71,10 @@ export default function LineupShowcase() {
             return (
               <div key={pos.code} className="absolute flex w-[22%] max-w-[7.5rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-xl bg-arena-panel-strong/95 px-1 pb-1.5 pt-2.5 text-center shadow-lg ring-1 ring-white/10" style={{ left: `${pos.x}%`, top: `${pos.y}%` }}>
                 <span className="absolute -top-2 rounded-full bg-arena-bg px-1.5 text-[10px] font-semibold leading-4 text-stone ring-1 ring-white/10">{pos.code}</span>
-                <div className="w-[70%]"><PlayerPhoto playerId={f.id} name={r?.player ?? f.id} team={f.team} size={96} rounded="lg" decorative fluid /></div>
+                <div className="relative w-[70%]">
+                  <PlayerPhoto playerId={f.id} name={r?.player ?? f.id} team={f.team} size={96} rounded="lg" decorative fluid preferCutout />
+                  <span className="absolute -bottom-1 -right-2 rounded-md bg-arena-bg p-0.5 ring-1 ring-line" data-court-logo={f.team}><TeamLogo abbrev={f.team} season={f.season} size={18} /></span>
+                </div>
                 {/* Last name on phones, so five names never truncate or overlap; full name from 640 px. */}
                 <span className="mt-1 w-full truncate text-[10px] font-semibold leading-tight text-ink sm:hidden">{r ? lastName(r.player) : "\u00a0"}</span>
                 <span className="mt-1 hidden w-full truncate text-xs font-semibold leading-tight text-ink sm:block">{r ? r.player : "\u00a0"}</span>
@@ -90,7 +93,7 @@ export default function LineupShowcase() {
               <li key={f.id} className="flex items-center gap-3 py-2 text-sm">
                 <span className="w-7 text-xs font-semibold text-stone">{f.pos}</span>
                 <span className="min-w-0 flex-1 truncate text-ink">{recs?.[i]?.player ?? " "}</span>
-                <span className="inline-flex items-center gap-1.5 text-xs text-stone tabular"><TeamLogo abbrev={f.team} season={f.season} size={16} />{recs?.[i]?.season_label ?? ""} · {f.team}</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-stone tabular"><TeamLogo abbrev={f.team} season={f.season} size={18} />{recs?.[i]?.season_label ?? ""} · {f.team}</span>
               </li>
             ))}
           </ol>

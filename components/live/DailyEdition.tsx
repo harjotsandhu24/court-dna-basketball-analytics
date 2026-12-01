@@ -45,6 +45,8 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
   const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
   const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
   const match = sp ? await liveGameMatch(s, sp.line) : null;
+  // Same engine and cache key as the story, so the featured player's row shows the same match.
+  const standoutMatches = await Promise.all(standouts.map((p) => liveGameMatch(s, p.line).catch(() => null)));
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-7 sm:px-6 md:px-8 md:pt-9">
@@ -171,28 +173,51 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
 
       {/* Standouts: the full night's leaderboard, kept compact */}
       {storyDate && (
-        <section aria-labelledby="standouts-h" className="mt-10 min-w-0 max-w-3xl">
+        <section aria-labelledby="standouts-h" className="mt-10 min-w-0 max-w-4xl">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>Standout performances</SectionHeading>
-          <div className="table-scroll mt-3" role="region" aria-label="Standout performances" tabIndex={0}>
-            <table className="data-table">
+          <div className="mt-3" data-standouts>
+            <table className="data-table standout-table w-full">
               <thead>
-                <tr><th scope="col">Player</th><th scope="col">Game</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th><th scope="col" className="num">MIN</th></tr>
+                <tr><th scope="col">Player</th><th scope="col" className="hidden md:table-cell">Played like</th><th scope="col" className="hidden sm:table-cell">Game</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th><th scope="col" className="num hidden sm:table-cell">MIN</th></tr>
               </thead>
               <tbody>
-                {standouts.map((p) => (
-                  <tr key={p.line.gameId + p.line.playerId}>
-                    <th scope="row"><Link href={`/players/${p.line.playerId}/current`} className="hover:text-court-orange-bright">{name(p.line.playerId)}</Link></th>
-                    <td><Link href={`/game/${p.game.id}`} className="text-stone hover:text-ink">{abbrev(p.line.teamId)} {p.line.home ? "vs" : "@"} {abbrev(p.line.oppTeamId)}</Link></td>
-                    <td className="num font-semibold text-ink">{p.line.pts ?? "—"}</td>
-                    <td className="num">{p.line.reb ?? "—"}</td>
-                    <td className="num">{p.line.ast ?? "—"}</td>
-                    <td className="num">{p.line.min != null ? Math.round(p.line.min) : "—"}</td>
-                  </tr>
-                ))}
+                {standouts.map((p, i) => {
+                  const m = standoutMatches[i];
+                  const top = m && m.status === "ok" ? m.matches[0] : null;
+                  const pn = name(p.line.playerId);
+                  const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
+                  const none = m?.status === "ineligible" ? "Sample too small" : "No close match";
+                  return (
+                    <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative" data-standout-row>
+                      <th scope="row" className="min-w-0">
+                        <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}: ${p.line.pts ?? "—"} points${top ? `; played most like ${top.name} ${top.seasonLabel}` : ""}. Open his game in Game DNA.`}>
+                          <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow text-stone">→</span>
+                        </Link>
+                        <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span></span>}
+                      </th>
+                      <td className="hidden max-w-[16rem] md:table-cell">
+                        {top ? (
+                          <span className="flex min-w-0 items-center gap-2" data-standout-match>
+                            <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} size={28} rounded="lg" decorative fluid /></span>
+                            <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone">{top.seasonLabel}</span></span>
+                          </span>
+                        ) : (
+                          <span className="text-stone">{none}</span>
+                        )}
+                      </td>
+                      <td className="hidden text-stone sm:table-cell">{game}</td>
+                      <td className="num font-semibold text-ink">{p.line.pts ?? "—"}</td>
+                      <td className="num">{p.line.reb ?? "—"}</td>
+                      <td className="num">{p.line.ast ?? "—"}</td>
+                      <td className="num hidden sm:table-cell">{p.line.min != null ? Math.round(p.line.min) : "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id.</RuleNote>
+          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. &ldquo;Played like&rdquo; is the closest qualified season (1996-97 to 2025-26) to that one game, by the same Daily DNA Match as the featured story; it needs 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 

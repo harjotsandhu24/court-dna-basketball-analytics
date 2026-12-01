@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import PageHeader from "@/components/PageHeader";
+import PlayerAutocomplete from "@/components/PlayerAutocomplete";
+import PlayerPhoto from "@/components/PlayerPhoto";
+import TeamLogo from "@/components/TeamLogo";
+import ShotDna from "@/components/ShotDna";
+import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
+import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
+import { teamLabel } from "@/lib/format";
+import { SHOT_FEATURE } from "@/lib/showcase";
+import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
+
+const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
+
+/**
+ * Shot Profiles: choose a player, choose a season, explore the shots. The court is the site's Shooting Profile
+ * (same zones, deep-three line, season-correct three-point line, tooltips, Escape to clear) with every recorded
+ * shot drawn from the start. Only the chosen player-season's file is fetched. With no player in the link the page
+ * opens on a labelled example; a shared link (?player=&season=) opens that exact season.
+ */
+function ShotsInner() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const qp = params.get("player");
+  const qs = Number(params.get("season"));
+  const linked = !!(qp && ID_RE.test(qp));
+  const playerId = linked ? qp! : SHOT_FEATURE.id;
+  const [index, setIndex] = useState<PlayersIndex | null>(null);
+  useEffect(() => {
+    loadPlayersIndex().then(setIndex).catch(() => setIndex({}));
+  }, []);
+  const entry = index ? index[playerId] ?? null : null;
+  const seasons = useMemo(() => (entry ? [...entry.seasons].filter((s) => s >= SEASON_MIN && s <= SEASON_MAX).sort((a, b) => b - a) : []), [entry]);
+  const season = linked ? (Number.isInteger(qs) && seasons.includes(qs) ? qs : seasons[0] ?? null) : SHOT_FEATURE.season;
+
+  const key = season ? `${playerId}_${season}` : null;
+  const [state, setState] = useState<{ key: string; rec: PlayerSeasonRecord | null; error?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!key || !season) return;
+    let live = true;
+    findPlayerSeason(playerId, season)
+      .then((rec) => live && setState({ key, rec }))
+      .catch(() => live && setState({ key, rec: null, error: true }));
+    return () => {
+      live = false;
+    };
+  }, [key, playerId, season, attempt]);
+  const cur = state && state.key === key ? state : null;
+  const rec = cur?.rec ?? null;
+  const unknown = index && linked && !entry;
+
+  const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}`, { scroll: false });
+
+  return (
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+      <PageHeader title="Shot Profiles" eyebrow="Where players take their shots" sub="See where NBA players shoot, make and miss." />
+
+      {/* Step 1 and 2: the player and the season */}
+      <div className="grid gap-3 rounded-3xl bg-arena-panel/60 p-4 sm:p-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" data-shots-controls>
+        <div className="min-w-0">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">1 · Player</p>
+          <PlayerAutocomplete seasonPool="all" label="Search for a player" placeholder="Search any player, 1996-97 to 2025-26…" clearOnSelect onSelect={(sel) => go(sel.id, sel.season)} />
+        </div>
+        <div className="min-w-0">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">2 · Season</p>
+          {seasons.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${entry?.name ?? "Player"}'s seasons`} data-season-chips>
+              {seasons.map((s) => (
+                <button key={s} type="button" aria-pressed={s === season} onClick={() => go(playerId, s)} className={`seg tabular ${s === season ? "seg-on" : ""}`}>{seasonLabel(s)}</button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-stone">{unknown ? "That player isn't in COURT DNA (1996-97 to 2025-26)." : index ? "No seasons to show." : "Loading seasons…"}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Step 3: the shots */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5" data-shots-court>
+          {!linked && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-shots-example>Example · pick any player above</p>}
+          {cur?.error ? (
+            <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>
+          ) : rec ? (
+            <ShotDna key={key!} data={rec.shot_dna} season={rec.season} playerId={rec.player_id} defaultDots wide />
+          ) : cur && !rec ? (
+            <p className="text-sm text-stone">That season isn&rsquo;t in the data.</p>
+          ) : (
+            <div className="mx-auto aspect-[5/4] w-full max-w-[760px] animate-pulse rounded-md bg-arena-panel" role="status" aria-label="Loading shots" />
+          )}
+        </div>
+
+        <aside className="min-w-0" aria-label="Player-season">
+          <div className="rounded-3xl bg-arena-panel/60 p-4 sm:p-5">
+            <div className="flex items-center gap-3">
+              <div className="w-20 shrink-0"><PlayerPhoto playerId={playerId} name={rec?.player ?? entry?.name ?? ""} team={rec?.team} size={80} rounded="lg" decorative fluid /></div>
+              <div className="min-w-0">
+                <p className="masthead font-display text-3xl leading-none text-ink [overflow-wrap:anywhere]" data-shots-name>{rec?.player ?? entry?.name ?? " "}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-stone">{rec ? <><TeamLogo abbrev={rec.team} season={rec.season} size={18} /><span className="tabular">{rec.season_label}</span> · {teamLabel(rec.team)}</> : " "}</p>
+              </div>
+            </div>
+            {rec && (
+              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-arena-bg/60 px-2 py-2"><dt className="text-[11px] text-stone">Points</dt><dd className="font-display text-xl text-ink tabular">{rec.basic.pts?.toFixed(1) ?? "—"}</dd></div>
+                <div className="rounded-xl bg-arena-bg/60 px-2 py-2"><dt className="text-[11px] text-stone">FG%</dt><dd className="font-display text-xl text-ink tabular">{rec.basic.fg_percent != null ? `${(rec.basic.fg_percent * 100).toFixed(1)}` : "—"}</dd></div>
+                <div className="rounded-xl bg-arena-bg/60 px-2 py-2"><dt className="text-[11px] text-stone">3P%</dt><dd className="font-display text-xl text-ink tabular">{rec.basic.x3p_percent != null ? `${(rec.basic.x3p_percent * 100).toFixed(1)}` : "—"}</dd></div>
+              </dl>
+            )}
+            <ul className="mt-4 space-y-1 text-sm text-stone-light">
+              <li>Filled circle: made. ×: missed.</li>
+              <li>Hover or tap a zone for its shooting. Press Escape to clear.</li>
+              <li>Zones and the 30-foot deep-three line are the same everywhere on COURT DNA.</li>
+            </ul>
+            {rec && (
+              <div className="mt-4 flex flex-col gap-2">
+                <Link href={`/player/${rec.player_id}/${rec.season}`} className="btn btn-secondary inline-flex min-h-11 items-center justify-center px-4 text-sm">Open his {rec.season_label} season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+                <Link href={`/compare?a=${rec.player_id}_${rec.season}`} className="link-accent inline-flex min-h-11 items-center text-sm">Compare him with another player <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export default function ShotsPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-[1400px] px-4 py-9"><div className="h-[38rem] animate-pulse rounded-3xl bg-arena-panel/60" /></div>}>
+      <ShotsInner />
+    </Suspense>
+  );
+}

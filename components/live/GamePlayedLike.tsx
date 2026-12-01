@@ -36,23 +36,32 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
   const usable = entries.filter((e) => e.view.status === "ok");
   const [sel, setSel] = useState(usable[0]?.playerId ?? null);
   const [matchKey, setMatchKey] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const p = q.get("player");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the starting player and match from the URL
     if (p && usable.some((e) => e.playerId === p)) setSel(p);
+    else if (p) setMissing(true);
     setMatchKey(q.get("match"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const cur = usable.find((e) => e.playerId === sel) ?? usable[0];
+  const missingNote = missing ? <p className="mt-3 rounded-xl bg-arena-panel/60 px-4 py-3 text-sm text-stone-light" data-match-missing>This player&rsquo;s game has no historical match: it was either too small a sample (a match needs 20 minutes and 8 shots) or no qualified season was close enough.</p> : null;
   if (!cur || cur.view.status !== "ok") {
-    return <p className="mt-3 text-sm text-stone">No player in this game had a large enough sample for a one-game match (at least 20 minutes and 8 field-goal attempts).</p>;
+    return (
+      <>
+        {missingNote}
+        <p className="mt-3 text-sm text-stone">No game here had a convincing historical match with a large enough sample (at least 20 minutes and 8 field-goal attempts).</p>
+      </>
+    );
   }
   const view = cur.view;
   const mi = Math.max(0, view.matches.findIndex((m) => `${m.id}_${m.season}` === matchKey));
   const m = view.matches[mi] ?? view.matches[0];
   return (
     <div>
+      {missingNote}
       {usable.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Player">
           {usable.map((e) => (

@@ -257,6 +257,27 @@ function GalaxyPageInner() {
     return out;
   }, [pool, needsGalaxy, galaxyForSeason, embedding, view.season, windowFilters]);
 
+  // First load with no player in the link: select a real example from the season on screen (its highest scorer per
+  // 100 possessions among qualified seasons), so the panel opens full. Only once per visit, never over a linked or
+  // chosen player; clearing it (Escape or the clear button) leaves the map empty.
+  const exampleDone = useRef(!!view.player);
+  const [exampleId, setExampleId] = useState<string | null>(null);
+  useEffect(() => {
+    if (exampleDone.current || pool.length === 0) return;
+    exampleDone.current = true;
+    const cur = latestRef.current;
+    if (cur.player) return;
+    let best: SimilarityPoolEntry | null = null;
+    for (const e of pool) {
+      if (e.season !== cur.season) continue;
+      const v = e.vector.pts_per_100_poss;
+      if (typeof v === "number" && (!best || v > (best.vector.pts_per_100_poss as number))) best = e;
+    }
+    if (best) {
+      setExampleId(best.player_id);
+      update({ player: best.player_id });
+    }
+  }, [pool, update]);
   const selectedEntry = view.player ? poolByKey.get(playerSeasonKey(view.player, view.season)) ?? null : null;
   // The selected season's verified team and box-score line, for the side panel. Tied to its player-season key.
   const [selRec, setSelRec] = useState<{ key: string; rec: PlayerSeasonRecord | null } | null>(null);
@@ -626,7 +647,7 @@ function GalaxyPageInner() {
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader
         title="Player Map"
-        sub={<>{view.window === "season" ? `Each dot is a player from ${seasonLabel(view.season)}.` : `Each dot is a qualified player-season, ${rangeLabel}.`} Closer dots played more alike. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
+        sub={<>Each dot is a player-season{view.window === "season" ? ` from ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. Players closer together have more similar statistical playing styles. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
       />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
@@ -812,20 +833,25 @@ function GalaxyPageInner() {
       )}
 
       {!view.player && (
-        <div className="rounded-2xl border border-dashed border-line-strong p-5 text-sm text-stone-light">
-          <p className="font-medium text-ink-light">Pick a player</p>
-          <p className="mt-1">Select a dot or search above to see that player&rsquo;s closest playing styles here.</p>
+        <div className="rounded-3xl bg-arena-panel/60 p-5 text-sm text-stone-light" data-testid="map-empty">
+          <p className="masthead font-display text-2xl leading-none text-ink">Pick a player</p>
+          <p className="mt-2">Click any dot, or search above. You&rsquo;ll see his team, his playing style and the players who played most like him.</p>
+          <ul className="mt-3 space-y-1 text-xs">
+            <li>Drag to move, scroll or pinch to zoom.</li>
+            <li>Change the season or widen the window to compare across eras.</li>
+          </ul>
         </div>
       )}
 
       {selectedEntry && (
         <div key={playerSeasonKey(selectedEntry.player_id, selectedEntry.season)} className="arrive rounded-3xl bg-arena-panel/80 p-5" data-testid="map-selected">
+          {exampleId === selectedEntry.player_id && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-testid="map-example">Example · click any dot to change</p>}
           <div className="flex items-center gap-4">
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
               <p className="masthead font-display text-2xl leading-[0.95] text-ink">{selectedEntry.player}</p>
               <p className="mt-1 text-sm text-ink-light">{selRecord ? `${teamLabel(selRecord.team)} · ` : ""}{selectedEntry.pos_group}</p>
-              <p className="text-xs text-stone">{selectedEntry.archetype}</p>
+              <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
                   aria-label={`Season for ${selectedEntry.player}`}
@@ -873,7 +899,7 @@ function GalaxyPageInner() {
                   <Link
                     href={`/compare?a=${playerSeasonKey(selectedEntry.player_id, selectedEntry.season)}&b=${playerSeasonKey(n.player_id, n.season)}`}
                     aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}`}
-                    className="group flex min-h-12 items-center gap-3 py-1.5 text-sm text-ink-light hover:text-court-orange-bright"
+                    className="ix-row group -mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 text-sm text-ink-light"
                   >
                     <PlayerPhoto playerId={n.player_id} name={n.player} posGroup={n.pos_group} size={36} rounded="lg" decorative />
                     <span className="min-w-0 flex-1">

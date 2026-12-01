@@ -224,7 +224,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
         {away && home && <TeamComparison away={away} home={home} awayAbbrev={aV.abbrev} homeAbbrev={hV.abbrev} />}
       </section>
 
-      {matchEntries.length > 0 && (
+      {!incomplete && (
         <section aria-labelledby="played-like" className="mt-12 max-w-5xl">
           <SectionHeading id="played-like">Who did they play like?</SectionHeading>
           <p className="mt-1 text-sm text-stone">Each player&rsquo;s game against every qualified season from 1996-97 to 2025-26. Based on one game only.</p>
