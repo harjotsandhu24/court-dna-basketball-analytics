@@ -11,12 +11,14 @@ const RANK_LABEL = ["Closest match", "#2", "#3"];
 /**
  * "His game played most like": the closest historical player-season to this one game, plus up to two alternatives that
  * passed the closeness threshold. Picking an alternative swaps the featured match and its reasons in place (buttons with
- * aria-pressed); the featured match itself is a link to that exact season. Nothing is shown when the game had too
+ * aria-pressed) in Game DNA; on DNA Daily the closest stays featured and each other close season is its own link.
+ * The featured match itself is a link to that exact season. Nothing is shown when the game had too
  * small a sample: the story stays as it is.
  */
 export default function PlayedLike({ view, gameId, playerNbaId, compact = false, initialPick = 0, onPick, detailLink = true }: { view: MatchView; gameId: string; playerNbaId: string; compact?: boolean; initialPick?: number; onPick?: (i: number) => void; detailLink?: boolean }) {
   const [pickState, setPickState] = useState<number | null>(null);
-  const pick = pickState ?? initialPick;
+  // The Daily story always features the closest match; only Game DNA's compact view lets you swap it in place.
+  const pick = compact ? pickState ?? initialPick : 0;
   const setPick = (i: number) => {
     setPickState(i);
     onPick?.(i);
@@ -27,13 +29,13 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
   const intro = (
     <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
-      <p className="mt-1 text-[11px] leading-snug text-stone">Based on this one game, against {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26</p>
+      <p className="mt-1 text-[11px] leading-snug text-stone">{compact ? <>Based on this one game, against {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26</> : <>One game compared with the season-long profiles of {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26.</>}</p>
     </div>
   );
   const foot = (
     <>
-      <span>One game&rsquo;s stats against season-long profiles; not a claim the players are alike overall.</span>
-      {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium">See the game next to {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
+      {compact && <span>One game&rsquo;s stats against season-long profiles; not a claim the players are alike overall.</span>}
+      {detailLink && <Link href={detailHref} className="link-accent inline-flex min-h-11 items-center text-xs font-medium" data-match-detail-link>Compare the game with {m.name.split(" ").slice(-1)[0]}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>}
     </>
   );
   return (
@@ -65,12 +67,26 @@ export default function PlayedLike({ view, gameId, playerNbaId, compact = false,
           <Link href={`/player/${m.id}/${m.season}`} className="ix-hit rounded-2xl" aria-label={`Open ${m.name}'s ${m.seasonLabel} season (${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game)`} />
         </div>
 
-        {view.matches.length === 1 && !compact && (
-          <p className="self-center text-[13px] leading-snug text-stone xl:max-w-xs" data-match-single>
-            No other season was about as close, so only the closest is shown.
-          </p>
+        {/* Daily: the other close seasons, each listed once (never the closest again), each opening its own season. */}
+        {!compact && view.matches.length > 1 && (
+          <div className="min-w-0 self-center" data-match-alternatives>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Also close</p>
+            <ul className={`grid gap-2 ${view.matches.length === 3 ? "sm:grid-cols-2 xl:grid-cols-1" : ""}`}>
+              {view.matches.slice(1).map((x, i) => (
+                <li key={`${x.id}_${x.season}`} className="ix-card relative flex min-h-12 min-w-0 items-center gap-2 rounded-xl bg-arena-bg/40 px-2 py-1.5" data-match-option={i + 1}>
+                  <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={36} rounded="lg" decorative /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="ix-title block truncate text-[13px] font-semibold leading-tight text-ink-light">{x.name}</span>
+                    <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
+                  </span>
+                  <span aria-hidden="true" className="ix-arrow text-xs text-stone">→</span>
+                  <Link href={`/player/${x.id}/${x.season}`} className="ix-hit rounded-xl" aria-label={`Open ${x.name}'s ${x.seasonLabel} season (${RANK_LABEL[i + 1]} to this game)`} />
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-        {view.matches.length > 1 && (
+        {compact && view.matches.length > 1 && (
           <div className={`grid min-w-0 content-center gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"} ${compact ? "" : "xl:grid-cols-1"}`} role="group" aria-label="Close matches: pick one to see it above">
             {view.matches.map((x, i) => (
               <button

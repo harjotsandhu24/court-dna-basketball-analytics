@@ -48,6 +48,7 @@ async def main():
         await pg.goto(B + "/"); await settle(pg)
         strip = pg.locator("[data-game-strip] ul")
         prev, nxt = pg.locator("[data-strip=prev]"), pg.locator("[data-strip=next]")
+        await nxt.wait_for(timeout=10000)  # the buttons appear once the strip has measured its overflow after hydration
         ok("scoreboard shows previous and next buttons", await prev.count() == 1 and await nxt.count() == 1)
         ok("at the start, 'Earlier games' is disabled and 'More games' is enabled", await prev.is_disabled() and not await nxt.is_disabled())
         x0 = await strip.evaluate("e => e.scrollLeft")
@@ -77,6 +78,22 @@ async def main():
             ok("the label chip is drawn above the season's line (nothing runs through the text)", order)
 
         await scroll_all(pg)
+        feat = await pg.locator("[data-story-hit]").get_attribute("href")
+        fg, fp = re.search(r"/game/(\d+)\?player=(\d+)", feat).groups()
+        row_links = await pg.locator("[data-standout-row] a.ix-hit").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+        ok("the featured performance isn't repeated in Standout performances", not any(f"/game/{fg}?player={fp}" in h for h in row_links), (feat, row_links))
+        ok("Standout performances still fills from the day's ranking (up to five rows)", 1 <= len(row_links) <= 5, len(row_links))
+        # The same rule on an earlier date (a different featured player).
+        prev_day = await pg.locator('a[href^="/daily/"][aria-label^="Previous"]').first.get_attribute("href") if await pg.locator('a[href^="/daily/"][aria-label^="Previous"]').count() else None
+        if prev_day:
+            pg2 = await ctx.new_page()
+            for h in HOSTS: await pg2.route(h, lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
+            await pg2.goto(B + prev_day); await settle(pg2)
+            if await pg2.locator("[data-story-hit]").count():
+                f2 = re.search(r"/game/(\d+)\?player=(\d+)", await pg2.locator("[data-story-hit]").get_attribute("href")).groups()
+                l2 = await pg2.locator("[data-standout-row] a.ix-hit").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+                ok(f"{prev_day}: its own featured performance is left out of its standouts", not any(f"/game/{f2[0]}?player={f2[1]}" in h for h in l2), (f2, l2))
+            await pg2.close()
         rows = pg.locator("[data-standout-row]")
         n = await rows.count()
         ok("Standout performances lists rows", n >= 3, n)
@@ -201,7 +218,7 @@ async def main():
         # ---------- Whole feature surfaces, the Daily story and chart tooltips ----------
         ctx, pg, errs = await page(b)
         await pg.goto(B + "/"); await scroll_all(pg)
-        for sel in ["[data-featured-matchup]", "[data-showcase=shots]", "[data-showcase=map]", "[data-showcase=career]", "[data-showcase=lineup]", "[data-story]"]:
+        for sel in ["[data-featured-matchup]", "[data-showcase=shots]", "[data-showcase=map]", "[data-showcase=career]", "[data-showcase=lineup]"]:
             el = pg.locator(sel).first
             await el.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(250)
             b0 = await el.evaluate("e => getComputedStyle(e).borderTopColor")
@@ -209,6 +226,16 @@ async def main():
             await pg.mouse.move(bx["x"] + 12, bx["y"] + bx["height"] - 12); await pg.wait_for_timeout(300)
             b1 = await el.evaluate("e => getComputedStyle(e).borderTopColor")
             ok(f"{sel}: hovering any part of the surface turns its border soft white", b0 != b1 and re.search(r"255, 255, 255", b1) is not None, (b0, b1))
+        # Daily story: only the performance region lights up; the chart and the historical matches don't.
+        main = pg.locator("[data-story] .story-main")
+        await main.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(250)
+        m0 = await main.evaluate("e => getComputedStyle(e).boxShadow")
+        mb = await main.bounding_box()
+        await pg.mouse.move(mb["x"] + mb["width"] * 0.7, mb["y"] + mb["height"] * 0.3); await pg.wait_for_timeout(300)
+        ok("story: hovering the performance highlights that region", await main.evaluate("e => getComputedStyle(e).boxShadow") != m0)
+        cb = await pg.locator("[data-story-chart]").bounding_box()
+        await pg.mouse.move(cb["x"] + cb["width"] / 2, cb["y"] + cb["height"] / 2); await pg.wait_for_timeout(300)
+        ok("story: hovering the chart doesn't highlight the performance or the whole story", await main.evaluate("e => getComputedStyle(e).boxShadow") == m0 and await pg.locator("[data-story]").evaluate("e => getComputedStyle(e).cursor") != "pointer")
         # Compare showcase: a click on the chart side opens the comparison; a pill switches without navigating.
         await pg.goto(B + "/"); await scroll_all(pg)
         fm = pg.locator("[data-featured-matchup]")
@@ -230,7 +257,11 @@ async def main():
         pb = await story.locator("p.leading-relaxed").first.bounding_box()
         await pg.mouse.click(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)  # the open surface over the text
         await pg.wait_for_url(re.compile(re.escape(game) + r"$"), timeout=15000)
-        ok("clicking the story's open surface opens the featured game in Game DNA", pg.url.endswith(game), (pg.url, game))
+        ok("clicking the story's performance opens the exact game in Game DNA, for that player", pg.url.endswith(game) and re.search(r"/game/\d+\?player=\d+$", pg.url) is not None, (pg.url, game))
+        await pg.locator("tr.box-focus").wait_for(timeout=15000)
+        pid = re.search(r"player=(\d+)", pg.url).group(1)
+        ok("Game DNA marks his line in the box score", await pg.locator(f"tr.box-focus[data-box-player='{pid}']").count() == 1)
+        ok("Game DNA shows the final score and both box scores", await pg.locator("#box-h").count() == 1 and await pg.locator("table").count() >= 2)
         await pg.goto(B + "/"); await settle(pg)
         prim = pg.locator("[data-match-primary] a").first
         if await prim.count():
