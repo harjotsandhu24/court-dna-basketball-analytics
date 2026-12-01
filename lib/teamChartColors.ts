@@ -4,8 +4,8 @@
  *
  *  - Each team offers its primary and secondary color: the primary is used unless it would need heavy lightening
  *    (a washed-out version), in which case the secondary is used.
- *  - A color is lightened (mixed toward white) until its contrast against the page background is at least 4.5:1,
- *    so the numbers drawn in it stay readable text.
+ *  - A color is lightened (mixed toward white) until its contrast is at least 4.6:1 against the lightest panel the
+ *    charts sit on, so the numbers drawn in it stay readable text on every surface.
  *  - Near-white or near-gray colors (Spurs silver, Nets white...) are kept, since they read well, but if both
  *    players end up too close to tell apart the second player falls back to his team's other color, then to the
  *    default blue. Player B's bars also keep the striped pattern, so color is never the only cue.
@@ -15,7 +15,8 @@ import { teamColors } from "./teamColors";
 
 export const DEFAULT_A = "#ff8a3d";
 export const DEFAULT_B = "#86b9f5";
-const BG = "#0d0f13";
+/** The lightest surface chart text sits on (--arena-panel-strong); 4.5:1 here holds on every darker panel too. */
+const BG = "#1c2130";
 
 type RGB = [number, number, number];
 
@@ -52,7 +53,7 @@ function hue([r, g, b]: RGB): { h: number; s: number } {
 export function readable(hex: string): [string, number] {
   let c = hexToRgb(hex);
   let steps = 0;
-  while (contrast(rgbToHex(c)) < 4.5 && steps < 40) {
+  while (contrast(rgbToHex(c)) < 4.6 && steps < 40) {
     c = c.map((v) => v + (255 - v) * 0.08) as RGB;
     steps++;
   }
@@ -65,7 +66,7 @@ function options(team: string | null | undefined): string[] {
   if (pair[0] === "#2a3140") return []; // teamColors' neutral pair: unknown team
   const [p, q] = pair.map((c) => readable(c));
   // The primary color when it stays itself (few lightening steps); otherwise whichever needs less lightening.
-  return p[1] <= 6 || p[1] <= q[1] ? [p[0], q[0]] : [q[0], p[0]];
+  return p[1] <= 8 || p[1] <= q[1] ? [p[0], q[0]] : [q[0], p[0]];
 }
 
 /** Too close to tell apart: similar hue with both saturated, or similar lightness when either is grayish. */

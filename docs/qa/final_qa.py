@@ -35,7 +35,7 @@ def lum(hexs):
     f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 
-def contrast(h, bg="#0d0f13"):
+def contrast(h, bg="#1c2130"):
     a, b = lum(h), lum(bg)
     return (max(a, b) + 0.05) / (min(a, b) + 0.05)
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { COURT_BG, LINE_COLOR, MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 import type { ShotDna as ShotDnaData } from "@/lib/types";
 import { loadShotBaselines, type ShotBaselines } from "@/lib/dataLoader";
 import {
@@ -30,13 +31,9 @@ import {
 import { isHoverPointer, placeTooltip, previewZone, tooltipContent, type CountBasis } from "@/lib/shotTooltip";
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, ZONE_ORDER, SHORT_LINE_LAST_SEASON, boundaryPathsFor, threeLineFor, threePointLinePath, zonePathsFor } from "@/lib/courtGeometry";
 
-export const COURT_BG = "#111820";
-export const LINE_COLOR = "#64748B";
 const HOVER_COLOR = "#93C5FD";
 const SELECT_COLOR = "#60A5FA";
 const UNAVAILABLE = "Shot locations aren’t available for this season.";
-export const MADE_COLOR = "#5eead4";
-export const MISSED_COLOR = "#fb923c";
 const DOT_R = 3.2;
 const FILTERS: { key: ShotFilter; label: string }[] = [
   { key: "all", label: "All" },
