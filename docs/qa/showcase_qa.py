@@ -28,7 +28,7 @@ async def spots(pg): return [await pg.locator(f'button[data-slot="{c}"]').inner_
 async def home_checks(b, base, tag):
     ctx, pg, errs = await new(b)
     await pg.goto(base + "/"); await load_all(pg)
-    for h in ["How two players match", "Who played like whom", "How his game developed", "Assemble an all-time five"]:
+    for h in ["How two players match", "Where players take their shots", "Who played like whom", "scoring, season by season", "Assemble an all-time five"]:
         ok(f"[{tag}] showcase '{h}' is on the homepage", await pg.get_by_role("heading", name=h).count() == 1)
     ok(f"[{tag}] Compare link opens the exact matchup", await pg.locator('a[href="/compare?a=jamesle01_2009&b=wadedw01_2009"]').count() >= 1)
     ok(f"[{tag}] Map preview links to Curry 2015-16 on the map", await pg.locator('a[href="/galaxy?season=2016&player=curryst01"]').count() >= 1)

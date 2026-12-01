@@ -14,11 +14,11 @@ const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("hi
 
 describe("team-color comparison charts", () => {
   const teams = ["ATL", "BOS", "NJN", "BRK", "CHH", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "VAN", "MIA", "MIL", "MIN", "NOH", "NOP", "NYK", "OKC", "SEA", "ORL", "PHI", "PHO", "POR", "SAC", "SAS", "TOR", "UTA", "WAS"];
-  it("every pairing is readable (4.5:1 on the page) and the two players are told apart", () => {
+  it("every pairing is readable (4.5:1 on the lightest chart panel) and the two players are told apart", () => {
     for (const a of teams) for (const b of teams) {
       const p = pairColors(a, b);
-      expect(contrast(p.a), `${a} ${p.a}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.b), `${b} ${p.b}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.a, "#1c2130"), `${a} ${p.a}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.b, "#1c2130"), `${b} ${p.b}`).toBeGreaterThanOrEqual(4.5);
       expect(tooClose(p.a, p.b), `${a} vs ${b}: ${p.a} ${p.b}`).toBe(false);
     }
   });

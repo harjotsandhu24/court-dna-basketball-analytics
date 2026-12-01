@@ -225,7 +225,7 @@ async def main():
         # while Player 1's season file was still downloading. Wait for Player 1 to finish (or the check below fails).
         try: await pg.locator("[data-testid=compare-slot-a]").filter(has_text="Steve Nash").wait_for(timeout=10000)
         except Exception: pass
-        ok("Compare: a failed download on one side shows a connection error with Retry and keeps the other player", await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").count() == 1 and "Steve Nash" in await pg.locator("[data-testid=compare-slot-a]").inner_text())
+        ok("Compare: a failed download on one side shows a connection error with Retry and keeps the other player", await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").count() == 1 and "Steve Nash" in (await pg.locator("[data-testid=compare-slot-a]").text_content() or ""))
         await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").click()
         await pg.get_by_role("button", name="Swap sides").wait_for(timeout=15000)
         ok("Retry completes the comparison in place", True)
@@ -234,7 +234,7 @@ async def main():
         await pg.goto(B + "/compare?a=nashst01_2005&b=jamesle01_1990")
         await pg.locator("[data-testid=compare-slot-b-invalid], [data-testid=compare-slot-b-notfound]").first.wait_for(timeout=15000)
         await pg.locator("[data-testid=compare-slot-a]").get_by_text("Steve Nash").wait_for(timeout=15000)
-        ok("Compare: a season outside the data is 'invalid/unavailable' (not an error, not a skeleton) and Player 1 is kept", "Steve Nash" in await pg.locator("[data-testid=compare-slot-a]").inner_text() and await pg.locator("[data-testid=compare-loading]").count() == 0)
+        ok("Compare: a season outside the data is 'invalid/unavailable' (not an error, not a skeleton) and Player 1 is kept", "Steve Nash" in (await pg.locator("[data-testid=compare-slot-a]").text_content() or "") and await pg.locator("[data-testid=compare-loading]").count() == 0)
         tally(pg); await pg.close()
         # an old compare with a missing statistic shows 'Unavailable', not a 0 bar
         pg = await page(ctx, routes=[("**/data/seasons/2005.json", nulltrait)])

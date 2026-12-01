@@ -1,6 +1,6 @@
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, threeLineFor, threePointLinePath } from "@/lib/courtGeometry";
 import { markerPath, type Shot } from "@/lib/shotLocations";
-import { COURT_BG, LINE_COLOR, MADE_COLOR, MISSED_COLOR } from "./ShotDna";
+import { COURT_BG, LINE_COLOR, MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 
 /**
  * A still half court with every recorded shot of one player-season: the same geometry, season-correct three-point

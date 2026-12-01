@@ -37,7 +37,8 @@
    "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 43x43"
   ],
   "phone/galaxy": [
-   "All 38x44"
+   "All 38x44",
+   "Career explorer \u2192 120x36"
   ],
   "phone/methodology": [
    "Current season: DNA Daily, Game DNA, Pla 350x40",
@@ -69,9 +70,9 @@
    "runs": [
     0.003,
     0.003,
+    0,
     0.003,
-    0.003,
-    0
+    0.003
    ]
   },
   "desktop/profile": {
@@ -97,11 +98,11 @@
   "desktop/galaxy": {
    "median": 0.007,
    "runs": [
+    0.011,
     0.007,
     0.007,
     0.007,
-    0.007,
-    0.007
+    0.011
    ]
   },
   "phone/home": {
@@ -109,7 +110,7 @@
    "runs": [
     0,
     0,
-    0,
+    0.002,
     0,
     0
    ]
