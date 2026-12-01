@@ -28,7 +28,6 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
-  const standouts = storyDate ? standoutsOn(s, storyDate, 5) : [];
   const trends = storyDate ? trendingAsOf(s, storyDate, 5) : { risers: [], fallers: [] };
   const upcoming = games.filter((g) => g.status === "scheduled");
   const dates = scheduleDates(s);
@@ -45,7 +44,9 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
   const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
   const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
   const match = sp ? await liveGameMatch(s, sp.line) : null;
-  // Same engine and cache key as the story, so the featured player's row shows the same match.
+  // The featured performance appears once, in the story: its row is left out and the next eligible performance by the
+  // same ranking takes the place (fewer rows if there aren't enough). Played like uses the same engine as the story.
+  const standouts = storyDate ? standoutsOn(s, storyDate, 6).filter((p) => !(sp && p.line.gameId === sp.line.gameId && p.line.playerId === sp.line.playerId)).slice(0, 5) : [];
   const standoutMatches = await Promise.all(standouts.map((p) => liveGameMatch(s, p.line).catch(() => null)));
 
   return (
@@ -83,11 +84,11 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
       {/* The featured story: the one thing on the page. Photo, headline and number on the left, his season on the right. */}
       <section className="mt-6 min-w-0" aria-labelledby="story-h">
         {story && sp && spTeam && spOpp ? (
-          <article className="story ix-card ix-feature relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }} data-story>
+          <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }} data-story>
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div className="order-1 flex min-w-0 flex-col">
               <div
-                className="relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
+                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
@@ -126,15 +127,18 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     )}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}`} className="ix-above btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
                     <Link href={`/players/${sp.line.playerId}/current`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
+                {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
+                    marked. The chart and the historical matches are outside it; the buttons and his name sit above it. */}
+                <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
               </div>
               </div>
               {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
-              {match && match.status === "ok" && <div className="ix-above order-2 min-w-0 cursor-auto xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
-              <div className="ix-above order-3 min-w-0 cursor-auto border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
+              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
+              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
                 <div className="mt-3 max-w-2xl xl:max-w-none">
@@ -145,9 +149,6 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                 </RuleNote>
               </div>
             </div>
-            {/* The story's open surface (portrait, headline, text) opens this game in Game DNA. The chart, the historical
-                matches and the buttons sit above this link and keep their own actions. */}
-            <Link href={`/game/${sp.game.id}`} className="ix-hit rounded-3xl" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
           </article>
         ) : (
           <div className="rounded-3xl bg-arena-panel/60 px-6 py-8">
@@ -220,7 +221,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
               </tbody>
             </table>
           </div>
-          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. &ldquo;Played like&rdquo; is the closest qualified season (1996-97 to 2025-26) to that one game, by the same Daily DNA Match as the featured story; it needs 20 minutes and 8 shots.</RuleNote>
+          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the closest qualified season (1996-97 to 2025-26) to that one game, by the same Daily DNA Match as the featured story; it needs 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "./Icons";
 
 export interface BoxRow {
@@ -57,6 +57,14 @@ const v = (r: BoxRow, k: SortKey): number | null => (k === "vsAvg" ? r.vsAvg?.de
  * inferred about players who don't (no DNP, inactive or starter labels are guessed).
  */
 export default function BoxScoreTable({ caption, rows, incomplete }: { caption: string; rows: BoxRow[]; incomplete: boolean }) {
+  // A link from DNA Daily or Standout performances (?player=ID) marks that player's line in this game's box score.
+  const [focus, setFocus] = useState<string | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("player");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the linked player from the URL
+    if (p && /^\d{1,10}$/.test(p)) setFocus(p);
+  }, []);
+
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "min", desc: true });
   const sorted = useMemo(() => {
     const out = [...rows];
@@ -101,9 +109,10 @@ export default function BoxScoreTable({ caption, rows, incomplete }: { caption: 
           </thead>
           <tbody>
             {sorted.map((r) => (
-              <tr key={r.playerId}>
+              <tr key={r.playerId} data-box-player={r.playerId} className={focus === r.playerId ? "box-focus" : undefined} aria-current={focus === r.playerId ? "true" : undefined}>
                 <th scope="row" className="sticky-col">
                   <Link href={`/players/${r.playerId}/current`} className="hover:text-court-orange-bright">{r.name}</Link>
+                  {focus === r.playerId && <span className="ml-2 rounded bg-court-orange/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-court-orange-bright">Featured</span>}
                 </th>
                 <td className="num">{formatMinutes(r.min)}</td>
                 <td className="num font-semibold text-ink">{r.pts ?? "—"}</td>

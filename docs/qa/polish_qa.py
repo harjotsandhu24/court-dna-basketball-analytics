@@ -134,19 +134,13 @@ async def main():
                 href = await prim.get_attribute("href")
                 ok(f"{w}px: the closest match links to that exact historical season", re.fullmatch(r"/player/[a-z.'-]+\d\d/(199[7-9]|20[0-2]\d)", href or "") is not None, href)
                 ok(f"{w}px: the match area has no horizontal overflow", await pl.evaluate("e => e.scrollWidth <= e.clientWidth + 1"))
-                names = await pl.locator("[data-match-option] span.block.truncate").evaluate_all("els => els.filter((e,i)=>i%2==0).map(e => e.scrollWidth <= e.clientWidth + 1)")
+                names = await pl.locator("[data-match-option] span.ix-title").evaluate_all("els => els.map(e => e.scrollWidth <= e.clientWidth + 1)")
                 ok(f"{w}px: alternative names are not clipped", all(names), names)
-                opts = pl.locator("[data-match-option]")
-                n = await opts.count()
-                if n > 1:
-                    name0 = await pl.locator("[data-match-name]").text_content()
-                    await opts.nth(1).focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
-                    name1 = await pl.locator("[data-match-name]").text_content()
-                    ok(f"{w}px: Enter on an alternative swaps the featured match", name1 != name0 and await opts.nth(1).get_attribute("aria-pressed") == "true")
-                    await opts.nth(0).focus(); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)
-                    ok(f"{w}px: Space brings the closest match back", (await pl.locator("[data-match-name]").text_content()) == name0)
-                else:
-                    ok(f"{w}px: a lone match says why no alternatives are shown", w < 1280 or await pl.locator("[data-match-single]").count() == 1)
+                prim_name = await pl.locator("[data-match-name]").text_content()
+                alt_hrefs = await pl.locator("[data-match-option] a.ix-hit").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+                ok(f"{w}px: the closest match is not repeated among the alternatives", href not in alt_hrefs and all(prim_name not in (t or "") for t in await pl.locator("[data-match-option]").all_text_contents()), (href, alt_hrefs))
+                ok(f"{w}px: each alternative opens its own historical season", len(set(alt_hrefs)) == len(alt_hrefs) and all(re.fullmatch(r"/player/[a-z.'-]+\d\d/\d{4}", h or "") for h in alt_hrefs), alt_hrefs)
+                ok(f"{w}px: one link to the detailed comparison", await pl.locator("a[data-match-detail-link]:visible").count() == 1)
                 if w == 1440:
                     det = pl.locator('a[href*="#played-like"]').first
                     dh = await det.get_attribute("href")
@@ -161,10 +155,12 @@ async def main():
         ctx, pg, errs = await page(b, w=390, reduced=True)
         await pg.goto(B + "/"); await settle(pg)
         ok("reduced motion: hover lift disabled by CSS", await pg.evaluate("[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>r.media && r.media.mediaText.includes('reduce') && r.cssText.includes('ix-card'))}catch(e){return false}})"))
-        opts = pg.locator("[data-match-option]")
-        if await opts.count() > 1:
-            await opts.nth(1).click(); await opts.nth(0).click(); await opts.nth(1).click()
-            ok("reduced motion + rapid changes: the last pick wins", await opts.nth(1).get_attribute("aria-pressed") == "true")
+        alt = pg.locator("[data-match-option] a.ix-hit").first
+        if await alt.count():
+            h = await alt.get_attribute("href")
+            await alt.focus(); await pg.keyboard.press("Enter")
+            await pg.wait_for_url(re.compile(re.escape(h) + "$"), timeout=15000)
+            ok("reduced motion + keyboard: Enter on an alternative opens its season", pg.url.endswith(h), pg.url)
         await ctx.close()
 
         # Player Evolution link
