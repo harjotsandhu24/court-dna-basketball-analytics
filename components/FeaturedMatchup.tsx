@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import TeamLogo from "@/components/TeamLogo";
 import PlayerPhoto from "@/components/PlayerPhoto";
+import { pairColors, seriesVars } from "@/lib/teamChartColors";
 import { findPlayerSeason } from "@/lib/dataLoader";
 import { similarityIndex } from "@/lib/similarity";
 import { explainMatch, shortNames } from "@/lib/explain";
@@ -20,7 +21,7 @@ const MATCHUPS = COMPARE_MATCHUPS;
 type Pair = { a: PlayerSeasonRecord; b: PlayerSeasonRecord };
 
 /** The homepage's featured matchup, switchable between a few real comparisons. */
-export default function FeaturedMatchup() {
+export default function FeaturedMatchup({ eyebrow = "Compare Players", title = "How two players match", id = "matchup-h" }: { eyebrow?: string; title?: string; id?: string } = {}) {
   const [pick, setPick] = useState(0);
   const [pairs, setPairs] = useState<Record<number, Pair | "error">>({});
   const [attempt, setAttempt] = useState(0);
@@ -49,11 +50,11 @@ export default function FeaturedMatchup() {
   const view = pair ?? shown;
 
   return (
-    <section aria-labelledby="matchup-h" className="min-w-0">
+    <section aria-labelledby={id} className="min-w-0" data-featured-matchup>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Compare Players</p>
-          <h2 id="matchup-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>How two players match</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">{eyebrow}</p>
+          <h2 id={id} className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{title}</h2>
         </div>
         <div role="group" aria-label="Choose a matchup" className="flex flex-wrap gap-1">
           {MATCHUPS.map((m, i) => (
@@ -85,7 +86,7 @@ export default function FeaturedMatchup() {
   );
 }
 
-function Side({ r, right }: { r: PlayerSeasonRecord; right?: boolean }) {
+function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const [c1] = teamColors(r.team);
   return (
     <div
@@ -94,13 +95,13 @@ function Side({ r, right }: { r: PlayerSeasonRecord; right?: boolean }) {
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <p className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)] xl:text-ink" : "text-court-orange-bright xl:text-ink"}`}>{r.player}</p>
+          <p className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{r.player}</p>
           <p className={`mt-1.5 flex items-center gap-1.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><TeamLogo abbrev={r.team} season={r.season} size={18} /><span><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</span></p>
           <p className="text-[11px] text-stone sm:text-sm">{r.archetype}</p>
         </div>
         <div className="stand order-1 xl:order-none">
           <div className="photo-resp wide" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
-            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} size={280} shape="wide" rounded="lg" decorative priority bare />
+            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} />
           </div>
         </div>
       </div>
@@ -113,11 +114,21 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
   const sim = Math.round(similarityIndex(a.vector, b.vector));
   const [sa, sb] = shortNames(a.player, b.player, a.season_label, b.season_label);
   const { similarities, differences } = explainMatch(sa, a.vector, sb, b.vector);
+  return <MatchupBody pair={pair} busy={busy} href={href} sim={sim} sa={sa} sb={sb} similarities={similarities} differences={differences} />;
+}
+
+function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences }: { pair: Pair; busy: boolean; href: string; sim: number; sa: string; sb: string; similarities: string[]; differences: string[] }) {
+  const { a, b } = pair;
+  // Both portraits share one frame whenever either is a full-bleed photo, so the pair never looks assembled.
+  const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
+  const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
+  const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
+  const framed = kinds.a === "portrait" || kinds.b === "portrait";
   return (
-    <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`}>
+    <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`} style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
       <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="ix-card arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
-        <Side r={a} />
+        <Side r={a} framed={framed} onKind={kindA} />
         <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
           <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100`}>
             <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
@@ -125,7 +136,7 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
           </div>
           <span className="ix-cta mt-2 hidden text-xs font-semibold text-stone-light sm:inline" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
         </div>
-        <Side r={b} right />
+        <Side r={b} right framed={framed} onKind={kindB} />
         <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim}`} />
       </div>
       <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
@@ -152,7 +163,7 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
           <div className="flex flex-wrap items-end justify-between gap-2">
             <p className="text-sm font-semibold text-ink">How their styles compare <span className="font-normal text-stone">(0–100)</span></p>
             <p className="flex gap-3 text-xs">
-              <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-court-orange-bright align-middle" />{sa}</span>
+              <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-sm bg-[var(--series-a)] align-middle" />{sa}</span>
               <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1 inline-block h-2 w-2 rounded-sm align-middle" />{sb}</span>
             </p>
           </div>
@@ -168,14 +179,14 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
                   <span className="col-span-2 text-xs text-ink-light sm:col-span-1 sm:text-sm">{DIMENSION_DISPLAY_LABEL[dim]}</span>
                   <div className="flex flex-col gap-1" aria-hidden="true">
                     <div className="h-2 overflow-hidden rounded-full bg-arena-panel-strong">
-                      <motion.div className="h-full rounded-full bg-court-orange-bright" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
+                      <motion.div className="h-full rounded-full bg-[var(--series-a)]" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-arena-panel-strong">
                       <motion.div className="compare-bar-b h-full rounded-full" initial={false} animate={{ width: `${bv}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                     </div>
                   </div>
                   <span className="flex flex-col text-right text-xs leading-4 tabular">
-                    <span className="text-court-orange-bright"><span className="sr-only">{a.player}: </span>{ar == null ? "—" : Math.round(av)}</span>
+                    <span className="text-[var(--series-a)]"><span className="sr-only">{a.player}: </span>{ar == null ? "—" : Math.round(av)}</span>
                     <span className="text-[var(--series-b)]"><span className="sr-only">{b.player}: </span>{br == null ? "—" : Math.round(bv)}</span>
                   </span>
                 </li>

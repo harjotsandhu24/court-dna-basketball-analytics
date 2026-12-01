@@ -6,7 +6,7 @@ import ResponsivePhoto from "@/components/ResponsivePhoto";
 import CourtPrint from "@/components/CourtPrint";
 import StatusPanel from "@/components/StatusPanel";
 import { loadCareer } from "@/lib/dataLoader";
-import { careerCallouts, CALLOUT_NOTE } from "@/lib/careerCallouts";
+import { careerCallouts, CALLOUT_NOTE, plainCareerNote } from "@/lib/careerCallouts";
 import { parseCareerRoute } from "@/lib/routes";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord } from "@/lib/types";
@@ -59,6 +59,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const activeIdx = chosen >= 0 ? chosen : seasons.length - 1;
   const active = seasons[activeIdx];
   const callouts = careerCallouts(seasons);
+  const plainNote = seasons.length ? plainCareerNote(seasons, seasons[0].player.split(" ")[0]) : null;
   const maxPts = Math.max(1, ...seasons.map((x) => x.basic.pts ?? 0));
   const pick = (i: number) => setChoice({ id: playerId!, season: seasons[i].season });
 
@@ -152,9 +153,11 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         <p className="mt-1 text-xs text-stone-light">Pick a season to see his style that year. &ldquo;·s&rdquo; means fewer than 500 minutes.</p>
       </div>
 
-      {callouts.length > 0 && (
+      {(callouts.length > 0 || plainNote) && (
         <div className="mb-10 border-y border-line py-5">
           <h2 className="section-label mb-3"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>What changed</h2>
+          {plainNote && <p className="mb-3 max-w-2xl text-[15px] text-ink" data-career-note>{plainNote}</p>}
+          {callouts.length > 0 && <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">Style ranks, first to last season</p>}
           <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
             {callouts.map((c, i) => <li key={i}>• {c}</li>)}
           </ul>

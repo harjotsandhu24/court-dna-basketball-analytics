@@ -25,6 +25,12 @@ interface PlayerPhotoProps {
   fluid?: boolean;
   /** Fill the parent's box (width and height) instead of keeping an aspect ratio: the featured story's portrait column. */
   fill?: boolean;
+  /** Lineup and matchup groups: rank a playing-career cut-out ahead of a white-background portrait (see PhotoContext). */
+  preferCutout?: boolean;
+  /** Draw every source as the same 2:3 portrait card (cut-outs included), so two photos side by side share one frame. */
+  framed?: boolean;
+  /** Reports what is on screen: a cut-out, a full-bleed portrait, or the fallback tile. */
+  onKind?: (kind: "cutout" | "portrait" | "tile") => void;
   /** No frame of its own once the photo loads: the cut-out stands directly on its container (matchup bands). */
   bare?: boolean;
 }
@@ -59,9 +65,12 @@ export default function PlayerPhoto({
   fluid = false,
   fill = false,
   bare = false,
+  preferCutout = false,
+  framed = false,
+  onKind,
 }: PlayerPhotoProps) {
   const height = shape === "wide" ? Math.round(size * 0.73) : size;
-  const ctxTeam = team ? team.toUpperCase() : "";
+  const ctxTeam = (team ? team.toUpperCase() : "") + (preferCutout ? "|cut" : "");
   const [resolved, setResolved] = useState<{ id: string; size: number; team: string; candidates: PhotoCandidate[]; entry: PhotoEntry | null } | null>(null);
   const [failed, setFailed] = useState<{ id: string; srcs: string[] }>({ id: playerId, srcs: [] });
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -93,7 +102,7 @@ export default function PlayerPhoto({
 
   useEffect(() => {
     let cancelled = false;
-    resolvePhoto(playerId, size, { team: ctxTeam || null }).then((r) => {
+    resolvePhoto(playerId, size, { team: ctxTeam.split("|")[0] || null, prefer: ctxTeam.endsWith("|cut") ? "cutout" : null }).then((r) => {
       if (!cancelled) setResolved({ id: playerId, size, team: ctxTeam, ...r });
     });
     return () => {
@@ -102,7 +111,11 @@ export default function PlayerPhoto({
   }, [playerId, size, ctxTeam]);
 
   // Portrait sources keep their own proportions inside wide frames and large square frames (see the image below).
-  const portrait = !!candidate && !candidate.cutout && (shape === "wide" || fill || size > 180);
+  const portrait = !!candidate && (framed || (!candidate.cutout && (shape === "wide" || fill || size > 180)));
+  const kind: "cutout" | "portrait" | "tile" = !shown ? "tile" : candidate!.cutout ? "cutout" : "portrait";
+  useEffect(() => {
+    onKind?.(kind);
+  }, [kind, onKind]);
   const radiusClass = rounded === "full" ? "rounded-full" : size >= 96 ? "rounded-2xl" : "rounded-xl";
   void hueForPosGroup;
   void posGroup;
@@ -137,7 +150,7 @@ export default function PlayerPhoto({
           // faces keep their head-and-shoulders framing instead of becoming an oversized, blurry crop.
           <span
             className={portrait ? "absolute bottom-0 left-1/2 block -translate-x-1/2 overflow-hidden" : "absolute inset-0 block"}
-            style={portrait ? { height: "100%", maxHeight: 300, aspectRatio: "2 / 3", borderRadius: shape === "wide" ? "10px 10px 0 0" : undefined, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.08)" } : undefined}
+            style={portrait ? { height: "100%", maxHeight: 300, aspectRatio: "2 / 3", borderRadius: shape === "wide" ? "10px 10px 0 0" : undefined, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.08)", background: framed ? `linear-gradient(170deg, color-mix(in srgb, ${tc1} 70%, #0d0f13), color-mix(in srgb, ${tc1} 30%, #0d0f13))` : undefined } : undefined}
             data-photo-fit={portrait ? "portrait" : "fill"}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,7 +169,7 @@ export default function PlayerPhoto({
               className="photo-fade absolute inset-0 h-full w-full"
               style={{
                 objectFit: "cover",
-                objectPosition: candidate.cutout ? (shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
+                objectPosition: candidate.cutout ? (portrait ? "50% 0%" : shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
                 opacity: shown ? 1 : 0,
               }}
             />

@@ -1,11 +1,14 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import TeamLogo from "@/components/TeamLogo";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
+import FeaturedMatchup from "@/components/FeaturedMatchup";
+import PlayerPhoto from "@/components/PlayerPhoto";
+import { pairColors, seriesVars } from "@/lib/teamChartColors";
 import CourtPrint from "@/components/CourtPrint";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
@@ -36,7 +39,9 @@ function SlotPicker({
   confirmLabel,
   blockedKey,
   onConfirm,
+  autoFocus = true,
 }: {
+  autoFocus?: boolean;
   placeholder: string;
   confirmLabel: string;
   blockedKey?: string;
@@ -102,7 +107,7 @@ function SlotPicker({
           </button>
         </div>
       ) : (
-        <PlayerAutocomplete onSelect={handleSelect} seasonPool="all" label={placeholder} placeholder={placeholder} autoFocus />
+        <PlayerAutocomplete onSelect={handleSelect} seasonPool="all" label={placeholder} placeholder={placeholder} autoFocus={autoFocus} />
       )}
       {message && (
         <p role="status" className="mt-2 text-sm text-court-orange-bright">
@@ -136,7 +141,9 @@ function SlotView({
   confirmLabel,
   onPick,
   onClear,
+  autoFocus = true,
 }: {
+  autoFocus?: boolean;
   label: string;
   slug: string | null;
   side: Side;
@@ -159,12 +166,20 @@ function SlotView({
     );
   }
   if (parsed && state.status === "ready") {
+    const r = state.data;
     return (
-      <div data-testid={testId}>
+      <div data-testid={testId} className="flex h-full flex-col">
         <p className="text-eyebrow mb-2">{label}</p>
-        <div className="flex items-center justify-between rounded-md border border-line-strong bg-arena-panel px-4 py-3">
-          <span className="text-sm font-medium text-ink-light">{state.data.player} · {state.data.season_label}</span>
-          <button type="button" onClick={onClear} className="tap-target-44 text-xs text-stone-light hover:text-court-orange-bright">Change</button>
+        <div className="flex flex-1 items-center gap-4 rounded-2xl bg-arena-bg/50 p-3 pr-4">
+          <div className="w-32 shrink-0 sm:w-40"><PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} size={160} shape="wide" rounded="lg" decorative fluid /></div>
+          <div className="min-w-0 flex-1">
+            <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] sm:text-3xl">{r.player}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>
+            <div className="mt-2 flex gap-3">
+              <button type="button" onClick={onClear} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Change ${label}`}>Change</button>
+              <button type="button" onClick={onClear} className="tap-target-44 text-xs text-stone hover:text-white" aria-label={`Clear ${label}`}>Clear</button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -187,12 +202,19 @@ function SlotView({
     );
   }
   return (
-    <div data-testid={testId}>
-      <p className="text-eyebrow mb-2">{label} — search to choose</p>
-      {parsed && state.status === "notfound" && (
-        <div className="mb-3"><StatusPanel inline tone="notfound" title={`That ${label.toLowerCase()} isn't available.`} message="Choose a different player or season." testId={`${testId}-notfound`} /></div>
-      )}
-      <SlotPicker placeholder={placeholder} confirmLabel={confirmLabel} blockedKey={blockedKey} onConfirm={onPick} />
+    <div data-testid={testId} className="flex h-full items-center gap-4">
+      {/* An empty portrait frame the same size as a picked player's, so the two areas stay balanced. */}
+      <div className="hidden aspect-[1040/760] w-32 shrink-0 items-center justify-center rounded-2xl border border-dashed border-line-strong text-stone sm:flex sm:w-40" aria-hidden="true">
+        <svg viewBox="0 0 64 64" className="h-12 w-12" fill="currentColor" opacity="0.6"><circle cx="32" cy="22" r="11" /><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" /></svg>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-eyebrow mb-2">{label}</p>
+        {parsed && state.status === "notfound" && (
+          <div className="mb-3"><StatusPanel inline tone="notfound" title={`That ${label.toLowerCase()} isn't available.`} message="Choose a different player or season." testId={`${testId}-notfound`} /></div>
+        )}
+        <SlotPicker placeholder={placeholder} confirmLabel={confirmLabel} blockedKey={blockedKey} onConfirm={onPick} autoFocus={autoFocus} />
+        <p className="mt-2 text-xs text-stone">Type a name, then pick the season.</p>
+      </div>
     </div>
   );
 }
@@ -227,6 +249,11 @@ function ComparePageInner() {
   const duplicate = !!(pa && pb && isSamePlayerSeason(pa, pb));
   const a = sideA.state.status === "ready" ? sideA.state.data : null;
   const b = sideB.state.status === "ready" ? sideB.state.data : null;
+  // When either photo is a full-bleed portrait, both sides use the same portrait frame, so the pair reads as one set.
+  const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
+  const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
+  const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
+  const framedPair = kinds.a === "portrait" || kinds.b === "portrait";
 
   if (!a || !b || duplicate) {
     const bothLoading = !duplicate && pa && pb && [sideA.state.status, sideB.state.status].every((x) => x === "loading" || x === "ready");
@@ -242,9 +269,8 @@ function ComparePageInner() {
     const effB: Side = duplicate ? { ...sideB, parsed: null } : sideB;
 
     return (
-      <div className="mx-auto max-w-2xl px-5 py-20 md:px-8">
-        <h1 className="font-display text-4xl text-ink mb-2 text-center">Compare Players</h1>
-        <p className="mb-8 text-center text-stone">Pick two player-seasons to compare side by side.</p>
+      <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+        <PageHeader title="Compare Players" sub="Pick two player-seasons from 1996-97 to 2025-26 to see how alike they played." />
 
         {duplicate && (
           <p role="status" className="mb-5 rounded-md border border-line-strong bg-arena-panel px-4 py-3 text-sm text-ink-light">
@@ -252,39 +278,47 @@ function ComparePageInner() {
           </p>
         )}
 
-        <div className="flex flex-col gap-5">
-          <SlotView
-            label="Player 1"
-            slug={aSlug}
-            side={sideA}
-            invalidMessage="The first player-season in that link isn't valid."
-            blockedKey={keepB ?? undefined}
-            placeholder="Search for the first player…"
-            confirmLabel={keepB ? "Compare" : "Select"}
-            onPick={(id, season) => go(playerSeasonKey(id, season), keepB)}
-            onClear={() => go(null, keepB)}
-          />
-          <SlotView
-            label="Player 2"
-            slug={duplicate ? null : bSlug}
-            side={effB}
-            invalidMessage="The second player-season in that link isn't valid."
-            blockedKey={keepA ?? undefined}
-            placeholder="Search for the second player…"
-            confirmLabel="Compare"
-            onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
-            onClear={() => go(keepA, null)}
-          />
-          {!keepA && !keepB && (
-            <p className="text-sm text-stone">
-              Example:{" "}
-              <a href="/compare?a=jamesle01_2009&b=wadedw01_2009" className="link-accent">LeBron James 2008-09 vs Dwyane Wade 2008-09</a>
-            </p>
-          )}
-          <p className="text-xs text-stone-light">
-            Small-sample seasons are included and labelled. Tip: open any player&rsquo;s Similar Players list and click a card to jump straight into a comparison.
-          </p>
+        {/* Two large, balanced picking areas with the score ring between them, the same shape as a finished matchup. */}
+        <div className="grid gap-4 rounded-3xl bg-arena-panel/60 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch lg:gap-6" data-compare-pickers>
+          <div className="min-w-0 rounded-2xl border border-white/5 bg-arena-bg/30 p-4">
+            <SlotView
+              label="Player 1"
+              slug={aSlug}
+              side={sideA}
+              invalidMessage="The first player-season in that link isn't valid."
+              blockedKey={keepB ?? undefined}
+              placeholder="Search for the first player…"
+              confirmLabel={keepB ? "Compare" : "Select"}
+              onPick={(id, season) => go(playerSeasonKey(id, season), keepB)}
+              onClear={() => go(null, keepB)}
+            />
+          </div>
+          <div className="flex items-center justify-center" aria-hidden="true">
+            <span className="score-ring h-16 w-16 text-stone-light lg:h-24 lg:w-24"><span className="font-display text-2xl leading-none lg:text-3xl">VS</span></span>
+          </div>
+          <div className="min-w-0 rounded-2xl border border-white/5 bg-arena-bg/30 p-4">
+            <SlotView
+              label="Player 2"
+              slug={duplicate ? null : bSlug}
+              side={effB}
+              invalidMessage="The second player-season in that link isn't valid."
+              blockedKey={keepA ?? undefined}
+              placeholder="Search for the second player…"
+              confirmLabel="Compare"
+              onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
+              onClear={() => go(keepA, null)}
+              autoFocus={!!keepA}
+            />
+          </div>
         </div>
+        <p className="mt-2 px-1 text-xs text-stone-light">Small-sample seasons are included and labelled. The comparison opens as soon as both players are picked.</p>
+
+        {/* A real matchup to explore while nothing is picked: actual Style Match scores, labelled as an example. */}
+        {!keepA && !keepB && (
+          <div className="mt-10 border-t border-white/5 pt-8" data-compare-example>
+            <FeaturedMatchup eyebrow="Example matchup" title="Or start with a classic" id="example-h" />
+          </div>
+        )}
       </div>
     );
   }
@@ -298,7 +332,7 @@ function ComparePageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9" style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       <PageHeader
         title="Compare Players"
         sub="How two players’ styles, roles and production stack up."
@@ -308,7 +342,7 @@ function ComparePageInner() {
       {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width. */}
       <section aria-label="Matchup" key={`${aSlug}|${bSlug}`} className="arrive relative overflow-hidden rounded-3xl bg-arena-panel/70">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch">
-          <MatchSide record={a} side="a" />
+          <MatchSide record={a} side="a" framed={framedPair} onKind={kindA} />
           <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
             <div className="score-ring h-[5.5rem] w-[5.5rem] sm:h-40 sm:w-40" role="img" aria-label={`Style Match ${Math.round(sim)} out of 100`}>
               <div className="font-display text-[2.6rem] leading-none text-ink tabular sm:text-8xl">{Math.round(sim)}</div>
@@ -316,7 +350,7 @@ function ComparePageInner() {
             </div>
             <p className="mt-3 hidden max-w-[11rem] text-center text-xs leading-snug text-stone-light lg:block">How similar their statistical styles are, out of 100.</p>
           </div>
-          <MatchSide record={b} side="b" />
+          <MatchSide record={b} side="b" framed={framedPair} onKind={kindB} />
         </div>
       </section>
 
@@ -324,7 +358,7 @@ function ComparePageInner() {
 
       {/* Pinned identities while scrolling on phones (the matchup scrolls away) */}
       <div className="sticky top-[4.25rem] z-10 -mx-4 mt-4 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-4 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
-        <span className="truncate font-semibold text-court-orange-bright">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
+        <span className="truncate font-semibold text-[var(--series-a)]">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
         <span className="truncate text-right font-semibold text-[var(--series-b)]">{b.player} <span className="font-normal text-stone">{b.season_label}</span> ▨</span>
       </div>
 
@@ -352,7 +386,7 @@ function ComparePageInner() {
             <p className="mt-1 text-sm text-stone">How each player compares with players from his own season. 50 is average.</p>
           </div>
           <p className="flex gap-4 text-sm">
-            <span className="text-ink-light"><span aria-hidden="true" className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-court-orange-bright align-middle" />{a.player}</span>
+            <span className="text-ink-light"><span aria-hidden="true" className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-[var(--series-a)] align-middle" />{a.player}</span>
             <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" />{b.player}</span>
           </p>
         </div>
@@ -368,14 +402,14 @@ function ComparePageInner() {
                 <div className="relative flex flex-col gap-1" aria-hidden="true">
                   <span className="absolute inset-y-[-2px] left-1/2 w-px bg-white/15" />
                   <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
-                    <motion.div className="h-full rounded-full bg-court-orange-bright" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
+                    <motion.div className="h-full rounded-full bg-[var(--series-a)]" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
                     <motion.div className="compare-bar-b h-full rounded-full" initial={false} animate={{ width: `${bv}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
                 </div>
                 <span className="flex flex-col text-right text-sm leading-[1.05rem] tabular">
-                  <span className="text-court-orange-bright"><span className="sr-only">{a.player}: </span>{aRaw == null ? "—" : Math.round(av)}</span>
+                  <span className="text-[var(--series-a)]"><span className="sr-only">{a.player}: </span>{aRaw == null ? "—" : Math.round(av)}</span>
                   <span className="text-[var(--series-b)]"><span className="sr-only">{b.player}: </span>{bRaw == null ? "—" : Math.round(bv)}</span>
                 </span>
               </li>
@@ -421,11 +455,15 @@ function CourtPair({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
         <button type="button" className="seg min-w-0 flex-1" aria-pressed={side === "b"} onClick={() => setSide("b")}><span className="truncate">{b.player} {b.season_label}</span></button>
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className={side === "a" ? "" : "hidden lg:block"}><ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} /></div>
-        <div className={side === "b" ? "" : "hidden lg:block"}><ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} /></div>
+        <div className={side === "a" ? "" : "hidden lg:block"}><ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} /><ShotsLink r={a} /></div>
+        <div className={side === "b" ? "" : "hidden lg:block"}><ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} /><ShotsLink r={b} /></div>
       </div>
     </div>
   );
+}
+
+function ShotsLink({ r }: { r: PlayerSeasonRecord }) {
+  return <Link href={`/shots?player=${r.player_id}&season=${r.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>{r.player.split(" ").slice(-1)[0]}&rsquo;s full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>;
 }
 
 function RowStat({ label, a, b }: { label: string; a: number | null; b: number | null }) {
@@ -438,7 +476,7 @@ function RowStat({ label, a, b }: { label: string; a: number | null; b: number |
   );
 }
 
-function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "b" }) {
+function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecord; side: "a" | "b"; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const [c1] = teamColors(record.team);
   const right = side === "b";
   return (
@@ -450,7 +488,7 @@ function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 xl:flex-row xl:items-end xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)] xl:text-ink" : "text-court-orange-bright xl:text-ink"}`}>{record.player}</h2>
+          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{record.player}</h2>
           <p className={`mt-1.5 flex items-center gap-1.5 text-xs text-ink-light sm:mt-3 sm:text-base ${right ? "justify-end" : ""}`}>
             <TeamLogo abbrev={record.team} season={record.season} size={20} /><span><span className="tabular">{record.season_label}</span> · {teamLabel(record.team)}</span>
           </p>
@@ -458,7 +496,7 @@ function MatchSide({ record, side }: { record: PlayerSeasonRecord; side: "a" | "
           <span className={`ix-arrow mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-stone-light group-hover/side:text-court-orange-bright`} aria-hidden="true">Season profile →</span>
         </div>
         <div className="stand order-1 xl:order-none">
-          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={320} shape="wide" priority bare />
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} />
         </div>
       </div>
       {/* The whole side opens that player-season's profile. */}
