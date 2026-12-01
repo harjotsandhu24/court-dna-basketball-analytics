@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/anton";
 @import "@fontsource-variable/inter";
 
 /* ==========================================================================
@@ -36,7 +35,7 @@
   --wing-accent: #ff6a1a;
   --big-accent: #ffb23d;
 
-  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-display: var(--font-anton), "Anton", "Arial Narrow", sans-serif;
   --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --focus-ring: #ff8a3d;

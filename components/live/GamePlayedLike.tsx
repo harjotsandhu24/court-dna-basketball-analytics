@@ -75,9 +75,9 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
         </div>
         <ul className="mt-3 divide-y divide-white/5">
           {m.rows.map((r) => (
-            <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)_9rem]">
+            <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)_11.5rem]">
               <span className="text-sm text-ink-light">{LABEL[r.feature]?.name ?? r.feature}</span>
-              <span className="text-right text-xs text-stone tabular sm:order-last">{LABEL[r.feature]?.fmt(r.gameRaw)} <span className="text-stone-light">vs</span> {LABEL[r.feature]?.fmt(r.seasonRaw)}<span className="ml-2 inline-block w-10 text-stone-light">{Math.round(r.weight * 100)}%</span></span>
+              <span className="whitespace-nowrap text-right text-xs text-stone tabular sm:order-last">{LABEL[r.feature]?.fmt(r.gameRaw)} <span className="text-stone-light">vs</span> {LABEL[r.feature]?.fmt(r.seasonRaw)}<span className="ml-2 inline-block w-10 text-stone-light">{Math.round(r.weight * 100)}%</span></span>
               <span className="relative col-span-2 h-5 sm:col-span-1" role="img" aria-label={`${LABEL[r.feature]?.name}: this game ${LABEL[r.feature]?.fmt(r.gameRaw)}, ${m.name} ${LABEL[r.feature]?.fmt(r.seasonRaw)}`}>
                 <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
                 <span className="absolute top-0 h-full w-px bg-stone/50" style={{ left: "50%" }} />
