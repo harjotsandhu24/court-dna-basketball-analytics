@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-1";
+export const GAME_MATCH_MODEL_VERSION = "gsr-2";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -105,6 +105,36 @@ export const ALT_Z = calibration.altZ as number;
 /** No season farther than this is shown: the 95th percentile of the closest-season distance in the 2025-26 backtest. Beyond it a game has no convincing historical analogue. */
 export const MAX_DISTANCE = calibration.maxDistance as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
+
+/**
+ * Style Resemblance (0-100). Under the model, a game's distance D to a season is the noise-weighted squared gap over
+ * the ten features. The yardstick is how far real games sit from their OWN player's season profile: the backtest
+ * collected D(game, own season) for held-out 2025-26 games (calibration.resemblance.quantiles = its 0th..100th
+ * percentiles). A match's Style Resemblance is the share of those own-season distances that are larger than this one:
+ *
+ *     resemblance = 100 x (1 - F_own(D))
+ *
+ * So 80 means: this game sits closer to that historical season's profile than 80% of real games sit to their own
+ * player's season. 50 is "as close as a typical game to its own player's season". It is a fit score, not a probability
+ * that the players are alike and not a chance the ranking is right. It is a monotone transform of D, so the ranking of
+ * matches is exactly the same as before.
+ */
+const RES = (calibration as { resemblance?: { quantiles: number[] } }).resemblance;
+export function styleResemblance(d: number): number | null {
+  const q = RES?.quantiles;
+  if (!q || q.length < 2 || !Number.isFinite(d)) return null;
+  const n = q.length - 1;
+  let f: number;
+  if (d <= q[0]) f = 0;
+  else if (d >= q[n]) f = 1;
+  else {
+    let i = 0;
+    while (i < n && q[i + 1] < d) i++;
+    const span = q[i + 1] - q[i];
+    f = (i + (span > 0 ? (d - q[i]) / span : 0)) / n;
+  }
+  return Math.max(0, Math.min(99, Math.round(100 * (1 - f))));
+}
 
 const IDX = (pool: Pool) => GAME_FEATURES.map((f) => pool.features.indexOf(f));
 
@@ -262,8 +292,8 @@ export interface MatchResult {
 
 /**
  * The closest historical seasons for a game. One season per historical player (his closest), the game's own player
- * excluded. Alternatives appear only when within ALT_Z standard errors of the closest match, inside MAX_DISTANCE and inside the top 5% of seasons; the
- * number shown is whatever qualifies (1, 2 or 3), never padded.
+ * excluded. Up to three, closest first; every one must be inside MAX_DISTANCE (the quality bound) and the top 5% of
+ * seasons. The number shown is whatever qualifies (1, 2 or 3), never padded.
  */
 /** Standard error of D(b) - D(a) for this game: 2 * sqrt(sum (a_k - b_k)^2 / variance_k). */
 export function gapStandardError(g: GameProfile, a: Candidate, b: Candidate): number {
@@ -272,7 +302,7 @@ export function gapStandardError(g: GameProfile, a: Candidate, b: Candidate): nu
   return 2 * Math.sqrt(s);
 }
 
-export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; altZ?: number } = {}): MatchResult {
+export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; altZ?: number; nearTie?: boolean } = {}): MatchResult {
   const max = opts.max ?? 3;
   const altZ = opts.altZ ?? ALT_Z;
   const scored = candidates
@@ -297,8 +327,11 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
       best.push({ candidate: c, distance: d, rank });
       continue;
     }
-    const se = gapStandardError(g, best[0].candidate, c);
-    if (d - best[0].distance <= altZ * se && rank <= top5) best.push({ candidate: c, distance: d, rank });
+    // Ranked alternatives (gsr-2): the next closest players' seasons, each only inside the same quality bound
+    // (MAX_DISTANCE) and the top 5% of all seasons. The older near-tie rule (ALT_Z standard errors) is kept as an option
+    // for the backtest's comparison.
+    const ok = opts.nearTie ? d - best[0].distance <= altZ * gapStandardError(g, best[0].candidate, c) : true;
+    if (ok && rank <= top5) best.push({ candidate: c, distance: d, rank });
     else {
       nextExcluded = { distance: d, rank };
       break;
@@ -353,4 +386,93 @@ export function reasons(g: GameProfile, c: Candidate): string[] {
 /** Per-feature comparison for the detail view: raw game value, the season's z, the game's z and its precision. */
 export function featureRows(g: GameProfile, c: Candidate) {
   return GAME_FEATURES.map((f, k) => ({ feature: f, gameRaw: g.raw[f], seasonRaw: c.raw[k], gameZ: g.z[k], seasonZ: c.z[k], sd: Math.sqrt(g.variance[k]), weight: g.weight[k] }));
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * Similarities and differences in plain words, from the same ten rates and the same noise model.                   *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+const UNIT: Record<GameFeature, (v: number) => string> = {
+  pts_per_100_poss: (v) => `${v.toFixed(1)} pts per 100 possessions`,
+  usg_percent: (v) => `${v.toFixed(0)}% of team plays`,
+  ts_percent: (v) => `${(v * 100).toFixed(0)}% true shooting`,
+  f_tr: (v) => `${(v * 100).toFixed(0)} free throws per 100 shots`,
+  percent_fga_from_x3p_range: (v) => `${(v * 100).toFixed(0)}% of shots from three`,
+  ast_percent: (v) => `assists on ${v.toFixed(0)}% of teammates' baskets`,
+  tov_percent: (v) => `${v.toFixed(0)} turnovers per 100 plays`,
+  trb_percent: (v) => `${v.toFixed(0)}% of available rebounds`,
+  stl_percent: (v) => `${v.toFixed(1)} steals per 100 possessions`,
+  blk_percent: (v) => `blocks on ${v.toFixed(1)}% of opponents' twos`,
+};
+
+/** "Similar …" wording per feature, and the "X did more of it" wording for a difference. */
+const SAME: Record<GameFeature, string> = {
+  pts_per_100_poss: "Similar scoring per possession",
+  usg_percent: "Similar share of team plays",
+  ts_percent: "Similar shooting efficiency",
+  f_tr: "Similar trips to the free-throw line",
+  percent_fga_from_x3p_range: "Similar three-point volume",
+  ast_percent: "Similar playmaking",
+  tov_percent: "Similar turnover rate",
+  trb_percent: "Similar rebounding",
+  stl_percent: "Similar steals rate",
+  blk_percent: "Similar shot blocking",
+};
+const MORE: Record<GameFeature, string> = {
+  pts_per_100_poss: "scored more per possession",
+  usg_percent: "used a bigger share of team plays",
+  ts_percent: "shot more efficiently",
+  f_tr: "got to the free-throw line more",
+  percent_fga_from_x3p_range: "took more of his shots from three",
+  ast_percent: "set up more teammates' baskets",
+  tov_percent: "turned the ball over more often",
+  trb_percent: "grabbed more of the available rebounds",
+  stl_percent: "got more steals",
+  blk_percent: "blocked more shots",
+};
+
+export interface MatchPoint {
+  feature: GameFeature;
+  text: string;
+  /** The game's and the season's own values, in plain units ("31 pts per 100 possessions"). */
+  game: string;
+  season: string;
+}
+
+/**
+ * Two or three similarities and one or two differences for a game and a season.
+ *
+ *  - Gaps are measured era-relative (z), in units of what one game can measure (the feature's total standard
+ *    deviation for this game): gap = |z_game - z_season| / sd.
+ *  - Similarities: the features with the smallest gaps (at most 0.75), the more precisely measured first; features
+ *    where the two also stand out from average together are preferred, since they say more about style.
+ *  - Differences: the largest gaps of at least 1.5 (clearly beyond one game's noise), naming who did more of it. When
+ *    nothing reaches 1.5, no difference is claimed.
+ *  - The plain values shown are each side's own rates (per possession, per shot, per 100 plays...), so minutes and pace
+ *    are already accounted for. A difference is only stated when the era-relative and the raw comparison agree in
+ *    direction.
+ */
+export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[] } {
+  const rows = GAME_FEATURES.map((f, k) => {
+    const sd = Math.sqrt(g.variance[k]);
+    return { f, k, gap: Math.abs(g.z[k] - c.z[k]) / sd, signed: (g.z[k] - c.z[k]) / sd, standout: Math.sign(g.z[k]) === Math.sign(c.z[k]) && Math.min(Math.abs(g.z[k]), Math.abs(c.z[k])) >= 0.5 };
+  });
+  const point = (f: GameFeature, k: number, text: string): MatchPoint => ({ feature: f, text, game: UNIT[f](g.raw[f]), season: UNIT[f](c.raw[k]) });
+  const similarities = rows
+    .filter((r) => r.gap <= 0.75)
+    .sort((a, b) => Number(b.standout) - Number(a.standout) || a.gap - b.gap || g.weight[b.k] - g.weight[a.k])
+    .slice(0, 3)
+    .map((r) => point(r.f, r.k, SAME[r.f]));
+  const differences = rows
+    .filter((r) => r.gap >= 1.5 && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed))
+    .sort((a, b) => b.gap - a.gap)
+    .slice(0, 2)
+    .map((r) => point(r.f, r.k, `${r.signed > 0 ? names.game : names.season} ${MORE[r.f]}`));
+  return { similarities, differences };
+}
+
+/** "Darius Acuff Jr." -> "Acuff"; "Glen Rice" -> "Rice". */
+export function surname(full: string): string {
+  const parts = full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(p));
+  return parts[parts.length - 1] ?? full;
 }

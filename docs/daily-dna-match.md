@@ -92,19 +92,48 @@ the most.
 
 Re-sampling a game's counts, the closest season stays closest **4.7%** of the time and stays in the top three 9.8%.
 One game cannot single out one season among 10,000: many seasons are almost equally close. That's why the story
-calls it the *closest* match, shows the near-tied alternatives, and never shows a percentage.
+calls it the *closest* match and shows alternatives. The 0-100 number shown is a calibrated percentile (Style
+Resemblance, below), never a probability.
 
 ### Rules for what is shown
 
 * **Primary**: the closest season (one season per historical player, never the game's own player), only if its distance
   is at most **6.025**, the 95th percentile of the closest-season distance in the evaluation half (median 2.86).
   Farther than that, the game is an unusual line with no convincing analogue, and the story shows no match.
-* **Alternatives (0-2)**: the next closest players' seasons, each only if
-  1. within **0.5 standard errors** of the primary (the standard error of the distance gap under this game's own
-     uncertainty), where alternatives beat the primary in 45% of re-sampled games (comparably strong); beyond 0.5 SE, 36%;
-  2. inside the **top 5%** of all seasons; and
-  3. inside the same 6.025 bound.
-  The count is whatever qualifies: one, two or three, never padded.
+* **Alternatives (0-2)**, ranked rule (`gsr-2`): the next closest *other* players' seasons, each only if inside the
+  same 6.025 bound and inside the **top 5%** of all seasons. The count is whatever qualifies (one, two or three), never
+  padded; the UI says when no more qualified. On 900 evaluation games: three matches 782, two 34, one 35, none 49.
+  The earlier near-tie rule (within 0.5 SE of the primary) is still available with `matchGame(..., { nearTie: true })`.
+
+## Style Resemblance (0-100, `gsr-2`)
+
+**Definition.** `Resemblance = 100 x (1 - F(D))`, where `D` is the noise-weighted distance between the game and the
+season (unchanged), and `F` is the empirical distribution of `D(game, the same player's own 2025-26 season)` over eligible
+2025-26 games. It answers: *what share of real games were farther from their own player's season than this game is from
+the matched season?* A 90 means closer than 90% of games were to their own season. It is a **percentile**, not a probability
+that anything is true, and is not the 12-feature Style Match (season vs season), which is unchanged.
+
+**Fit.** 101 quantiles of F from the fit quarter (2,269 games in the evaluation half, split by game-id hash), stored in
+`lib/gameMatch/calibration.json` (`resemblance`), produced by `calibrateResemblance` in `lib/gameMatch/backtest.ts` and run
+on the preview (`/api/qa/game-match-backtest?part=resemblance`, QA only, 404 in production). Linear interpolation between
+quantiles, rounded, clamped to 0-99 (99 is the top so no match reads as "100% identical"). Monotone in D, so ranking is
+unchanged.
+
+**Validation (check quarter, 2,316 held-out games).** If calibrated, the resemblance of a game to its own season should be
+uniform. Deciles held 11.3, 10.2, 10.1, 9.6, 10.1, 10.0, 10.7, 9.6, 9.9, 8.6% (KS max deviation 0.021 < 0.028 critical at 95%),
+mean 48.9. Uniform within minutes terciles (< 29.7, 29.7-34.3, > 34.3 min): every decile 7.2-13.4%.
+
+**What values mean.** Closest match median 97.9 (10th-90th percentile 87.5-99.8); second 96.8; third 96.0; the player's own
+previous season 39.4. The quality bound (D = 6.025) corresponds to **76.7**, so every shown match is at least about 77.
+High values are normal for the closest of ~10,000 seasons; the number shows how close, not that the match is unique (see
+Stability).
+
+## Explanations
+
+`explain()` in `lib/gameMatch/model.ts`: similarities are features with |Δz| at most 0.75 of this game's standard error
+(standout traits first, up to 3); differences need at least 1.5 standard errors and the raw values pointing the same way as
+z (up to 2), phrased in basketball terms ("Rice took more of his shots from three"). Values are the game's rate stats
+(per 100 possessions or % of plays) beside the season's.
 
 ### Archetype check (evaluation half; does the closest match share the defining trait at ≥ 0.75 SD?)
 
