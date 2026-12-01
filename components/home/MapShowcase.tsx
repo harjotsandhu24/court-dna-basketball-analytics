@@ -11,6 +11,7 @@ import { fmt1, teamLabel } from "@/lib/format";
 import { MAP_FEATURE } from "@/lib/showcase";
 import type { GalaxySeasonData, PlayerSeasonRecord } from "@/lib/types";
 import { useNearView } from "./useNearView";
+import { placeLabels } from "@/lib/mapLabels";
 
 const W = 640;
 const H = 400;
@@ -43,7 +44,12 @@ export default function MapShowcase() {
     if (!sel) return null;
     const near5 = findClosestMatches(sel.e, data.pool, { ...windowToFilters("season"), onePerPlayer: true }, 6);
     const nb = near5.map((m) => ({ m, p: pts.find((q) => q.e.player_id === m.player_id) })).filter((x) => x.p);
-    return { pts, sx, sy, sel, nb };
+    // Labels for the three closest, placed around their dots without covering the ring, a dot or each other.
+    const labels = placeLabels(
+      nb.slice(0, 3).map(({ m, p }) => ({ id: m.player_id, text: m.player, x: sx(p!.x), y: sy(p!.y) })),
+      { width: W, height: H, fontSize: 13, charWidth: 7.6, ring: { x: sx(sel.x), y: sy(sel.y), r: 16 }, dots: nb.map(({ p }) => ({ x: sx(p!.x), y: sy(p!.y), r: 5.5 })) },
+    );
+    return { pts, sx, sy, sel, nb, labels };
   }, [data]);
 
   const rec = data && data !== "error" ? data.rec : null;
@@ -63,26 +69,18 @@ export default function MapShowcase() {
                 <circle key={p.e.player_id} cx={view.sx(p.x)} cy={view.sy(p.y)} r={3.2} fill={`hsl(${hueForPosGroup(p.e.pos_group)} 92% 62% / 0.6)`} />
               ))}
               {view.nb.map(({ p }) => <line key={p!.e.player_id} x1={view.sx(view.sel.x)} y1={view.sy(view.sel.y)} x2={view.sx(p!.x)} y2={view.sy(p!.y)} stroke="rgba(255,138,61,0.7)" strokeWidth={1.4} />)}
-              {view.nb.map(({ p, m }, i) => (
-                <g key={`n-${m.player_id}`}>
-                  <circle cx={view.sx(p!.x)} cy={view.sy(p!.y)} r={5.5} fill={`hsl(${hueForPosGroup(m.pos_group)} 92% 62%)`} stroke="#f4f1ea" strokeWidth={1.4} />
-                  {i < 3 && (() => {
-                    // Label on the side away from the selected player (and away from the edge), so it never covers his ring.
-                    const nx = view.sx(p!.x);
-                    const left = nx > W - 130 || (nx < view.sx(view.sel.x) && nx > 130);
-                    return <text className="max-sm:hidden" x={nx + (left ? -10 : 10)} y={view.sy(p!.y) + 4} textAnchor={left ? "end" : "start"} fontSize={13} fontWeight={600} fill="#e7e4da" stroke="rgba(11,13,18,0.9)" strokeWidth={3} paintOrder="stroke">{m.player}</text>;
-                  })()}
-                </g>
-              ))}
+              {view.labels.map((l) => l.leader && <line className="max-sm:hidden" key={`l-${l.id}`} x1={l.leader.x1} y1={l.leader.y1} x2={l.leader.x2} y2={l.leader.y2} stroke="rgba(231,228,218,0.55)" strokeWidth={1} />)}
+              {view.nb.map(({ p, m }) => <circle key={`n-${m.player_id}`} cx={view.sx(p!.x)} cy={view.sy(p!.y)} r={5.5} fill={`hsl(${hueForPosGroup(m.pos_group)} 92% 62%)`} stroke="#f4f1ea" strokeWidth={1.4} />)}
               <circle cx={view.sx(view.sel.x)} cy={view.sy(view.sel.y)} r={16} fill="rgba(255,255,255,0.12)" stroke="#ff8a3d" strokeWidth={2} />
               <circle cx={view.sx(view.sel.x)} cy={view.sy(view.sel.y)} r={7} fill="#fff" />
+              {view.labels.map((l) => <text className="max-sm:hidden" key={`t-${l.id}`} data-map-label={l.id} x={l.tx} y={l.ty} textAnchor={l.anchor} fontSize={13} fontWeight={600} fill="#e7e4da" stroke="rgba(11,13,18,0.92)" strokeWidth={3.5} paintOrder="stroke">{l.text}</text>)}
             </>
           )}
         </svg>
         {!view && <div className={`ix-above absolute inset-0 flex items-center justify-center text-sm text-stone-light ${data === "error" ? "" : "animate-pulse"}`}>{data === "error" ? <>Couldn&rsquo;t load the map preview. <button type="button" className="ix-above btn btn-secondary ml-3 min-h-11 px-4" onClick={() => setData(null)}>Retry</button></> : ""}</div>}
 
-        {/* Featured player card, pinned over the map's emptiest corner */}
-        <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4 xl:absolute xl:bottom-3 xl:left-3 xl:max-w-[calc(100%-1.5rem)] xl:rounded-2xl xl:border-t-0 xl:shadow-xl xl:ring-1 xl:ring-white/10 xl:backdrop-blur">
+        {/* Featured player strip under the map: part of the same panel, never covering a dot */}
+        <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4">
           <PlayerPhoto playerId={MAP_FEATURE.id} name={rec?.player ?? "Stephen Curry"} team={MAP_FEATURE.team} size={64} rounded="lg" decorative />
           <div className="min-w-0">
             <p className="masthead truncate font-display text-xl leading-none text-ink">{rec?.player ?? " "}</p>

@@ -8,8 +8,8 @@ export type FeaturedSeason = { id: string; season: number; team: string };
 export const COMPARE_MATCHUPS: ReadonlyArray<{ tag: string; a: FeaturedSeason; b: FeaturedSeason }> = [
   { tag: "2008-09", a: { id: "jamesle01", season: 2009, team: "CLE" }, b: { id: "wadedw01", season: 2009, team: "MIA" } },
   { tag: "Scorers", a: { id: "iversal01", season: 2001, team: "PHI" }, b: { id: "mcgratr01", season: 2003, team: "ORL" } },
-  { tag: "Bigs", a: { id: "duncati01", season: 2003, team: "SAS" }, b: { id: "olajuha01", season: 1997, team: "HOU" } },
-  { tag: "Point guards", a: { id: "paulch01", season: 2008, team: "NOH" }, b: { id: "kiddja01", season: 2002, team: "NJN" } },
+  { tag: "Twin Towers", a: { id: "duncati01", season: 2003, team: "SAS" }, b: { id: "robinda01", season: 1998, team: "SAS" } },
+  { tag: "Point guards", a: { id: "paulch01", season: 2008, team: "NOH" }, b: { id: "willide01", season: 2008, team: "UTA" } },
 ];
 
 export const MAP_FEATURE: FeaturedSeason = { id: "curryst01", season: 2016, team: "GSW" };
@@ -25,6 +25,9 @@ export const LINEUP_FEATURE: ReadonlyArray<FeaturedSeason & { pos: "PG" | "SG" |
   { pos: "C", id: "onealsh01", season: 2000, team: "LAL" },
 ];
 
+/** Shot Profiles: a full season of recorded shot locations (public/data/shots/2020/lillada01.json). */
+export const SHOT_FEATURE: FeaturedSeason = { id: "lillada01", season: 2020, team: "POR" };
+
 /** Players per showcase section, for the no-repeats rule. */
 export function showcasePlayers(): Record<string, string[]> {
   return {
@@ -32,5 +35,6 @@ export function showcasePlayers(): Record<string, string[]> {
     map: [MAP_FEATURE.id],
     career: [CAREER_FEATURE.id],
     lineup: LINEUP_FEATURE.map((p) => p.id),
+    shots: [SHOT_FEATURE.id],
   };
 }
