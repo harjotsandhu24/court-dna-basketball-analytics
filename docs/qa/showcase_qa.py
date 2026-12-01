@@ -7,7 +7,7 @@ from qa_common import B, ok, finish, settle
 
 OFF = os.environ.get("QA_BASE_OFF")
 IMG = ["**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**", "**/upload.wikimedia.org/**"]
-FIVE = ["Nash", "Bryant", "Durant", "Garnett", "O'Neal"]
+FIVE = ["Rose", "Bryant", "Durant", "Garnett", "O'Neal"]
 OTHER = json.dumps({"v": 1, "slots": [{"id": "duncati01", "season": 2003}, None, None, None, None]})
 
 async def new(b, init=None, reduced=False, w=1440):
@@ -34,7 +34,7 @@ async def home_checks(b, base, tag):
     ok(f"[{tag}] Map preview links to Curry 2015-16 on the map", await pg.locator('a[href="/galaxy?season=2016&player=curryst01"]').count() >= 1)
     ok(f"[{tag}] Career link opens Dirk at 2010-11", await pg.locator('a[href="/career/nowitdi01?season=2011"]').count() >= 1)
     txt = await pg.locator("main").text_content() or ""
-    ok(f"[{tag}] featured players appear with real seasons", all(x in txt for x in ["Stephen Curry", "Dirk Nowitzki", "2010-11", "Steve Nash", "2004-05", "Shaquille O'Neal", "1999-00"]))
+    ok(f"[{tag}] featured players appear with real seasons", all(x in txt for x in ["Stephen Curry", "Dirk Nowitzki", "2010-11", "Derrick Rose", "2010-11", "Shaquille O'Neal", "1999-00"]))
     ok(f"[{tag}] the map preview drew its dots", await pg.locator('section[aria-labelledby="map-show-h"] svg circle').count() > 100)
     # keyboard: tab to a matchup button and switch
     btn = pg.get_by_role("button", name="Scorers"); await btn.focus(); await pg.keyboard.press("Enter")
@@ -62,7 +62,7 @@ async def main():
         await pg.wait_for_function("document.querySelector('button[data-slot=C]') && !document.querySelector('button[data-slot=C]').getAttribute('aria-label').includes('empty')", timeout=20000)
         s = await spots(pg)
         ok("featured five load into Build a Five in position", all(n in x for n, x in zip(FIVE, s)), s)
-        ok("featured seasons are the ones shown", all(y in " ".join(s) for y in ["2004-05", "2005-06", "2013-14", "2003-04", "1999-00"]), s)
+        ok("featured seasons are the ones shown", all(y in " ".join(s) for y in ["2010-11", "2005-06", "2013-14", "2003-04", "1999-00"]), s)
         await ctx.close()
 
         # A different saved lineup: asks first; Cancel keeps it; Replace loads the five
@@ -96,7 +96,7 @@ async def main():
         ctx, pg, errs = await new(b, reduced=True, w=390); await pg.goto(B + "/"); await load_all(pg)
         ok("[390, reduced motion] no horizontal overflow", await pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0)
         names = await pg.locator('section[aria-labelledby="five-show-h"] .sm\\:hidden').all_inner_texts()
-        ok("[390] all five court names are shown in full (last names)", [n for n in names if n.strip()] == ["Nash", "Bryant", "Durant", "Garnett", "O'Neal"], names)
+        ok("[390] all five court names are shown in full (last names)", [n for n in names if n.strip()] == ["Rose", "Bryant", "Durant", "Garnett", "O'Neal"], names)
         ok("[390, reduced motion] no page errors", not errs, errs)
         await ctx.close(); await b.close()
     finish()

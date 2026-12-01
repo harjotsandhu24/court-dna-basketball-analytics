@@ -83,7 +83,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
       {/* The featured story: the one thing on the page. Photo, headline and number on the left, his season on the right. */}
       <section className="mt-6 min-w-0" aria-labelledby="story-h">
         {story && sp && spTeam && spOpp ? (
-          <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }}>
+          <article className="story ix-card ix-feature relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }} data-story>
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div className="order-1 flex min-w-0 flex-col">
               <div
@@ -103,7 +103,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
                   </p>
                   <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
-                    <Link href={`/players/${sp.line.playerId}/current`} className="transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                    <Link href={`/players/${sp.line.playerId}/current`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
@@ -126,25 +126,28 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     )}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}`} className="btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-                    <Link href={`/players/${sp.line.playerId}/current`} className="btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
+                    <Link href={`/game/${sp.game.id}`} className="ix-above btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+                    <Link href={`/players/${sp.line.playerId}/current`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
               </div>
               </div>
               {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
-              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
-              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7">
+              {match && match.status === "ok" && <div className="ix-above order-2 min-w-0 cursor-auto xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} /></div>}
+              <div className="ix-above order-3 min-w-0 cursor-auto border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
                 <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
                 <div className="mt-3 max-w-2xl xl:max-w-none">
-                  <PointsSeries series={story.series} average={story.baseline.values.pts ?? null} playerName={spName} />
+                  <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
                 </div>
                 <RuleNote>
                   Among final games that day, the most points above the player&rsquo;s own average from earlier games (at least {MIN_BASELINE_GAMES}). Ties go to more points, then the player id.
                 </RuleNote>
               </div>
             </div>
+            {/* The story's open surface (portrait, headline, text) opens this game in Game DNA. The chart, the historical
+                matches and the buttons sit above this link and keep their own actions. */}
+            <Link href={`/game/${sp.game.id}`} className="ix-hit rounded-3xl" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
           </article>
         ) : (
           <div className="rounded-3xl bg-arena-panel/60 px-6 py-8">

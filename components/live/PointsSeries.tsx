@@ -1,18 +1,27 @@
+"use client";
+
+import { useRef, useState } from "react";
 import { formatLeagueDate } from "@/lib/live/dates";
 
 /**
  * A player's points in every game of the season so far, drawn as a line with the featured game called out and the
  * pregame average as a dashed reference. Real values only; a game without a points value breaks the line.
+ *
+ * Every game can be inspected: the nearest game to the pointer (anywhere over the plot, no need to hit the dot) is
+ * highlighted with a tooltip giving its date, points and opponent from the game log; a tap does the same on phones, and
+ * the chart is focusable, with Left/Right to step through games and Escape to close. Values never change.
  */
 export default function PointsSeries({
   series,
   average,
   playerName,
 }: {
-  series: Array<{ gameId: string; date: string; pts: number | null; current: boolean }>;
+  series: Array<{ gameId: string; date: string; pts: number | null; current: boolean; opp?: string | null; home?: boolean | null }>;
   average: number | null;
   playerName: string;
 }) {
+  const [active, setActive] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const W = 520;
   const H = 230;
   const PAD = { l: 30, r: 16, t: 26, b: 24 };
@@ -66,9 +75,40 @@ export default function PointsSeries({
     return { x: best.x, top, w };
   })();
 
+  // Nearest game (by x) to a pointer position, among games that have a points value.
+  const pick = (clientX: number) => {
+    const el = svgRef.current;
+    if (!el || valid.length === 0) return;
+    const r = el.getBoundingClientRect();
+    const vx = ((clientX - r.left) / r.width) * W;
+    let best = valid[0].i;
+    for (const p of valid) if (Math.abs(x(p.i) - vx) < Math.abs(x(best) - vx)) best = p.i;
+    setActive(best);
+  };
+  const act = active != null ? series[active] : null;
+  const tipLabel = act ? `${formatLeagueDate(act.date, { weekday: false, year: true })}: ${act.pts} points${act.opp ? `, ${act.home === false ? "at" : act.home ? "vs." : "against"} ${act.opp}` : ""}` : "";
+
   return (
-    <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`${playerName}'s points in each of ${n} games this season${average != null ? `; pregame average ${average.toFixed(1)}` : ""}${current?.pts != null ? `; ${current.pts} in the featured game` : ""}.`}>
+    <figure className="relative m-0" data-points-chart>
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${H}`}
+        className="block h-auto w-full cursor-crosshair touch-pan-y rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        tabIndex={0}
+        onPointerMove={(e) => { if (e.pointerType === "mouse") pick(e.clientX); }}
+        onPointerDown={(e) => { if (e.pointerType !== "mouse") pick(e.clientX); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") setActive(null); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const order = valid.map((p) => p.i);
+            const at = active == null ? (e.key === "ArrowRight" ? -1 : order.length) : order.indexOf(active);
+            const next = order[Math.max(0, Math.min(order.length - 1, at + (e.key === "ArrowRight" ? 1 : -1)))];
+            if (next != null) setActive(next);
+          } else if (e.key === "Escape") setActive(null);
+        }}
+        onBlur={() => setActive(null)}
+        role="img" aria-label={`${playerName}'s points in each of ${n} games this season${average != null ? `; pregame average ${average.toFixed(1)}` : ""}${current?.pts != null ? `; ${current.pts} in the featured game` : ""}.`}>
         <defs>
           <linearGradient id="pts-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="var(--court-orange)" stopOpacity="0.28" />
@@ -111,8 +151,33 @@ export default function PointsSeries({
             <text x={W - PAD.r} y={H - 5} textAnchor="end" fontSize={11} fill="var(--stone-light)">{formatLeagueDate(series[n - 1].date, { weekday: false })}</text>
           </>
         )}
+        {act && act.pts != null && (
+          <g pointerEvents="none" data-active-game={act.gameId}>
+            <line x1={x(active!)} x2={x(active!)} y1={PAD.t} y2={H - PAD.b} stroke="rgb(255 255 255 / 0.25)" strokeWidth={1} />
+            <circle cx={x(active!)} cy={y(act.pts)} r={7} fill="var(--court-orange-bright)" stroke="#fff" strokeWidth={2} />
+          </g>
+        )}
       </svg>
-      <figcaption className="sr-only">Points in each game this season, featured game highlighted{average != null ? ", with his average before it" : ""}.</figcaption>
+      {act && act.pts != null && (() => {
+        // Tooltip in the figure's own coordinates, flipped to the left near the right edge and kept inside the figure.
+        const left = (x(active!) / W) * 100;
+        const flip = left > 62;
+        const below = y(act.pts) / H < 0.42; // high points: the tooltip opens under the dot so it never leaves the card
+        return (
+          <div
+            role="status"
+            className="pointer-events-none absolute z-10 min-w-[9.5rem] rounded-lg border border-line-strong bg-arena-panel-strong/95 px-3 py-2 shadow-xl"
+            style={{ left: `${left}%`, top: `${(y(act.pts) / H) * 100}%`, transform: `translate(${flip ? "calc(-100% - 14px)" : "14px"}, ${below ? "10px" : "calc(-100% - 10px)"})` }}
+            data-points-tip
+          >
+            <p className="text-[11px] text-stone-light">{formatLeagueDate(act.date, { weekday: false, year: true })}</p>
+            <p className="font-display text-xl leading-tight text-ink tabular">{act.pts} PTS</p>
+            {act.opp && <p className="text-xs text-ink-light">{act.home === false ? "at" : act.home ? "vs." : "against"} {act.opp}</p>}
+          </div>
+        );
+      })()}
+      <p className="sr-only" aria-live="polite">{tipLabel}</p>
+      <figcaption className="sr-only">Points in each game this season, featured game highlighted{average != null ? ", with his average before it" : ""}. Hover, tap, or focus the chart and use the arrow keys to read each game.</figcaption>
     </figure>
   );
 }
