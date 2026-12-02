@@ -46,7 +46,9 @@ SEARCH = {"Matisse Thybulle": "thybulle", "LeBron James": "lebron james", "Steph
 def spot(pg, code): return pg.locator(f'button[data-slot="{code}"]')
 async def stext(pg, code):
     import re
-    t = (await spot(pg, code).inner_text()).replace("\n", " | ")
+    # The team mark is a logo image or, when the logo can't load (offline QA), its monogram text: drop it so a logo
+    # that fails a moment later doesn't count as a changed spot. The team still shows on screen either way.
+    t = (await spot(pg, code).evaluate("b => { const c = b.cloneNode(true); c.querySelectorAll('[data-team-logo]').forEach(e => e.remove()); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; }")).replace("\n", " | ")
     return re.sub(r"^(PG|SG|SF|PF|C) \| ", "", t)  # drop the position chip so spots can be compared
 def sfrag(season_end): return f"{season_end - 1}-{str(season_end)[-2:]}"
 async def season_of(pg, code):
