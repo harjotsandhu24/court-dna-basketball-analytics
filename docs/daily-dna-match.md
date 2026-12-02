@@ -132,14 +132,18 @@ previous season 39.4. The quality bound (D = 6.025) corresponds to **76.7**, so 
 High values are normal for the closest of ~10,000 seasons; the number shows how close, not that the match is unique (see
 Stability).
 
-## Explanations (`gsr-5`)
+## Explanations (`gsr-6`)
 
-`gsr-3` to `gsr-5` change only the explanation rules and wording (and the cache key); matches, ranking and resemblance are
+`gsr-3` to `gsr-6` change only the explanation rules and wording (and the cache key); matches, ranking and resemblance are
 the same as `gsr-2`. `explain()` in `lib/gameMatch/model.ts`:
 
 * **Why they match** (up to 3): within 0.75 of this game's standard error **and** 0.75 era SD **and** plain values within
   15% of each other. z is winsorized, so a 113% vs 65% true-shooting game, or 54 vs 34 pts/100, can look close on the era
-  scale; it is never called similar. Standout traits first.
+  scale; it is never called similar. Ranked by how informative they are: style relevance (shot diet and role first;
+  steals and blocks are noisy in one game), a shared standout trait, how well one game measures the feature (its
+  weight) and closeness; one per aspect (scoring, role, shot diet, playmaking, ball security, rebounding, defense)
+  before any repeat. The DNA Daily card shows the top two and the single biggest difference, one short statement
+  each; the values sit in a tooltip / screen-reader text and in the full comparison (all ten measures).
 * **Where they differ** (up to 2): either clearly apart on the era scale (1 SE and 1 SD, plain values pointing the same
   way), or plainly apart: at least 25% and at least a basketball-meaningful amount (`EXPLAIN_MEANINGFUL`: 5 pts/100,
   4 usage points, 5 TS points, 0.10 FT/FGA, 10 points of three-point share, 5 assist-rate points, 4 turnover-rate points,

@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-5";
+export const GAME_MATCH_MODEL_VERSION = "gsr-6";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -469,6 +469,33 @@ export const EXPLAIN_MEANINGFUL: Record<GameFeature, number> = {
   blk_percent: 1,
 };
 
+/** How much a shared value says about playing style (shot diet and role first; steals and blocks are noisy in one game). */
+const SIMILAR_RELEVANCE: Record<GameFeature, number> = {
+  percent_fga_from_x3p_range: 1,
+  usg_percent: 0.9,
+  ast_percent: 0.9,
+  f_tr: 0.8,
+  trb_percent: 0.8,
+  pts_per_100_poss: 0.8,
+  ts_percent: 0.7,
+  tov_percent: 0.6,
+  blk_percent: 0.5,
+  stl_percent: 0.4,
+};
+/** Aspects of the game, so the shown similarities don't repeat one idea (scoring volume and efficiency, say). */
+const ASPECT: Record<GameFeature, string> = {
+  pts_per_100_poss: "scoring",
+  ts_percent: "scoring",
+  usg_percent: "role",
+  f_tr: "shot diet",
+  percent_fga_from_x3p_range: "shot diet",
+  ast_percent: "playmaking",
+  tov_percent: "ball security",
+  trb_percent: "rebounding",
+  stl_percent: "defense",
+  blk_percent: "defense",
+};
+
 export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[] } {
   const rows = GAME_FEATURES.map((f, k) => {
     const sd = Math.sqrt(g.variance[k]);
@@ -477,9 +504,15 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
     return { f, k, rel, dz: Math.abs(g.z[k] - c.z[k]), gap: Math.abs(g.z[k] - c.z[k]) / sd, signed: (g.z[k] - c.z[k]) / sd, standout: Math.sign(g.z[k]) === Math.sign(c.z[k]) && Math.min(Math.abs(g.z[k]), Math.abs(c.z[k])) >= 0.5 };
   });
   const point = (f: GameFeature, k: number, text: string): MatchPoint => ({ feature: f, text, game: UNIT[f](g.raw[f]), season: UNIT[f](c.raw[k]) });
-  const similarities = rows
+  // Most informative first (style relevance, a shared standout trait, how well one game measures it, closeness),
+  // one per aspect of the game before any repeats, so the top two never say the same thing twice.
+  const close = rows
     .filter((r) => r.gap <= 0.75 && r.dz <= 0.75 && r.rel <= EXPLAIN_SIMILAR_REL) // close given one game's noise, in era terms, and in plain numbers
-    .sort((a, b) => Number(b.standout) - Number(a.standout) || a.gap - b.gap || g.weight[b.k] - g.weight[a.k])
+    .map((r) => ({ ...r, info: SIMILAR_RELEVANCE[r.f] + (r.standout ? 0.5 : 0) + 2 * g.weight[r.k] + 0.5 * (1 - r.gap / 0.75) }))
+    .sort((a, b) => b.info - a.info);
+  const seen = new Set<string>();
+  const first = close.filter((r) => !seen.has(ASPECT[r.f]) && seen.add(ASPECT[r.f]));
+  const similarities = [...first, ...close.filter((r) => !first.includes(r))]
     .slice(0, 3)
     .map((r) => point(r.f, r.k, SAME[r.f]));
   const differences = rows

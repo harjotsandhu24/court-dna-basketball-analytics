@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { METRICS, METRIC_BY_KEY, formatDelta, formatMetric, isMetricKey, metricForGame, metricOver, type MetricKey } from "@/lib/live/metrics";
 import { WINDOWS, defaultWindow, isWindowKey, rollingSeries, windowAt, type WindowKey } from "@/lib/live/derive";
 import { formatLeagueDate } from "@/lib/live/dates";
+import { currentSummary, whatChanged } from "@/lib/live/whatChanged";
 import { useTweenedValues } from "@/lib/useTween";
 import LiveShotCourt, { type LiveShotPayload } from "./LiveShotCourt";
 import { formatMinutes } from "./BoxScoreTable";
@@ -140,12 +141,54 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
         <ShotsSection playerId={playerId} available={shotsAvailable} historicalHref={historicalShotsHref ?? null} win={win} sel={selLine} isLatest={sel === latest} windowGames={w.current.length} />
       </div>
 
+      {/* What changed: the broader picture for the chosen games (the chart's own stat is described next to the chart) */}
+      <WhatChanged current={w.current} previous={w.previous} season={season} n={n} metric={metric} />
+
       {/* All metrics for this window */}
       <WindowTable lines={lines} sel={sel} n={n} />
 
       {/* Game log: the table alternative to the chart */}
       <GameLog lines={lines} sel={sel} setSel={setSel} metric={metric} perGame={perGame} />
     </div>
+  );
+}
+
+/**
+ * "What changed": two or three sentences from lib/live/whatChanged.ts. Against the same number of games before when
+ * possible, else against his season so far; for the whole season (or when nothing earlier exists) it says what these
+ * games show instead of inventing a comparison.
+ */
+function WhatChanged({ current, previous, season, n, metric }: { current: EvolutionLine[]; previous: EvolutionLine[] | null; season: EvolutionLine[]; n: number | null; metric: MetricKey }) {
+  const base = previous ?? (n != null && season.length > current.length ? season : null);
+  const obs = whatChanged(current, base, metric);
+  const summary = obs.length ? null : currentSummary(current);
+  const sub = previous
+    ? `His last ${current.length} games compared with the ${previous.length} before`
+    : base
+      ? `His last ${current.length} games compared with his season so far (not enough earlier games for the ${n} before)`
+      : n == null
+        ? "The whole season so far: pick Last 5, 10 or 20 to see what changed"
+        : "Nothing earlier to compare with yet";
+  return (
+    <section aria-labelledby="changed-h" className="mt-5 rounded-3xl bg-arena-panel/60 px-4 py-4 sm:px-6 sm:py-5" data-what-changed={previous ? "previous" : base ? "season" : "none"}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="changed-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>What changed</h2>
+        <p className="text-xs text-stone">{sub}</p>
+      </div>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-4">
+        {obs.map((o) => (
+          <li key={o.key} className="flex gap-2.5 text-[15px] leading-snug text-ink" data-change={o.key} data-change-move={o.move}>
+            <span aria-hidden="true" className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm ${o.move === "steady" ? "bg-arena-panel-strong text-stone" : "bg-court-orange/15 text-court-orange-bright"}`}>
+              {o.move === "up" ? "↑" : o.move === "down" ? "↓" : "→"}
+            </span>
+            <span>{o.text}</span>
+          </li>
+        ))}
+        {summary?.map((t) => (
+          <li key={t} className="text-[15px] leading-snug text-ink-light" data-change="summary">{t}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -483,7 +526,7 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
           </div>
         ) : state?.status === "ok" || (state?.status === "loading" && state.data) ? (
           <div className={state.status === "loading" ? "opacity-60 transition-opacity" : ""} aria-busy={state.status === "loading"} data-shot-key={state.key}>
-            <LiveShotCourt data={state.data!} label={label} />
+            <LiveShotCourt data={state.data!} label={label} updating={state.status === "loading"} />
           </div>
         ) : state?.status === "empty" ? (
           <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-stone" data-shots-empty>No plotted shots for {scope === "game" ? "this game" : "these games"}.</p>
@@ -508,7 +551,7 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
     <section aria-labelledby="log-h" className="mt-10">
       <h2 id="log-h" className="text-lg font-semibold text-ink">Game log</h2>
       <p className="mt-1 text-sm text-stone">Newest first. Select a row to move the timeline to that game.</p>
-      <div className="table-scroll mt-3 max-h-[28rem] overflow-y-auto" role="region" aria-label="Game log" tabIndex={0}>
+      <div className="table-scroll mt-3 lg:max-h-[28rem] lg:overflow-y-auto" role="region" aria-label="Game log" tabIndex={0}>
         <table className="data-table">
           <thead className="sticky top-0 z-[2] bg-arena-bg">
             <tr>
@@ -547,6 +590,9 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
   );
 }
 
+/** Fan-friendly names for the chart's verdict sentence (the metric list's labels stay as they are). */
+const NOUN: Record<string, string> = { Points: "Scoring", Rebounds: "Rebounding", "True shooting": "Shooting efficiency", "3-point attempt rate": "His share of shots from three" };
+
 /**
  * One plain sentence before the numbers: up, down or about the same versus the previous window. "About the
  * same" is a change under 5% of the earlier value; it only words the comparison the readout already shows.
@@ -562,14 +608,17 @@ function TrendVerdict({ cur, prev, n, have, through, label, higherIsBetter }: { 
   if (prev == null)
     return (
       <p className="mt-4 text-sm text-stone-light" data-testid="trend-verdict" data-verdict="no-compare">
-        Comparing his last {n} with the {n} before needs {n} earlier games; he has {have} before this stretch.{" "}
-        {have > 0 ? "The averages below are set against his season average instead." : "These are all his games so far."}
+        {have > 0
+          ? `His last ${n} can\u2019t be compared with the ${n} before yet: he has only ${have} earlier ${have === 1 ? "game" : "games"}. The numbers below use his season average instead.`
+          : `These are all his games so far, so there\u2019s nothing earlier to compare with.`}
       </p>
     );
   const rel = prev === 0 ? (cur === 0 ? 0 : 1) : (cur - prev) / Math.abs(prev);
   const dir = Math.abs(rel) < 0.05 ? "same" : cur > prev ? "up" : "down";
   const good = dir === "same" || higherIsBetter == null ? null : (dir === "up") === higherIsBetter;
-  const text = dir === "same" ? `${label}: about the same as the ${n} games before` : `${label}: ${dir} over his last ${n} games compared with the ${n} before`;
+  const noun = NOUN[label] ?? label;
+  const be = /s$/.test(noun) && noun !== "Usage rate" ? "are" : "is";
+  const text = dir === "same" ? `${noun} ${be} about the same as in the ${n} games before.` : `${noun} ${be} ${dir} over his last ${n} games, compared with the ${n} before.`;
   return (
     <p className="mt-4 flex items-center gap-2 text-base font-semibold text-ink sm:text-lg" data-testid="trend-verdict">
       <span aria-hidden="true" className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${good == null ? "bg-arena-panel-strong text-stone" : good ? "bg-court-orange/15 text-court-orange-bright" : "bg-arena-panel-strong text-ink-light"}`}>
