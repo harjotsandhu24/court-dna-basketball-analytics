@@ -41,6 +41,14 @@ export async function getAllPhotoEntries(): Promise<Manifest> {
   return loadManifest();
 }
 
+/** All verified era photos, for the credits page. */
+export async function getEraPhotos(): Promise<Record<string, EraPhoto[]>> {
+  return fetch("/photos/era_photos.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => j?.photos ?? {})
+    .catch(() => ({}));
+}
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Centralized headshot resolver.
  *
@@ -66,6 +74,26 @@ export interface PhotoCandidate {
   cutout: boolean;
   /** Team jersey visible in the image, when it was checked by eye (public/photos/photo_eras.json). Used only for ranking. */
   team?: string;
+  /** Every abbreviation that team used (an era photo of the New Orleans Hornets matches "NOH" and "NOK"). */
+  teams?: string[];
+  /** Its own credit, for era photos (public/photos/era_photos.json); manifest photos use the manifest entry. */
+  credit?: { attribution_text: string; license_name: string; license_url: string; source_page: string };
+}
+
+/** A verified playing-era Commons photo in a given team's uniform (public/photos/era_photos.json). */
+export interface EraPhoto {
+  player_name: string;
+  teams: string[];
+  taken: string;
+  photo_season: number;
+  description: string;
+  commons_filename: string;
+  thumbnail_url: string;
+  source_page: string;
+  creator: string;
+  license_name: string;
+  license_url: string;
+  attribution_text: string;
 }
 
 /** Which player-season the picture is for. The team is the season's own team from the data (never inferred from a photo). */
@@ -89,6 +117,7 @@ interface HeadshotIndex {
   espnPlaying: Record<string, number>;
   bbrefPlaying: Set<string>;
   imageTeam: Record<string, string>;
+  era: Record<string, EraPhoto[]>;
 }
 
 let indexPromise: Promise<HeadshotIndex> | null = null;
@@ -99,15 +128,15 @@ function loadHeadshotIndex(): Promise<HeadshotIndex> {
       fetch(u)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
-    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json"), get("/photos/photo_eras.json")]).then(([ids, shots, hist, eras]) =>
-      buildHeadshotIndex(ids, shots, hist, eras),
+    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json"), get("/photos/photo_eras.json"), get("/photos/era_photos.json")]).then(([ids, shots, hist, eras, era]) =>
+      buildHeadshotIndex(ids, shots, hist, eras, era),
     );
   }
   return indexPromise;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any): HeadshotIndex {
+export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, era: any = null): HeadshotIndex {
   return {
     bbrefToNba: (ids && ids.map) || {},
     verified: new Set<number>((shots && shots.ids) || []),
@@ -118,6 +147,7 @@ export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any): 
     espnPlaying: eras?.espn_playing ?? {},
     bbrefPlaying: new Set<string>(eras?.bbref_playing_fallback ?? []),
     imageTeam: eras?.image_team ?? {},
+    era: era?.photos ?? {},
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -171,12 +201,20 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   if (bbrefOk) out.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false, team: tag("bbref") });
   const wm = wikimediaUrl(entry, size);
   if (wm) out.push({ src: wm, source: "wikimedia", cutout: false });
+  // Era photos last in source order: they only move up when their team is the season's own team (below).
+  for (const e of own(idx.era, playerId) ? idx.era[playerId] : []) {
+    const src = wikimediaUrl({ verification_status: "usable", thumbnail_url: e.thumbnail_url } as PhotoEntry, size);
+    if (src) out.push({ src, source: "wikimedia", cutout: false, team: e.teams[0], teams: e.teams, credit: { attribution_text: e.attribution_text, license_name: e.license_name, license_url: e.license_url, source_page: e.source_page } });
+  }
   const want = ctx.team ? ctx.team.toUpperCase() : null;
   const cut = ctx.prefer === "cutout";
   if (!want && !cut) return out;
-  // Stable sort: same-team images first (with "cutout", cut-outs ahead of full-bleed portraits), the rest keep order.
+  // Stable sort: a photo in the season's own team's uniform comes first (a 2010-11 Bulls season shows the 2011 Bulls
+  // era photo, not a later-career headshot). The one exception is a side-by-side group of cut-outs ("cutout": the
+  // homepage five and matchups), where a full-bleed action photo among four cut-outs would read as a broken card:
+  // there same-team cut-outs lead, then other cut-outs, then portraits. Otherwise the source order (sharpest first).
   const key = (c: PhotoCandidate) => {
-    const same = !!want && !!c.team && c.team === want;
+    const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
     return cut ? (c.cutout ? (same ? 0 : 1) : same ? 2 : 3) : same ? 0 : 1;
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);

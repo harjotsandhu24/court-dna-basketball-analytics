@@ -18,9 +18,9 @@
   "files_requested_in_total": 7
  },
  "performance": {
-  "toggle_to_dots_ms": 146,
-  "mouse_move_ms_median": 16.7,
-  "mouse_move_ms_p95": 18.6,
+  "toggle_to_dots_ms": 182,
+  "mouse_move_ms_median": 16.6,
+  "mouse_move_ms_p95": 18.1,
   "dots_markers": 1455
  }
 }
