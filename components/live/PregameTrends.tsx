@@ -14,7 +14,7 @@ function StatLine({ k, c, move, driver }: { k: TrendStat; c: PregameTrend["stats
   const arrow = move === "up" ? "↑" : move === "down" ? "↓" : "→";
   return (
     <li className={`flex min-w-0 items-baseline justify-between gap-2 ${driver ? "text-[15px]" : "text-[13px]"}`} data-trend-stat={k} data-trend-move={move} data-trend-driver={driver || undefined}>
-      <span className={driver ? "font-semibold text-ink" : "text-stone"}>
+      <span className={`whitespace-nowrap ${driver ? "font-semibold text-ink" : "text-stone"}`}>
         <span aria-hidden="true" className={`mr-1 inline-block w-3 ${tone}`}>{arrow}</span>
         {LABEL[k]}
       </span>
@@ -93,7 +93,7 @@ export default function PregameTrends({ teams, name }: { teams: Array<{ trends: 
                 <p className="text-xs text-stone">{side}</p>
               </div>
             </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
               <Side trends={trends} label="Recently trending up" list="up" name={name} abbrev={abbrev} />
               <Side trends={trends} label="Recently trending down" list="down" name={name} abbrev={abbrev} />
             </div>
