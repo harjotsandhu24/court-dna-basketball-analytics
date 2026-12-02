@@ -10,12 +10,19 @@ const RANK_LABEL = ["Closest match", "#2", "#3"];
 const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
 
 /** The Style Resemblance number with its label. Hidden when it can't be computed (never a placeholder number). */
-function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg" | "sm" }) {
+function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg" | "sm" | "inline" }) {
   if (value == null) return null;
+  if (size === "inline")
+    return (
+      <span className="mt-1.5 inline-flex items-baseline gap-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value}>
+        <span className="font-display text-xl leading-none text-ink tabular">{value}</span>
+        <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.04em] text-court-orange-bright">Style resemblance</span>
+      </span>
+    );
   return size === "lg" ? (
-    <span className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-3 py-2 text-center" data-match-resemblance={value}>
-      <span className="font-display text-4xl leading-none text-ink tabular">{value}</span>
-      <span className="mt-1 text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-court-orange-bright">Style<br />resemblance</span>
+    <span className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-2 py-1.5 text-center sm:px-3 sm:py-2" data-match-resemblance={value}>
+      <span className="font-display text-3xl leading-none text-ink tabular sm:text-4xl">{value}</span>
+      <span className="mt-1 text-[9px] sm:text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-court-orange-bright">Style<br />resemblance</span>
     </span>
   ) : (
     <span className="shrink-0 text-right" data-match-resemblance={value}>
@@ -82,24 +89,25 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
     <div key={`${m.id}_${m.season}`} className="arrive min-w-0 rounded-2xl bg-arena-bg/60 p-3 sm:p-4" data-match-primary>
       {/* Photo, name, team and season: one link to that historical season */}
       <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game${m.resemblance != null ? `, Style Resemblance ${m.resemblance}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
-        <span className="w-20 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} size={96} rounded="lg" decorative fluid /></span>
+        <span className="w-16 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} size={96} rounded="lg" decorative fluid /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
-          <span className="ix-title masthead block font-display text-2xl leading-none text-ink [overflow-wrap:anywhere] sm:text-3xl" data-match-name>{m.name}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-light">
+          <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
+          <span className="ix-title masthead block font-display text-[1.375rem] leading-none text-ink [overflow-wrap:break-word] sm:text-3xl" data-match-name>{m.name}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
             <span className="tabular" data-match-season>{m.seasonLabel}</span>
             <span className="text-stone">·</span>
             <span>{m.team}</span>
             <span aria-hidden="true" className="ix-arrow ml-1 text-xs text-stone">→</span>
           </span>
+          <span className="block sm:hidden"><Resemblance value={m.resemblance} size="inline" /></span>
         </span>
-        <Resemblance value={m.resemblance} />
+        <span className="hidden sm:flex"><Resemblance value={m.resemblance} /></span>
       </Link>
       <WhyList m={m} />
       {detailLink && (
         <Link href={detailHref} className="btn btn-secondary ix-cta mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto" data-match-detail-link>
-          Compare {playerName ? `${lastOf(playerName)}'s game` : "the game"} with {lastOf(m.name)}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
+          Compare {playerName ? `${lastOf(playerName)}\u2019s game` : "the game"} with {lastOf(m.name)}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
         </Link>
       )}
     </div>
@@ -158,13 +166,13 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                 {view.matches.slice(1).map((x, i) => (
                   <li key={`${x.id}_${x.season}`} className="min-w-0">
                     <Link href={`/player/${x.id}/${x.season}`} className="ix-card group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl bg-arena-bg/40 px-2.5 py-2" aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} to this game${x.resemblance != null ? `, Style Resemblance ${x.resemblance}` : ""}. Open his season.`} data-match-option={i + 1}>
-                      <span className="w-10 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={40} rounded="lg" decorative /></span>
+                      <span className="w-9 shrink-0 min-[360px]:w-10"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={40} rounded="lg" decorative /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:anywhere]">{x.name}</span>
+                        <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:break-word]">{x.name}</span>
                         <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
                       </span>
                       <Resemblance value={x.resemblance} size="sm" />
-                      <span aria-hidden="true" className="ix-arrow text-xs text-stone">→</span>
+                      <span aria-hidden="true" className="ix-arrow hidden text-xs text-stone min-[360px]:inline">→</span>
                     </Link>
                   </li>
                 ))}
