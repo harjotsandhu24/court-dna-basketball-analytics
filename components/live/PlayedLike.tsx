@@ -66,7 +66,14 @@ function WhyList({ m, gameWho }: { m: MatchCard; gameWho: string }) {
   const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2" data-match-why>
-      {sims.length > 0 && (
+      {sims.length === 0 ? (
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why they match</p>
+          <p className="mt-1.5 text-[15px] leading-snug text-ink-light" data-match-similar-none>
+            No single measure stands out as close; the match comes from all ten together.
+          </p>
+        </div>
+      ) : (
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why they match</p>
           <ul className="mt-1.5 space-y-1" data-match-similar>
