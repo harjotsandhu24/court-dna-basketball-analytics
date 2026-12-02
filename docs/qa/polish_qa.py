@@ -145,7 +145,7 @@ async def main():
                 ok(f"{w}px: resemblance never increases down the list", vals == sorted(vals, reverse=True), vals)
                 ok(f"{w}px: the number is explained (not a probability)", "isn\u2019t a probability" in (await pl.locator("[data-resemblance-help]").text_content() or "").replace("'", "\u2019"))
                 ns = await pl.locator("[data-match-similar] li").count(); nd = await pl.locator("[data-match-different]").count()
-                ok(f"{w}px: the closest match explains itself (up to 2 alike, 1 different, or plain reasons)", (ns == min(2, ns) and 1 <= ns and nd <= 1) or await pl.locator("[data-match-reasons] li").count() >= 1, (ns, nd))
+                ok(f"{w}px: the closest match explains itself (up to 2 alike, 1 different, or plain reasons)", ((1 <= ns <= 2 or await pl.locator("[data-match-similar-none]").count() == 1) and nd <= 1) or await pl.locator("[data-match-reasons] li").count() >= 1, (ns, nd))
                 cta = pl.locator("a[data-match-detail-link]")
                 cb = await cta.bounding_box()
                 ok(f"{w}px: the compare CTA is button-sized (>=44px tall)", cb and cb["height"] >= 43.5, cb)
