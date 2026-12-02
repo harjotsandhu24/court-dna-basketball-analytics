@@ -80,7 +80,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         className="relative overflow-hidden rounded-3xl bg-arena-panel/70"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(lastTeam?.abbrev ?? null)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 55%)` }}
       >
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end 2xl:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end">
           <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
             <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={128} desktop={248} shape="wide" priority />
           </div>
@@ -98,7 +98,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
             </div>
           </div>
           {regular.length > 0 && (
-            <dl className="col-span-2 grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 sm:grid-cols-6 sm:gap-x-6 sm:px-6 2xl:col-span-1 2xl:border-t-0 2xl:py-6 2xl:pr-8" data-season-overview>
+            <dl className="col-span-2 grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 sm:grid-cols-6 sm:gap-x-6 sm:px-6" data-season-overview>
               <Stat label="Games" value={String(regular.length)} note={`through ${formatLeagueDate(regular[regular.length - 1].date, { weekday: false })}`} />
               <Stat label="Points" value={formatMetric("pts", metricOver("pts", regular))} note="per game" />
               <Stat label="Rebounds" value={formatMetric("reb", metricOver("reb", regular))} note="per game" />
