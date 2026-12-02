@@ -82,7 +82,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       >
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end">
           <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
-            <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={128} desktop={248} shape="wide" priority />
+            <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} teamId={lastTeam?.id ?? null} season="current" mobile={128} desktop={248} shape="wide" priority />
           </div>
           <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
             <p className="text-xs text-stone sm:text-sm">

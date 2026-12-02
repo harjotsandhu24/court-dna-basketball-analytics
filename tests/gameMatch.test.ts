@@ -198,3 +198,46 @@ describe("card highlights", () => {
     }
   });
 });
+
+describe("discovery alternatives (gsr-7)", () => {
+  it("shows the next two distinct players by the same distance, never the primary again, ranks in order", async () => {
+    const { MAX_DISTANCE: MD } = await import("../lib/gameMatch/model");
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const r = matchGame(p, cands, { alternatives: "discovery" });
+    const ranked = matchGame(p, cands);
+    expect(r.matches[0].candidate).toBe(ranked.matches[0].candidate); // same primary
+    expect(r.matches.length).toBe(Math.min(3, new Set(cands.map((c) => c.playerId)).size));
+    expect(new Set(r.matches.map((m) => m.candidate.playerId)).size).toBe(r.matches.length);
+    for (let i = 1; i < r.matches.length; i++) expect(r.matches[i].distance).toBeGreaterThanOrEqual(r.matches[i - 1].distance);
+    expect(r.matches[0].distance).toBeLessThanOrEqual(MD); // the primary still has to pass the quality bound
+    // every distinct player closer than #3 is shown: nothing skipped, nothing promoted
+    const byPlayer = new Map<string, number>();
+    for (const c of cands) byPlayer.set(c.playerId, Math.min(byPlayer.get(c.playerId) ?? Infinity, distance(p, c)));
+    const best3 = [...byPlayer.values()].sort((a, b) => a - b).slice(0, 3);
+    expect(r.matches.map((m) => m.distance)).toEqual(best3);
+  });
+  it("still shows nothing when even the closest season fails the quality bound", () => {
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const far = cands.map((c) => ({ ...c, z: c.z.map((v) => v + 50) }));
+    expect(matchGame(p, far, { alternatives: "discovery" }).matches).toEqual([]);
+  });
+  it("strength labels follow the percentile bands and nearest areas appear only when nothing is similar", async () => {
+    const { matchStrength } = await import("../lib/gameMatch/strength");
+    expect([99, 95, 90, 85, 82, 77, 60].map(matchStrength)).toEqual(["very-close", "very-close", "close", "close", "fair", "fair", "loose"]);
+    const { explain, EXPLAIN_CLOSEST_REL } = await import("../lib/gameMatch/model");
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    for (const m of matchGame(p, cands, { alternatives: "discovery" }).matches) {
+      const e = explain(p, m.candidate, { game: "A", season: "B" });
+      if (e.similarities.length) expect(e.closest).toEqual([]);
+      for (const c of e.closest) {
+        const k = GAME_FEATURES.indexOf(c.feature);
+        const a = p.raw[c.feature], b = m.candidate.raw[k];
+        expect(Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b))).toBeLessThanOrEqual(EXPLAIN_CLOSEST_REL);
+        expect(e.differences.some((d) => d.feature === c.feature)).toBe(false);
+      }
+    }
+  });
+});

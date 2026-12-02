@@ -94,7 +94,7 @@ export default function PlayerDnaPage({
       {/* HERO */}
       <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[auto_1fr_auto] lg:items-center">
         {/* On phones the name and stats come first and the photo follows, so the first screen is the player's numbers. */}
-        <div className="order-last lg:order-none"><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} rounded="lg" size={160} showAttribution priority /></div>
+        <div className="order-last lg:order-none"><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} rounded="lg" size={160} showAttribution priority /></div>
 
         <div>
           <p className="mb-1 text-eyebrow text-court-orange-bright">Player DNA</p>

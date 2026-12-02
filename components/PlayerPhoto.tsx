@@ -4,6 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
+import { portraitLogo } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -33,6 +34,13 @@ interface PlayerPhotoProps {
   onKind?: (kind: "cutout" | "portrait" | "tile") => void;
   /** No frame of its own once the photo loads: the cut-out stands directly on its container (matchup bands). */
   bare?: boolean;
+  /**
+   * Which season the team identity belongs to, for the faint logo behind the portrait: a season's end year for a
+   * historical player-season, "current" for this season's views. Omitted: no logo (only the team-color field).
+   */
+  season?: number | "current" | null;
+  /** The NBA team id, when a current-season view has it (the logo then never depends on an abbreviation). */
+  teamId?: string | null;
 }
 
 function initials(name: string): string {
@@ -68,6 +76,8 @@ export default function PlayerPhoto({
   preferCutout = false,
   framed = false,
   onKind,
+  season,
+  teamId = null,
 }: PlayerPhotoProps) {
   const height = shape === "wide" ? Math.round(size * 0.73) : size;
   const ctxTeam = (team ? team.toUpperCase() : "") + (preferCutout ? "|cut" : "");
@@ -120,6 +130,10 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
+  // The faint team logo behind the player: era-correct only (lib/teamLogos.ts), sized to the portrait -- noticeable
+  // behind large portraits, quiet on small cards, none on the tiniest ones. A bare photo sits on its own team band.
+  const logo = bare ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
+  const [logoFailed, setLogoFailed] = useState<string | null>(null);
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -141,6 +155,21 @@ export default function PlayerPhoto({
           <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
         </svg>}
+        {logo && logoFailed !== logo.src && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logo.src}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            onError={() => setLogoFailed(logo.src)}
+            className="pointer-events-none absolute select-none"
+            style={{ width: `${logo.scale}%`, height: `${logo.scale}%`, left: `${(100 - logo.scale) / 2 + logo.dx}%`, top: `${(100 - logo.scale) / 2 + logo.dy}%`, objectFit: "contain", opacity: logo.opacity, filter: "saturate(0.85)" }}
+            data-portrait-logo={logo.tier}
+          />
+        )}
         {!shown && (
           <span className="relative leading-none text-white" style={{ fontSize: fill ? "min(22cqw, 5rem)" : shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         )}

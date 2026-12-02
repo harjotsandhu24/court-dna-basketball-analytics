@@ -192,7 +192,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                 <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
                   {featured ? (
                     <>
-                      <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={208} shape="wide" rounded="lg" decorative fluid /></div>
+                      <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={208} shape="wide" rounded="lg" decorative fluid /></div>
                       <div className="min-w-0 p-4 sm:p-5">
                         <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
                         <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
@@ -201,7 +201,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     </>
                   ) : (
                     <>
-                      <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={56} rounded="lg" decorative />
+                      <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={56} rounded="lg" decorative />
                       <div className="min-w-0">
                         <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
                         <p className="flex items-baseline gap-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>

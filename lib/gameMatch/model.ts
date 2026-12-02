@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-6";
+export const GAME_MATCH_MODEL_VERSION = "gsr-7";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -120,6 +120,8 @@ export const REFERENCE_SEASON = calibration.referenceSeason as number;
  * matches is exactly the same as before.
  */
 const RES = (calibration as { resemblance?: { quantiles: number[] } }).resemblance;
+export { matchStrength, STRENGTH_LABEL, type MatchStrength } from "./strength";
+
 export function styleResemblance(d: number): number | null {
   const q = RES?.quantiles;
   if (!q || q.length < 2 || !Number.isFinite(d)) return null;
@@ -302,7 +304,16 @@ export function gapStandardError(g: GameProfile, a: Candidate, b: Candidate): nu
   return 2 * Math.sqrt(s);
 }
 
-export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; altZ?: number; nearTie?: boolean } = {}): MatchResult {
+/**
+ * Alternatives modes. "ranked" (gsr-2..6): next closest players inside the quality bound and the top 5%.
+ * "discovery" (gsr-7, the site's default): the next closest *distinct* players by the same distance, whatever their
+ * closeness, each shown with its own calibrated percentile and an honest strength label -- eligibility (a qualified
+ * season, one per historical player, never the game's own player) is kept, near-ties are not required. The primary
+ * match still has to pass the quality bound, or no match is shown at all.
+ */
+export type AlternativesMode = "ranked" | "discovery";
+
+export function matchGame(g: GameProfile, candidates: Candidate[], opts: { excludePlayerId?: string | null; max?: number; altZ?: number; nearTie?: boolean; alternatives?: AlternativesMode } = {}): MatchResult {
   const max = opts.max ?? 3;
   const altZ = opts.altZ ?? ALT_Z;
   const scored = candidates
@@ -319,7 +330,7 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
     if (seen.has(c.playerId)) continue;
     seen.add(c.playerId);
     const rank = i + 1;
-    if (d > MAX_DISTANCE) {
+    if (d > MAX_DISTANCE && (best.length === 0 || opts.alternatives !== "discovery")) {
       if (best.length > 0) nextExcluded = { distance: d, rank };
       break;
     }
@@ -331,6 +342,10 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
     // (MAX_DISTANCE) and the top 5% of all seasons. The older near-tie rule (ALT_Z standard errors) is kept as an option
     // for the backtest's comparison.
     const ok = opts.nearTie ? d - best[0].distance <= altZ * gapStandardError(g, best[0].candidate, c) : true;
+    if (opts.alternatives === "discovery" && !opts.nearTie) {
+      best.push({ candidate: c, distance: d, rank });
+      continue;
+    }
     if (ok && rank <= top5) best.push({ candidate: c, distance: d, rank });
     else {
       nextExcluded = { distance: d, rank };
@@ -496,7 +511,13 @@ const ASPECT: Record<GameFeature, string> = {
   blk_percent: "defense",
 };
 
-export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[] } {
+/**
+ * Plain gap (relative) under which a not-quite-similar measure can still be named as one of the "closest areas" when
+ * nothing is similar outright. Looser than EXPLAIN_SIMILAR_REL on purpose, and always shown with both numbers.
+ */
+export const EXPLAIN_CLOSEST_REL = 0.25;
+
+export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[]; closest: MatchPoint[] } {
   const rows = GAME_FEATURES.map((f, k) => {
     const sd = Math.sqrt(g.variance[k]);
     const a = g.raw[f], b = c.raw[k];
@@ -529,7 +550,19 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
     .sort((a, b) => b.plain - a.plain)
     .slice(0, 2)
     .map((r) => point(r.f, r.k, r.up ? `${names.game} ${MORE[r.f]} in this game than ${names.season} did that season` : `${names.season} ${MORE[r.f]} that season than ${names.game} did in this game`));
-  return { similarities, differences };
+  // When nothing is similar outright: the measures that came nearest in plain numbers (within 25%), one per aspect,
+  // never one already named as a difference. Shown with both values, worded as "closest", never "similar".
+  const named = new Set([...similarities, ...differences].map((p) => p.feature));
+  const seenNear = new Set<string>();
+  const closest = similarities.length
+    ? []
+    : rows
+        .filter((r) => !named.has(r.f) && r.rel <= EXPLAIN_CLOSEST_REL)
+        .sort((a, b) => a.rel - b.rel)
+        .filter((r) => !seenNear.has(ASPECT[r.f]) && seenNear.add(ASPECT[r.f]))
+        .slice(0, 2)
+        .map((r) => point(r.f, r.k, SAME[r.f].replace(/^Similar /, "")));
+  return { similarities, differences, closest };
 }
 
 /** "Darius Acuff Jr." -> "Acuff"; "Glen Rice" -> "Rice". */
