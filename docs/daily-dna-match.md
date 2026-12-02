@@ -105,7 +105,11 @@ Resemblance, below), never a probability.
   padded; the UI says when no more qualified. On 900 evaluation games: three matches 782, two 34, one 35, none 49.
   The earlier near-tie rule (within 0.5 SE of the primary) is still available with `matchGame(..., { nearTie: true })`.
 
-## Style Resemblance (0-100, `gsr-2`)
+## Style Resemblance (0-100 percentile, `gsr-2`)
+
+**Shown as** "99th percentile match" (badge: ordinal number + "percentile match"). Never with a % sign, never as
+"% similar". It is not the rank among seasons (Game DNA shows that separately: "#1 of 10,112").
+
 
 **Definition.** `Resemblance = 100 x (1 - F(D))`, where `D` is the noise-weighted distance between the game and the
 season (unchanged), and `F` is the empirical distribution of `D(game, the same player's own 2025-26 season)` over eligible
@@ -128,9 +132,11 @@ previous season 39.4. The quality bound (D = 6.025) corresponds to **76.7**, so 
 High values are normal for the closest of ~10,000 seasons; the number shows how close, not that the match is unique (see
 Stability).
 
-## Explanations (`gsr-3`)
+## Explanations (`gsr-4`)
 
-`gsr-3` changes only the explanation rules (and the cache key); matches and resemblance are the same as `gsr-2`.
+`gsr-3` and `gsr-4` change only the explanation rules and wording (and the cache key); matches and resemblance are the
+same as `gsr-2`. `gsr-4` words each difference as this game against that season ("Collins scored more per possession in
+this game than Rice did that season"), never as one player being better; the UI shows both values, labelled game vs season.
 
 `explain()` in `lib/gameMatch/model.ts`: similarities are features with |Δz| at most 0.75 of this game's standard error
 **and** at most 0.75 era SD **and** plain values within 15% (z is winsorized, so a 113% vs 65% true shooting game, or 54 vs

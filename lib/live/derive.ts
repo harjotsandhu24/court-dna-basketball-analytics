@@ -285,6 +285,16 @@ export function windowAt<T>(lines: readonly T[], endIndex: number, n: number | n
   return { current, previous: prevStart >= 0 ? lines.slice(prevStart, start) : null, complete: current.length === n };
 }
 
+/**
+ * Player Evolution's starting window when the URL doesn't choose one: the longest of Last 10 / Last 5 that can be
+ * compared with the same number of games before it (ending at `endIndex`), otherwise the season. Never opens on
+ * a comparison that can't be made when a shorter one can.
+ */
+export function defaultWindow<T>(lines: readonly T[], endIndex: number): WindowKey {
+  for (const k of ["10", "5"] as const) if (windowAt(lines, endIndex, Number(k)).previous) return k;
+  return "season";
+}
+
 /** Rolling series for a metric: one point per appearance, the window ending at that game (null until the window is full). */
 export function rollingSeries(lines: readonly PlayerGameLine[], key: MetricKey, n: number | null): Array<number | null> {
   return lines.map((_, i) => {

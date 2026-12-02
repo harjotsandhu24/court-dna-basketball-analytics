@@ -62,7 +62,7 @@ export default function LiveShotCourt({ data, label }: { data: LiveShotPayload; 
   const exact = data.attempts === data.boxAttempts && data.makes === data.boxMakes;
 
   return (
-    <div>
+    <div className="@container">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1" role="group" aria-label="Show shots">
           {(["all", "made", "missed"] as const).map((f) => (
@@ -71,13 +71,14 @@ export default function LiveShotCourt({ data, label }: { data: LiveShotPayload; 
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-3 text-xs text-stone">
+        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone" data-shot-legend>
           <span className="inline-flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made</span>
           <span className="inline-flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke={MISSED_COLOR} strokeWidth="2" strokeLinecap="round" /></svg>Missed</span>
+          <span className="inline-flex items-center gap-1"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h14" stroke={LINE_COLOR} strokeWidth="1.5" strokeDasharray="3 3" /></svg>Zone edges; outer ring 30 ft (deep threes)</span>
         </span>
       </div>
 
-      <div className="mt-3 grid gap-6 md:grid-cols-[minmax(0,520px)_1fr]">
+      <div className="mt-3 grid gap-4 @3xl:grid-cols-[minmax(0,520px)_1fr] @3xl:gap-6">
         <svg viewBox={`0 0 ${COURT_W} ${COURT_H}`} className="block w-full rounded-md border border-line" style={{ background: COURT_BG, touchAction: "manipulation" }} role="img" aria-label={`${label}: ${data.attempts} plotted shots. The zone list next to the court has the same numbers.`} onPointerLeave={() => setHover(null)}>
           <defs><clipPath id="live-court-clip"><rect x="0" y="0" width={COURT_W} height={COURT_H} /></clipPath></defs>
           <g clipPath="url(#live-court-clip)">
@@ -105,12 +106,12 @@ export default function LiveShotCourt({ data, label }: { data: LiveShotPayload; 
         </svg>
 
         <div>
-          <ul className="divide-y divide-line border-y border-line" aria-label="Shots by zone">
+          <ul className="grid border-t border-line @md:grid-cols-2 @md:gap-x-4 @3xl:grid-cols-1 @3xl:gap-x-0" aria-label="Shots by zone">
             {ZONE_ORDER.map((k) => {
               const [att, made] = data.zones[k];
               const on = active === k;
               return (
-                <li key={k}>
+                <li key={k} className="border-b border-line">
                   <button
                     type="button"
                     aria-pressed={pinned === k}
