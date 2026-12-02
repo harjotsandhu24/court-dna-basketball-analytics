@@ -61,10 +61,14 @@ describe("plain career note", () => {
 
 describe("photo sets drawn side by side", () => {
   it("lineup and homepage matchups prefer playing-career cut-outs, never a coach portrait", () => {
+    // A cut-out leads unless its jersey was checked and is another team while a same-team photo exists
+    // (Durant's Rockets headshot for 2013-14 OKC, LeBron's 76ers for 2008-09 CLE, Paul's Clippers for 2007-08 NOH).
+    const wrongJersey = new Set(["duranke01", "jamesle01", "paulch01"]);
     for (const f of [...LINEUP_FEATURE, ...COMPARE_MATCHUPS.flatMap((m) => [m.a, m.b])]) {
       const c = rankCandidates(f.id, 280, idx, null, { team: f.team, prefer: "cutout" })[0];
       expect(c, f.id).toBeTruthy();
-      expect(c.cutout, `${f.id} gets a cut-out`).toBe(true);
+      if (wrongJersey.has(f.id)) expect(c.teams ?? [c.team], `${f.id} shows ${f.team}`).toContain(f.team);
+      else expect(c.cutout, `${f.id} gets a cut-out`).toBe(true);
     }
     expect(rankCandidates("nashst01", 280, idx, null, { team: "PHO", prefer: "cutout" }).some((c) => c.src.includes("/959.png"))).toBe(false);
   });
@@ -85,6 +89,7 @@ describe("era photos (verified Commons photos in the season's own uniform)", () 
   });
   it("other seasons keep their existing image (no era photo pushed onto another team)", () => {
     expect(first("jamesle01", "LAL").src).not.toContain("3408968580");
+    expect(first("jamesle01", "LAL").src).not.toContain("LeBron_James_2011");
     expect(first("duranke01", "GSW").src).not.toContain("Feb_2014");
     expect(first("paulch01", "LAC").src).not.toContain("Chris_Paul_02");
     expect(first("hamilri01", "CHI").src).not.toContain("pregame");
@@ -94,5 +99,47 @@ describe("era photos (verified Commons photos in the season's own uniform)", () 
     expect(first("nashst01", "PHO")).toMatchObject({ source: "bbref", team: "PHO" });
     expect(first("wadedw01", "MIA")).toMatchObject({ source: "nba", team: "MIA" });
     expect(first("ricegl01", "CHH").source).toBe("bbref");
+  });
+});
+
+describe("wrong-jersey regressions (photo audit, Dec 2026)", () => {
+  const first = (id: string, team: string | null, prefer: "cutout" | null = null) => rankCandidates(id, 160, idx, null, { team, prefer })[0];
+  const lbEntry = { verification_status: "usable", thumbnail_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/LeBron_James_-_51959723161.jpg/400px-LeBron_James_-_51959723161.jpg" } as never;
+  it("LeBron 2019-20 Lakers shows his Lakers photo, never the current 76ers headshot", () => {
+    for (const prefer of [null, "cutout"] as const) {
+      const c = rankCandidates("jamesle01", 160, idx, lbEntry, { team: "LAL", prefer })[0];
+      expect(c.src, String(prefer)).toContain("51959723161");
+      expect(c.team).toBe("LAL");
+    }
+  });
+  it("LeBron's Heat seasons show the 2011 Heat photo; his Cavaliers seasons the 2009 Cavaliers photo", () => {
+    expect(first("jamesle01", "MIA").src).toContain("LeBron_James_2011_(cropped)");
+    expect(first("jamesle01", "MIA").credit?.attribution_text).toContain("Keith Allison");
+    expect(first("jamesle01", "CLE").src).toContain("3408968580");
+    expect(first("jamesle01", "CLE", "cutout").src).toContain("3408968580");
+  });
+  it("his current 76ers season keeps the NBA headshot", () => {
+    expect(first("jamesle01", "PHI", "cutout")).toMatchObject({ source: "nba", team: "PHI" });
+    expect(first("jamesle01", "PHI")).toMatchObject({ source: "nba" });
+  });
+  it("a checked other-team cut-out never leads a group when a same-team photo exists", () => {
+    expect(first("duranke01", "OKC", "cutout").src).toContain("Feb_2014");
+    expect(first("duranke01", "HOU", "cutout").source).toBe("nba");
+  });
+  it("every image_team tag and era photo names a real source and a real team", () => {
+    const eras = j("photo_eras.json") as { image_team: Record<string, string> };
+    const teams = /^(ATL|BOS|BRK|NJN|CHI|CHO|CHA|CHH|CLE|DAL|DEN|DET|GSW|HOU|IND|LAC|LAL|MEM|VAN|MIA|MIL|MIN|NOP|NOH|NOK|NYK|OKC|SEA|ORL|PHI|PHO|POR|SAC|SAS|TOR|UTA|WAS)$/;
+    for (const [k, t] of Object.entries(eras.image_team)) {
+      expect(k, k).toMatch(/^(nba|espn|bbref|wikimedia):[a-z.'-]+\d{2}$/);
+      expect(t, k).toMatch(teams);
+    }
+    const era = j("era_photos.json") as { photos: Record<string, { player_name: string; teams: string[]; commons_filename: string; thumbnail_url: string }[]> };
+    for (const [id, list] of Object.entries(era.photos)) for (const e of list) {
+      for (const t of e.teams) expect(t, id).toMatch(teams);
+      // The file is named for the player it shows (the photo audit checked each by eye).
+      const last = e.player_name.split(" ").pop()!;
+      expect(e.commons_filename.includes(last) || e.commons_filename.includes(e.player_name.split(" ")[0]), `${id} ${e.commons_filename}`).toBe(true);
+      expect(e.thumbnail_url).toContain(e.commons_filename.replace(/ /g, "_"));
+    }
   });
 });

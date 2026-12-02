@@ -132,10 +132,12 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The faint team logo behind the player: era-correct only (lib/teamLogos.ts), sized to the portrait -- noticeable
-  // behind large portraits, quiet on small cards, none on the tiniest ones. A bare photo sits on its own team band.
-  const logo = bare ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
+  // The team logo: one treatment everywhere (lib/portraitLogo.ts) -- a mark in the portrait's top-right corner, behind
+  // a cut-out, on top of an opaque photo (so it is never hidden), sized to the portrait. Era-correct only.
+  // A bare fill (the featured story column) already carries its own team watermark.
+  const logo = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
+  const logoOver = shown && !candidate!.cutout;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -168,8 +170,21 @@ export default function PlayerPhoto({
             draggable={false}
             onError={() => setLogoFailed(logo.src)}
             className="pointer-events-none absolute select-none"
-            style={{ width: `${logo.scale}%`, height: `${logo.scale}%`, left: `${(100 - logo.scale) / 2 + logo.dx}%`, top: `${(100 - logo.scale) / 2 + logo.dy}%`, objectFit: "contain", opacity: logo.opacity, filter: "saturate(0.85)" }}
+            style={{
+              height: `${logo.scale}%`,
+              maxWidth: `${logo.scale}%`,
+              aspectRatio: "1 / 1",
+              top: `${logo.inset}%`,
+              right: `${logo.inset}%`,
+              objectFit: "contain",
+              objectPosition: "100% 0%",
+              opacity: logoOver ? logo.overOpacity : logo.opacity,
+              zIndex: logoOver ? 1 : undefined,
+              filter: logoOver ? "drop-shadow(0 1px 2px rgb(0 0 0 / 0.55))" : undefined,
+              transition: "opacity 200ms ease-out",
+            }}
             data-portrait-logo={logo.tier}
+            data-logo-layer={logoOver ? "over" : "behind"}
           />
         )}
         {!shown && (

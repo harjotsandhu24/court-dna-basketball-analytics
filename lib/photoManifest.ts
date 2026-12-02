@@ -200,7 +200,7 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   const bbrefOk = /^[a-z.'-]{1,9}\d{2}$/.test(playerId) && !idx.postCareerBbref.has(playerId) && (idx.bbref.has(playerId) || (nbaPost && idx.bbrefPlaying.has(playerId)) || own(idx.imageTeam, `bbref:${playerId}`));
   if (bbrefOk) out.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false, team: tag("bbref") });
   const wm = wikimediaUrl(entry, size);
-  if (wm) out.push({ src: wm, source: "wikimedia", cutout: false });
+  if (wm) out.push({ src: wm, source: "wikimedia", cutout: false, team: tag("wikimedia") });
   // Era photos last in source order: they only move up when their team is the season's own team (below).
   for (const e of own(idx.era, playerId) ? idx.era[playerId] : []) {
     const src = wikimediaUrl({ verification_status: "usable", thumbnail_url: e.thumbnail_url } as PhotoEntry, size);
@@ -213,9 +213,13 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   // era photo, not a later-career headshot). The one exception is a side-by-side group of cut-outs ("cutout": the
   // homepage five and matchups), where a full-bleed action photo among four cut-outs would read as a broken card:
   // there same-team cut-outs lead, then other cut-outs, then portraits. Otherwise the source order (sharpest first).
+  // An image whose jersey was checked and is a *different* team (LeBron's current 76ers headshot for a 2019-20 Lakers
+  // season) never leads a cut-out group when a same-team image exists: the wrong jersey is worse than a portrait.
   const key = (c: PhotoCandidate) => {
     const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
-    return cut ? (c.cutout ? (same ? 0 : 1) : same ? 2 : 3) : same ? 0 : 1;
+    const other = !!want && !same && (!!c.team || !!c.teams?.length);
+    if (!cut) return same ? 0 : 1;
+    return c.cutout && same ? 0 : c.cutout && !other ? 1 : same ? 2 : c.cutout ? 3 : other ? 5 : 4;
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }
