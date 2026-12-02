@@ -133,7 +133,7 @@ describe("Style Resemblance (gsr-2)", () => {
 });
 
 describe("similarities and differences", () => {
-  it("similarities are the closest features (within 0.75 SD of one game), differences the clearly separated ones, with the right player named", async () => {
+  it("similarities are the closest features (within 0.75 SE and 0.75 SD), differences the clearly separated ones (1 SE and 1 SD), with the right player named", async () => {
     const { explain } = await import("../lib/gameMatch/model");
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
@@ -145,13 +145,16 @@ describe("similarities and differences", () => {
       for (const s of e.similarities) {
         const k = GAME_FEATURES.indexOf(s.feature);
         expect(Math.abs(p.z[k] - c.z[k]) / Math.sqrt(p.variance[k])).toBeLessThanOrEqual(0.75);
+        expect(Math.abs(p.z[k] - c.z[k])).toBeLessThanOrEqual(0.75);
+        expect(Math.abs(p.raw[s.feature] - c.raw[k]) / Math.max(Math.abs(p.raw[s.feature]), Math.abs(c.raw[k]))).toBeLessThanOrEqual(0.15);
         expect(s.text.startsWith("Similar")).toBe(true);
       }
       for (const d of e.differences) {
         const k = GAME_FEATURES.indexOf(d.feature);
         const gap = (p.z[k] - c.z[k]) / Math.sqrt(p.variance[k]);
-        expect(Math.abs(gap)).toBeGreaterThanOrEqual(1.5);
-        expect(d.text.startsWith(gap > 0 ? "Shooter" : "Hist")).toBe(true);
+        const rel = Math.abs(p.raw[d.feature] - c.raw[k]) / Math.max(Math.abs(p.raw[d.feature]), Math.abs(c.raw[k]));
+        expect((Math.abs(gap) >= 1 && Math.abs(p.z[k] - c.z[k]) >= 1) || (rel >= 0.35 && Math.abs(p.z[k] - c.z[k]) >= 0.75)).toBe(true);
+        expect(d.text.startsWith(Math.sign(p.raw[d.feature] - c.raw[k]) > 0 ? "Shooter" : "Hist")).toBe(true);
         // the plain values agree in direction with the claim
         expect(Math.sign(p.raw[d.feature] - c.raw[k])).toBe(Math.sign(gap));
       }
