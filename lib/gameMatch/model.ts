@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-4";
+export const GAME_MATCH_MODEL_VERSION = "gsr-5";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -454,7 +454,20 @@ export interface MatchPoint {
  */
 /** Plain-number guards for explanations (z is winsorized, so a 113% vs 65% true shooting game can look close in z). */
 export const EXPLAIN_SIMILAR_REL = 0.15;
-export const EXPLAIN_DIFFERENT_REL = 0.35;
+export const EXPLAIN_DIFFERENT_REL = 0.25;
+/** The smallest plain gap worth naming as a difference, per feature (in each feature's own units). */
+export const EXPLAIN_MEANINGFUL: Record<GameFeature, number> = {
+  pts_per_100_poss: 5,
+  usg_percent: 4,
+  ts_percent: 0.05,
+  f_tr: 0.1,
+  percent_fga_from_x3p_range: 0.1,
+  ast_percent: 5,
+  tov_percent: 4,
+  trb_percent: 3,
+  stl_percent: 1,
+  blk_percent: 1,
+};
 
 export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[] } {
   const rows = GAME_FEATURES.map((f, k) => {
@@ -470,10 +483,19 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
     .slice(0, 3)
     .map((r) => point(r.f, r.k, SAME[r.f]));
   const differences = rows
-    .filter((r) => ((r.gap >= 1 && r.dz >= 1) || (r.rel >= EXPLAIN_DIFFERENT_REL && r.dz >= 0.75)) && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed))
-    .sort((a, b) => b.gap - a.gap)
+    .map((r) => ({ ...r, plain: Math.abs(g.raw[r.f] - c.raw[r.k]) / EXPLAIN_MEANINGFUL[r.f], up: g.raw[r.f] > c.raw[r.k] }))
+    .filter(
+      (r) =>
+        g.raw[r.f] !== c.raw[r.k] &&
+        // clearly apart on the era scale given this game's noise, pointing the same way as the plain numbers…
+        ((r.gap >= 1 && r.dz >= 1 && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed)) ||
+          // …or plainly apart: at least 25% and a basketball-meaningful amount (z is winsorized, so a 86% vs 61%
+          // true-shooting game can look close on that scale; the visitor sees the plain numbers)
+          (r.rel >= EXPLAIN_DIFFERENT_REL && r.plain >= 1)),
+    )
+    .sort((a, b) => b.plain - a.plain)
     .slice(0, 2)
-    .map((r) => point(r.f, r.k, r.signed > 0 ? `${names.game} ${MORE[r.f]} in this game than ${names.season} did that season` : `${names.season} ${MORE[r.f]} that season than ${names.game} did in this game`));
+    .map((r) => point(r.f, r.k, r.up ? `${names.game} ${MORE[r.f]} in this game than ${names.season} did that season` : `${names.season} ${MORE[r.f]} that season than ${names.game} did in this game`));
   return { similarities, differences };
 }
 
