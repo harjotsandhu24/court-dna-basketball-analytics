@@ -92,6 +92,8 @@ export default function PlayerPhoto({
   const candidate = mine ? mine.candidates.find((c) => !failedSrcs.includes(c.src)) ?? null : null;
   const entry = mine ? mine.entry : null;
   const shown = !!candidate && loadedSrc === candidate.src;
+  // An era photo carries its own credit; the manifest photo uses the manifest entry.
+  const credit = candidate?.credit ?? (entry ? { attribution_text: entry.attribution_text ?? "", license_name: entry.license_name ?? "", license_url: entry.license_url ?? "", source_page: entry.source_page ?? "" } : null);
   const showCredit = creditFor === playerId;
 
   useEffect(() => {
@@ -206,7 +208,7 @@ export default function PlayerPhoto({
         )}
       </div>
 
-      {showAttribution && shown && candidate?.source === "wikimedia" && entry && (
+      {showAttribution && shown && candidate?.source === "wikimedia" && credit && (
         <>
           <button
             type="button"
@@ -221,9 +223,9 @@ export default function PlayerPhoto({
             <div
               className="absolute right-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-md border border-line bg-arena-panel-strong p-3 text-[11px] leading-relaxed text-stone-light shadow-xl"
             >
-              <p className="text-ink-light font-medium mb-1">{entry.attribution_text}</p>
-              <p>License: {entry.license_name}</p>
-              <a href={entry.source_page ?? undefined} target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">
+              <p className="text-ink-light font-medium mb-1">{credit.attribution_text}</p>
+              <p>License: {credit.license_name}</p>
+              <a href={credit.source_page || undefined} target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">
                 View source →
               </a>
             </div>

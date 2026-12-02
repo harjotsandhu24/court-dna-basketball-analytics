@@ -28,3 +28,13 @@ describe("Style Resemblance labels", () => {
     for (const p of [77, 90, 99]) expect(resemblanceMeaning(p)).not.toMatch(/%|identical|probab/);
   });
 });
+
+describe("historical match card sentence", async () => {
+  const { resemblanceSentence } = await import("../components/live/PlayedLike");
+  const pt = (text: string) => ({ feature: "ast_percent" as const, text, game: "", season: "" });
+  it("one short sentence: the two similarities, or the plain overall line", () => {
+    expect(resemblanceSentence({ similarities: [pt("Similar playmaking"), pt("Similar share of team plays")] })).toBe("Similar playmaking and share of team plays.");
+    expect(resemblanceSentence({ similarities: [pt("Similar rebounding")] })).toBe("Similar rebounding.");
+    expect(resemblanceSentence({ similarities: [] })).toBe("Their overall statistical profiles were relatively close, but no single trait matched especially closely.");
+  });
+});
