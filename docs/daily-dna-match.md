@@ -132,46 +132,23 @@ previous season 39.4. The quality bound (D = 6.025) corresponds to **76.7**, so 
 High values are normal for the closest of ~10,000 seasons; the number shows how close, not that the match is unique (see
 Stability).
 
-## Explanations (`gsr-4`)
+## Explanations (`gsr-5`)
 
-`gsr-3` and `gsr-4` change only the explanation rules and wording (and the cache key); matches and resemblance are the
-same as `gsr-2`. `gsr-4` words each difference as this game against that season ("Collins scored more per possession in
-this game than Rice did that season"), never as one player being better; the UI shows both values, labelled game vs season.
+`gsr-3` to `gsr-5` change only the explanation rules and wording (and the cache key); matches, ranking and resemblance are
+the same as `gsr-2`. `explain()` in `lib/gameMatch/model.ts`:
 
-`explain()` in `lib/gameMatch/model.ts`: similarities are features with |Δz| at most 0.75 of this game's standard error
-**and** at most 0.75 era SD **and** plain values within 15% (z is winsorized, so a 113% vs 65% true shooting game, or 54 vs
-34 pts/100, is never called "similar"); standout traits first, up to 3. Differences need (at least 1 standard error and 1 era SD)
-or a plain gap of at least 35% (and 0.75 era SD), with the raw values pointing the same way as z
-(up to 2), phrased in basketball terms ("Rice took more of his shots from three"). Values are the game's rate stats
-(per 100 possessions or % of plays) beside the season's.
-
-### Archetype check (evaluation half; does the closest match share the defining trait at ≥ 0.75 SD?)
-
-| case | games | closest match shares the trait |
-|---|---|---|
-| High-volume three-point shooting (≥15 FGA, ≥55% threes) | 60 | 67% |
-| Interior scoring (≥12 FGA, ≤5% threes) | 59 | 100% |
-| Playmaking (≥11 AST) | 54 | 100% |
-| Rebounding (≥15 REB) | 50 | 94% |
-| Defensive activity (STL+BLK ≥6) | 38 | 63% |
-| Efficient low volume | 3 | 67% |
-| High volume, inefficient (≥22 FGA, TS ≤46%) | 29 | 62% |
-| Triple-double | 57 | 98% |
-
-### Real examples (2025-26 games, evaluation half)
-
-| game | line | three closest seasons, one per player (distance) |
-|---|---|---|
-| Derrick White, 2025-10-22 | 25 PTS, 7-20 FG, 4-13 3P, 7-7 FT, 35 MIN | Nick Young 2014-15 (2.52); Jamal Crawford 2014-15 (2.82); Immanuel Quickley 2020-21 (3.25) |
-| Davion Mitchell, 2025-10-22 | 16 PTS 6 REB 12 AST, 7-15 FG, 0 FTA | Tyus Jones 2023-24 (4.03); Terrell Brandon 1998-99 (4.04); Chris Paul 2022-23 (5.09) |
-| Pascal Siakam, 2025-10-23 | 32 PTS 15 REB, 12-25 FG, 5-12 FT, 44 MIN | Blake Griffin 2010-11 (3.18); Gary Trent 1998-99 (3.53); Marcus Fizer 2003-04 (3.83) |
-| Jaren Jackson Jr., 2025-10-22 | 18 PTS 8 REB 6 BLK, 0-4 3P, 27 MIN | Zydrunas Ilgauskas 2000-01 (3.45); Jerome James 2002-03 (3.65); Patrick Ewing 1998-99 (4.06) |
-| Nikola Jović, 2025-10-24 | 20 PTS, 6-9 FG, 3-6 3P, 5-5 FT, 27 MIN | Brian Cardinal 2003-04 (3.31); Danilo Gallinari 2010-11 (3.34); Fred Hoiberg 1996-97 (3.79) |
-| Trae Young, 2025-10-27 | 21 PTS 17 AST, 7-22 FG, 1-10 3P | Nick Van Exel 2001-02 (5.69); Sam Cassell 2006-07 (6.03, at the bound); Damian Lillard 2021-22 (6.39, now outside the bound, so not shown) |
-| Zion Williamson, 2025-10-22 | 27 PTS 9 REB 5 STL, 10-21 FG, 0 3PA | closest is Alperen Şengün 2024-25 at 6.06: **no match shown** under the 6.025 bound |
-
-(Distances above are from the backtest run that fitted the calibration; ranks include every season, so an
-alternative can be #3 or #4 when a closer season belongs to a player already listed.)
+* **Why they match** (up to 3): within 0.75 of this game's standard error **and** 0.75 era SD **and** plain values within
+  15% of each other. z is winsorized, so a 113% vs 65% true-shooting game, or 54 vs 34 pts/100, can look close on the era
+  scale; it is never called similar. Standout traits first.
+* **Where they differ** (up to 2): either clearly apart on the era scale (1 SE and 1 SD, plain values pointing the same
+  way), or plainly apart: at least 25% and at least a basketball-meaningful amount (`EXPLAIN_MEANINGFUL`: 5 pts/100,
+  4 usage points, 5 TS points, 0.10 FT/FGA, 10 points of three-point share, 5 assist-rate points, 4 turnover-rate points,
+  3 rebound-rate points, 1 steal or block point). Ordered by plain gap in those units. Example: Collins 85.9% vs Rice
+  60.5% true shooting.
+* Worded as this game against that season's averages ("Collins shot more efficiently in this game than Rice did that
+  season"), never "better". The UI labels both values (game vs season); the Game DNA detail says, per measure, what it
+  measures, who is higher and by how much, and whether higher is better (turnovers: lower is better; usage and
+  three-point share: style, not quality).
 
 ## Caching and freshness (`lib/gameMatch/live.ts`)
 
