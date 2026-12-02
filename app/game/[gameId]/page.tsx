@@ -194,7 +194,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     <>
                       <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={208} shape="wide" rounded="lg" decorative fluid /></div>
                       <div className="min-w-0 p-4 sm:p-5">
-                        <Link href={`/players/${r.playerId}/current`} className="masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
                         <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
                         <p className="mt-2 text-sm text-stone tabular">{r.reb ?? "—"} reb · {r.ast ?? "—"} ast · {r.min != null ? `${Math.round(r.min)} min` : "—"}</p>
                       </div>
@@ -203,7 +203,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     <>
                       <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} size={56} rounded="lg" decorative />
                       <div className="min-w-0">
-                        <Link href={`/players/${r.playerId}/current`} className="block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
                         <p className="flex items-baseline gap-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>
                       </div>
                     </>
@@ -216,7 +216,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
             <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="text-stone">Furthest above his own average</span>
               <span className="text-right">
-                <Link href={`/players/${biggest.playerId}/current`} className="hit-y text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
+                <Link href={`/players/${biggest.playerId}/current?game=${g.id}`} className="hit-y text-ink hover:text-court-orange-bright">{biggest.name}</Link>{" "}
                 <span className="tabular text-ink">+{biggest.vsAvg.delta.toFixed(1)} pts</span>
                 <span className="block text-xs text-stone">{biggest.pts} vs {biggest.vsAvg.avg.toFixed(1)} average in {biggest.vsAvg.games} earlier games</span>
               </span>
@@ -255,11 +255,11 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
         <div className="mt-4 space-y-8">
           <div>
             <h3 className="mb-2 font-medium text-ink-light">{aV.name}</h3>
-            <BoxScoreTable caption={`${aV.name} box score`} rows={awayRows} incomplete={incomplete} />
+            <BoxScoreTable caption={`${aV.name} box score`} rows={awayRows} incomplete={incomplete} gameId={g.id} />
           </div>
           <div>
             <h3 className="mb-2 font-medium text-ink-light">{hV.name}</h3>
-            <BoxScoreTable caption={`${hV.name} box score`} rows={homeRows} incomplete={incomplete} />
+            <BoxScoreTable caption={`${hV.name} box score`} rows={homeRows} incomplete={incomplete} gameId={g.id} />
           </div>
         </div>
         <RuleNote>

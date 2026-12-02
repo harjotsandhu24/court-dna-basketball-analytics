@@ -282,17 +282,20 @@ export default function MethodologyPage() {
             fewer qualify; the list is never padded.
           </li>
           <li>
-            <strong>Style Resemblance (0&ndash;100).</strong> Each match shows how close it is compared with a reference: the gap between a
-            game and that player&rsquo;s <em>own</em> 2025&ndash;26 season. A score of 90 means the match is closer than 90% of real
-            games were to their own player&rsquo;s season. It is a percentile, not a probability or a chance that anything is true. It was
-            fitted on 2,269 held-out games and checked on 2,316 others: each tenth of the scale held 9&ndash;11% of them, the same for
-            short and long minutes. Typical values: closest match 98 (most 88&ndash;100), second 97, third 96; the player&rsquo;s own previous
-            season 39. The bar for showing a match corresponds to about 77. It is capped at 99 and does not change the order of matches.
+            <strong>Style Resemblance: a percentile, shown as &ldquo;99th percentile match&rdquo;.</strong> The reference is real
+            2025&ndash;26 games, each measured against that same player&rsquo;s <em>own</em> season. A 90th percentile match means this
+            game sat closer to the matched season than 90% of those games sat to their own player&rsquo;s season. It is not a percent
+            similar (a 99th percentile match is not &ldquo;99% identical&rdquo;), not the match&rsquo;s rank among the 10,000 seasons
+            (that is shown separately), and not a probability. It was fitted on 2,269 held-out games and checked on 2,316 others: each
+            tenth of the scale held 9&ndash;11% of them, the same for short and long minutes. Typical values: closest match 98th (most
+            88th&ndash;100th), second 97th, third 96th; the player&rsquo;s own previous season 39th. The bar for showing a match is about
+            the 77th. It is capped at 99 and does not change the order of matches. High 90s are normal for the closest of 10,000 seasons:
+            close numbers in one game, not proof of the same playing style.
           </li>
           <li>
             <strong>Why they&rsquo;re alike.</strong> Features listed as alike are close in two ways: within 0.75 of a standard error
             for one game, and within 0.75 of a standard deviation among player-seasons, and the plain numbers are within 15% of each other.
-            A difference needs at least one standard error and one standard deviation apart, or plain numbers at least 35% apart
+            Differences are worded as this game against that season&rsquo;s averages (&ldquo;Collins scored more per possession in this game than Rice did that season&rdquo;), never as one player being better. A difference needs at least one standard error and one standard deviation apart, or plain numbers at least 35% apart
             (and 0.75 standard deviations).
             Either way it describes what happened, not a judgment about the players. The game&rsquo;s values are per 100 possessions or percentages of plays, so they can
             be compared with season rates.

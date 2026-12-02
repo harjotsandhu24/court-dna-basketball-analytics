@@ -40,7 +40,7 @@ async def main():
         n = await cards.count()
         ok("at least one trend card on the page", n >= 1, n)
         ok("every card has a headshot slot (photo, or the photo component's monogram when none exists)", await pg.locator("a[data-pregame-card] [data-photo-player]").count() == n)
-        lines = await pg.locator("[data-trend-stat]").evaluate_all("""els => els.map(e => ({t: e.textContent.replace(/\\s+/g,' '), c: getComputedStyle(e.querySelector(':scope > span:nth-child(2) > span')).color, dir: e.closest('[data-pregame-card]').getAttribute('data-pregame-card')}))""")
+        lines = await pg.locator("[data-trend-stat]").evaluate_all("""els => els.map(e => ({t: e.textContent.replace(/\\s+/g,' ').replace(/^[↑↓→]/, ''), c: getComputedStyle(e.querySelector(':scope > span:nth-child(2) > span')).color, move: e.dataset.trendMove, dir: e.closest('[data-pregame-card]').getAttribute('data-pregame-card')}))""")
         bad = []
         for l in lines:
             m = re.search(r"([+−±])(\d+)%\s*([\d.]+)\s*vs.*?([\d.]+)\s*$", l["t"])
@@ -53,8 +53,9 @@ async def main():
                 if not re.search(r"[\d.]+\s*vs.*?[\d.]+", l["t"]): bad.append(l["t"])
             else: bad.append(l["t"])
         ok("every percentage agrees with the two averages shown (or says n/a and shows both)", not bad, bad[:4])
-        ok("increases are teal", all(l["c"] == "rgb(94, 234, 212)" for l in lines if re.search(r"\+\d+%", l["t"])))
-        ok("decreases use the muted red", all(l["c"] == "rgb(240, 166, 166)" for l in lines if re.search(r"−\d+%", l["t"])))
+        ok("clear increases are teal", all(l["c"] == "rgb(94, 234, 212)" for l in lines if l["move"] == "up" and "%" in l["t"] and "n/a" not in l["t"]))
+        ok("clear decreases use the muted red", all(l["c"] == "rgb(240, 166, 166)" for l in lines if l["move"] == "down" and "%" in l["t"] and "n/a" not in l["t"]))
+        ok("small moves stay neutral grey, so the clear ones stand out", all(l["c"] not in ("rgb(94, 234, 212)", "rgb(240, 166, 166)") for l in lines if l["move"] == "steady"))
         ok("the rules are explained on the page", "last five" in ((await pg.locator("[data-pregame-trends]").text_content()) or "").lower() or "last 5" in ((await pg.locator("main").text_content()) or ""))
         if n:
             h = await cards.first.get_attribute("href")
