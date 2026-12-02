@@ -57,7 +57,10 @@ export default function CurrentSeasonMethod() {
           game (or the game in the link) with the longest of Last 10 / Last 5 that can be compared with the games before it,
           else the season; a window chosen by the visitor is kept, and when it can&rsquo;t be compared the averages are set
           against his season average instead. The shot chart uses the same games (or the selected game alone), only from
-          this season&rsquo;s recorded shot locations; when those aren&rsquo;t available no court is drawn.
+          this season&rsquo;s recorded shot locations; when those aren&rsquo;t available no court is drawn. On phones the shot chart shows the two or three zones with the most attempts (FG% only with at least 5 attempts) and
+          a &ldquo;View all shot zones&rdquo; button for the full six. &ldquo;What changed&rdquo; compares the same games with
+          the games before (or his season so far): a stat counts as changed when it moves at least 10% and a set amount
+          (1.5 points, 1 rebound, 0.8 assists, 2.5 minutes; 4 points of true shooting; 6 points of three-point share).
         </p>
         <div id="current-style-match" className="scroll-mt-24 space-y-4">
           <h3 className="text-lg font-semibold text-ink">Historical Style Matches for current players</h3>
