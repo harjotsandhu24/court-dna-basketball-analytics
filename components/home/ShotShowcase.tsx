@@ -54,7 +54,7 @@ export default function ShotShowcase() {
           <p className="mt-1 text-sm text-stone">See where NBA players shoot, make and miss.</p>
           <div className="mt-5 flex items-center gap-3">
             <div className="relative w-20 shrink-0">
-              <PlayerPhoto playerId={SHOT_FEATURE.id} name={name} team={SHOT_FEATURE.team} size={80} rounded="lg" decorative fluid preferCutout />
+              <PlayerPhoto playerId={SHOT_FEATURE.id} name={name} team={SHOT_FEATURE.team} season={SHOT_FEATURE.season} size={80} rounded="lg" decorative fluid preferCutout />
             </div>
             <div className="min-w-0">
               <p className="masthead font-display text-3xl leading-none text-ink">{name}</p>

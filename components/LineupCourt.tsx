@@ -144,7 +144,7 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
             {spot ? (
               <span key={`${spot.playerId}-${spot.seasonLabel}`} className="spot-pop flex flex-col items-center gap-0.5 sm:gap-1">
                 <span className="relative">
-                  <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} mobile={36} desktop={116} preferCutout />
+                  <ResponsivePhoto playerId={spot.playerId} name={spot.name} team={spot.team} season={seasonEnd(spot.seasonLabel)} mobile={36} desktop={116} preferCutout />
                   {/* The season's own team (from the data, never from the photo): logo when era-correct, else its monogram. */}
                   <span className="absolute -bottom-1 -right-1.5 hidden rounded-md bg-arena-bg p-0.5 ring-1 ring-line sm:block" data-court-logo={spot.team ?? ""}><TeamLogo abbrev={spot.team} season={seasonEnd(spot.seasonLabel)} size={20} /></span>
                 </span>

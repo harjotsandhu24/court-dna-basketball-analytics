@@ -277,9 +277,10 @@ export default function MethodologyPage() {
           </li>
           <li>
             <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. A
-            game gets no match when even its closest season is farther than 95% of closest matches were in testing. The next two closest
-            seasons by other players are shown only if they also pass that bar and sit in the top 5% of all seasons. Fewer are shown when
-            fewer qualify; the list is never padded.
+            game gets no match when even its closest season is farther than 95% of closest matches were in testing. Then the next two
+            closest players are shown by the same model, each with its own percentile and a plain strength label (very close 95+,
+            close 85&ndash;94, fair 77&ndash;84, looser below 77), so a 90th, 86th and 82nd percentile set is shown as exactly that. Only
+            the highest-ranked season of each player is used, so the three are different players.
           </li>
           <li>
             <strong>Style Resemblance: a percentile, shown as &ldquo;99th percentile match&rdquo;.</strong> The reference is real
@@ -337,7 +338,7 @@ export default function MethodologyPage() {
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>
           <li>Steals and blocks are the only defensive box-score signals available; they are an incomplete measure of defensive activity, not a complete one.</li>
           <li>Correlation in a statistical profile is not causation, and a high Similarity Index is not a claim that two players play alike in ways beyond what these specific features measure.</li>
-          <li>Player photos come from the NBA, ESPN and Basketball-Reference headshot libraries and verified Wikimedia Commons files, matched by player id (never by name). A historical season never shows a photo of the player as a coach or broadcaster. Players without a verified photo get a team-color graphic. See <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
+          <li>Player photos come from the NBA, ESPN and Basketball-Reference headshot libraries and verified Wikimedia Commons files, matched by player id (never by name). A historical season never shows a photo of the player as a coach or broadcaster. Players without a verified photo get a team-color graphic. Behind each portrait sits that season&rsquo;s team color and, when a logo is confirmed for that season, a faint team logo: stronger behind large portraits, very faint on small cards, none on the smallest. A historical season never gets today&rsquo;s logo unless that logo was already in use then (Glen Rice&rsquo;s 1996-97 Hornets or LeBron James&rsquo;s 2008-09 Cavaliers show the team color only). See <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
         </ul>
       </Section>
     </div>

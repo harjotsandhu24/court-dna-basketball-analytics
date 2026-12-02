@@ -46,7 +46,7 @@ function TrendCard({ t, name, abbrev, direction }: { t: PregameTrend; name: stri
         data-pregame-mixed={sum.mixed || undefined}
       >
         <span className="relative w-14 self-start">
-          <PlayerPhoto playerId={photoIdFor(t.playerId, name)} name={name} team={abbrev} size={56} rounded="lg" decorative fluid />
+          <PlayerPhoto playerId={photoIdFor(t.playerId, name)} name={name} team={abbrev} season="current" size={56} rounded="lg" decorative fluid />
         </span>
         <span className="min-w-0">
           <span className="flex items-baseline justify-between gap-2">

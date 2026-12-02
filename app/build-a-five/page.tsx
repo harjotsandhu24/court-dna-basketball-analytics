@@ -558,7 +558,7 @@ export default function BuildAFivePage() {
               ) : (
                 <>
                   <div className="mb-3 flex items-center gap-3">
-                    <PlayerPhoto playerId={active.rec.player_id} name={active.rec.player} posGroup={active.rec.pos_group} team={active.rec.team} size={64} rounded="lg" />
+                    <PlayerPhoto playerId={active.rec.player_id} name={active.rec.player} posGroup={active.rec.pos_group} team={active.rec.team} season={active.rec.season} size={64} rounded="lg" />
                     <div className="min-w-0">
                       <p className="text-eyebrow">{pos.code} &middot; {pos.name}</p>
                       <h2 className="truncate font-display text-2xl text-ink">{active.rec.player}</h2>
