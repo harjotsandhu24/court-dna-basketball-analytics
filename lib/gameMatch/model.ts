@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-3";
+export const GAME_MATCH_MODEL_VERSION = "gsr-4";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -473,7 +473,7 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
     .filter((r) => ((r.gap >= 1 && r.dz >= 1) || (r.rel >= EXPLAIN_DIFFERENT_REL && r.dz >= 0.75)) && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed))
     .sort((a, b) => b.gap - a.gap)
     .slice(0, 2)
-    .map((r) => point(r.f, r.k, `${r.signed > 0 ? names.game : names.season} ${MORE[r.f]}`));
+    .map((r) => point(r.f, r.k, r.signed > 0 ? `${names.game} ${MORE[r.f]} in this game than ${names.season} did that season` : `${names.season} ${MORE[r.f]} that season than ${names.game} did in this game`));
   return { similarities, differences };
 }
 

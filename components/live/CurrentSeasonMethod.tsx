@@ -53,7 +53,11 @@ export default function CurrentSeasonMethod() {
         <p>
           <strong>Windows.</strong> Last 5, 10 and 20 count a player&rsquo;s regular-season appearances with a box-score line,
           in date order, ending at the selected game; &ldquo;previous&rdquo; is the same number of games just before them.
-          Players who didn&rsquo;t play have no line, and nothing is inferred about why.
+          Players who didn&rsquo;t play have no line, and nothing is inferred about why. Player Evolution opens on his latest
+          game (or the game in the link) with the longest of Last 10 / Last 5 that can be compared with the games before it,
+          else the season; a window chosen by the visitor is kept, and when it can&rsquo;t be compared the averages are set
+          against his season average instead. The shot chart uses the same games (or the selected game alone), only from
+          this season&rsquo;s recorded shot locations; when those aren&rsquo;t available no court is drawn.
         </p>
         <div id="current-style-match" className="scroll-mt-24 space-y-4">
           <h3 className="text-lg font-semibold text-ink">Historical Style Matches for current players</h3>

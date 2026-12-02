@@ -21,6 +21,13 @@ Poisson-like scale, so a jump from a small base doesn't outrank a large scoring 
 top 2 positive ("Producing more lately"), top 2 negative ("Producing less lately"). A player is in at most one list.
 Fewer are shown when fewer qualify.
 
+## Card wording and emphasis
+Headings: "Recently trending up" / "Recently trending down". Each card says which stats moved
+(`trendSummary` in `lib/live/pregameTrends.ts`): a stat counts as up or down when its scaled change
+(same formula as the score) is at least 0.3 in size; smaller moves are "steady" (→, neutral colour) and not mentioned.
+Mixed cards name both directions ("Rebounding and assists are up, but scoring is down."). The biggest move in the listed
+direction is in bold. Teal = up, muted red = down, grey = steady.
+
 ## Status handling
 Scheduled and postponed games show the section; cancelled games don't. Live and final games show the box score instead.
 
