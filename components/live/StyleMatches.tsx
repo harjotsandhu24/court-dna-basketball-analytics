@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { findPlayerSeason, loadSimilarityPool } from "@/lib/dataLoader";
+import { loadSimilarityPool } from "@/lib/dataLoader";
 import { teamColors } from "@/lib/teamColors";
 import { teamLabel } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
@@ -15,6 +15,7 @@ import { formatInstantET, formatLeagueDate } from "@/lib/live/dates";
 import StatusPanel from "@/components/StatusPanel";
 import Explain from "@/components/Explain";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
+import { useSeasonTeam } from "@/lib/useSeasonTeam";
 import { PLAIN_FEATURES, STANDING_PLAIN, STYLE_MATCH_PLAIN } from "@/lib/plain";
 import type { PlayerStyleSnapshot, StyleMatchState } from "@/lib/style/season";
 
@@ -406,22 +407,6 @@ function MatchTimeline({ snapshots, idx, onSelect, topAt }: { snapshots: PlayerS
   );
 }
 
-/** The historical season's team, looked up from its own season file (the match pool doesn't carry teams). */
-function useSeasonTeam(playerId: string, season: number): string | null {
-  const [t, setT] = useState<{ key: string; team: string | null } | null>(null);
-  const key = `${playerId}_${season}`;
-  useEffect(() => {
-    let off = false;
-    findPlayerSeason(playerId, season)
-      .then((r) => !off && setT({ key, team: r?.team ?? null }))
-      .catch(() => !off && setT({ key, team: null }));
-    return () => {
-      off = true;
-    };
-  }, [playerId, season, key]);
-  return t && t.key === key ? t.team : null;
-}
-
 /** The discovery moment: the current player and his closest historical season, face to face, with the score. */
 function Matchup({ name, photoId, team, season, top }: { name: string; photoId: string; team: string | null; season: number; top: ReturnType<typeof currentMatches>[number] }) {
   const histTeam = useSeasonTeam(top.player_id, top.season);
@@ -435,7 +420,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl xl:text-ink">{name}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm">{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
           </div>
-          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} mobile={128} desktop={260} shape="wide" bare /></div>
+          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} season="current" mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
       <div className="flex items-center px-1 py-4 sm:px-4">
@@ -451,7 +436,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl xl:text-ink">{top.player}</p>
             <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
           </div>
-          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} mobile={128} desktop={260} shape="wide" bare /></div>
+          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} season={top.season} mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
       </div>
     </div>

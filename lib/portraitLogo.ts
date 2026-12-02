@@ -1,24 +1,32 @@
 import { teamLogo } from "./teamLogos";
 
 /**
- * The faint team logo behind a player portrait (PlayerPhoto). Era-correct only: a historical player-season gets a logo
- * only when lib/teamLogos.ts confirms that logo was in use that season; otherwise the portrait keeps its plain
- * team-color field. Never shown without an explicit season context, so a modern logo can't be back-dated by accident.
+ * The team logo on a player portrait (PlayerPhoto) -- one treatment for every headshot on the site.
  *
- * Strength follows the portrait's size (the user's preference: noticeable behind large portraits, subtle on small
- * cards, absent on the tiniest, where a logo would just be clutter).
+ * The logo always sits in the same place: the portrait's top-right corner, as a square mark sized to the frame. That
+ * corner is clear of the face in every source we use (NBA/ESPN cut-outs are centred head-and-shoulders; Basketball-
+ * Reference and Commons portraits are drawn centred at 50% 18%), so the mark never covers a face and nothing is cut out
+ * of the photo. Layering depends on the image so the mark is always visible:
+ *  - a transparent cut-out (or the fallback tile): the logo sits *behind* the player, on the team-color field;
+ *  - an opaque photo (older Basketball-Reference / Commons portraits): the logo sits *on* the photo's corner, with a
+ *    soft shadow so it reads on any background.
+ *
+ * Era-correct only: the season's team decides the mark (lib/teamLogos.ts), never the photo, and nothing is shown
+ * without an explicit season context. Strength follows the portrait size: most visible on large hero portraits,
+ * quieter on cards, smallest on compact cards, none below PORTRAIT_LOGO_MIN_SIZE where it would be clutter.
  */
 export type LogoTier = "hero" | "card" | "compact";
 export interface PortraitLogo {
   src: string;
   tier: LogoTier;
+  /** Opacity behind a cut-out (on the team field) and over an opaque photo. */
   opacity: number;
-  /** Logo size as % of the frame, and its offset (% of the frame) up and to the right of centre. */
+  overOpacity: number;
+  /** Mark size as % of the frame's shorter side, and its inset from the top-right corner (% of the frame). */
   scale: number;
-  dx: number;
-  dy: number;
+  inset: number;
 }
-export const PORTRAIT_LOGO_MIN_SIZE = 44;
+export const PORTRAIT_LOGO_MIN_SIZE = 32;
 
 export function portraitLogoTier(size: number): LogoTier | null {
   if (size >= 180) return "hero";
@@ -28,9 +36,9 @@ export function portraitLogoTier(size: number): LogoTier | null {
 }
 
 const STYLE: Record<LogoTier, Omit<PortraitLogo, "src" | "tier">> = {
-  hero: { opacity: 0.2, scale: 92, dx: 6, dy: -8 },
-  card: { opacity: 0.13, scale: 96, dx: 8, dy: -10 },
-  compact: { opacity: 0.08, scale: 104, dx: 10, dy: -12 },
+  hero: { opacity: 0.62, overOpacity: 0.85, scale: 26, inset: 5 },
+  card: { opacity: 0.55, overOpacity: 0.8, scale: 30, inset: 5 },
+  compact: { opacity: 0.5, overOpacity: 0.75, scale: 36, inset: 4 },
 };
 
 export function portraitLogo(o: { team?: string | null; teamId?: string | null; season?: number | "current" | null; size: number }): PortraitLogo | null {

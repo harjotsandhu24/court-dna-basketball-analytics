@@ -94,11 +94,14 @@ async def main():
         src = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-photo-player]')].map(e=>[e.dataset.photoPlayer, e.dataset.photoSource]))")
         # The lineup is drawn as one set of cut-outs: Nash gets his playing-career ESPN cut-out, never the coach portrait.
         ok("Derrick Rose 2010-11 leads the homepage five with a verified NBA cut-out like the other four", src.get("rosede01") == "nba", src.get("rosede01"))
-        ok("other featured stars use their verified playing-career NBA photos", all(src.get(k) == "nba" for k in ["bryanko01", "duranke01", "garneke01", "onealsh01", "curryst01", "nowitdi01", "jamesle01", "wadedw01"]), src)
+        ok("other featured stars use their verified playing-career NBA photos", all(src.get(k) == "nba" for k in ["bryanko01", "garneke01", "onealsh01", "curryst01", "nowitdi01", "wadedw01"]), src)
+        # Their current NBA headshots show another team (Rockets, 76ers), so the verified era photo in the season's own
+        # uniform is used instead: Durant 2013-14 Thunder, LeBron 2008-09 Cavaliers.
+        ok("Durant 2013-14 and LeBron 2008-09 show their era photos, not a later team's jersey", src.get("duranke01") == "wikimedia" and src.get("jamesle01") == "wikimedia", src)
         kinds = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-lineup-row], li')].flatMap(li=>{const l=li.querySelector('[data-team-logo]'); return l? [[li.textContent.trim().slice(0,40), l.dataset.logoKind]]:[]}))")
         lal = [v for k, v in kinds.items() if "Kobe Bryant" in k]
         okc = [v for k, v in kinds.items() if "Durant" in k]
-        ok("historical logos: Lakers 2005-06 gets the monogram (today's logo isn't confirmed for that season)", lal and lal[0] == "monogram", kinds)
+        ok("historical logos: Lakers 2005-06 gets the Lakers' official logo (same franchise identity)", lal and lal[0] == "logo", kinds)
         ok("historical logos: Oklahoma City 2013-14 gets the real logo (in use since 2008-09)", okc and okc[0] == "logo", kinds)
         # A logo host that fails (offline, blocked): every logo falls back to its monogram, never a broken-image icon,
         # including server-rendered logos whose error fires before hydration.

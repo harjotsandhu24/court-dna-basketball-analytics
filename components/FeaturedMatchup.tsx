@@ -101,7 +101,7 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
         </div>
         <div className="stand order-1 xl:order-none">
           <div className="photo-resp wide" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
-            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} />
+            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} />
           </div>
         </div>
       </div>

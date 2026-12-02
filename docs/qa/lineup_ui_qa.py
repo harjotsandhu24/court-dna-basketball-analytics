@@ -490,7 +490,7 @@ async def main():
             pg = await ctx.new_page(); await pg.add_init_script("try{if(!sessionStorage.getItem('qa_init')){localStorage.clear();sessionStorage.setItem('qa_init','1')}}catch(e){}")
             await pg.route("**/upload.wikimedia.org/**", slow_fail)
             await goto(pg); await add_to(pg, "PG", uname, uname)
-            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("img").count()
+            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("[data-photo-player] img:not([data-portrait-logo])").count()
             await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").wait_for(timeout=15000)
             box2 = await spot(pg, "PG").bounding_box(); has_init = await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").count()
             ok(f"photo loading then failing for {uname}: initials appear, card size unchanged", has_img == 1 and has_init == 1 and box1["width"] == box2["width"] and box1["height"] == box2["height"], (box1, box2, has_img, has_init))

@@ -40,7 +40,9 @@ async def run(b, mode):
         ok(f"[{mode}] {label}: the photo box keeps its size", box0 and box1 and abs(box0["width"] - box1["width"]) < 1 and abs(box0["height"] - box1["height"]) < 1, (box0, box1))
         if mode in ("ok", "slow"): ok(f"[{mode}] {label}: a photo is shown", src in ("nba", "espn", "bbref", "wikimedia"), src)
         else: ok(f"[{mode}] {label}: falls back to the team tile", src == "tile", src)
-    ok(f"[{mode}] each image address is requested at most twice (no retry loop)", all(n <= 2 for n in hits.values()), {k: v for k, v in hits.items() if v > 2})
+    # Team logos are shared by every card of that team on the page, so they are counted per card, not per address.
+    photo_hits = {k: v for k, v in hits.items() if "/logos/" not in k}
+    ok(f"[{mode}] each image address is requested at most twice (no retry loop)", all(n <= 2 for n in photo_hits.values()), {k: v for k, v in photo_hits.items() if v > 2})
     await ctx.close()
     return out
 
