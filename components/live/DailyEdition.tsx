@@ -104,7 +104,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
                   </p>
                   <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
-                    <Link href={`/players/${sp.line.playerId}/current`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
@@ -128,7 +128,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2 text-sm">
                     <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-                    <Link href={`/players/${sp.line.playerId}/current`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
+                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
                   </div>
                 </div>
                 {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line

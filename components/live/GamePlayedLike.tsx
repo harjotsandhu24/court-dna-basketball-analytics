@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import PlayedLike from "./PlayedLike";
+import PlayedLike, { ordinal } from "./PlayedLike";
 import type { MatchView } from "@/lib/gameMatch/live";
 
 export interface GameMatchEntry {
@@ -12,17 +12,18 @@ export interface GameMatchEntry {
   view: MatchView;
 }
 
-const LABEL: Record<string, { name: string; fmt: (v: number) => string }> = {
-  pts_per_100_poss: { name: "Points per 100 possessions", fmt: (v) => v.toFixed(1) },
-  usg_percent: { name: "Usage rate", fmt: (v) => `${v.toFixed(1)}%` },
-  ts_percent: { name: "True shooting", fmt: (v) => `${(v * 100).toFixed(1)}%` },
-  f_tr: { name: "Free throws per shot", fmt: (v) => v.toFixed(2) },
-  percent_fga_from_x3p_range: { name: "Three-point share of shots", fmt: (v) => `${(v * 100).toFixed(0)}%` },
-  ast_percent: { name: "Assist rate", fmt: (v) => `${v.toFixed(1)}%` },
-  tov_percent: { name: "Turnover rate", fmt: (v) => `${v.toFixed(1)}%` },
-  trb_percent: { name: "Rebound rate", fmt: (v) => `${v.toFixed(1)}%` },
-  stl_percent: { name: "Steal rate", fmt: (v) => `${v.toFixed(1)}%` },
-  blk_percent: { name: "Block rate", fmt: (v) => `${v.toFixed(1)}%` },
+/** Each feature: name, what it measures, how to read a higher value (not every higher number is better), and format. */
+const LABEL: Record<string, { name: string; what: string; read: string; fmt: (v: number) => string; diff: (d: number) => string }> = {
+  pts_per_100_poss: { name: "Scoring rate", what: "Points per 100 possessions", read: "Higher: more scoring", fmt: (v) => v.toFixed(1), diff: (d) => `${Math.abs(d).toFixed(1)} per 100` },
+  usg_percent: { name: "Usage", what: "Share of team plays he finished", read: "Role size, not quality", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
+  ts_percent: { name: "True shooting", what: "Points per shot, free throws included", read: "Higher: more efficient", fmt: (v) => `${(v * 100).toFixed(1)}%`, diff: (d) => `${Math.abs(d * 100).toFixed(1)} pct pts` },
+  f_tr: { name: "Free-throw rate", what: "Free throws per shot", read: "Style; more is usually helpful", fmt: (v) => v.toFixed(2), diff: (d) => Math.abs(d).toFixed(2) },
+  percent_fga_from_x3p_range: { name: "Three-point share", what: "Share of his shots from three", read: "Shot style, not quality", fmt: (v) => `${(v * 100).toFixed(0)}%`, diff: (d) => `${Math.abs(d * 100).toFixed(0)} pct pts` },
+  ast_percent: { name: "Assist rate", what: "Teammates' baskets he assisted", read: "Higher: more playmaking", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
+  tov_percent: { name: "Turnover rate", what: "Turnovers per 100 plays", read: "Lower is better", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
+  trb_percent: { name: "Rebound rate", what: "Available rebounds he grabbed", read: "Depends on position", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
+  stl_percent: { name: "Steal rate", what: "Opponent possessions ending in his steal", read: "Higher: more steals", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
+  blk_percent: { name: "Block rate", what: "Opponents' twos he blocked", read: "Higher: more blocks", fmt: (v) => `${v.toFixed(1)}%`, diff: (d) => `${Math.abs(d).toFixed(1)} pct pts` },
 };
 
 const pos = (z: number) => `${((Math.max(-3, Math.min(3, z)) + 3) / 6) * 100}%`;
@@ -59,6 +60,9 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
   const view = cur.view;
   const mi = Math.max(0, view.matches.findIndex((m) => `${m.id}_${m.season}` === matchKey));
   const m = view.matches[mi] ?? view.matches[0];
+  const alike = new Set((m.similarities ?? []).map((p) => p.feature as string));
+  const differ = new Set((m.differences ?? []).map((p) => p.feature as string));
+  const seasonShort = `${m.name.split(" ").slice(-1)[0]} ${m.seasonLabel}`;
   return (
     <div>
       {missingNote}
@@ -76,7 +80,10 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
-        <p className="text-sm font-semibold text-ink">{cur.name} in this game vs. {m.name}&rsquo;s {m.seasonLabel} season{m.resemblance != null ? <span className="ml-2 font-normal text-stone-light">Style Resemblance <span className="font-semibold text-ink tabular">{m.resemblance}</span></span> : null}</p>
+        <p className="text-sm font-semibold text-ink">{cur.name} in this game vs. {m.name}&rsquo;s {m.seasonLabel} season{m.resemblance != null ? <span className="ml-2 font-normal text-stone-light">Style Resemblance <span className="font-semibold text-ink tabular">{ordinal(m.resemblance)} percentile</span></span> : null}</p>
+        <p className="mt-1 text-sm text-ink-light" data-match-why-selected>
+          Why this match: across these ten measures, {m.name}&rsquo;s {m.seasonLabel} season was the {m.rank === 1 ? "closest" : `#${m.rank} closest`} of {view.pool.toLocaleString("en-US")} qualified seasons to this game{m.resemblance != null ? `, at the ${ordinal(m.resemblance)} percentile of our reference games` : ""}. Closeness counts most on the measures one game pins down well.
+        </p>
         <p className="mt-0.5 text-xs text-stone">One game against one historical season&rsquo;s averages: a different comparison from Compare Players&rsquo; season-to-season Style Match.</p>
         <p className="mt-0.5 text-xs text-stone">Both on the same scale: each against his own era (the season for {m.name}, 2025-26 for this game). The middle line is the league average for the era. A feature counts more when one game measures it well.</p>
         <div className="mt-3 flex gap-4 text-xs">
@@ -84,20 +91,35 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{m.name.split(" ").slice(-1)[0]} {m.seasonLabel}</span>
         </div>
         <ul className="mt-3 divide-y divide-white/5">
-          {m.rows.map((r) => (
-            <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)_11.5rem]">
-              <span className="text-sm text-ink-light">{LABEL[r.feature]?.name ?? r.feature}</span>
-              <span className="whitespace-nowrap text-right text-xs text-stone tabular sm:order-last">{LABEL[r.feature]?.fmt(r.gameRaw)} <span className="text-stone-light">vs</span> {LABEL[r.feature]?.fmt(r.seasonRaw)}<span className="ml-2 inline-block w-10 text-stone-light">{Math.round(r.weight * 100)}%</span></span>
-              <span className="relative col-span-2 h-5 sm:col-span-1" role="img" aria-label={`${LABEL[r.feature]?.name}: this game ${LABEL[r.feature]?.fmt(r.gameRaw)}, ${m.name} ${LABEL[r.feature]?.fmt(r.seasonRaw)}`}>
-                <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
-                <span className="absolute top-0 h-full w-px bg-stone/50" style={{ left: "50%" }} />
-                {/* the game's uncertainty band (one total standard deviation) */}
-                <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-court-orange/25" style={{ left: pos(r.gameZ - r.sd), right: `calc(100% - ${pos(r.gameZ + r.sd)})` }} />
-                <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--series-b)] bg-arena-bg" style={{ left: pos(r.seasonZ) }} />
-                <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-court-orange-bright" style={{ left: pos(r.gameZ) }} />
-              </span>
-            </li>
-          ))}
+          {m.rows.map((r) => {
+            const L = LABEL[r.feature];
+            const d = r.gameRaw - r.seasonRaw;
+            const same = Math.abs(d) < 1e-9 || L.fmt(r.gameRaw) === L.fmt(r.seasonRaw);
+            const tag = alike.has(r.feature) ? "alike" : differ.has(r.feature) ? "differ" : null;
+            return (
+              <li key={r.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[13rem_minmax(0,1fr)_13rem]" data-detail-row={r.feature}>
+                <span className="min-w-0">
+                  <span className="text-sm text-ink-light">{L.name}</span>
+                  {tag && <span className={`ml-1.5 rounded px-1 py-px text-[10px] font-semibold uppercase tracking-[0.06em] ${tag === "alike" ? "bg-[#5eead4]/10 text-[#5eead4]" : "bg-[#f0a6a6]/10 text-[#f0a6a6]"}`} data-detail-tag={tag}>{tag === "alike" ? "Match" : "Differ"}</span>}
+                  <span className="block text-[11px] leading-snug text-stone">{L.what} · {L.read}</span>
+                </span>
+                <span className="text-right text-xs text-stone tabular sm:order-last">
+                  <span className="whitespace-nowrap"><span className="text-court-orange-bright">{L.fmt(r.gameRaw)}</span> <span className="text-stone-light">vs</span> <span className="text-ink-light">{L.fmt(r.seasonRaw)}</span></span>
+                  <span className="block whitespace-nowrap text-[11px] text-stone" data-detail-higher={same ? "same" : d > 0 ? "game" : "season"}>
+                    {same ? "Same" : `${d > 0 ? "This game" : seasonShort} higher by ${L.diff(d)}`}
+                  </span>
+                </span>
+                <span className="relative col-span-2 h-5 sm:col-span-1" role="img" aria-label={`${L.name}: this game ${L.fmt(r.gameRaw)}, ${m.name} ${L.fmt(r.seasonRaw)}`}>
+                  <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
+                  <span className="absolute top-0 h-full w-px bg-stone/50" style={{ left: "50%" }} />
+                  {/* the game's uncertainty band (one total standard deviation) */}
+                  <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-court-orange/25" style={{ left: pos(r.gameZ - r.sd), right: `calc(100% - ${pos(r.gameZ + r.sd)})` }} />
+                  <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--series-b)] bg-arena-bg" style={{ left: pos(r.seasonZ) }} />
+                  <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-court-orange-bright" style={{ left: pos(r.gameZ) }} />
+                </span>
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-3 text-xs text-stone">Percentages: each feature&rsquo;s share of the match, from how precisely this one game measured it. Shaded band: the range one game can plausibly vary. Ranked #{m.rank} of {view.pool.toLocaleString("en-US")} qualified seasons (one per player shown). <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How the match works</a></p>
       </div>

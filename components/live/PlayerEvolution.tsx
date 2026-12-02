@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ELIGIBILITY } from "@/lib/gameMatch/model";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { METRICS, METRIC_BY_KEY, formatDelta, formatMetric, isMetricKey, metricForGame, metricOver, type MetricKey } from "@/lib/live/metrics";
-import { WINDOWS, isWindowKey, rollingSeries, windowAt, type WindowKey } from "@/lib/live/derive";
+import { WINDOWS, defaultWindow, isWindowKey, rollingSeries, windowAt, type WindowKey } from "@/lib/live/derive";
 import { formatLeagueDate } from "@/lib/live/dates";
 import { useTweenedValues } from "@/lib/useTween";
 import LiveShotCourt, { type LiveShotPayload } from "./LiveShotCourt";
@@ -17,121 +17,131 @@ export interface EvolutionLine extends PlayerGameLine {
 }
 
 /**
- * Player Evolution: one metric at a time, one window at a time, one selected game. The chart, the readout
- * and the game log all show the same selection; pointer, touch and keyboard move it the same way. Rolling
- * values come from summed counts over the window that ends at each game (rates are never averaged).
+ * Player Evolution: two tools side by side. The DNA Timeline (one metric, a window of recent games ending at the
+ * selected game) and the shot chart for the same games. The window averages, the chart line, the shot chart and
+ * the game log all follow one selection; pointer, touch and keyboard move it the same way. Rolling values come
+ * from summed counts over the window that ends at each game (rates are never averaged).
  */
-export default function PlayerEvolution({ playerId, playerName, lines, shotsAvailable }: { playerId: string; playerName: string; lines: EvolutionLine[]; shotsAvailable: boolean }) {
+export default function PlayerEvolution({ playerId, playerName, lines, shotsAvailable, historicalShotsHref }: { playerId: string; playerName: string; lines: EvolutionLine[]; shotsAvailable: boolean; historicalShotsHref?: string | null }) {
+  const latest = lines.length - 1;
   const [metric, setMetric] = useState<MetricKey>("pts");
-  const [win, setWin] = useState<WindowKey>("10");
-  const [sel, setSel] = useState(lines.length - 1);
+  // Opens on the latest game, with the longest window that can actually be compared (Last 10, else Last 5, else Season).
+  const [win, setWinState] = useState<WindowKey>(() => defaultWindow(lines, latest));
+  const [winChosen, setWinChosen] = useState(false);
+  const [sel, setSel] = useState(latest);
+  const setWin = (k: WindowKey) => {
+    setWinState(k);
+    setWinChosen(true);
+  };
 
-  // Shareable state: ?metric=ts_pct&window=5&game=0022600123 (read once after hydration, then kept in sync).
+  // Shareable state: ?game=0022600123&window=5&metric=ts_pct. A game in the URL (e.g. from Game DNA) is selected
+  // exactly; a window in the URL is kept as chosen; otherwise the window follows the default rule for that game.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const m = q.get("metric");
     const w = q.get("window");
     const g = q.get("game");
+    const gi = g ? lines.findIndex((l) => l.gameId === g) : -1;
     /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL after hydration */
     if (isMetricKey(m)) setMetric(m);
-    if (isWindowKey(w)) setWin(w);
-    if (g) {
-      const i = lines.findIndex((l) => l.gameId === g);
-      if (i >= 0) setSel(i);
-    }
+    if (gi >= 0) setSel(gi);
+    if (isWindowKey(w)) {
+      setWinState(w);
+      setWinChosen(true);
+    } else if (gi >= 0) setWinState(defaultWindow(lines, gi));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [lines]);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    q.set("metric", metric);
-    q.set("window", win);
-    if (sel >= 0 && sel < lines.length - 1) q.set("game", lines[sel].gameId);
+    if (metric !== "pts") q.set("metric", metric);
+    else q.delete("metric");
+    if (winChosen) q.set("window", win);
+    else q.delete("window");
+    if (sel >= 0 && sel < latest) q.set("game", lines[sel].gameId);
     else q.delete("game");
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q.toString()}`);
-  }, [metric, win, sel, lines]);
+    const qs = q.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [metric, win, winChosen, sel, lines, latest]);
 
   const n = WINDOWS.find((w) => w.key === win)!.n;
   const def = METRIC_BY_KEY[metric];
   const perGame = useMemo(() => lines.map((l) => metricForGame(metric, l)), [lines, metric]);
   const rolling = useMemo(() => rollingSeries(lines, metric, n), [lines, metric, n]);
   const w = windowAt(lines, sel, n);
+  const season = windowAt(lines, sel, null).current;
   const cur = metricOver(metric, w.current);
   const prev = w.previous ? metricOver(metric, w.previous) : null;
   const selLine = lines[sel];
 
   if (!lines.length) return <p className="text-stone">No regular-season games yet this season.</p>;
+  const through = formatLeagueDate(selLine.date, { weekday: false });
+  const windowName = n == null ? `Season through ${through}` : `Last ${w.current.length} ${w.current.length === 1 ? "game" : "games"} through ${through}`;
 
   return (
     <div>
-      {/* DNA Timeline: the page's main attraction. Controls sit on the chart's own card. */}
-      <section aria-labelledby="timeline-h" className="rounded-3xl bg-arena-panel/60 px-3 py-4 sm:px-6 sm:py-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-          <h2 id="timeline-h" className="section-label w-full sm:w-auto"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>DNA Timeline</h2>
-          <div className="w-full sm:w-auto">
-          <label htmlFor="metric" className="sr-only">Stat</label>
-          <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="min-h-11 w-full rounded-lg border border-line-strong bg-arena-bg px-3 text-ink sm:w-72">
-            {(["Scoring", "Efficiency", "Playmaking", "Rebounding", "Minutes", "Shot selection", "Defense"] as const).map((g) => (
-              <optgroup key={g} label={g}>
-                {METRICS.filter((m) => m.group === g).map((m) => <option key={m.key} value={m.key}>{m.label} ({m.short})</option>)}
-              </optgroup>
-            ))}
-          </select>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:items-start">
+        {/* Performance over time */}
+        <section aria-labelledby="timeline-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-3 py-4 sm:px-6 sm:py-6" data-evolution-timeline>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 id="timeline-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Performance over time</h2>
+            <div>
+              <label htmlFor="metric" className="sr-only">Stat on the chart</label>
+              <select id="metric" value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} className="min-h-11 w-full rounded-lg border border-line-strong bg-arena-bg px-3 text-ink sm:w-64">
+                {(["Scoring", "Efficiency", "Playmaking", "Rebounding", "Minutes", "Shot selection", "Defense"] as const).map((g) => (
+                  <optgroup key={g} label={g}>
+                    {METRICS.filter((m) => m.group === g).map((m) => <option key={m.key} value={m.key}>{m.label} ({m.short})</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
-        <div role="group" aria-label="Window" className="flex flex-wrap gap-1">
-          {WINDOWS.map((o) => (
-            <button key={o.key} type="button" aria-pressed={win === o.key} onClick={() => setWin(o.key)} className="seg">{o.label}</button>
-          ))}
-        </div>
-      </div>
-      <p className="mt-2 text-xs text-stone">{def.definition}</p>
 
-      {/* The answer first: is he trending up, down or holding steady in this stat? */}
-      <TrendVerdict cur={cur} prev={prev} n={n} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span id="win-label" className="text-sm text-stone-light">Games to look at</span>
+            <div role="group" aria-labelledby="win-label" className="flex flex-wrap gap-1" data-window-group>
+              {WINDOWS.map((o) => (
+                <button key={o.key} type="button" aria-pressed={win === o.key} onClick={() => setWin(o.key)} className="seg" data-window={o.key}>{o.label}</button>
+              ))}
+            </div>
+          </div>
+          <p className="mt-1.5 text-xs text-stone">
+            {n == null ? "Every game this season" : `His last ${n} games`} through the selected game. The line, the averages below and the shot chart all use these games.
+          </p>
 
-      <div className="mt-3">
-        <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game window`} playerName={playerName} />
-      </div>
+          <TrendVerdict cur={cur} prev={prev} n={n} have={windowAt(lines, sel, null).current.length - w.current.length} through={through} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
 
-      {/* Window readout */}
-      <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-6" aria-live="polite" aria-atomic="true">
-        <Readout
-          label={n == null ? `Season through ${formatLeagueDate(selLine.date, { weekday: false })}` : `${w.current.length === 1 ? "Last game" : `Last ${w.current.length} games`} through ${formatLeagueDate(selLine.date, { weekday: false })}`}
-          value={formatMetric(metric, cur)}
-          note={!w.complete && n != null ? `Only ${w.current.length} ${w.current.length === 1 ? "game" : "games"} available` : `${w.current.length} ${w.current.length === 1 ? "game" : "games"}`}
-          strong
-        />
-        <Readout
-          label={n == null ? "Previous window" : `The ${n} games before that`}
-          value={n == null ? "—" : formatMetric(metric, prev)}
-          note={n == null ? "Choose Last 5, 10 or 20 to compare" : w.previous ? `${w.previous.length} games, no overlap` : `Needs ${n} earlier games`}
-        />
-        <Readout label="Change" value={cur != null && prev != null ? formatDelta(metric, cur - prev) : "—"} note={cur != null && prev != null ? (def.percent ? "percentage points" : def.short) : "Not enough games to compare"} />
-      </div>
+          <div className="mt-3">
+            <Timeline lines={lines} perGame={perGame} rolling={rolling} metric={metric} sel={sel} setSel={setSel} windowLabel={n == null ? "Season to date" : `${n}-game average`} playerName={playerName} />
+          </div>
 
-      {/* Selected game */}
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-ink-light">
-          <span className="text-stone">Selected:</span> {formatLeagueDate(selLine.date)} {selLine.home ? "vs" : "at"} {selLine.oppAbbrev}, {selLine.result} ·{" "}
-          <strong className="text-ink">{formatMetric(metric, perGame[sel])}</strong> {def.short} that game
-        </p>
-        <span className="flex flex-wrap items-center gap-x-4">
-          {matchEligible(selLine) && (
-            <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}#played-like`} className="link-accent inline-flex min-h-11 items-center text-sm" data-evolution-match-link>
-              Who did this game play like? <span aria-hidden="true" className="ix-arrow ml-1">→</span>
-            </Link>
-          )}
-          <Link href={`/game/${selLine.gameId}`} className="link-accent inline-flex min-h-11 items-center text-sm">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-        </span>
+          <WindowAverages current={w.current} previous={w.previous} season={season} n={n} windowName={windowName} />
+
+          {/* Selected game */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-arena-bg/50 px-3 py-2.5 sm:px-4" data-selected-game={selLine.gameId}>
+            <p className="min-w-0 text-sm text-ink-light">
+              <span className="text-stone">Selected game:</span> <strong className="font-semibold text-ink">{formatLeagueDate(selLine.date)} {selLine.home ? "vs" : "at"} {selLine.oppAbbrev}</strong>
+              <span className="text-stone">, {selLine.result}</span>
+              <span className="block tabular sm:inline sm:before:content-['_·_']">{selLine.pts ?? "—"} PTS · {selLine.reb ?? "—"} REB · {selLine.ast ?? "—"} AST</span>
+            </p>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {matchEligible(selLine) && (
+                <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}#played-like`} className="link-accent inline-flex min-h-11 items-center text-sm" data-evolution-match-link>
+                  Who did he play like? <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+                </Link>
+              )}
+              <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}`} className="btn btn-secondary ix-cta inline-flex min-h-11 items-center px-4 text-sm font-semibold" data-evolution-game-link>
+                Open Game DNA <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
+              </Link>
+            </span>
+          </div>
+        </section>
+
+        {/* Shooting profile */}
+        <ShotsSection playerId={playerId} available={shotsAvailable} historicalHref={historicalShotsHref ?? null} win={win} sel={selLine} isLatest={sel === latest} windowGames={w.current.length} />
       </div>
-      </section>
 
       {/* All metrics for this window */}
       <WindowTable lines={lines} sel={sel} n={n} />
-
-      {/* Shots */}
-      {shotsAvailable && <ShotsSection playerId={playerId} win={win} gameId={selLine.gameId} gameLabel={`${formatLeagueDate(selLine.date, { weekday: false })} ${selLine.home ? "vs" : "at"} ${selLine.oppAbbrev}`} />}
 
       {/* Game log: the table alternative to the chart */}
       <GameLog lines={lines} sel={sel} setSel={setSel} metric={metric} perGame={perGame} />
@@ -139,20 +149,52 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
   );
 }
 
-function Readout({ label, value, note, strong }: { label: string; value: string; note: string; strong?: boolean }) {
+const AVG_KEYS: MetricKey[] = ["pts", "reb", "ast", "ts_pct", "min"];
+
+/**
+ * The window's averages for the everyday stats, each against the same number of games before it. When there aren't
+ * enough earlier games, each is set against his season average through the selected game instead (never a dash).
+ */
+function WindowAverages({ current, previous, season, n, windowName }: { current: EvolutionLine[]; previous: EvolutionLine[] | null; season: EvolutionLine[]; n: number | null; windowName: string }) {
+  const base = previous ?? (n != null && season.length > current.length ? season : null);
+  const baseName = previous ? `vs the ${previous.length} games before` : base ? "vs his season average" : null;
   return (
-    <div className="border-t border-white/5 pt-3">
-      <p className="text-xs text-stone sm:text-sm">{label}</p>
-      <p className={`mt-1 tabular ${strong ? "font-display text-3xl text-ink sm:text-4xl" : "text-2xl text-ink-light sm:text-3xl"}`}>{value}</p>
-      <p className="mt-1 text-xs text-stone-light">{note}</p>
+    <div className="mt-5" aria-live="polite" aria-atomic="true" data-window-averages>
+      <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-stone">
+        <span className="font-semibold uppercase tracking-[0.08em] text-stone-light">{windowName}</span>
+        {baseName && <span data-averages-base={previous ? "previous" : "season"}>{baseName}</span>}
+      </p>
+      <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-5">
+        {AVG_KEYS.map((k) => {
+          const c = metricOver(k, current);
+          const b = base ? metricOver(k, base) : null;
+          const d = c != null && b != null ? c - b : null;
+          const flat = d == null || Math.abs(METRIC_BY_KEY[k].percent ? d * 100 : d) < 0.05;
+          return (
+            <div key={k} className="min-w-0 border-t border-white/5 pt-2" data-average={k}>
+              <dt className="text-xs text-stone">{METRIC_BY_KEY[k].label}</dt>
+              <dd>
+                <span className="font-display text-2xl leading-none tabular text-ink sm:text-3xl">{formatMetric(k, c)}</span>
+                {d != null && (
+                  <span className={`ml-1.5 text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
+                    {formatDelta(k, d).replace(" pts", "")}
+                  </span>
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </div>
   );
 }
 
+/** A round top for the y axis with an even number of steps, so the middle gridline is a round number too. */
 function niceMax(v: number, percent: boolean): number {
-  if (percent) return Math.min(1.5, Math.ceil(v * 10) / 10);
-  const step = v > 40 ? 10 : v > 10 ? 5 : v > 4 ? 2 : 1;
-  return Math.max(step, Math.ceil(v / step) * step);
+  if (percent) return Math.min(1.6, Math.ceil(v * 5) / 5);
+  const step = v > 80 ? 20 : v > 20 ? 10 : v > 8 ? 5 : v > 4 ? 2 : 1;
+  const k = Math.max(1, Math.ceil(v / step));
+  return (k % 2 ? k + 1 : k) * step;
 }
 
 function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, playerName }: {
@@ -183,6 +225,13 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
   const y = (v: number) => P.t + (H - P.t - P.b) * (1 - Math.min(v, top) / top);
   const svgRef = useRef<SVGSVGElement>(null);
   const scrubbing = useRef(false);
+  // Tooltip: the game under the mouse, or the game just clicked or tapped (which also offers a Game DNA link).
+  const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState(false);
+  // The tooltip's link can't be hit by the click a tap synthesizes on release (it would open Game DNA by accident).
+  const [armed, setArmed] = useState(false);
+  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (armTimer.current) clearTimeout(armTimer.current); }, []);
 
   const indexAt = (clientX: number) => {
     const r = svgRef.current?.getBoundingClientRect();
@@ -195,9 +244,15 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
     scrubbing.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     setSel(indexAt(e.clientX));
+    setPinned(true);
+    setArmed(false);
+    if (armTimer.current) clearTimeout(armTimer.current);
+    armTimer.current = setTimeout(() => setArmed(true), 450);
   };
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
-    if (scrubbing.current) setSel(indexAt(e.clientX));
+    const i = indexAt(e.clientX);
+    if (scrubbing.current) setSel(i);
+    if (e.pointerType === "mouse") setHover(i);
   };
   const onUp = () => {
     scrubbing.current = false;
@@ -211,6 +266,10 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
       PageUp: (i) => i - 5,
       PageDown: (i) => i + 5,
     };
+    if (e.key === "Escape") {
+      setPinned(false);
+      return;
+    }
     const f = step[e.key];
     if (!f) return;
     e.preventDefault();
@@ -229,14 +288,16 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
   });
   const ticks = [0, top / 2, top];
   const sl = lines[sel];
+  const tip = hover ?? (pinned ? sel : null);
 
   return (
-    <figure ref={figRef} className="m-0">
+    <figure ref={figRef} className="relative m-0">
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone">
         <span><span aria-hidden="true" className="mr-1 inline-block h-2 w-2 rounded-full bg-[#64748b] align-middle" />Each game</span>
         <span><span aria-hidden="true" className="mr-1 inline-block w-4 border-t-2 border-court-orange-bright align-middle" />{windowLabel}</span>
-        <span className="ml-auto hidden sm:inline">Drag, tap, or use ← → Home End</span>
+        <span className="ml-auto">Point at or tap a game for its box score · click to select</span>
       </div>
+      <div className="relative">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
@@ -253,7 +314,11 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onPointerLeave={() => setHover(null)}
         onKeyDown={onKey}
+        onBlur={(e) => {
+          if (!figRef.current?.contains(e.relatedTarget as Node | null)) setPinned(false);
+        }}
       >
         {ticks.map((t) => (
           <g key={t}>
@@ -263,7 +328,8 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
         ))}
         <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--line-strong)" strokeWidth={1.5} />
         {/* Single games are the context (quiet dots); the rolling window is the story (bold line, soft fill, value tag). */}
-        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 4.5 : 2.75} fill={i === sel ? "var(--ink)" : "#7b879b"} fillOpacity={i === sel ? 1 : 0.6} />))}
+        {hover != null && hover !== sel && <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={H - P.b} stroke="var(--line)" strokeWidth={1} />}
+        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 5 : i === hover ? 4.5 : 3.25} fill={i === sel || i === hover ? "var(--ink)" : "#8b95a8"} fillOpacity={i === sel || i === hover ? 1 : 0.7} />))}
         {d && (() => {
           const pts = tween.map((v, i) => (v == null ? null : [x(i), y(v)] as const)).filter((p): p is readonly [number, number] => p != null);
           if (pts.length < 2 || pts.length !== tween.filter((v) => v != null).length) return null;
@@ -295,8 +361,35 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
         <text x={P.l} y={H - 8} fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[0].date, { weekday: false })}</text>
         <text x={W - P.r} y={H - 8} textAnchor="end" fontSize={12} fill="var(--stone-light)">{formatLeagueDate(lines[n - 1].date, { weekday: false })}</text>
       </svg>
+      {tip != null && <GameTip line={lines[tip]} left={(x(tip) / W) * 100} top={(y(perGame[tip] ?? 0) / H) * 100} selected={tip === sel && pinned} armed={armed} />}
+      </div>
       <figcaption className="sr-only">Each dot is one game; the line is the {windowLabel.toLowerCase()} ending at each game. The game log table below lists the same values.</figcaption>
     </figure>
+  );
+}
+
+/** The game's own line, over the chart: date, opponent, result and PTS/REB/AST. A clicked game adds its Game DNA link. */
+function GameTip({ line, left, top, selected, armed }: { line: EvolutionLine; left: number; top: number; selected: boolean; armed: boolean }) {
+  const below = top < 42; // near the top of the chart: show it under the dot
+  const shift = left < 18 ? "0%" : left > 82 ? "-100%" : "-50%";
+  return (
+    <div
+      className={`absolute z-10 w-max max-w-[16rem] rounded-xl border border-line-strong bg-arena-bg-raised/95 px-3 py-2 text-left text-xs shadow-lg backdrop-blur ${selected && armed ? "pointer-events-auto" : "pointer-events-none"}`}
+      style={{ left: `${left}%`, top: `${top}%`, transform: `translate(${shift}, ${below ? "14px" : "calc(-100% - 14px)"})` }}
+      role="status"
+      data-timeline-tip={line.gameId}
+    >
+      <p className="font-semibold text-ink">{formatLeagueDate(line.date)} {line.home ? "vs" : "at"} {line.oppAbbrev}</p>
+      <p className="text-stone-light">{line.result}</p>
+      <p className="mt-1 tabular text-sm text-ink">
+        <strong>{line.pts ?? "—"}</strong> PTS · <strong>{line.reb ?? "—"}</strong> REB · <strong>{line.ast ?? "—"}</strong> AST
+      </p>
+      {selected && (
+        <Link href={`/game/${line.gameId}?player=${line.playerId}`} className="link-accent mt-1 inline-flex min-h-9 items-center font-semibold" data-tip-game-link>
+          Open Game DNA <span aria-hidden="true" className="ml-1">→</span>
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -334,14 +427,19 @@ function WindowTable({ lines, sel, n }: { lines: EvolutionLine[]; sel: number; n
   );
 }
 
-function ShotsSection({ playerId, win, gameId, gameLabel }: { playerId: string; win: WindowKey; gameId: string; gameLabel: string }) {
+/**
+ * The shot chart for the same games as the timeline: the window ending at the selected game, or that one game.
+ * Shown straight away when the source has shot locations; otherwise says so and points to his past seasons' Shot
+ * Profiles (never historical shots in place of this season's).
+ */
+function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest, windowGames }: { playerId: string; available: boolean; historicalHref: string | null; win: WindowKey; sel: EvolutionLine; isLatest: boolean; windowGames: number }) {
   const [scope, setScope] = useState<"window" | "game">("window");
-  const [want, setWant] = useState(false);
-  const key = scope === "game" ? `g${gameId}` : win;
+  const key = scope === "game" ? `g${sel.gameId}` : isLatest ? win : `${win}-${sel.gameId}`;
   const [state, setState] = useState<{ key: string; status: "loading" | "ok" | "error" | "empty"; data?: LiveShotPayload } | null>(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (!want) return;
+    if (!available) return;
     const ctl = new AbortController();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state for a request this effect starts
     setState((s) => (s?.key === key && s.status === "ok" ? s : { key, status: "loading", data: s?.data }));
@@ -355,33 +453,51 @@ function ShotsSection({ playerId, win, gameId, gameLabel }: { playerId: string; 
         if ((e as Error).name !== "AbortError") setState({ key, status: "error" });
       });
     return () => ctl.abort(); // a newer selection cancels the older request
-  }, [want, key, playerId]);
+  }, [available, key, playerId, retry]);
 
-  const label = scope === "game" ? gameLabel : win === "season" ? "Season" : `Last ${win} games`;
+  const day = formatLeagueDate(sel.date, { weekday: false });
+  const gameName = `${day} ${sel.home ? "vs" : "at"} ${sel.oppAbbrev}`;
+  const label = scope === "game" ? gameName : win === "season" ? `Season through ${day}` : `Last ${windowGames} games through ${day}`;
   return (
-    <section aria-labelledby="shots-h" className="mt-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="shots-h" className="text-lg font-semibold text-ink">Shot profile</h2>
-        <div role="group" aria-label="Shot chart scope" className="flex gap-1">
-          <button type="button" className="seg" aria-pressed={scope === "window"} onClick={() => setScope("window")}>{win === "season" ? "Season" : `Last ${win}`}</button>
-          <button type="button" className="seg" aria-pressed={scope === "game"} onClick={() => setScope("game")}>Selected game</button>
-        </div>
+    <section aria-labelledby="shots-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-3 py-4 sm:px-6 sm:py-6" data-evolution-shots>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 id="shots-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Where he shoots</h2>
+        {available && (
+          <div role="group" aria-label="Shots from" className="flex gap-1">
+            <button type="button" className="seg" aria-pressed={scope === "window"} onClick={() => setScope("window")} data-shot-scope="window">{win === "season" ? "Season" : `Last ${win}`}</button>
+            <button type="button" className="seg" aria-pressed={scope === "game"} onClick={() => setScope("game")} data-shot-scope="game">Selected game</button>
+          </div>
+        )}
       </div>
-      <div className="mt-3 min-h-24">
-        {!want ? (
-          <button type="button" onClick={() => setWant(true)} className="btn btn-secondary min-h-11 px-4 text-sm">Show shot chart</button>
+      {available && <p className="mt-1.5 text-xs text-stone" data-shot-label>{label}: every field-goal attempt with a recorded spot.</p>}
+      <div className="mt-3">
+        {!available ? (
+          <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-stone-light" data-shots-unavailable>
+            <p className="font-semibold text-ink-light">This season&rsquo;s shot locations aren&rsquo;t available from the data source.</p>
+            <p className="mt-1">The timeline and box scores are complete; only the shot spots are missing, so no court is drawn.</p>
+            {historicalHref && (
+              <Link href={historicalHref} className="link-accent mt-2 inline-flex min-h-11 items-center" data-shots-link>
+                His shot charts from past seasons <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+              </Link>
+            )}
+          </div>
         ) : state?.status === "ok" || (state?.status === "loading" && state.data) ? (
-          <div className={state.status === "loading" ? "opacity-60 transition-opacity" : ""} aria-busy={state.status === "loading"}>
+          <div className={state.status === "loading" ? "opacity-60 transition-opacity" : ""} aria-busy={state.status === "loading"} data-shot-key={state.key}>
             <LiveShotCourt data={state.data!} label={label} />
           </div>
         ) : state?.status === "empty" ? (
-          <p className="text-sm text-stone">No plotted shots are available for this selection.</p>
+          <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-stone" data-shots-empty>No plotted shots for {scope === "game" ? "this game" : "these games"}.</p>
         ) : state?.status === "error" ? (
-          <p className="text-sm text-stone" role="alert">The shot chart couldn&rsquo;t load. <button type="button" className="link-accent" onClick={() => { setWant(false); setTimeout(() => setWant(true)); }}>Try again</button></p>
+          <p className="text-sm text-stone" role="alert">The shot chart couldn&rsquo;t load. <button type="button" className="link-accent min-h-11" onClick={() => setRetry((r) => r + 1)}>Try again</button></p>
         ) : (
-          <div className="flex aspect-[5/4] max-w-[520px] items-center justify-center rounded-md border border-line bg-[#111820] text-sm text-stone">Loading shots…</div>
+          <div className="flex aspect-[5/4] w-full items-center justify-center rounded-md border border-line bg-[#111820] text-sm text-stone">Loading shots…</div>
         )}
       </div>
+      {available && historicalHref && (
+        <Link href={historicalHref} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>
+          Past seasons in Shot Profiles <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+        </Link>
+      )}
     </section>
   );
 }
@@ -435,12 +551,19 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
  * One plain sentence before the numbers: up, down or about the same versus the previous window. "About the
  * same" is a change under 5% of the earlier value; it only words the comparison the readout already shows.
  */
-function TrendVerdict({ cur, prev, n, label, higherIsBetter }: { cur: number | null; prev: number | null; n: number | null; label: string; higherIsBetter: boolean | null }) {
-  if (n == null || cur == null) return null;
+function TrendVerdict({ cur, prev, n, have, through, label, higherIsBetter }: { cur: number | null; prev: number | null; n: number | null; have: number; through: string; label: string; higherIsBetter: boolean | null }) {
+  if (cur == null) return null;
+  if (n == null)
+    return (
+      <p className="mt-4 text-sm text-stone-light" data-testid="trend-verdict">
+        {label}: every game this season through {through}. The line is his season average so far.
+      </p>
+    );
   if (prev == null)
     return (
-      <p className="mt-4 text-sm text-stone" data-testid="trend-verdict">
-        Not enough games yet to compare his last {n} with the {n} before. Try Last 5.
+      <p className="mt-4 text-sm text-stone-light" data-testid="trend-verdict" data-verdict="no-compare">
+        Comparing his last {n} with the {n} before needs {n} earlier games; he has {have} before this stretch.{" "}
+        {have > 0 ? "The averages below are set against his season average instead." : "These are all his games so far."}
       </p>
     );
   const rel = prev === 0 ? (cur === 0 ? 0 : 1) : (cur - prev) / Math.abs(prev);

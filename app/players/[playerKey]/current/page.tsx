@@ -80,7 +80,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         className="relative overflow-hidden rounded-3xl bg-arena-panel/70"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(lastTeam?.abbrev ?? null)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 55%)` }}
       >
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end 2xl:grid-cols-[auto_minmax(0,1fr)_auto]">
           <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
             <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} mobile={128} desktop={248} shape="wide" priority />
           </div>
@@ -98,28 +98,27 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
             </div>
           </div>
           {regular.length > 0 && (
-            <dl className="col-span-2 grid grid-cols-4 gap-x-4 border-t border-white/5 px-4 py-4 sm:gap-x-8 sm:px-6 lg:col-span-1 lg:border-t-0 lg:py-6 lg:pr-8">
+            <dl className="col-span-2 grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 sm:grid-cols-6 sm:gap-x-6 sm:px-6 2xl:col-span-1 2xl:border-t-0 2xl:py-6 2xl:pr-8" data-season-overview>
               <Stat label="Games" value={String(regular.length)} note={`through ${formatLeagueDate(regular[regular.length - 1].date, { weekday: false })}`} />
               <Stat label="Points" value={formatMetric("pts", metricOver("pts", regular))} note="per game" />
-              <Stat label="True shooting" value={formatMetric("ts_pct", metricOver("ts_pct", regular))} />
-              <Stat label="Minutes" value={`${Math.round(totalMin).toLocaleString()}`} note={`${formatMetric("min", metricOver("min", regular))} per game`} />
+              <Stat label="Rebounds" value={formatMetric("reb", metricOver("reb", regular))} note="per game" />
+              <Stat label="Assists" value={formatMetric("ast", metricOver("ast", regular))} note="per game" />
+              <Stat label="True shooting" value={formatMetric("ts_pct", metricOver("ts_pct", regular))} note="efficiency" />
+              <Stat label="Minutes" value={formatMetric("min", metricOver("min", regular))} note={`per game · ${Math.round(totalMin).toLocaleString()} total`} />
             </dl>
           )}
         </div>
       </header>
       <p className="mt-3 text-sm">
         {link.status === "linked" ? (
-          <span className="flex flex-wrap gap-x-6">
-            <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-            <Link href={`/shots?player=${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-shots-link>His shot profiles from past seasons <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-          </span>
+          <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         ) : (
           <span className="inline-flex min-h-11 items-center text-stone-light">{link.status === "none" ? "No historical COURT DNA profile (first season, or before the map was built)." : "Historical profile link withheld: names didn't match in the identity check."}</span>
         )}
       </p>
 
       <div className="mt-4">
-        <PlayerEvolution playerId={id} playerName={name} lines={lines} shotsAvailable={s.capabilities.shots} />
+        <PlayerEvolution playerId={id} playerName={name} lines={lines} shotsAvailable={s.capabilities.shots} historicalShotsHref={link.status === "linked" ? `/shots?player=${link.courtDnaId}` : null} />
       </div>
 
       <div className="mt-12">
@@ -127,7 +126,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       </div>
 
       <p className="mt-10 max-w-prose text-xs leading-relaxed text-stone-light">
-        Regular season only. &ldquo;Last 10&rdquo; means the last 10 games he played, ending at the selected game; percentages add up the totals first.{" "}
+        Regular season only. &ldquo;Last 10&rdquo; means the last 10 games he played, ending at the selected game; percentages add up the totals first. The page opens on his latest game (or the game in the link) with the longest window that can be compared with the games before it.{" "}
         <Link href="/methodology#current-season" className="underline underline-offset-2 hover:text-ink">Details</Link>
       </p>
       <FreshnessNote f={freshnessView(s.freshness)} className="mt-3" />
@@ -140,7 +139,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
     <div>
       <dt className="text-[11px] text-stone sm:text-xs">{label}</dt>
       <dd className="mt-0.5">
-        <span className="font-display text-2xl leading-none tabular text-ink sm:text-4xl">{value}</span>
+        <span className="font-display text-2xl leading-none tabular text-ink sm:text-3xl xl:text-4xl">{value}</span>
         {note && <span className="block text-xs text-stone-light">{note}</span>}
       </dd>
     </div>

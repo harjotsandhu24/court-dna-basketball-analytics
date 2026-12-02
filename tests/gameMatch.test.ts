@@ -167,6 +167,6 @@ describe("similarities and differences", () => {
     const k3 = GAME_FEATURES.indexOf("percent_fga_from_x3p_range");
     const big = cands.find((c) => c.z[k3] < -1.5)!;
     const e = explain(p, big, { game: "Shooter", season: "Big" });
-    expect(e.differences.some((d) => d.text === "Shooter took more of his shots from three")).toBe(true);
+    expect(e.differences.some((d) => d.text === "Shooter took more of his shots from three in this game than Big did that season")).toBe(true);
   });
 });
