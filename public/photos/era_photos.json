@@ -1,0 +1,96 @@
+{
+ "note": "Era photos (lib/photoManifest.ts): verified Wikimedia Commons photos of a player in a specific team's uniform during his playing career, each checked by eye on 2026-12-02 (player, team jersey, date from the file's EXIF/description). They rank first for any season with that team (same-team rule), so a 2008-09 Cavaliers season shows the 2009 Cavaliers photo instead of a later-career headshot; other seasons keep their existing image. All are CC BY-SA 2.0 by Keith Allison (credited individually on /credits and in the photo's credit button).",
+ "photos": {
+  "jamesle01": [
+   {
+    "player_name": "LeBron James",
+    "teams": [
+     "CLE"
+    ],
+    "taken": "2009-04-02",
+    "photo_season": 2009,
+    "description": "Cleveland Cavaliers, 2008-09 season (April 2, 2009 at Washington)",
+    "commons_filename": "LeBron James 3408968580.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/LeBron_James_3408968580.jpg/330px-LeBron_James_3408968580.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:LeBron_James_3408968580.jpg",
+    "creator": "Keith Allison",
+    "license_name": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+   }
+  ],
+  "rosede01": [
+   {
+    "player_name": "Derrick Rose",
+    "teams": [
+     "CHI"
+    ],
+    "taken": "2011-02-28",
+    "photo_season": 2011,
+    "description": "Chicago Bulls, 2010-11 MVP season (February 28, 2011 at Washington)",
+    "commons_filename": "Derrick Rose 2.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Derrick_Rose_2.jpg/330px-Derrick_Rose_2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Derrick_Rose_2.jpg",
+    "creator": "Keith Allison",
+    "license_name": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+   }
+  ],
+  "duranke01": [
+   {
+    "player_name": "Kevin Durant",
+    "teams": [
+     "OKC"
+    ],
+    "taken": "2014-02-01",
+    "photo_season": 2014,
+    "description": "Oklahoma City Thunder, 2013-14 MVP season (February 2014)",
+    "commons_filename": "Kevin Durant Feb 2014.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Kevin_Durant_Feb_2014.jpg/330px-Kevin_Durant_Feb_2014.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Kevin_Durant_Feb_2014.jpg",
+    "creator": "Keith Allison",
+    "license_name": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+   }
+  ],
+  "paulch01": [
+   {
+    "player_name": "Chris Paul",
+    "teams": [
+     "NOH",
+     "NOK"
+    ],
+    "taken": "2009-03-11",
+    "photo_season": 2009,
+    "description": "New Orleans Hornets, 2008-09 season (March 11, 2009 at Washington)",
+    "commons_filename": "Chris Paul 02.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Chris_Paul_02.jpg/330px-Chris_Paul_02.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Chris_Paul_02.jpg",
+    "creator": "Keith Allison",
+    "license_name": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+   }
+  ],
+  "hamilri01": [
+   {
+    "player_name": "Richard Hamilton",
+    "teams": [
+     "DET"
+    ],
+    "taken": "2008-12-09",
+    "photo_season": 2009,
+    "description": "Detroit Pistons, 2008-09 season (December 9, 2008 at Washington)",
+    "commons_filename": "Rip Hamilton pregame.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Rip_Hamilton_pregame.jpg/330px-Rip_Hamilton_pregame.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Rip_Hamilton_pregame.jpg",
+    "creator": "Keith Allison",
+    "license_name": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+   }
+  ]
+ }
+}

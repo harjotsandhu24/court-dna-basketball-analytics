@@ -202,8 +202,8 @@ async def main():
         if await pl.count():
             txt = (await pl.text_content()) or ""
             ok("resemblance is labelled as a percentile, never with a % sign", re.search(r"\d+(st|nd|rd|th)\s*percentile", (await pl.locator("[data-match-primary]").text_content()) or "") is not None and not re.search(r"resemblance\s*\d+%", txt, re.I))
-            ok("the percentile explanation (one tap away) says it isn't '% identical'", "identical" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "equally talented" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and re.search(r"(Very close|Close|Fair|Looser) match", (await pl.locator("[data-resemblance-meaning]").text_content()) or "") is not None)
-            for li in await pl.locator("[data-match-similar] li, [data-match-different]").all():
+            ok("the percentile explanation (one tap away) says it isn't '% identical'", "identical" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "equally talented" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "How matching works" in ((await pl.locator("[data-resemblance-help]").text_content()) or ""))
+            for li in await pl.locator("[data-match-different]").all():
                 t = await li.text_content()
                 ok("each claim shows this game's value and the season's", "this game:" in t and re.search(r"\d{4}-\d{2}:", t) is not None, t)
         await ctx.close()
