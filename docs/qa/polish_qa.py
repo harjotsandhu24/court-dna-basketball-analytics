@@ -139,7 +139,7 @@ async def main():
                 n_opts = await pl.locator("a[data-match-option]").count()
                 ok(f"{w}px: at most three matches in all", n_opts <= 2, n_opts)
                 ok(f"{w}px: when fewer than three, the story says no more qualified (never padded)", n_opts == 2 or await pl.locator("[data-match-fewer]").count() == 1)
-                res = await pl.locator("[data-match-resemblance]").evaluate_all("els => els.map(e => e.getAttribute('data-match-resemblance'))")
+                res = await pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => e.getAttribute('data-match-resemblance'))")
                 vals = [int(v) for v in res]
                 ok(f"{w}px: every match shows a Style Resemblance between 0 and 99", len(vals) == n_opts + 1 and all(0 <= v <= 99 for v in vals), res)
                 ok(f"{w}px: resemblance never increases down the list", vals == sorted(vals, reverse=True), vals)
