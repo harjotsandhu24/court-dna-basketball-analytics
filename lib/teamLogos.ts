@@ -1,13 +1,17 @@
 /**
- * Team logos, era-safe.
+ * Team logos, era-aware.
  *
  * Current-season views (DNA Daily, Game DNA, a player's current season) show the team's official logo from the NBA's
  * logo CDN, keyed by the NBA team id the live data already carries -- so it is always the team of that game.
  *
- * A historical player-season gets a logo only when the franchise's current primary logo was already in use that season
- * (LOGO_SINCE, each with its source). Every other historical season shows the team-color monogram instead: a modern
- * logo is never back-dated onto an older season, and relocated or renamed franchises (NJN, SEA, VAN, NOH, CHA Bobcats,
- * CHH...) never inherit today's mark. Multi-team rows ("2TM", "TOT") get no logo.
+ * A historical player-season gets the franchise's official logo from the same CDN when the team that season had the
+ * same identity (name and city) it has today:
+ *  - LOGO_SINCE: today's primary logo was itself in use that season (an exact, era-correct mark);
+ *  - IDENTITY_SINCE: the season falls after the franchise took its current name and city, so today's official mark is
+ *    the same team's own logo (the 2004 Timberwolves, the 2001 Lakers) even where the artwork has since been refreshed.
+ * Relocated or renamed identities (NJN, SEA, VAN, NOH/NOK, the CHA Bobcats, WSB, KCK, SDC...) never inherit another
+ * identity's mark and show the team-color monogram instead. Multi-team rows ("2TM", "TOT") get no logo. No generic or
+ * look-alike art is ever used: every logo is the NBA's own file for that franchise.
  */
 
 /** Current franchise abbreviations (Basketball-Reference and NBA spellings) -> NBA team id. */
@@ -30,8 +34,8 @@ export const CURRENT_TEAM_IDS: Readonly<Record<string, string>> = {
 export const LOGO_SINCE: Readonly<Record<string, number>> = {
   CHI: 1967, MIA: 2000, OKC: 2009, BRK: 2013, NOP: 2014, CHO: 2015, PHO: 2014,
   // Added Dec 2026 from SportsLogos.net primary-logo pages: POR "Primary Logo (2017/18-Pres)", GSW "Primary Logo
-  // (2019/20-Pres)", SAS "Primary Logo (2017-Pres)". The Lakers stay on the monogram: the mark dates from 2001-02 but
-  // its purple was darkened in 2017-18 and again in 2023-24, so today's file isn't that season's logo.
+  // (2019/20-Pres)", SAS "Primary Logo (2017-Pres)". The Lakers aren't listed as exact: the mark dates from 2001-02 but
+  // its purple was darkened in 2017-18 and again in 2023-24; they get today's official mark through IDENTITY_SINCE.
   POR: 2018, GSW: 2020, SAS: 2018,
 };
 
@@ -42,17 +46,44 @@ export function logoUrl(teamId: string): string {
 }
 
 /**
+ * Season (end year) from which the team had today's name and city. Sources: each franchise's own history page on
+ * NBA.com (team histories) -- e.g. the Lakers moved to Los Angeles for 1960-61, the Timberwolves debuted in 1989-90,
+ * the Bullets became the Wizards for 1997-98, the Clippers moved to Los Angeles for 1984-85.
+ * CHH (the 1988-2002 Charlotte Hornets) is the same Charlotte Hornets identity the franchise reclaimed in 2014, so it
+ * maps to today's Hornets mark (IDENTITY_ALIAS); the 2004-14 Bobcats (CHA) do not.
+ */
+export const IDENTITY_SINCE: Readonly<Record<string, number>> = {
+  ATL: 1969, BOS: 1947, CHI: 1967, CLE: 1971, DAL: 1981, DEN: 1977, DET: 1958, GSW: 1972, HOU: 1972, IND: 1977,
+  LAC: 1985, LAL: 1961, MEM: 2002, MIA: 1989, MIL: 1969, MIN: 1990, NYK: 1947, ORL: 1990, PHI: 1964, PHO: 1969,
+  POR: 1971, SAC: 1986, SAS: 1977, TOR: 1996, UTA: 1980, WAS: 1998, OKC: 2009, BRK: 2013, NOP: 2014, CHO: 2015,
+  CHH: 1989,
+};
+/** Historical abbreviations whose identity is today's franchise under another abbreviation. */
+const IDENTITY_ALIAS: Readonly<Record<string, string>> = { CHH: "CHO" };
+
+const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
  * The logo for a team in context, or null (the caller shows the monogram).
  *  - `season` omitted / null: a current-season view -> the official current logo (by NBA team id, else by abbreviation).
- *  - `season` given: a historical season -> a logo only when LOGO_SINCE confirms that logo was in use that season.
+ *  - `season` given: a historical season -> the franchise's official logo when LOGO_SINCE or IDENTITY_SINCE covers it.
  */
 export function teamLogo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): string | null {
+  return teamLogoInfo(opts)?.src ?? null;
+}
+
+/** As teamLogo, plus whether the mark is the exact one in use that season ("exact") or the franchise's current mark. */
+export function teamLogoInfo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): { src: string; kind: "current" | "exact" | "identity" } | null {
   const ab = (opts.abbrev ?? "").toUpperCase();
   if (opts.season == null) {
-    if (opts.teamId && NBA_TEAM_ID.test(opts.teamId)) return logoUrl(opts.teamId);
-    return Object.prototype.hasOwnProperty.call(CURRENT_TEAM_IDS, ab) ? logoUrl(CURRENT_TEAM_IDS[ab]) : null;
+    if (opts.teamId && NBA_TEAM_ID.test(opts.teamId)) return { src: logoUrl(opts.teamId), kind: "current" };
+    return has(CURRENT_TEAM_IDS, ab) ? { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "current" } : null;
   }
-  const since = Object.prototype.hasOwnProperty.call(LOGO_SINCE, ab) ? LOGO_SINCE[ab] : null;
-  if (since == null || opts.season < since) return null;
-  return logoUrl(CURRENT_TEAM_IDS[ab]);
+  const season = opts.season;
+  if (has(LOGO_SINCE, ab) && season >= LOGO_SINCE[ab]) return { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "exact" };
+  if (has(IDENTITY_SINCE, ab) && season >= IDENTITY_SINCE[ab]) {
+    const cur = has(IDENTITY_ALIAS, ab) ? IDENTITY_ALIAS[ab] : ab;
+    return has(CURRENT_TEAM_IDS, cur) ? { src: logoUrl(CURRENT_TEAM_IDS[cur]), kind: "identity" } : null;
+  }
+  return null;
 }

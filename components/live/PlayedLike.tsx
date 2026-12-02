@@ -152,7 +152,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                   className={`group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100 ${i === pick ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 [@media(hover:hover)]:hover:border-line-strong [@media(hover:hover)]:hover:bg-arena-panel-strong"}`}
                   data-match-option={i}
                 >
-                  <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={36} rounded="lg" decorative /></span>
+                  <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={36} rounded="lg" decorative /></span>
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[13px] font-semibold leading-tight ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
                     <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
@@ -188,7 +188,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                 {view.matches.slice(1).map((x, i) => (
                   <li key={`${x.id}_${x.season}`} className="min-w-0">
                     <Link href={`/player/${x.id}/${x.season}`} className="ix-card group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl bg-arena-bg/40 px-2.5 py-2" aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} to this game${x.resemblance != null ? `, Style Resemblance ${ordinal(x.resemblance)} percentile` : ""}. Open his season.`} data-match-option={i + 1}>
-                      <span className="w-9 shrink-0 min-[360px]:w-10"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} size={40} rounded="lg" decorative /></span>
+                      <span className="w-9 shrink-0 min-[360px]:w-10"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={40} rounded="lg" decorative /></span>
                       <span className="min-w-0 flex-1">
                         <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:break-word]">{x.name}</span>
                         <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
