@@ -24,7 +24,7 @@
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-2";
+export const GAME_MATCH_MODEL_VERSION = "gsr-3";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -452,19 +452,25 @@ export interface MatchPoint {
  *    are already accounted for. A difference is only stated when the era-relative and the raw comparison agree in
  *    direction.
  */
+/** Plain-number guards for explanations (z is winsorized, so a 113% vs 65% true shooting game can look close in z). */
+export const EXPLAIN_SIMILAR_REL = 0.15;
+export const EXPLAIN_DIFFERENT_REL = 0.35;
+
 export function explain(g: GameProfile, c: Candidate, names: { game: string; season: string }): { similarities: MatchPoint[]; differences: MatchPoint[] } {
   const rows = GAME_FEATURES.map((f, k) => {
     const sd = Math.sqrt(g.variance[k]);
-    return { f, k, gap: Math.abs(g.z[k] - c.z[k]) / sd, signed: (g.z[k] - c.z[k]) / sd, standout: Math.sign(g.z[k]) === Math.sign(c.z[k]) && Math.min(Math.abs(g.z[k]), Math.abs(c.z[k])) >= 0.5 };
+    const a = g.raw[f], b = c.raw[k];
+    const rel = Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9);
+    return { f, k, rel, dz: Math.abs(g.z[k] - c.z[k]), gap: Math.abs(g.z[k] - c.z[k]) / sd, signed: (g.z[k] - c.z[k]) / sd, standout: Math.sign(g.z[k]) === Math.sign(c.z[k]) && Math.min(Math.abs(g.z[k]), Math.abs(c.z[k])) >= 0.5 };
   });
   const point = (f: GameFeature, k: number, text: string): MatchPoint => ({ feature: f, text, game: UNIT[f](g.raw[f]), season: UNIT[f](c.raw[k]) });
   const similarities = rows
-    .filter((r) => r.gap <= 0.75)
+    .filter((r) => r.gap <= 0.75 && r.dz <= 0.75 && r.rel <= EXPLAIN_SIMILAR_REL) // close given one game's noise, in era terms, and in plain numbers
     .sort((a, b) => Number(b.standout) - Number(a.standout) || a.gap - b.gap || g.weight[b.k] - g.weight[a.k])
     .slice(0, 3)
     .map((r) => point(r.f, r.k, SAME[r.f]));
   const differences = rows
-    .filter((r) => r.gap >= 1.5 && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed))
+    .filter((r) => ((r.gap >= 1 && r.dz >= 1) || (r.rel >= EXPLAIN_DIFFERENT_REL && r.dz >= 0.75)) && Math.sign(g.raw[r.f] - c.raw[r.k]) === Math.sign(r.signed))
     .sort((a, b) => b.gap - a.gap)
     .slice(0, 2)
     .map((r) => point(r.f, r.k, `${r.signed > 0 ? names.game : names.season} ${MORE[r.f]}`));

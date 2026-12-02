@@ -290,9 +290,11 @@ export default function MethodologyPage() {
             season 39. The bar for showing a match corresponds to about 77. It is capped at 99 and does not change the order of matches.
           </li>
           <li>
-            <strong>Why they&rsquo;re alike.</strong> Up to three features where the game and the season were closest, measured against
-            how much each feature varies in one game, and up to two where they clearly differed (at least 1.5 standard errors apart, with
-            the plain numbers pointing the same way). The game&rsquo;s values are per 100 possessions or percentages of plays, so they can
+            <strong>Why they&rsquo;re alike.</strong> Features listed as alike are close in two ways: within 0.75 of a standard error
+            for one game, and within 0.75 of a standard deviation among player-seasons, and the plain numbers are within 15% of each other.
+            A difference needs at least one standard error and one standard deviation apart, or plain numbers at least 35% apart
+            (and 0.75 standard deviations).
+            Either way it describes what happened, not a judgment about the players. The game&rsquo;s values are per 100 possessions or percentages of plays, so they can
             be compared with season rates.
           </li>
           <li>
