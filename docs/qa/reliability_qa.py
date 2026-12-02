@@ -292,7 +292,7 @@ async def main():
 
         pg = await page(ctx, photos="ok")
         await pg.goto(B + "/player/curryst01/2016"); await pg.locator("h1").filter(has_text=re.compile("curry", re.I)).wait_for(timeout=15000)
-        await pg.locator('[data-photo-player="curryst01"] img').wait_for(timeout=15000)
+        await pg.locator('[data-photo-player="curryst01"] img:not([data-portrait-logo])').wait_for(timeout=15000)
         await pg.locator('[data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
         src = await pg.locator('[data-photo-player="curryst01"]').get_attribute("data-photo-source")
         credit = await pg.get_by_role("button", name=re.compile("Photo credit for")).count()
