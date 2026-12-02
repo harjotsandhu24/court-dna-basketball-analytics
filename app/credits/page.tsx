@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getAllPhotoEntries, type PhotoEntry } from "@/lib/photoManifest";
+import { getAllPhotoEntries, getEraPhotos, type PhotoEntry } from "@/lib/photoManifest";
 
 export default function CreditsPage() {
   const [entries, setEntries] = useState<PhotoEntry[]>([]);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    getAllPhotoEntries().then((m) => setEntries(Object.values(m).filter((e) => e.verification_status === "usable")));
+    Promise.all([getAllPhotoEntries(), getEraPhotos()]).then(([m, era]) => {
+      const eraEntries: PhotoEntry[] = Object.entries(era).flatMap(([id, list]) =>
+        list.map((e) => ({ player_id: `${id}:${e.commons_filename}`, player_name: `${e.player_name} (${e.description})`, wikidata_id: null, commons_filename: e.commons_filename, thumbnail_url: e.thumbnail_url, source_page: e.source_page, creator: e.creator, license_name: e.license_name, license_url: e.license_url, attribution_text: e.attribution_text, verification_status: "usable" as const })),
+      );
+      setEntries([...Object.values(m).filter((e) => e.verification_status === "usable"), ...eraEntries]);
+    });
   }, []);
 
   const filtered = useMemo(() => {
@@ -29,8 +34,8 @@ export default function CreditsPage() {
           Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
           noncommercial project. Photos are shown in their own color and always come from a player&rsquo;s playing career:
           every retired player&rsquo;s image was reviewed, and coach or staff portraits are never used. A photo from the same
-          team is preferred where one is available, so the jersey may still differ from the season on screen; the team and
-          season always come from the data.
+          team is preferred where one is available (for featured seasons, a dated Commons photo from that era), so the
+          jersey may still differ from the season on screen when none exists; the team and season always come from the data.
         </p>
         <p>Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
       </div>

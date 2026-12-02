@@ -10,7 +10,7 @@ import type { PlayerSeasonRecord } from "../lib/types";
 
 const P = path.join(__dirname, "..", "public", "photos");
 const j = (f: string) => JSON.parse(fs.readFileSync(path.join(P, f), "utf8"));
-const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("historical_headshots.json"), j("photo_eras.json"));
+const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("historical_headshots.json"), j("photo_eras.json"), j("era_photos.json"));
 
 describe("team-color comparison charts", () => {
   const teams = ["ATL", "BOS", "NJN", "BRK", "CHH", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "VAN", "MIA", "MIL", "MIN", "NOH", "NOP", "NYK", "OKC", "SEA", "ORL", "PHI", "PHO", "POR", "SAC", "SAS", "TOR", "UTA", "WAS"];
@@ -70,5 +70,29 @@ describe("photo sets drawn side by side", () => {
   });
   it("without the group preference the same-team photo still comes first (Nash 2004-05 → Suns photo)", () => {
     expect(rankCandidates("nashst01", 280, idx, null, { team: "PHO" })[0]).toMatchObject({ source: "bbref", team: "PHO" });
+  });
+});
+
+describe("era photos (verified Commons photos in the season's own uniform)", () => {
+  const first = (id: string, team: string, prefer: "cutout" | null = null) => rankCandidates(id, 160, idx, null, { team, prefer })[0];
+  it("featured seasons get the photo from that team, with its own credit", () => {
+    for (const [id, team, file] of [["jamesle01", "CLE", "LeBron_James_3408968580"], ["rosede01", "CHI", "Derrick_Rose_2"], ["duranke01", "OKC", "Kevin_Durant_Feb_2014"], ["paulch01", "NOH", "Chris_Paul_02"], ["paulch01", "NOK", "Chris_Paul_02"], ["hamilri01", "DET", "Rip_Hamilton_pregame"]] as const) {
+      const c = first(id, team);
+      expect(c.src, `${id} ${team}`).toContain(file);
+      expect(c.credit?.license_name).toBe("CC BY-SA 2.0");
+      expect(c.credit?.attribution_text).toContain("Keith Allison");
+    }
+  });
+  it("other seasons keep their existing image (no era photo pushed onto another team)", () => {
+    expect(first("jamesle01", "LAL").src).not.toContain("3408968580");
+    expect(first("duranke01", "GSW").src).not.toContain("Feb_2014");
+    expect(first("paulch01", "LAC").src).not.toContain("Chris_Paul_02");
+    expect(first("hamilri01", "CHI").src).not.toContain("pregame");
+  });
+  it("retained images: Kidd's Nets, Nash's Suns, Wade's Heat, Rice's Hornets", () => {
+    expect(first("kiddja01", "NJN")).toMatchObject({ source: "bbref", team: "NJN" });
+    expect(first("nashst01", "PHO")).toMatchObject({ source: "bbref", team: "PHO" });
+    expect(first("wadedw01", "MIA")).toMatchObject({ source: "nba", team: "MIA" });
+    expect(first("ricegl01", "CHH").source).toBe("bbref");
   });
 });
