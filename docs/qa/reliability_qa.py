@@ -286,8 +286,8 @@ async def main():
         await pg.get_by_role("combobox").fill("stephen curry"); await pg.get_by_role("option").filter(has_text="Stephen Curry").first.click()
         await pg.wait_for_function("!document.querySelector('button[data-slot][aria-busy=true]')", timeout=20000); await settle(pg)
         await pg.locator('button[data-slot="PG"] [data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
-        ok("the replacement (Curry) shows his own photo, not the previous player's failed state", await pg.locator('button[data-slot="PG"] img').count() == 1 and "Curry" in await pg.locator('button[data-slot="PG"]').inner_text())
-        ok("the photo is decorative to assistive technology on the lineup card (name is written beside it)", (await pg.locator('button[data-slot="PG"] img').get_attribute("alt")) == "")
+        ok("the replacement (Curry) shows his own photo, not the previous player's failed state", await pg.locator('button[data-slot="PG"] [data-photo-player] img:not([data-portrait-logo])').count() == 1 and "Curry" in await pg.locator('button[data-slot="PG"]').inner_text())
+        ok("the photo is decorative to assistive technology on the lineup card (name is written beside it)", (await pg.locator('button[data-slot="PG"] [data-photo-player] img:not([data-portrait-logo])').get_attribute("alt")) == "")
         tally(pg); await pg.close()
 
         pg = await page(ctx, photos="ok")
