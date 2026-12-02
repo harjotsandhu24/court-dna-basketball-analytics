@@ -26,25 +26,7 @@
   "desktop/galaxy": [],
   "desktop/methodology": [],
   "desktop/build": [],
-  "phone/home": [
-   "Add Team 02 to my teams 24x24",
-   "Add Team 14 to my teams 24x24",
-   "Add Team 29 to my teams 24x24",
-   "Add Team 04 to my teams 24x24",
-   "Add Team 08 to my teams 24x24",
-   "Add Team 20 to my teams 24x24",
-   "Add Team 07 to my teams 24x24",
-   "Add Team 13 to my teams 24x24",
-   "Add Team 17 to my teams 24x24",
-   "Add Team 26 to my teams 24x24",
-   "Add Team 18 to my teams 24x24",
-   "Add Team 01 to my teams 24x24",
-   "Test Player 5309, T16 vs T10: 38 points; 233x29",
-   "Test Player 5507, T18 vs T13: 36 points; 233x29",
-   "Test Player 4507, T08 @ T00: 35 points;  233x29",
-   "Test Player 5902, T22 @ T02: 32 points.  233x29",
-   "Test Player 4908, T12 @ T21: 31 points;  233x29"
-  ],
+  "phone/home": [],
   "phone/profile": [
    "At the rim \u00b7 0\u20133 ft: 20% of shots, 66% s 42x42",
    "INPUT 16x16"
@@ -84,13 +66,13 @@
  },
  "cls": {
   "desktop/home": {
-   "median": 0.004,
+   "median": 0.003,
    "runs": [
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004
+    0.003,
+    0,
+    0.003,
+    0.003,
+    0
    ]
   },
   "desktop/profile": {
@@ -119,7 +101,7 @@
     0.007,
     0.007,
     0.007,
-    0.007,
+    0.011,
     0.007
    ]
   },
@@ -128,7 +110,7 @@
    "runs": [
     0,
     0,
-    0,
+    0.002,
     0,
     0
    ]
@@ -146,11 +128,11 @@
   "phone/compare": {
    "median": 0.002,
    "runs": [
-    0,
     0.002,
     0.002,
     0.002,
-    0
+    0.002,
+    0.002
    ]
   },
   "phone/galaxy": {

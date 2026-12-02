@@ -277,7 +277,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
             >
               {/* The team logo rides on the photo's corner, so the line under the name keeps its width for the numbers. */}
               <span className="relative row-span-2 w-12 xl:w-10 2xl:w-12">
-                <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} size={48} rounded="lg" decorative fluid />
+                <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} season="current" size={48} rounded="lg" decorative fluid />
                 <span className="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-arena-bg ring-1 ring-line"><TeamLogo abbrev={ab} teamId={r.teamId} size={14} monogram={false} /></span>
               </span>
               <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink 2xl:text-base" data-trend-name>{n}</span>

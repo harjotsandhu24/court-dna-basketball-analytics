@@ -18,7 +18,7 @@ export default function PlayerCard({ record, similarity, reasons, showCourtPrint
       className="ix-card group flex flex-col gap-3 rounded-xl bg-arena-panel p-4"
     >
       <div className="flex items-center gap-3">
-        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} size={56} rounded="lg" />
+        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} size={56} rounded="lg" />
         <div className="min-w-0 flex-1">
           <p className="ix-title truncate font-semibold text-ink-light">
             {record.player}

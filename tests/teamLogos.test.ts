@@ -26,3 +26,24 @@ describe("era-safe team logos", () => {
     for (const ab of Object.keys(LOGO_SINCE)) expect(CURRENT_TEAM_IDS[ab]).toMatch(/^16106127\d\d$/);
   });
 });
+
+describe("portrait logos", async () => {
+  const { portraitLogo, portraitLogoTier } = await import("../lib/portraitLogo");
+  it("strength follows portrait size: hero > card > compact, none on tiny photos", () => {
+    expect([400, 180, 160, 96, 56, 44, 40, 28].map(portraitLogoTier)).toEqual(["hero", "hero", "card", "card", "compact", "compact", null, null]);
+    const h = portraitLogo({ team: "CHI", season: 2011, size: 260 })!;
+    const c = portraitLogo({ team: "CHI", season: 2011, size: 56 })!;
+    expect(h.opacity).toBeGreaterThan(c.opacity);
+    expect(c.opacity).toBeLessThanOrEqual(0.1);
+  });
+  it("era-correct only: the season decides, never the photo", () => {
+    expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls
+    expect(portraitLogo({ team: "POR", season: 2020, size: 160 })?.src).toContain("1610612757"); // Lillard 2019-20
+    expect(portraitLogo({ team: "CLE", season: 2009, size: 160 })).toBeNull(); // LeBron 2008-09: older Cavs logo -> colour field
+    expect(portraitLogo({ team: "CHH", season: 1997, size: 160 })).toBeNull(); // Glen Rice 1996-97 Hornets: never today's mark
+    expect(portraitLogo({ team: "MIA", season: 2009, size: 160 })?.src).toContain("1610612748"); // Wade 2008-09
+    expect(portraitLogo({ team: "POR", season: 2016, size: 160 })).toBeNull(); // before the 2017-18 logo
+    expect(portraitLogo({ team: "CHI", season: null, size: 160 })).toBeNull(); // no season context, no logo
+    expect(portraitLogo({ team: "DET", season: "current", size: 160 })?.src).toContain("1610612765");
+  });
+});

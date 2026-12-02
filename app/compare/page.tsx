@@ -171,7 +171,7 @@ function SlotView({
       <div data-testid={testId} className="flex h-full flex-col">
         <p className="text-eyebrow mb-2">{label}</p>
         <div className="flex flex-1 items-center gap-4 rounded-2xl bg-arena-bg/50 p-3 pr-4">
-          <div className="w-32 shrink-0 sm:w-40"><PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} size={160} shape="wide" rounded="lg" decorative fluid /></div>
+          <div className="w-32 shrink-0 sm:w-40"><PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={160} shape="wide" rounded="lg" decorative fluid /></div>
           <div className="min-w-0 flex-1">
             <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] sm:text-3xl">{r.player}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>

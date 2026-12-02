@@ -112,7 +112,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
           </div>
         </div>
         <div className="flex min-w-0 flex-col items-end text-right">
-          <span className="hidden sm:block"><PlayerPhoto playerId={h.player_id} name={h.player} posGroup={h.pos_group} team={h.team} size={112} rounded="lg" /></span>
+          <span className="hidden sm:block"><PlayerPhoto playerId={h.player_id} name={h.player} posGroup={h.pos_group} team={h.team} season={h.season} size={112} rounded="lg" /></span>
           <h2 className="font-display text-xl leading-none text-[var(--series-b)] sm:mt-2 sm:text-3xl sm:text-ink">{h.player}</h2>
           <p className="mt-1 text-xs text-stone sm:text-sm">{h.season_label} · {teamLabel(h.team)}</p>
           <p className="mt-1 text-xs text-stone tabular">{h.g ?? "—"} G, {h.mp == null ? "—" : Math.round(h.mp).toLocaleString()} MP{h.small_sample ? " · small sample" : ""}</p>

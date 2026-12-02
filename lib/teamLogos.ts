@@ -29,6 +29,10 @@ export const CURRENT_TEAM_IDS: Readonly<Record<string, string>> = {
  */
 export const LOGO_SINCE: Readonly<Record<string, number>> = {
   CHI: 1967, MIA: 2000, OKC: 2009, BRK: 2013, NOP: 2014, CHO: 2015, PHO: 2014,
+  // Added Dec 2026 from SportsLogos.net primary-logo pages: POR "Primary Logo (2017/18-Pres)", GSW "Primary Logo
+  // (2019/20-Pres)", SAS "Primary Logo (2017-Pres)". The Lakers stay on the monogram: the mark dates from 2001-02 but
+  // its purple was darkened in 2017-18 and again in 2023-24, so today's file isn't that season's logo.
+  POR: 2018, GSW: 2020, SAS: 2018,
 };
 
 export const NBA_TEAM_ID = /^16106127\d{2}$/;

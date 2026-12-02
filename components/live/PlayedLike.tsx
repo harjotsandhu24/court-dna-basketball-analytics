@@ -6,6 +6,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
+import { matchStrength, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 
 const RANK_LABEL = ["Closest match", "#2", "#3"];
 const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
@@ -19,9 +20,10 @@ export function ordinal(n: number): string {
 
 /** One plain sentence for a percentile (wording fixed by the calibration: share of reference games that were farther). */
 export function resemblanceMeaning(p: number): string {
-  if (p >= 95) return "An unusually close statistical match compared with our reference games.";
-  if (p >= 85) return "A close statistical match compared with our reference games.";
-  return "A solid statistical match: closer than most of our reference games.";
+  if (p >= 95) return "Unusually close compared with our reference games.";
+  if (p >= 85) return "Closer than most of our reference games.";
+  if (p >= 77) return "Closer than about three in four of our reference games.";
+  return "The closest available, but below our bar for a strong match.";
 }
 
 /**
@@ -60,7 +62,7 @@ function WhyList({ m, gameWho }: { m: MatchCard; gameWho: string }) {
   const sims = (m.similarities ?? []).slice(0, 2);
   const diff = (m.differences ?? [])[0];
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
-  if (!sims.length && !diff) {
+  if (!sims.length && !diff && !(m.closest ?? []).length) {
     return <ul className="mt-3 space-y-1 text-sm leading-snug text-ink-light" data-match-reasons>{m.reasons.slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>;
   }
   const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
@@ -68,10 +70,19 @@ function WhyList({ m, gameWho }: { m: MatchCard; gameWho: string }) {
     <div className="mt-4 grid gap-4 sm:grid-cols-2" data-match-why>
       {sims.length === 0 ? (
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why they match</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why he&rsquo;s the closest</p>
           <p className="mt-1.5 text-[15px] leading-snug text-ink-light" data-match-similar-none>
-            No single measure stands out as close; the match comes from all ten together.
+            His overall statistical profile was relatively close to {lastOf(m.name)}&rsquo;s season, although no single part of their games matched especially closely.
           </p>
+          {(m.closest ?? []).length > 0 && (
+            <ul className="mt-2 space-y-1 text-[13px] leading-snug text-stone-light" data-match-closest>
+              {m.closest.map((p) => (
+                <li key={p.feature} data-match-closest-item={p.feature}>
+                  <span className="text-ink-light">Nearest: {p.text}</span> <span className="tabular">({gameWho} {p.game}; {seasonWho} {p.season})</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
         <div className="min-w-0">
@@ -116,15 +127,16 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   if (view.status !== "ok" || view.matches.length === 0) return null;
   const m = view.matches[Math.min(pick, view.matches.length - 1)];
   const detailHref = `/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`;
-  const fewer = view.matches.length < 3 ? (view.matches.length === 1 ? "No other season was a strong enough match." : "No third season was a strong enough match.") : null;
+  const fewer = view.matches.length < 3 ? (view.matches.length === 1 ? "No other eligible historical player to show." : "No third eligible historical player to show.") : null;
+  const explainable = (m.similarities ?? []).length > 0;
 
   const primary = (
     <div key={`${m.id}_${m.season}`} className="arrive min-w-0 rounded-2xl bg-arena-bg/60 p-3 sm:p-4" data-match-primary>
       {/* Photo, name, team and season: one link to that historical season */}
       <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game${m.resemblance != null ? `, Style Resemblance ${ordinal(m.resemblance)} percentile` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
-        <span className="w-16 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} size={96} rounded="lg" decorative fluid /></span>
+        <span className="w-16 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
         <span className="min-w-0 flex-1">
-          <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">{RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
+          <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light" data-match-kind={explainable ? "explainable" : "overall"}>{pick === 0 && !explainable ? "Closest overall profile" : RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
           <span className="ix-title masthead block font-display text-[1.375rem] leading-none text-ink [overflow-wrap:break-word] sm:text-3xl" data-match-name>{m.name}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
@@ -139,7 +151,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
       </Link>
       {m.resemblance != null && (
         <p className="mt-2.5 text-[13px] leading-snug text-stone-light" data-resemblance-meaning>
-          {resemblanceMeaning(m.resemblance)}
+          <span className="font-semibold text-ink-light" data-match-strength={matchStrength(m.resemblance) ?? undefined}>{STRENGTH_LABEL[matchStrength(m.resemblance)!]}.</span> {resemblanceMeaning(m.resemblance)}
         </p>
       )}
       <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} />
@@ -208,6 +220,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                       <span className="min-w-0 flex-1">
                         <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:break-word]">{x.name}</span>
                         <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · {x.team}</span>
+                        {x.resemblance != null && <span className="block truncate text-[11px] text-stone-light" data-match-strength={matchStrength(x.resemblance) ?? undefined}>{STRENGTH_LABEL[matchStrength(x.resemblance)!]}</span>}
                       </span>
                       <Resemblance value={x.resemblance} size="sm" />
                       <span aria-hidden="true" className="ix-arrow hidden text-xs text-stone min-[360px]:inline">→</span>
@@ -217,6 +230,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
               </ul>
             </>
           )}
+          {view.matches.length > 1 && <p className="mt-2 text-[11.5px] leading-snug text-stone" data-match-alt-note>The next closest players by the same model, each with its own percentile. Lower means further from this game.</p>}
           {fewer && <p className="mt-2 text-xs text-stone" data-match-fewer>{fewer}</p>}
         </div>
       </div>

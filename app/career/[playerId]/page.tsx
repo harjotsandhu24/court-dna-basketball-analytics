@@ -70,7 +70,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(active.team)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 60%)` }}
       >
         <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
-          <ResponsivePhoto playerId={playerId!} name={active.player} team={active.team} mobile={128} desktop={248} shape="wide" priority />
+          <ResponsivePhoto playerId={playerId!} name={active.player} team={active.team} season={active.season} mobile={128} desktop={248} shape="wide" priority />
         </div>
         <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
