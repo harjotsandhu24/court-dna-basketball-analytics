@@ -133,8 +133,8 @@ describe("Style Resemblance (gsr-2)", () => {
 });
 
 describe("similarities and differences", () => {
-  it("similarities are the closest features (within 0.75 SE and 0.75 SD), differences the clearly separated ones (1 SE and 1 SD), with the right player named", async () => {
-    const { explain } = await import("../lib/gameMatch/model");
+  it("similarities are the closest features (within 0.75 SE and 0.75 SD), differences clearly apart on the era scale or in plain numbers, with the higher player named", async () => {
+    const { explain, EXPLAIN_DIFFERENT_REL, EXPLAIN_MEANINGFUL } = await import("../lib/gameMatch/model");
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
     for (const m of matchGame(p, cands).matches) {
@@ -152,13 +152,27 @@ describe("similarities and differences", () => {
       for (const d of e.differences) {
         const k = GAME_FEATURES.indexOf(d.feature);
         const gap = (p.z[k] - c.z[k]) / Math.sqrt(p.variance[k]);
-        const rel = Math.abs(p.raw[d.feature] - c.raw[k]) / Math.max(Math.abs(p.raw[d.feature]), Math.abs(c.raw[k]));
-        expect((Math.abs(gap) >= 1 && Math.abs(p.z[k] - c.z[k]) >= 1) || (rel >= 0.35 && Math.abs(p.z[k] - c.z[k]) >= 0.75)).toBe(true);
-        expect(d.text.startsWith(Math.sign(p.raw[d.feature] - c.raw[k]) > 0 ? "Shooter" : "Hist")).toBe(true);
-        // the plain values agree in direction with the claim
-        expect(Math.sign(p.raw[d.feature] - c.raw[k])).toBe(Math.sign(gap));
+        const a = p.raw[d.feature], b = c.raw[k];
+        const rel = Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b));
+        const clearZ = Math.abs(gap) >= 1 && Math.abs(p.z[k] - c.z[k]) >= 1 && Math.sign(a - b) === Math.sign(gap);
+        const plain = rel >= EXPLAIN_DIFFERENT_REL && Math.abs(a - b) >= EXPLAIN_MEANINGFUL[d.feature];
+        expect(clearZ || plain).toBe(true);
+        // the sentence names whoever has the higher plain value
+        expect(d.text.startsWith(a > b ? "Shooter" : "Hist")).toBe(true);
       }
     }
+  });
+  it("a big plain gap is named as a difference even when the era scale is clipped (86% vs 61% true shooting)", async () => {
+    const { explain } = await import("../lib/gameMatch/model");
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const k = GAME_FEATURES.indexOf("ts_percent");
+    const c0 = matchGame(p, cands).matches[0].candidate;
+    // same z (as if both were clipped to the same bound), very different plain values
+    const c = { ...c0, z: c0.z.map((v, i) => (i === k ? p.z[k] : v)), raw: c0.raw.map((v, i) => (i === k ? p.raw.ts_percent * 0.7 : v)) };
+    const e = explain(p, c, { game: "Shooter", season: "Hist" });
+    expect(e.similarities.some((s) => s.feature === "ts_percent")).toBe(false);
+    expect(e.differences.some((d) => d.feature === "ts_percent" && d.text.startsWith("Shooter shot more efficiently"))).toBe(true);
   });
   it("names a difference against a clearly different season (a rebounding big vs this shooting game)", async () => {
     const { explain } = await import("../lib/gameMatch/model");

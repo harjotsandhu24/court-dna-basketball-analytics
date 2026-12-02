@@ -293,12 +293,12 @@ export default function MethodologyPage() {
             close numbers in one game, not proof of the same playing style.
           </li>
           <li>
-            <strong>Why they&rsquo;re alike.</strong> Features listed as alike are close in two ways: within 0.75 of a standard error
-            for one game, and within 0.75 of a standard deviation among player-seasons, and the plain numbers are within 15% of each other.
-            Differences are worded as this game against that season&rsquo;s averages (&ldquo;Collins scored more per possession in this game than Rice did that season&rdquo;), never as one player being better. A difference needs at least one standard error and one standard deviation apart, or plain numbers at least 35% apart
-            (and 0.75 standard deviations).
-            Either way it describes what happened, not a judgment about the players. The game&rsquo;s values are per 100 possessions or percentages of plays, so they can
-            be compared with season rates.
+            <strong>Why they match, where they differ.</strong> A measure is listed as matching only when the game and the season are
+            close given one game&rsquo;s noise, close on the era scale, and within 15% in plain numbers. A difference is listed when the
+            two are clearly apart on the era scale, or at least 25% and a meaningful amount apart in plain numbers (for example 5
+            true-shooting points). Differences are worded as this game against that season&rsquo;s averages (&ldquo;Collins shot more
+            efficiently in this game than Rice did that season&rdquo;), never as one player being better, and a higher number isn&rsquo;t
+            always better: fewer turnovers is better, and usage or three-point share describe a role, not quality.
           </li>
           <li>
             <strong>How it was tested.</strong> On held-out 2025&ndash;26 games, the player&rsquo;s own previous season ranked in the top 5%
