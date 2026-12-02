@@ -89,7 +89,7 @@ async def main():
             await pg.locator("[data-window='10']").click(); await pg.wait_for_timeout(300)
             s3 = await state(pg)
             ok("choosing Last 10 by hand is kept", s3["win"] == "10" and "window=10" in pg.url, (s3["win"], pg.url))
-            ok("an unavailable comparison is explained", s3["noCompare"] and "needs 10 earlier games" in s3["verdict"], s3["verdict"])
+            ok("an unavailable comparison is explained", s3["noCompare"] and "can\u2019t be compared with the 10 before" in s3["verdict"], s3["verdict"])
             ok("...and the averages use his season instead of dashes", s3["base"] == "season" and all(re.match(r"[\d.]+", a) for a in s3["avgs"]), s3)
             await shots_ready(pg)
             ok("the shot chart uses the 10 games through the selected game", (await state(pg))["shotKey"] == f"10-{gid}", (await state(pg))["shotKey"])
@@ -135,16 +135,59 @@ async def main():
         ok("no page errors (Player Evolution, desktop)", not errs, errs[:2])
         await ctx.close()
 
-        # Phone: tap shows the tooltip; stacked; no overflow at four widths
-        for w in [390, 768, 1024, 1440]:
+        # What changed + compact zones on a phone
+        ctx, pg, errs = await page(b, w=390, touch=True)
+        await pg.goto(f"{B}/players/{pid}/current"); await settle(pg); await shots_ready(pg)
+        wc = pg.locator("[data-what-changed]")
+        items = await wc.locator("[data-change]").evaluate_all("els => els.map(e => ({k: e.dataset.change, m: e.dataset.changeMove, t: e.textContent}))")
+        metric = await pg.locator("#metric").input_value()
+        ok("What changed: two or three plain observations", await wc.count() == 1 and 2 <= len(items) <= 3, items)
+        ok("What changed doesn't repeat the chart's own stat", all(i["k"] != metric for i in items), (metric, items))
+        ok("What changed: every up/down sentence names both numbers", all(i["m"] == "steady" or i["k"] == "summary" or re.search(r"(up|down) from [\d.]+", i["t"]) for i in items), items)
+        ok("phone: a short 'Shooting by area' summary under the court", await pg.locator("[data-zone-summary]").is_visible() and 1 <= await pg.locator("[data-zone-chip]").count() <= 4)
+        tog = pg.locator("[data-zone-toggle]")
+        ok("phone: the full zone list starts closed", await tog.get_attribute("aria-expanded") == "false" and await pg.locator("[data-zone-list=closed]").count() == 1)
+        bb = await tog.bounding_box()
+        ok("phone: 'View all shot zones' is easy to tap (44px+)", bb["height"] >= 43.5, bb)
+        await tog.click(); await pg.wait_for_timeout(350)
+        ok("phone: tapping it opens all six zones", await tog.get_attribute("aria-expanded") == "true" and await pg.locator("[data-zone-list=open] ul[aria-label='Shots by zone'] li").count() == 6 and await pg.locator("[data-zone-list=open] ul[aria-label='Shots by zone']").is_visible())
+        key = (await state(pg))["shotKey"]
+        api = await pg.evaluate(f"fetch('/api/live/shots/{pid}/{key}').then(r => r.json())")
+        chips = await pg.locator("[data-zone-chip]").evaluate_all("els => els.map(e => [e.dataset.zoneChip, e.textContent])")
+        good = all((f"{api['zones'][z][1]} of {api['zones'][z][0]}" in t) or (f"{api['zones'][z][1]}/{api['zones'][z][0]}" in t) for z, t in chips)
+        ok("phone: summary numbers equal the shots shown (same request)", good, (chips, api["zones"]))
+        rows = await pg.locator("ul[aria-label='Shots by zone'] li").all_text_contents()
+        ok("phone: the full list equals the shots shown", all(f"{api['zones'][z][1]}/{api['zones'][z][0]}" in rows[i] for i, z in enumerate(["x0_3", "x3_10", "x10_16", "x16_3p", "x3p", "x3d"])), rows)
+        await pg.locator("[data-window='season']").click(); await shots_ready(pg); await pg.wait_for_timeout(300)
+        key2 = (await state(pg))["shotKey"]
+        api2 = await pg.evaluate(f"fetch('/api/live/shots/{pid}/{key2}').then(r => r.json())")
+        rows2 = await pg.locator("ul[aria-label='Shots by zone'] li").all_text_contents()
+        ok("phone: switching to Season updates the zone list (no stale numbers)", key2 == "season" and all(f"{api2['zones'][z][1]}/{api2['zones'][z][0]}" in rows2[i] for i, z in enumerate(["x0_3", "x3_10", "x10_16", "x16_3p", "x3p", "x3d"])), rows2)
+        await tog.click(); await pg.wait_for_timeout(350)
+        ok("phone: closing returns to the summary", await tog.get_attribute("aria-expanded") == "false" and await pg.locator("[data-zone-list=closed]").count() == 1)
+        ok("phone: court still drawn", await pg.locator("[data-evolution-shots] svg[role=img]").is_visible())
+        ok("no page errors (phone)", not errs, errs[:2])
+        await ctx.close()
+        ctx, pg, errs = await page(b, w=1440)
+        await pg.goto(f"{B}/players/{pid}/current"); await settle(pg); await shots_ready(pg)
+        ok("desktop: no zone toggle, full list shown", not await pg.locator("[data-zone-toggle]").is_visible() and await pg.locator("ul[aria-label='Shots by zone']").is_visible())
+        tl = await pg.locator("[data-evolution-timeline]").bounding_box(); wcb = await pg.locator("[data-what-changed]").bounding_box()
+        ok("desktop: What changed sits below the two visuals", wcb["y"] > tl["y"] + 100)
+        await ctx.close()
+
+        # Phone: tap shows the tooltip; stacked; no overflow at six widths
+        for w in [320, 390, 768, 1024, 1440, 1920]:
             ctx, pg, errs = await page(b, w=w, touch=w <= 768)
             await pg.goto(f"{B}/players/{pid}/current"); await settle(pg)
             ok(f"{w}px: no horizontal overflow", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             await shots_ready(pg)
             if w < 1280:
+                order = await pg.evaluate("() => ['[data-evolution-timeline]','[data-evolution-shots]','[data-what-changed]','#log-h'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)")
+                ok(f"{w}px: order is timeline, shot chart, What changed, game log", order == sorted(order), order)
                 tb = await pg.locator("[data-evolution-timeline]").bounding_box(); sb = await pg.locator("[data-evolution-shots]").bounding_box()
                 ok(f"{w}px: timeline and shot chart stack", sb["y"] >= tb["y"] + tb["height"] - 1)
             if w <= 768:
+                ok(f"{w}px: zone list starts closed under a summary", await pg.locator("[data-zone-list=closed]").count() == 1)
                 await pg.locator("svg[role=slider]").scroll_into_view_if_needed()
                 s0 = await state(pg)
                 await point_at(pg, s0["n"] // 2, s0["n"], tap=True)
@@ -159,7 +202,7 @@ async def main():
         if await pl.count():
             txt = (await pl.text_content()) or ""
             ok("resemblance is labelled as a percentile, never with a % sign", re.search(r"\d+(st|nd|rd|th)\s*percentile", (await pl.locator("[data-match-primary]").text_content()) or "") is not None and not re.search(r"resemblance\s*\d+%", txt, re.I))
-            ok("the meaning sentence says it isn't identical play", "not identical players" in ((await pl.locator("[data-resemblance-meaning]").text_content()) or ""))
+            ok("the percentile explanation (one tap away) says it isn't '% identical'", "identical" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "statistical match" in ((await pl.locator("[data-resemblance-meaning]").text_content()) or ""))
             for li in await pl.locator("[data-match-similar] li, [data-match-different]").all():
                 t = await li.text_content()
                 ok("each claim shows this game's value and the season's", "this game:" in t and re.search(r"\d{4}-\d{2}:", t) is not None, t)
