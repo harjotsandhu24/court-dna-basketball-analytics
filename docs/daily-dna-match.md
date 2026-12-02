@@ -105,6 +105,23 @@ Resemblance, below), never a probability.
   padded; the UI says when no more qualified. On 900 evaluation games: three matches 782, two 34, one 35, none 49.
   The earlier near-tie rule (within 0.5 SE of the primary) is still available with `matchGame(..., { nearTie: true })`.
 
+## Discovery alternatives (`gsr-7`, the site's default)
+
+The closest match still has to pass the quality bound (D <= 6.025, about the 77th percentile) or nothing is shown. #2
+and #3 are then simply the next closest **distinct** historical players by the same distance (one season per player,
+the highest-ranked one; never the game's own player; never the primary again). They no longer have to be near-ties or
+inside the bound: each shows its own calibrated percentile and a strength label, so a 90th / 86th / 82nd set reads
+honestly instead of hiding #2 and #3. Strength bands (`lib/gameMatch/strength.ts`): 95+ "Very close match", 85-94
+"Close match", 77-84 "Fair match", below 77 "Looser match". The older rules stay available in `matchGame` options
+(`alternatives: "ranked"`, `nearTie: true`) for the backtest. With a pool of ~10,000 seasons, every game with a primary
+match gets three players.
+
+**Explainable vs overall-profile matches.** When at least one measure is similar (rules below), the card says
+"Closest match" and lists the two best similarities and the biggest difference. When none is, the card says "Closest
+overall profile" and: "His overall statistical profile was relatively close to X's season, although no single part of
+their games matched especially closely", followed by up to two "Nearest" measures (plain values within 25%, one per
+aspect, never one named as a difference), each with both numbers.
+
 ## Style Resemblance (0-100 percentile, `gsr-2`)
 
 **Shown as** "99th percentile match" (badge: ordinal number + "percentile match"). Never with a % sign, never as

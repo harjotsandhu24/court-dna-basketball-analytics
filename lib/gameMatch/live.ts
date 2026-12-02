@@ -37,6 +37,8 @@ export interface MatchCard {
   reasons: string[];
   similarities: MatchPoint[];
   differences: MatchPoint[];
+  /** Only when nothing is similar outright: the nearest measures in plain numbers (within 25%). */
+  closest: MatchPoint[];
   rows: ReturnType<typeof featureRows>;
 }
 
@@ -88,7 +90,7 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     const why: Record<string, string> = { minutes: "fewer than 20 minutes", plays: "too few shots, free throws and turnovers", attempts: "too few field-goal attempts", team_context: "team box score incomplete" };
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
-  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId });
+  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery" });
   if (res.matches.length === 0) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: "no historical season is a convincing match for this game" };
   return {
     status: "ok",

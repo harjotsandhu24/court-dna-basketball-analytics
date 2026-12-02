@@ -146,6 +146,12 @@ async def main():
                 ok(f"{w}px: the number is explained (not a probability)", "isn\u2019t a probability" in (await pl.locator("[data-resemblance-help]").text_content() or "").replace("'", "\u2019"))
                 ns = await pl.locator("[data-match-similar] li").count(); nd = await pl.locator("[data-match-different]").count()
                 ok(f"{w}px: the closest match explains itself (up to 2 alike, 1 different, or plain reasons)", ((1 <= ns <= 2 or await pl.locator("[data-match-similar-none]").count() == 1) and nd <= 1) or await pl.locator("[data-match-reasons] li").count() >= 1, (ns, nd))
+                kinds = await pl.locator("[data-match-primary] [data-match-kind]").get_attribute("data-match-kind")
+                ok(f"{w}px: an overall-profile match is labelled as such (not as an explainable match)", (kinds == "overall") == (await pl.locator("[data-match-similar-none]").count() == 1), kinds)
+                strengths = await pl.locator("[data-match-strength]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.dataset.matchStrength, e.textContent])")
+                band = lambda v: "very-close" if v >= 95 else "close" if v >= 85 else "fair" if v >= 77 else "loose"
+                ok(f"{w}px: every match carries an honest strength label that fits its percentile", len(strengths) == len(vals) and all(st[0] == band(v) for st, v in zip(strengths, vals)), (strengths, vals))
+                ok(f"{w}px: three distinct historical players when available", n_opts == 2 and len(set(await pl.locator("[data-match-name], a[data-match-option] .ix-title").all_text_contents())) == 3, n_opts)
                 cta = pl.locator("a[data-match-detail-link]")
                 cb = await cta.bounding_box()
                 ok(f"{w}px: the compare CTA is button-sized (>=44px tall)", cb and cb["height"] >= 43.5, cb)

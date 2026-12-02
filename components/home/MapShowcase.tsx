@@ -81,7 +81,7 @@ export default function MapShowcase() {
 
         {/* Featured player strip under the map: part of the same panel, never covering a dot */}
         <div className="flex items-center gap-3 border-t border-white/5 bg-arena-bg/90 p-2.5 pr-4">
-          <PlayerPhoto playerId={MAP_FEATURE.id} name={rec?.player ?? "Stephen Curry"} team={MAP_FEATURE.team} size={64} rounded="lg" decorative />
+          <PlayerPhoto playerId={MAP_FEATURE.id} name={rec?.player ?? "Stephen Curry"} team={MAP_FEATURE.team} season={MAP_FEATURE.season} size={64} rounded="lg" decorative />
           <div className="min-w-0">
             <p className="masthead truncate font-display text-xl leading-none text-ink">{rec?.player ?? " "}</p>
             <p className="mt-1 text-xs text-stone">{seasonLabel(MAP_FEATURE.season)} · {teamLabel(MAP_FEATURE.team)}</p>
