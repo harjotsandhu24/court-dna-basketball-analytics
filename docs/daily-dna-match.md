@@ -128,11 +128,15 @@ previous season 39.4. The quality bound (D = 6.025) corresponds to **76.7**, so 
 High values are normal for the closest of ~10,000 seasons; the number shows how close, not that the match is unique (see
 Stability).
 
-## Explanations
+## Explanations (`gsr-3`)
+
+`gsr-3` changes only the explanation rules (and the cache key); matches and resemblance are the same as `gsr-2`.
 
 `explain()` in `lib/gameMatch/model.ts`: similarities are features with |Δz| at most 0.75 of this game's standard error
-(standout traits first, up to 3); differences need at least 1.5 standard errors and the raw values pointing the same way as
-z (up to 2), phrased in basketball terms ("Rice took more of his shots from three"). Values are the game's rate stats
+**and** at most 0.75 era SD **and** plain values within 15% (z is winsorized, so a 113% vs 65% true shooting game, or 54 vs
+34 pts/100, is never called "similar"); standout traits first, up to 3. Differences need (at least 1 standard error and 1 era SD)
+or a plain gap of at least 35% (and 0.75 era SD), with the raw values pointing the same way as z
+(up to 2), phrased in basketball terms ("Rice took more of his shots from three"). Values are the game's rate stats
 (per 100 possessions or % of plays) beside the season's.
 
 ### Archetype check (evaluation half; does the closest match share the defining trait at ≥ 0.75 SD?)
