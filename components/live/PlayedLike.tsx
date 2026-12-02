@@ -21,7 +21,7 @@ export function ordinal(n: number): string {
 export function resemblanceMeaning(p: number): string {
   if (p >= 95) return "An unusually close statistical match compared with our reference games.";
   if (p >= 85) return "A close statistical match compared with our reference games.";
-  return "A solid match: closer than most reference games, and inside the quality bar.";
+  return "A solid statistical match: closer than most of our reference games.";
 }
 
 /**
@@ -51,39 +51,41 @@ function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg"
   );
 }
 
-/** Why they match / where they differ, each claim with both real values, labelled game vs season. */
+/**
+ * The short version on the card: the two most informative similarities and the single biggest difference, one plain
+ * statement each (ranked in lib/gameMatch/model.ts explain()). The numbers live in the full comparison; each statement
+ * carries them as a tooltip and for screen readers.
+ */
 function WhyList({ m, gameWho }: { m: MatchCard; gameWho: string }) {
-  const sims = (m.similarities ?? []).slice(0, 3);
-  const diffs = (m.differences ?? []).slice(0, 2);
+  const sims = (m.similarities ?? []).slice(0, 2);
+  const diff = (m.differences ?? [])[0];
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
-  if (!sims.length && !diffs.length) {
-    return <ul className="mt-2 space-y-0.5 text-[13px] leading-snug text-stone-light" data-match-reasons>{m.reasons.map((r) => <li key={r}>{r}</li>)}</ul>;
+  if (!sims.length && !diff) {
+    return <ul className="mt-3 space-y-1 text-sm leading-snug text-ink-light" data-match-reasons>{m.reasons.slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>;
   }
-  const Values = ({ p }: { p: MatchPoint }) => (
-    <span className="mt-0.5 block text-[11.5px] text-stone tabular">
-      <span className="text-stone-light">{gameWho}:</span> {p.game} <span aria-hidden="true">·</span> <span className="text-stone-light">{seasonWho}:</span> {p.season}
-    </span>
-  );
+  const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
   return (
-    <div className="mt-3 grid gap-3 text-[13px] leading-snug sm:grid-cols-2" data-match-why>
+    <div className="mt-4 grid gap-4 sm:grid-cols-2" data-match-why>
       {sims.length > 0 && (
         <div className="min-w-0">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why they match</p>
-          <ul className="mt-1 space-y-1.5" data-match-similar>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5eead4]">Why they match</p>
+          <ul className="mt-1.5 space-y-1" data-match-similar>
             {sims.map((p) => (
-              <li key={p.feature} className="text-ink-light">{p.text}<Values p={p} /></li>
+              <li key={p.feature} className="flex gap-2 text-[15px] leading-snug text-ink" title={values(p)}>
+                <span aria-hidden="true" className="text-[#5eead4]">•</span>
+                <span>{p.text}<span className="sr-only"> ({values(p)})</span></span>
+              </li>
             ))}
           </ul>
         </div>
       )}
-      {diffs.length > 0 && (
+      {diff && (
         <div className="min-w-0">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Where they differ</p>
-          <ul className="mt-1 space-y-1.5">
-            {diffs.map((p) => (
-              <li key={p.feature} className="text-ink-light" data-match-different>{p.text}<Values p={p} /></li>
-            ))}
-          </ul>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Biggest difference</p>
+          <p className="mt-1.5 flex gap-2 text-[15px] leading-snug text-ink" data-match-different={diff.feature} title={values(diff)}>
+            <span aria-hidden="true" className="text-[#f0a6a6]">•</span>
+            <span>{diff.text}<span className="sr-only"> ({values(diff)})</span></span>
+          </p>
         </div>
       )}
     </div>
@@ -129,14 +131,14 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         <span className="hidden sm:flex"><Resemblance value={m.resemblance} /></span>
       </Link>
       {m.resemblance != null && (
-        <p className="mt-2 text-[12.5px] leading-snug text-stone-light" data-resemblance-meaning>
-          <span className="font-semibold text-ink-light">How close: {ordinal(m.resemblance)} percentile.</span> {resemblanceMeaning(m.resemblance)} Close numbers in one game, not identical players.
+        <p className="mt-2.5 text-[13px] leading-snug text-stone-light" data-resemblance-meaning>
+          {resemblanceMeaning(m.resemblance)}
         </p>
       )}
       <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} />
       {detailLink && (
-        <Link href={detailHref} className="btn btn-secondary ix-cta mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto" data-match-detail-link>
-          Compare {playerName ? `${lastOf(playerName)}\u2019s game` : "the game"} with {lastOf(m.name)}&rsquo;s season <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
+        <Link href={detailHref} className="btn btn-secondary ix-cta mt-5 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto" aria-label={`Explore the full comparison: ${playerName ? `${lastOf(playerName)}\u2019s game` : "this game"} against ${m.name}\u2019s ${m.seasonLabel} season`} data-match-detail-link>
+          Explore full comparison <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
         </Link>
       )}
     </div>

@@ -184,3 +184,17 @@ describe("similarities and differences", () => {
     expect(e.differences.some((d) => d.text === "Shooter took more of his shots from three in this game than Big did that season")).toBe(true);
   });
 });
+
+describe("card highlights", () => {
+  it("the two similarities shown first are different aspects of the game when possible", async () => {
+    const { explain } = await import("../lib/gameMatch/model");
+    const aspect: Record<string, string> = { pts_per_100_poss: "scoring", ts_percent: "scoring", usg_percent: "role", f_tr: "shot diet", percent_fga_from_x3p_range: "shot diet", ast_percent: "playmaking", tov_percent: "ball security", trb_percent: "rebounding", stl_percent: "defense", blk_percent: "defense" };
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    for (const m of matchGame(p, cands).matches) {
+      const s = explain(p, m.candidate, { game: "A", season: "B" }).similarities;
+      const aspects = new Set(s.map((x) => aspect[x.feature]));
+      if (s.length >= 2 && aspects.size >= 2) expect(aspect[s[0].feature]).not.toBe(aspect[s[1].feature]);
+    }
+  });
+});
