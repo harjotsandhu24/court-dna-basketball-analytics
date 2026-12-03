@@ -142,7 +142,7 @@ export default function PlayerPhoto({
   const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
   const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
-  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.24 : 0.3, framed ? 0.2 : 0.2) : null;
+  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, (framed ? 0.24 : 0.3) * (candidate!.action ? 1.2 : 1), 0.2) : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>

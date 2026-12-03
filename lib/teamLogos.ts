@@ -9,9 +9,10 @@
  *  - LOGO_SINCE: today's primary logo was itself in use that season (an exact, era-correct mark);
  *  - IDENTITY_SINCE: the season falls after the franchise took its current name and city, so today's official mark is
  *    the same team's own logo (the 2004 Timberwolves, the 2001 Lakers) even where the artwork has since been refreshed.
- * Relocated or renamed identities (NJN, SEA, VAN, NOH/NOK, the CHA Bobcats, WSB, KCK, SDC...) never inherit another
- * identity's mark and show the team-color monogram instead. Multi-team rows ("2TM", "TOT") get no logo. No generic or
- * look-alike art is ever used: every logo is the NBA's own file for that franchise.
+ * Relocated, renamed or discontinued identities (NJN, SEA, VAN, CHH, NOH/NOK, the CHA Bobcats, WSB) get that identity's
+ * own primary logo for the era (HISTORICAL_LOGOS) -- never a successor's modern mark (Kidd's 2001-02 Nets show the New
+ * Jersey Nets shield, not Brooklyn's; Durant's 2007-08 SuperSonics show the Sonics mark, not the Thunder's). Multi-team
+ * rows ("2TM", "TOT") get no logo. No generic or look-alike art is ever used.
  */
 
 /** Current franchise abbreviations (Basketball-Reference and NBA spellings) -> NBA team id. */
@@ -49,37 +50,73 @@ export function logoUrl(teamId: string): string {
  * Season (end year) from which the team had today's name and city. Sources: each franchise's own history page on
  * NBA.com (team histories) -- e.g. the Lakers moved to Los Angeles for 1960-61, the Timberwolves debuted in 1989-90,
  * the Bullets became the Wizards for 1997-98, the Clippers moved to Los Angeles for 1984-85.
- * CHH (the 1988-2002 Charlotte Hornets) is the same Charlotte Hornets identity the franchise reclaimed in 2014, so it
- * maps to today's Hornets mark (IDENTITY_ALIAS); the 2004-14 Bobcats (CHA) do not.
  */
 export const IDENTITY_SINCE: Readonly<Record<string, number>> = {
   ATL: 1969, BOS: 1947, CHI: 1967, CLE: 1971, DAL: 1981, DEN: 1977, DET: 1958, GSW: 1972, HOU: 1972, IND: 1977,
   LAC: 1985, LAL: 1961, MEM: 2002, MIA: 1989, MIL: 1969, MIN: 1990, NYK: 1947, ORL: 1990, PHI: 1964, PHO: 1969,
   POR: 1971, SAC: 1986, SAS: 1977, TOR: 1996, UTA: 1980, WAS: 1998, OKC: 2009, BRK: 2013, NOP: 2014, CHO: 2015,
-  CHH: 1989,
 };
-/** Historical abbreviations whose identity is today's franchise under another abbreviation. */
-const IDENTITY_ALIAS: Readonly<Record<string, string>> = { CHH: "CHO" };
+const IDENTITY_ALIAS: Readonly<Record<string, string>> = {};
+
+/**
+ * Primary logos of identities that no longer exist, by era (season end years, inclusive), served from
+ * public/logos/historical/. Each is the team's primary logo for exactly those seasons, as catalogued by SportsLogos.net
+ * (Chris Creamer's logo archive; page id in `ref`), with transparent backgrounds trimmed and resized to 320px. Where an
+ * official NBA publication of the time shows the same mark, it was cross-checked against it: the Charlotte Bobcats'
+ * 2006-07 media guide (nba.com/media/bobcats, opponent pages) shows the 1997-2012 New Jersey Nets shield and the
+ * 2001-08 SuperSonics mark identically. The 2005-07 New Orleans/Oklahoma City Hornets used the New Orleans Hornets'
+ * 2002-08 primary logo.
+ */
+export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; to: number; file: string; ref: string }[]>> = {
+  NJN: [
+    { from: 1991, to: 1997, file: "NJN-1991", ref: "2hh70mg3h40yl41tzfpn3gha2" },
+    { from: 1998, to: 2012, file: "NJN-1998", ref: "hvkhsaffs9x9zre7gku4vmnte" },
+  ],
+  SEA: [
+    { from: 1996, to: 2001, file: "SEA-1996", ref: "g98gtsog4k7deexgpo81fi0vn" },
+    { from: 2002, to: 2008, file: "SEA-2002", ref: "2m7tz2iv8wjusqs6ob11nznri" },
+  ],
+  VAN: [{ from: 1996, to: 2001, file: "VAN-1996", ref: "7hc558rh9vls8j6fam4hly46n" }],
+  CHH: [{ from: 1989, to: 2002, file: "CHH-1989", ref: "3097" }],
+  NOH: [
+    { from: 2003, to: 2008, file: "NOH-2003", ref: "811" },
+    { from: 2009, to: 2013, file: "NOH-2009", ref: "legngwiheii4eld1u0agakxhc" },
+  ],
+  NOK: [{ from: 2006, to: 2007, file: "NOH-2003", ref: "ipmey2bn8qgparp4tf89" }],
+  CHA: [
+    { from: 2005, to: 2007, file: "CHA-2005", ref: "8qy7zreof44lznm0kfwvjmvge" },
+    { from: 2008, to: 2012, file: "CHA-2008", ref: "tytgxvgwe3r0hwqaehb3lxef7" },
+    { from: 2013, to: 2014, file: "CHA-2013", ref: "tmjfk4voqo1v34rm65982p2hu" },
+  ],
+  WSB: [{ from: 1988, to: 1997, file: "WSB-1988", ref: "emb4en3mu4f9hr0hhhkfkapxc" }],
+};
+
+export function historicalLogoUrl(file: string): string {
+  return `/logos/historical/${file}.webp`;
+}
 
 const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
 /**
  * The logo for a team in context, or null (the caller shows the monogram).
  *  - `season` omitted / null: a current-season view -> the official current logo (by NBA team id, else by abbreviation).
- *  - `season` given: a historical season -> the franchise's official logo when LOGO_SINCE or IDENTITY_SINCE covers it.
+ *  - `season` given: a historical season -> that identity's era logo (HISTORICAL_LOGOS), else the franchise's official
+ *    logo when LOGO_SINCE or IDENTITY_SINCE covers it.
  */
 export function teamLogo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): string | null {
   return teamLogoInfo(opts)?.src ?? null;
 }
 
 /** As teamLogo, plus whether the mark is the exact one in use that season ("exact") or the franchise's current mark. */
-export function teamLogoInfo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): { src: string; kind: "current" | "exact" | "identity" } | null {
+export function teamLogoInfo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): { src: string; kind: "current" | "exact" | "identity" | "historical" } | null {
   const ab = (opts.abbrev ?? "").toUpperCase();
   if (opts.season == null) {
     if (opts.teamId && NBA_TEAM_ID.test(opts.teamId)) return { src: logoUrl(opts.teamId), kind: "current" };
     return has(CURRENT_TEAM_IDS, ab) ? { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "current" } : null;
   }
   const season = opts.season;
+  const hist = has(HISTORICAL_LOGOS, ab) ? HISTORICAL_LOGOS[ab].find((e) => season >= e.from && season <= e.to) : undefined;
+  if (hist) return { src: historicalLogoUrl(hist.file), kind: "historical" };
   if (has(LOGO_SINCE, ab) && season >= LOGO_SINCE[ab]) return { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "exact" };
   if (has(IDENTITY_SINCE, ab) && season >= IDENTITY_SINCE[ab]) {
     const cur = has(IDENTITY_ALIAS, ab) ? IDENTITY_ALIAS[ab] : ab;
