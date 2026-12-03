@@ -24,20 +24,49 @@ export default function CreditsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
-      <p className="text-eyebrow mb-2">Photo Credits</p>
-      <h1 className="font-display text-5xl text-ink mb-4">Attribution</h1>
-      <div className="mb-8 max-w-xl space-y-3 text-sm text-stone-light">
-        <p>
-          Player headshots are loaded from the image hosts below and linked to players only by id, never by name:
-          NBA.com&rsquo;s headshot CDN (by NBA player id), ESPN (where a community id map and ESPN&rsquo;s own athlete
-          record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
-          Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
-          noncommercial project. Photos are shown in their own color and always come from a player&rsquo;s playing career:
-          every retired player&rsquo;s image was reviewed, and coach or staff portraits are never used. A photo from the same
-          team is preferred where one is available (for featured seasons, a dated Commons photo from that era), so the
-          jersey may still differ from the season on screen when none exists; the team and season always come from the data.
-        </p>
-        <p>Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
+      <p className="text-eyebrow mb-2">Credits</p>
+      <h1 className="font-display text-5xl text-ink mb-4">Sources &amp; attribution</h1>
+      <div className="mb-8 max-w-xl space-y-5 text-sm text-stone-light">
+        <section aria-labelledby="cr-data">
+          <h2 id="cr-data" className="mb-1 text-base font-semibold text-ink">Statistics</h2>
+          <p>
+            Historical player-season statistics (1996-97 to 2025-26) come from Basketball-Reference.com, via a published Kaggle export of its season tables. Historical shot
+            locations are NBA.com shot-chart records, collected by the open shufinskiy/nba_data project. Current-season games, box scores and shots (where
+            this deployment turns them on) come from the llimllib/nba_data files, whose numbers originate at NBA.com. NBA.com&rsquo;s terms apply to that data;
+            see <a href="/methodology#data-source" className="text-court-orange-bright hover:underline">How it works</a>.
+          </p>
+        </section>
+        <section aria-labelledby="cr-logos">
+          <h2 id="cr-logos" className="mb-1 text-base font-semibold text-ink">Team logos</h2>
+          <p>
+            Team names and logos are trademarks of the NBA and its teams, shown only to identify the team of a season. Current franchises&rsquo; logos load from
+            NBA.com&rsquo;s logo CDN. Logos of former team identities (New Jersey Nets, Seattle SuperSonics, Vancouver Grizzlies, the 1988-2002 Charlotte
+            Hornets, New Orleans and New Orleans/Oklahoma City Hornets, Charlotte Bobcats, Washington Bullets) are copies of each team&rsquo;s primary logo for
+            those seasons as catalogued by SportsLogos.net (Chris Creamer&rsquo;s Sports Logos Page), resized and shown faded behind player photos. No license
+            to these marks has been granted to COURT DNA.
+          </p>
+        </section>
+        <section aria-labelledby="cr-photos">
+          <h2 id="cr-photos" className="mb-1 text-base font-semibold text-ink">Player photos</h2>
+          <p>
+            Player headshots are loaded from the image hosts below and linked to players only by id, never by name:
+            NBA.com&rsquo;s headshot CDN (by NBA player id), ESPN (where a community id map and ESPN&rsquo;s own athlete
+            record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
+            Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
+            noncommercial project. Photos always come from a player&rsquo;s playing career: every retired player&rsquo;s image
+            was reviewed, and coach or staff portraits are never used. A photo from the same team is preferred where one is
+            available (for featured seasons, a dated Commons photo from that era), so the jersey may still differ from the season on screen
+            when none exists; the team and season always come from the data.
+          </p>
+          <p className="mt-2">
+            <strong className="text-ink-light">Changes to photos.</strong> Photos that aren&rsquo;t already cut-outs (Basketball-Reference and Commons photos) are
+            shown cropped, with the background removed through an outline generated automatically (MediaPipe) and reviewed by hand, on a team-color field.
+            Only the outlines are stored by COURT DNA; the photos still load from their source. The Commons photos below are therefore shown as adaptations
+            under their own licenses, and the outlines made from CC BY-SA photos are shared under that same license.
+          </p>
+          <p className="mt-2">Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
+        </section>
+        <h2 className="pt-2 text-base font-semibold text-ink">Wikimedia Commons photos</h2>
       </div>
 
       <input
@@ -54,7 +83,7 @@ export default function CreditsPage() {
         {filtered.map((e) => (
           <li key={e.player_id} className="py-4">
             <p className="font-semibold text-ink-light">{e.player_name}</p>
-            <p className="mt-0.5 text-sm text-stone">{e.attribution_text}</p>
+            <p className="mt-0.5 text-sm text-stone">{e.attribution_text}. Shown cropped, background removed.</p>
             <p className="mt-0.5 text-xs text-stone-light">
               License: {e.license_name}
               {e.license_url && (

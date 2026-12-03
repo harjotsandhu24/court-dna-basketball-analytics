@@ -66,9 +66,18 @@ Kaggle NBA Stats dataset (CC0). Full detail and reproduction steps:
 
 Next.js · React · TypeScript · D3 · Python · Pandas · NumPy · scikit-learn · hyparquet (current-season parquet reads, server-side)
 
-Current-season pages need no environment variables. Optional: `LIVE_DATA_PROVIDER=off` turns
-them off, `LIVE_SHOTS=off` hides current-season shot charts, `LIVE_DATA_BASE_URL` points at a
-mirror. No database, scheduler or paid service is used.
+No database, scheduler or paid service is used. Environment variables (all optional):
+
+| Variable | Default | Effect |
+|---|---|---|
+| `LIVE_DATA_PROVIDER` | **Production (`VERCEL_ENV=production`): `off`.** Everywhere else: `llimllib` | `llimllib` turns on current-season pages (DNA Daily, Game DNA, Player Evolution, current comparisons); `off` turns them off and the site serves the historical tools only. Production stays off until the owner accepts the data-usage terms ([`docs/live-data.md#rights`](docs/live-data.md#rights)). |
+| `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
+| `LIVE_DATA_BASE_URL` | the llimllib/nba_data GitHub release | Points current-season reads at a mirror. |
+| `STYLE_CACHE_SECONDS` | 21600 (6 hours) | How long a current-season style profile is cached. |
+| `SITE_URL` | `https://courtdna.harjotsandhu.com` | Absolute base for share cards and metadata. |
+| `STYLE_REPLAY` | unset | Test-only replay date; ignored in production. |
+
+`NEXT_PUBLIC_LIVE_ENABLED` is set by `next.config.ts` from the rule above — don't set it by hand.
 
 ## Run locally
 
@@ -91,7 +100,7 @@ npm run build
 
 ## QA
 
-COURT DNA 2.0 run (Nov 2026): 425 TypeScript tests (39 new for current-season data), the five existing Chromium browser suites (487 checks) and axe on desktop and phone, plus lint, typecheck, data verification and the production build. Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
+Release audit (Dec 2026): 572 TypeScript tests, the Chromium browser suites in `docs/qa/` (including `release_qa.py`, which walks six complete user journeys at desktop and phone widths and sweeps 8 widths from 320 to 1920 px for overflow), a WebKit pass (`webkit_qa.py`), axe on desktop and phone, plus lint, typecheck, data verification and both production builds (current-season data on and off). Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
 
 ## Known limitations
 
@@ -99,8 +108,9 @@ COURT DNA 2.0 run (Nov 2026): 425 TypeScript tests (39 new for current-season da
   off-ball impact and full defensive quality.
 - The Player Map is a 2D view of a larger statistical model and is not
   used for the actual similarity ranking.
-- Only five player photos are included in this build; other players use
-  the fallback graphic.
+- Not every player has a photo; players without a verified one get a
+  team-colour initials tile. Photo and logo sources and their permission
+  status are listed on `/credits` and in [`docs/deployment.md`](docs/deployment.md#launch-concerns).
 
 Full list: [`docs/limitations.md`](docs/limitations.md).
 
