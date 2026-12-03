@@ -1,30 +1,26 @@
 import { teamLogo } from "./teamLogos";
 
 /**
- * The team logo on a player portrait (PlayerPhoto) -- one treatment for every headshot on the site.
+ * The team mark on a player portrait (PlayerPhoto) -- one treatment for every headshot on the site.
  *
- * The logo always sits in the same place: the portrait's top-right corner, as a square mark sized to the frame. That
- * corner is clear of the face in every source we use (NBA/ESPN cut-outs are centred head-and-shoulders; Basketball-
- * Reference and Commons portraits are drawn centred at 50% 18%), so the mark never covers a face and nothing is cut out
- * of the photo. Layering depends on the image so the mark is always visible:
- *  - a transparent cut-out (or the fallback tile): the logo sits *behind* the player, on the team-color field;
- *  - an opaque photo (older Basketball-Reference / Commons portraits): the logo sits *on* the photo's corner, with a
- *    soft shadow so it reads on any background.
+ * A small, crisp chip on the portrait's bottom-right corner: the official logo (or, for a season whose identity has no
+ * official mark today -- the SuperSonics, the New Jersey Nets -- the team-color monogram) on a dark rounded plate. It
+ * sits on top of the photo's corner, so it is equally visible on a transparent cut-out and on an opaque older photo,
+ * never hidden behind the image, and it covers only the shoulder corner: no face is covered or cut out.
  *
  * Era-correct only: the season's team decides the mark (lib/teamLogos.ts), never the photo, and nothing is shown
- * without an explicit season context. Strength follows the portrait size: most visible on large hero portraits,
- * quieter on cards, smallest on compact cards, none below PORTRAIT_LOGO_MIN_SIZE where it would be clutter.
+ * without an explicit season context. Size follows the portrait: larger on hero portraits, quiet on cards and compact
+ * rows, none below PORTRAIT_LOGO_MIN_SIZE. Sizes are CSS clamps on the photo's width, so a portrait drawn smaller on
+ * phones (ResponsivePhoto) gets a proportionally smaller chip.
  */
 export type LogoTier = "hero" | "card" | "compact";
 export interface PortraitLogo {
-  src: string;
+  /** Official logo, or null: show the team-color monogram. */
+  src: string | null;
+  team: string;
   tier: LogoTier;
-  /** Opacity behind a cut-out (on the team field) and over an opaque photo. */
-  opacity: number;
-  overOpacity: number;
-  /** Mark size as % of the frame's shorter side, and its inset from the top-right corner (% of the frame). */
-  scale: number;
-  inset: number;
+  /** Chip width/height as a CSS length (a clamp on the portrait's width). */
+  chip: string;
 }
 export const PORTRAIT_LOGO_MIN_SIZE = 32;
 
@@ -35,16 +31,19 @@ export function portraitLogoTier(size: number): LogoTier | null {
   return null;
 }
 
-const STYLE: Record<LogoTier, Omit<PortraitLogo, "src" | "tier">> = {
-  hero: { opacity: 0.62, overOpacity: 0.85, scale: 26, inset: 5 },
-  card: { opacity: 0.55, overOpacity: 0.8, scale: 30, inset: 5 },
-  compact: { opacity: 0.5, overOpacity: 0.75, scale: 36, inset: 4 },
+export const CHIP: Record<LogoTier, { min: number; pct: number; max: number }> = {
+  hero: { min: 18, pct: 15, max: 44 },
+  card: { min: 14, pct: 17, max: 28 },
+  compact: { min: 14, pct: 36, max: 20 },
 };
 
 export function portraitLogo(o: { team?: string | null; teamId?: string | null; season?: number | "current" | null; size: number }): PortraitLogo | null {
   if (o.season == null || !o.team) return null;
+  const team = o.team.toUpperCase();
+  if (/^(\dTM|TOT)$/.test(team)) return null;
   const tier = portraitLogoTier(o.size);
   if (!tier) return null;
-  const src = o.season === "current" ? teamLogo({ abbrev: o.team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: o.team, season: o.season });
-  return src ? { src, tier, ...STYLE[tier] } : null;
+  const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season });
+  const c = CHIP[tier];
+  return { src, team, tier, chip: `clamp(${c.min}px, ${c.pct}%, ${c.max}px)` };
 }

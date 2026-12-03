@@ -132,12 +132,12 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The team logo: one treatment everywhere (lib/portraitLogo.ts) -- a mark in the portrait's top-right corner, behind
-  // a cut-out, on top of an opaque photo (so it is never hidden), sized to the portrait. Era-correct only.
-  // A bare fill (the featured story column) already carries its own team watermark.
+  // The team mark: one treatment on every headshot (lib/portraitLogo.ts) -- a crisp chip on the portrait's bottom-right
+  // corner, on top of the photo so it is never hidden, sized to the portrait. Era-correct only; a season without an
+  // official mark for its identity gets the team-color monogram. The featured story column has its own watermark.
   const logo = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
-  const logoOver = shown && !candidate!.cutout;
+  const logoSrc = logo && logo.src && logoFailed !== logo.src ? logo.src : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -159,34 +159,6 @@ export default function PlayerPhoto({
           <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
         </svg>}
-        {logo && logoFailed !== logo.src && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={logo.src}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            onError={() => setLogoFailed(logo.src)}
-            className="pointer-events-none absolute select-none"
-            style={{
-              height: `${logo.scale}%`,
-              maxWidth: `${logo.scale}%`,
-              aspectRatio: "1 / 1",
-              top: `${logo.inset}%`,
-              right: `${logo.inset}%`,
-              objectFit: "contain",
-              objectPosition: "100% 0%",
-              opacity: logoOver ? logo.overOpacity : logo.opacity,
-              zIndex: logoOver ? 1 : undefined,
-              filter: logoOver ? "drop-shadow(0 1px 2px rgb(0 0 0 / 0.55))" : undefined,
-              transition: "opacity 200ms ease-out",
-            }}
-            data-portrait-logo={logo.tier}
-            data-logo-layer={logoOver ? "over" : "behind"}
-          />
-        )}
         {!shown && (
           <span className="relative leading-none text-white" style={{ fontSize: fill ? "min(22cqw, 5rem)" : shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         )}
@@ -222,6 +194,23 @@ export default function PlayerPhoto({
           </span>
         )}
       </div>
+      {logo && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute z-[1] flex items-center justify-center rounded-md bg-arena-bg ring-1 ring-line"
+          style={{ width: logo.chip, height: logo.chip, right: bare ? "3%" : -4, bottom: bare ? "3%" : -4, padding: "8%", containerType: "inline-size" }}
+          data-portrait-logo={logo.tier}
+          data-portrait-logo-kind={logoSrc ? "logo" : "monogram"}
+          data-portrait-logo-team={logo.team}
+        >
+          {logoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLogoFailed(logoSrc)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc); }} className="h-full w-full select-none object-contain" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center rounded-[3px] font-display leading-none text-white" style={{ fontSize: "34cqw", background: `linear-gradient(160deg, ${tc1 === "#000000" ? "#1b1f27" : tc1}, color-mix(in srgb, ${tc1 === "#000000" ? "#1b1f27" : tc1} 70%, #000))` }}>{logo.team}</span>
+          )}
+        </span>
+      )}
 
       {showAttribution && shown && candidate?.source === "wikimedia" && credit && (
         <>
@@ -230,13 +219,13 @@ export default function PlayerPhoto({
             onClick={() => setCreditFor((c) => (c === playerId ? null : playerId))}
             aria-label={`Photo credit for ${name}`}
             aria-expanded={showCredit}
-            className="tap-target-44 absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-arena-panel-strong text-[10px] text-stone-light hover:text-ink-light"
+            className={`tap-target-44 absolute bottom-0 ${logo ? "left-0" : "right-0"} flex h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-arena-panel-strong text-[10px] text-stone-light hover:text-ink-light`}
           >
             <span aria-hidden="true">i</span>
           </button>
           {showCredit && (
             <div
-              className="absolute right-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-md border border-line bg-arena-panel-strong p-3 text-[11px] leading-relaxed text-stone-light shadow-xl"
+              className={`absolute ${logo ? "left-0" : "right-0"} top-full z-20 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-md border border-line bg-arena-panel-strong p-3 text-[11px] leading-relaxed text-stone-light shadow-xl`}
             >
               <p className="text-ink-light font-medium mb-1">{credit.attribution_text}</p>
               <p>License: {credit.license_name}</p>
