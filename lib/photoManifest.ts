@@ -5,6 +5,9 @@
  * docs/photo-attribution.md for how entries are resolved and verified.
  */
 
+import { franchiseKey } from "./teamLogos";
+import { NBA_FACE, ESPN_FACE } from "./portraitLogo";
+
 export interface PhotoEntry {
   player_id: string;
   player_name: string;
@@ -17,6 +20,9 @@ export interface PhotoEntry {
   license_url: string | null;
   attribution_text: string | null;
   verification_status: "usable" | "unresolved" | "ambiguous";
+  /** The original Commons file's size in pixels, when recorded; no thumbnail wider than it is requested. */
+  width?: number;
+  height?: number;
 }
 
 type Manifest = Record<string, PhotoEntry>;
@@ -92,6 +98,12 @@ export interface PhotoCandidate {
   action?: boolean;
   /** The jersey shows no team identity, so the image never reads as another team (photo_eras.json jersey_unmarked). */
   unmarked?: boolean;
+  /** The original file's width (Commons photos), which caps the thumbnail width. */
+  origWidth?: number;
+  /** Height of the face in the image's own pixels at the URL chosen, when known (see FACE_PX in rankCandidates). */
+  facePx?: number;
+  /** The face would be drawn larger than ~1.25x its own pixels at this display size, so it would look soft. */
+  lowRes?: boolean;
 }
 
 /** A reviewed portrait mask (public/photos/portrait_masks.json). */
@@ -100,6 +112,8 @@ export interface PortraitMask {
   face: [number, number, number, number];
   aspect: number;
   action?: boolean;
+  /** The outline doesn't work for this photo (raised arms, background left behind): show it uncut, cropped around the face. */
+  keep_background?: boolean;
 }
 
 /** Key of a full-bleed photo in portrait_masks.json: "bbref:<id>" or "wm:<Commons file name>". */
@@ -123,11 +137,22 @@ export interface EraPhoto {
   license_name: string;
   license_url: string;
   attribution_text: string;
+  /** The original file's size in pixels; a thumbnail wider than the original is never requested. */
+  width?: number;
+  height?: number;
+  /**
+   * For a photo that keeps its own background (no mask): the face box (fractions of the image) and the image's
+   * width / height, so it is cropped around the face like every other portrait instead of centre-cropped.
+   */
+  face?: [number, number, number, number];
+  aspect?: number;
 }
 
 /** Which player-season the picture is for. The team is the season's own team from the data (never inferred from a photo). */
 export interface PhotoContext {
   team?: string | null;
+  /** The frame the photo is drawn in, so a photo too small for it can give way to a sharper one (see rankCandidates). */
+  shape?: "square" | "wide";
   /** @deprecated Every view now ranks the same way (see rankCandidates); kept so older call sites still compile. */
   prefer?: "cutout" | null;
 }
@@ -202,12 +227,29 @@ export function espnHeadshotUrl(espnId: number): string {
   return `https://a.espncdn.com/i/headshots/nba/players/full/${espnId}.png`;
 }
 
-export function wikimediaUrl(entry: PhotoEntry | null, size: number): string | null {
-  if (!entry || entry.verification_status !== "usable" || !entry.thumbnail_url) return null;
-  // Wikimedia serves only its standard thumbnail widths (250, 330, 500, 960...); pick the smallest that covers 2x.
-  const want = size * 2 <= 250 ? 250 : size * 2 <= 330 ? 330 : 500;
-  return entry.thumbnail_url.replace(/\/\d+px-/, `/${want}px-`);
+/** Wikimedia serves only its standard thumbnail widths; the smallest that covers 2x the frame, never wider than the original. */
+export function wikimediaWidth(size: number, originalWidth?: number): number {
+  const steps = originalWidth ? [250, 330, 500, 960].filter((w) => w <= originalWidth) : [250, 330, 500];
+  const max = steps.length ? steps[steps.length - 1] : 250;
+  return steps.find((w) => w >= size * 2) ?? max;
 }
+
+export function wikimediaUrl(entry: PhotoEntry | null, size: number, originalWidth?: number): string | null {
+  if (!entry || entry.verification_status !== "usable" || !entry.thumbnail_url) return null;
+  return entry.thumbnail_url.replace(/\/\d+px-/, `/${wikimediaWidth(size, originalWidth)}px-`);
+}
+
+/** The original file behind a Commons thumbnail URL (.../thumb/a/ab/File.jpg/330px-File.jpg -> .../a/ab/File.jpg). */
+export function wikimediaOriginalUrl(thumb: string): string {
+  return thumb.replace(/\/thumb(\/[0-9a-f]\/[0-9a-f]{2}\/[^/]+)\/\d+px-[^/]+$/, "$1");
+}
+
+/** Source images with fixed sizes: NBA 1040x760 / 260x190 and ESPN 600x436 cut-outs, Basketball-Reference 120x180. */
+const NBA_H = { large: 760, small: 190 };
+const ESPN_H = 436;
+const BBREF_H = 180;
+/** A photo counts as too small for a frame when its face would be drawn larger than its own pixels (CSS px). */
+export const MAX_FACE_UPSCALE = 1;
 
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -229,36 +271,80 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   if (typeof espnId === "number") out.push({ src: espnHeadshotUrl(espnId), source: "espn", cutout: true, team: tag("espn") });
   const bbrefOk = /^[a-z.'-]{1,9}\d{2}$/.test(playerId) && !idx.postCareerBbref.has(playerId) && (idx.bbref.has(playerId) || (nbaPost && idx.bbrefPlaying.has(playerId)) || own(idx.imageTeam, `bbref:${playerId}`));
   if (bbrefOk) out.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false, team: tag("bbref") });
-  const wm = wikimediaUrl(entry, size);
-  if (wm) out.push({ src: wm, source: "wikimedia", cutout: false, team: tag("wikimedia") });
+  const wm = wikimediaUrl(entry, size, entry?.width);
+  if (wm) out.push({ src: wm, source: "wikimedia", cutout: false, team: tag("wikimedia"), origWidth: entry?.width });
   // Era photos last in source order: they only move up when their team is the season's own team (below).
   for (const e of own(idx.era, playerId) ? idx.era[playerId] : []) {
-    const src = wikimediaUrl({ verification_status: "usable", thumbnail_url: e.thumbnail_url } as PhotoEntry, size);
-    if (src) out.push({ src, source: "wikimedia", cutout: false, team: e.teams[0], teams: e.teams, credit: { attribution_text: e.attribution_text, license_name: e.license_name, license_url: e.license_url, source_page: e.source_page } });
+    const src = wikimediaUrl({ verification_status: "usable", thumbnail_url: e.thumbnail_url } as PhotoEntry, size, e.width);
+    // A photo that keeps its background carries its own face box (era_photos.json); a masked one gets it from its mask.
+    if (src) out.push({ src, source: "wikimedia", cutout: false, team: e.teams[0], teams: e.teams, origWidth: e.width, credit: { attribution_text: e.attribution_text, license_name: e.license_name, license_url: e.license_url, source_page: e.source_page }, ...(e.face && e.aspect ? { face: e.face, aspect: e.aspect } : {}) });
   }
   // Full-bleed photos with a reviewed silhouette mask are drawn as portrait cut-outs (see PortraitMask).
   for (const c of out) {
     if (c.cutout) continue;
     const k = c.source === "bbref" ? maskKey("bbref", playerId) : maskKey("wikimedia", c.src);
     const m = own(idx.masks, k) ? idx.masks[k] : null;
-    if (m) Object.assign(c, { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect, action: !!m.action });
+    if (m) Object.assign(c, m.keep_background ? { face: m.face, aspect: m.aspect, action: !!m.action } : { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect, action: !!m.action });
   }
   for (const c of out) if (idx.unmarked?.has(`${c.source}:${playerId}`)) c.unmarked = true;
+  // How sharp each photo is at this size: the face's own pixels against the face size it is drawn at (NBA geometry).
+  const frameH = ctx.shape === "wide" ? size * 0.73 : size;
+  const faceCss = NBA_FACE.height * frameH;
+  // A Commons photo whose face is a small part of the frame needs a wider thumbnail than the frame alone suggests:
+  // ask for enough pixels to draw the face sharp on a 2x screen, up to the original's width.
+  for (const c of out) {
+    if (c.source !== "wikimedia" || !c.face || !c.aspect) continue;
+    const needW = (2 * faceCss * c.aspect) / Math.max(c.face[3], 0.01);
+    const w = wikimediaWidth(Math.max(size, needW / 2), c.origWidth);
+    // When even the largest standard thumbnail falls short and the original is wider, use the original file itself.
+    c.src = c.origWidth && needW > w && c.origWidth > w ? wikimediaOriginalUrl(c.src) : c.src.replace(/\/\d+px-/, `/${w}px-`);
+  }
+  for (const c of out) {
+    const fh = c.face ? c.face[3] : null;
+    let px: number | null = null;
+    if (c.source === "nba") px = NBA_FACE.height * (size > 130 ? NBA_H.large : NBA_H.small);
+    else if (c.source === "espn") px = ESPN_FACE.height * ESPN_H;
+    else if (c.source === "bbref") px = (fh ?? NBA_FACE.height) * BBREF_H;
+    else if (fh && c.aspect) {
+      const w = Number(/\/(\d+)px-/.exec(c.src)?.[1] ?? 0) || (c.src.includes("/thumb/") ? 0 : c.origWidth ?? 0);
+      if (w) px = fh * (w / c.aspect);
+    }
+    // A Commons photo whose original size isn't recorded: sharpness unknown, so it is never marked as too small.
+    if (c.source === "wikimedia" && !c.origWidth) px = null;
+    if (px !== null) {
+      c.facePx = Math.round(px);
+      c.lowRes = px < faceCss * MAX_FACE_UPSCALE;
+    }
+  }
   const want = ctx.team ? ctx.team.toUpperCase() : null;
+  const wantFranchise = franchiseKey(want);
   // Priority (owner's order): 1. the right player -- every candidate is, by id; 2. the season's own team when a
   // reviewed photo of it exists (LeBron 2019-20 -> his Lakers photo, never the current 76ers headshot); 3. a clean
   // portrait: native NBA/ESPN cut-outs, then masked portraits, then masked game-action photos, then unmasked photos;
   // 4. among equals, an image not known to show another team, then the source order (sharpest first).
   // One exception keeps the headshot style: a clean cut-out whose jersey shows no team at all (jersey_unmarked) ranks
   // above a same-team *action* photo -- Olajuwon 1996-97 gets his plain-jersey headshot, not an angled game shot.
+  // Owner's photo hierarchy (Dec 3 2026): the season's own team, then the same franchise under another name (a Thunder
+  // photo for a SuperSonics season), then a clear playing-era headshot with another team, and only then a same-team
+  // photo that would have to be blown up past its own pixels (a 120x180 Basketball-Reference headshot in a hero).
+  // "Clear" means a studio cut-out (NBA/ESPN); another team's game photo never outranks the season's own team.
   const key = (c: PhotoCandidate) => {
     const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
+    const fr = !!wantFranchise && !same && [c.team, ...(c.teams ?? [])].some((t) => !!t && franchiseKey(t) === wantFranchise);
     const other = !!want && !same && !c.unmarked && (!!c.team || !!c.teams?.length);
-    const clean = c.cutout ? 0 : c.mask ? (c.action ? 2 : 1) : 3;
-    if (same && clean <= 1) return clean;
-    if (want && c.unmarked && clean === 0) return 2;
-    if (same) return 3 + clean;
-    return 100 + clean * 10 + (other ? 1 : 0);
+    const clean = c.cutout ? 0 : c.mask ? (c.action ? 2 : 1) : c.face ? 2.5 : 3;
+    if (!c.lowRes) {
+      if (same && clean <= 1) return clean;
+      if (want && c.unmarked && clean === 0) return 2;
+      if (same) return 3 + clean;
+      if (fr) return 10 + clean;
+      if (want && clean === 0) return 15 + (other ? 1 : 0);
+    }
+    if (same) return 20 + clean;
+    if (fr) return 30 + clean;
+    // Among the rest, a photo known to show another team stays behind one that doesn't, even a small one: an era photo
+    // is never pushed onto another team's season (Hamilton's Pistons photo for his Bulls season).
+    return 100 + clean * 10 + (other ? 4 : 0) + (c.lowRes ? 2 : 0);
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }

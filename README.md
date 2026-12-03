@@ -72,7 +72,7 @@ No database, scheduler or paid service is used. Environment variables (all optio
 |---|---|---|
 | `LIVE_DATA_PROVIDER` | **Production (`VERCEL_ENV=production`): `off`.** Everywhere else: `llimllib` | `llimllib` turns on current-season pages (DNA Daily, Game DNA, Player Evolution, current comparisons); `off` turns them off and the site serves the historical tools only. Production stays off until the owner accepts the data-usage terms ([`docs/live-data.md#rights`](docs/live-data.md#rights)). |
 | `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
-| `LIVE_DATA_BASE_URL` | the llimllib/nba_data GitHub release | Points current-season reads at a mirror. |
+| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` (llimllib/nba_data's published files) | Points current-season reads at a mirror. |
 | `STYLE_CACHE_SECONDS` | 21600 (6 hours) | How long a current-season style profile is cached. |
 | `SITE_URL` | `https://courtdna.harjotsandhu.com` | Absolute base for share cards and metadata. |
 | `STYLE_REPLAY` | unset | Test-only replay date; ignored in production. |
