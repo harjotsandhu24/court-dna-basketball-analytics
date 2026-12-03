@@ -379,8 +379,8 @@ function ComparePageInner() {
 
       {/* Pinned identities while scrolling on phones (the matchup scrolls away) */}
       <div className="sticky top-[4.25rem] z-10 -mx-4 mt-4 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-4 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
-        <span className="truncate font-semibold text-[var(--series-a)]">■ {a.player} <span className="font-normal text-stone">{a.season_label}</span></span>
-        <span className="truncate text-right font-semibold text-[var(--series-b)]">{b.player} <span className="font-normal text-stone">{b.season_label}</span> ▨</span>
+        <span className="min-w-0 font-semibold leading-tight text-[var(--series-a)] [overflow-wrap:anywhere]" data-compare-pin="a">■ {a.player}<span className="block text-xs font-normal text-stone">{a.season_label}</span></span>
+        <span className="min-w-0 text-right font-semibold leading-tight text-[var(--series-b)] [overflow-wrap:anywhere]" data-compare-pin="b">{b.player} ▨<span className="block text-xs font-normal text-stone">{b.season_label}</span></span>
       </div>
 
       {/* Answer first: what matches and what doesn't, in a few words */}
