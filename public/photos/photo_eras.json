@@ -10,6 +10,8 @@
     "redicjj01": 3024, "walkeke02": 6479, "muscami01": 2490089, "templga01": 4023, "kiddja01": 429
   },
   "bbref_playing_fallback": ["drexlcl01", "johnsav01", "chrisdo01", "willico02", "barrybr01", "ollieke01", "armsthi01", "udrihbe01", "meeksjo01", "billuch01", "bynumwi01", "nashst01", "lucasjo02", "prigipa01", "ajincal01", "barbole01", "acyqu01", "terryja01", "monrogr01", "carrode01", "redicjj01", "walkeke02", "muscami01"],
+  "jersey_unmarked_note": "Headshots whose jersey shows no team name, logo or number (checked by eye), so they never read as another team: Hakeem Olajuwon's NBA headshot is a plain white jersey with red and navy trim from his last season.",
+  "jersey_unmarked": ["nba:olajuha01"],
   "image_team": {
     "nba:jamesle01": "PHI",
     "wikimedia:jamesle01": "LAL",

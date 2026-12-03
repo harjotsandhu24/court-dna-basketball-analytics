@@ -28,7 +28,9 @@ describe("era-aware headshot selection", () => {
   });
 
   it("same-team images win only among playing-career images; otherwise the sharpest source stays first", () => {
-    expect(first("olajuha01", "HOU")).toMatchObject({ source: "bbref", team: "HOU" });
+    // Olajuwon's Rockets photo is a game-action shot; his plain-jersey headshot (no team shown) keeps the portrait style.
+    expect(first("olajuha01", "HOU")).toMatchObject({ source: "nba", unmarked: true });
+    expect(first("nashst01", "PHO")).toMatchObject({ source: "bbref", team: "PHO" }); // a clean same-team portrait still wins
     expect(first("olajuha01", "TOR")).toMatchObject({ source: "nba", team: "TOR" });
     expect(first("mcgratr01", "ORL")?.source).toBe("nba");
   });
