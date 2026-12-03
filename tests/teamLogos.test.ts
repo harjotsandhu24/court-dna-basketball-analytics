@@ -14,7 +14,7 @@ describe("era-safe team logos", () => {
   it("otherwise the same franchise identity's official mark (never another identity's)", () => {
     expect(teamLogoInfo({ abbrev: "PHO", season: 2005 })).toMatchObject({ kind: "identity", src: expect.stringContaining("/1610612756/") });
     expect(teamLogoInfo({ abbrev: "CLE", season: 2009 })).toMatchObject({ kind: "identity", src: expect.stringContaining("/1610612739/") });
-    expect(teamLogo({ abbrev: "CHH", season: 1997 })).toContain("/1610612766/"); // the 1988-2002 Charlotte Hornets
+    expect(teamLogo({ abbrev: "CHH", season: 1997 })).toBe("/logos/historical/CHH-1989.webp"); // the 1988-2002 Hornets' own mark
     expect(teamLogo({ abbrev: "MIN", season: 1989 })).toBeNull(); // before the Timberwolves existed
     expect(teamLogo({ abbrev: "LAC", season: 1984 })).toBeNull(); // San Diego Clippers era
     expect(teamLogo({ abbrev: "WAS", season: 1997 })).toBeNull(); // still the Bullets
@@ -51,8 +51,8 @@ describe("portrait logos", async () => {
     }
     expect(h.opacity).toBeGreaterThanOrEqual(c.opacity);
   });
-  it("no official logo for the season's identity: no logo (the team-color field stays); multi-team rows: none", () => {
-    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })).toBeNull();
+  it("former identities get their own era logo behind the portrait; multi-team rows: none", () => {
+    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBe("/logos/historical/SEA-2002.webp");
     expect(portraitLogo({ team: "2TM", season: 2008, size: 160 })).toBeNull();
   });
   it("masked photos are placed like an NBA headshot: face centred, chest to the bottom edge", async () => {
@@ -67,9 +67,44 @@ describe("portrait logos", async () => {
     expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls
     expect(portraitLogo({ team: "LAL", season: 2020, size: 160 })?.src).toContain("1610612747"); // LeBron 2019-20 Lakers
     expect(portraitLogo({ team: "CLE", season: 2009, size: 160 })?.src).toContain("1610612739"); // LeBron 2008-09 Cavaliers
-    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })).toBeNull(); // Durant's SuperSonics: never the Thunder
-    expect(portraitLogo({ team: "NJN", season: 2002, size: 160 })).toBeNull(); // Kidd's New Jersey Nets
+    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBe("/logos/historical/SEA-2002.webp"); // Durant's SuperSonics: never the Thunder
+    expect(portraitLogo({ team: "NJN", season: 2002, size: 160 })?.src).toBe("/logos/historical/NJN-1998.webp"); // Kidd's New Jersey Nets, never Brooklyn
     expect(portraitLogo({ team: "CHI", season: null, size: 160 })).toBeNull(); // no season context, no logo
     expect(portraitLogo({ team: "DET", season: "current", size: 160 })?.src).toContain("1610612765");
+  });
+});
+
+describe("historical team identities (Dec 2026)", async () => {
+  const fs = await import("fs");
+  const path = await import("path");
+  const { HISTORICAL_LOGOS, historicalLogoUrl } = await import("../lib/teamLogos");
+  it("every era logo file exists, is small, and the eras don't overlap", () => {
+    for (const [ab, eras] of Object.entries(HISTORICAL_LOGOS)) {
+      let last = 0;
+      for (const e of eras) {
+        const f = path.join(__dirname, "..", "public", historicalLogoUrl(e.file));
+        expect(fs.existsSync(f), `${ab} ${e.file}`).toBe(true);
+        expect(fs.statSync(f).size, e.file).toBeLessThan(50 * 1024);
+        expect(e.from).toBeLessThanOrEqual(e.to);
+        expect(e.from, ab).toBeGreaterThan(last);
+        last = e.to;
+      }
+    }
+  });
+  it("each former identity gets its own mark for the right era, never a successor's", () => {
+    const cases: [string, number, string][] = [
+      ["NJN", 2002, "NJN-1998"], ["NJN", 1997, "NJN-1991"], ["NJN", 2012, "NJN-1998"],
+      ["SEA", 2008, "SEA-2002"], ["SEA", 1998, "SEA-1996"],
+      ["VAN", 2000, "VAN-1996"], ["CHH", 2002, "CHH-1989"], ["WSB", 1997, "WSB-1988"],
+      ["NOH", 2004, "NOH-2003"], ["NOH", 2011, "NOH-2009"], ["NOK", 2007, "NOH-2003"],
+      ["CHA", 2006, "CHA-2005"], ["CHA", 2010, "CHA-2008"], ["CHA", 2014, "CHA-2013"],
+    ];
+    for (const [ab, season, file] of cases) expect(teamLogo({ abbrev: ab, season }), `${ab} ${season}`).toBe(`/logos/historical/${file}.webp`);
+    expect(teamLogo({ abbrev: "BRK", season: 2013 })).toContain("/1610612751/"); // Brooklyn from 2012-13
+    expect(teamLogo({ abbrev: "OKC", season: 2009 })).toContain("/1610612760/");
+    expect(teamLogo({ abbrev: "WAS", season: 1998 })).toContain("/1610612764/"); // Wizards from 1997-98
+  });
+  it("current-season views are unaffected (CHA today is the Hornets)", () => {
+    expect(teamLogo({ abbrev: "CHA" })).toContain("/1610612766/");
   });
 });
