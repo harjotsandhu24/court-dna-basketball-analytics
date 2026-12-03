@@ -1,5 +1,5 @@
 {
- "note": "Era photos (lib/photoManifest.ts): verified Wikimedia Commons photos of a player in a specific team's uniform during his playing career, each checked by eye on 2026-12-02 (player, team jersey, date from the file's EXIF/description). They rank first for any season with that team (same-team rule), so a 2008-09 Cavaliers season shows the 2009 Cavaliers photo instead of a later-career headshot; other seasons keep their existing image. All are CC BY-SA 2.0 by Keith Allison (credited individually on /credits and in the photo's credit button).",
+ "note": "Era photos (lib/photoManifest.ts): verified Wikimedia Commons photos of a player in a specific team's uniform during his playing career, each checked by eye (player, team jersey, date from the file's EXIF/description; Keith Allison photos 2026-12-02, Kidd 2026-12-03). Ranking follows the owner's hierarchy: the season's own team, then the same franchise under another name (Thunder photo for a SuperSonics season), then a clear playing-era headshot, then a same-team photo too small for the frame. width/height are the original file's pixels (no thumbnail wider than the original is requested). A photo with its own face/aspect is shown with its background, cropped around the face. Licences: Keith Allison photos CC BY-SA 2.0; Kidd photo CC BY 2.0 by The CJM (Flickr, reviewed on Commons by a trusted user). Each is credited on /credits and in the photo's credit popover.",
  "photos": {
   "jamesle01": [
    {
@@ -16,7 +16,9 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 2125,
+    "height": 2895
    },
    {
     "player_name": "LeBron James",
@@ -32,7 +34,9 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 957,
+    "height": 1276
    }
   ],
   "rosede01": [
@@ -50,7 +54,9 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 1612,
+    "height": 2059
    }
   ],
   "duranke01": [
@@ -68,7 +74,9 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 1456,
+    "height": 1843
    }
   ],
   "paulch01": [
@@ -87,7 +95,9 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 780,
+    "height": 915
    }
   ],
   "hamilri01": [
@@ -105,7 +115,37 @@
     "creator": "Keith Allison",
     "license_name": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0"
+    "attribution_text": "Photo by Keith Allison, licensed under CC BY-SA 2.0",
+    "width": 1379,
+    "height": 2091
+   }
+  ],
+  "kiddja01": [
+   {
+    "player_name": "Jason Kidd",
+    "teams": [
+     "NJN"
+    ],
+    "taken": "2006-01-08",
+    "photo_season": 2006,
+    "description": "New Jersey Nets road uniform (#5), free throw, 2005-06 season (January 8, 2006). Same Nets uniform design as 2001-02.",
+    "commons_filename": "KiddFTline.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/KiddFTline.jpg/330px-KiddFTline.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:KiddFTline.jpg",
+    "creator": "The CJM (Flickr)",
+    "license_name": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "attribution_text": "Photo by The CJM (Flickr), licensed under CC BY 2.0",
+    "width": 970,
+    "height": 2199,
+    "face": [
+     0.361,
+     0.193,
+     0.18,
+     0.086
+    ],
+    "aspect": 0.441,
+    "framing_note": "Game photo with the arms raised: kept with its background (no mask) and cropped around the face, because a cut-out would leave floating arms and ball. Face box measured by eye on a 50px grid over the full-size file (x 350-525, y 425-615 of 970x2199)."
    }
   ]
  }
