@@ -10,7 +10,7 @@ import type { PlayerSeasonRecord } from "../lib/types";
 
 const P = path.join(__dirname, "..", "public", "photos");
 const j = (f: string) => JSON.parse(fs.readFileSync(path.join(P, f), "utf8"));
-const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("historical_headshots.json"), j("photo_eras.json"), j("era_photos.json"));
+const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("historical_headshots.json"), j("photo_eras.json"), j("era_photos.json"), j("portrait_masks.json"));
 
 describe("team-color comparison charts", () => {
   const teams = ["ATL", "BOS", "NJN", "BRK", "CHH", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "VAN", "MIA", "MIL", "MIN", "NOH", "NOP", "NYK", "OKC", "SEA", "ORL", "PHI", "PHO", "POR", "SAC", "SAS", "TOR", "UTA", "WAS"];
@@ -141,5 +141,37 @@ describe("wrong-jersey regressions (photo audit, Dec 2026)", () => {
       expect(e.commons_filename.includes(last) || e.commons_filename.includes(e.player_name.split(" ")[0]), `${id} ${e.commons_filename}`).toBe(true);
       expect(e.thumbnail_url).toContain(e.commons_filename.replace(/ /g, "_"));
     }
+  });
+});
+
+describe("portrait system: clean cut-outs everywhere (Dec 2026 owner pass)", () => {
+  const masks = (j("portrait_masks.json") as { masks: Record<string, { file: string; face: number[]; aspect: number }> }).masks;
+  const first = (id: string, team: string | null) => rankCandidates(id, 160, idx, null, { team })[0];
+  it("every mask file exists and every face box is inside its image", () => {
+    for (const [k, m] of Object.entries(masks)) {
+      expect(fs.existsSync(path.join(P, "masks", m.file)), k).toBe(true);
+      const [x, y, w, h] = m.face;
+      expect(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.01 && y + h <= 1.01, k).toBe(true);
+    }
+  });
+  it("every era photo is drawn as a masked portrait", () => {
+    for (const [id, team] of [["jamesle01", "CLE"], ["jamesle01", "MIA"], ["rosede01", "CHI"], ["duranke01", "OKC"], ["paulch01", "NOH"], ["hamilri01", "DET"]] as const) {
+      const c = first(id, team);
+      expect(c.mask, `${id} ${team}`).toMatch(/^\/photos\/masks\/wm\//);
+      expect(c.face).toHaveLength(4);
+    }
+  });
+  it("Basketball-Reference portraits are masked (no white rectangles)", () => {
+    const c = first("kiddja01", "NJN");
+    expect(c).toMatchObject({ source: "bbref", mask: "/photos/masks/bbref/kiddja01.png" });
+  });
+  it("priority: right team first, then the cleanest portrait", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(P, "..", "data", "photo_manifest.json"), "utf8"));
+    const lal = rankCandidates("jamesle01", 160, idx, manifest.jamesle01, { team: "LAL" })[0];
+    expect(lal.src).toContain("51959723161"); // the Lakers photo beats the 76ers cut-out
+    expect(lal.mask).toBe("/photos/masks/wm/LeBron-James-51959723161.png");
+    expect(first("duranke01", "SEA").source).toBe("nba"); // no Sonics portrait: the clean cut-out, not an action photo
+    expect(first("curryst01", "GSW").source).toBe("nba");
+    expect(first("wadedw01", "MIA").source).toBe("nba");
   });
 });
