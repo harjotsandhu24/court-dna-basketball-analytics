@@ -371,7 +371,7 @@ function ComparePageInner() {
           Style Match compares two whole seasons on 12 statistical style measures (scoring, efficiency, playmaking, rebounding, defense, shot diet), each
           measured against the league in that player&rsquo;s own season. 100 would be identical styles. Most pairs of players land between about 60 and 85, so the score is
           described by how it ranks among all pairs of player-seasons since 1996-97. It is a different measure from DNA Daily&rsquo;s percentile match, which
-          compares a single game with past seasons.
+          compares a single game with past seasons, and from the 0&ndash;100 bars below, which place each player within his own season (50 is average).
         </p>
       </details>
 

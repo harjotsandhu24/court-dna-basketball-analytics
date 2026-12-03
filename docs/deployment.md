@@ -17,12 +17,66 @@ approval**; nothing here has been run against production.
 |---|---|---|
 | `LIVE_DATA_PROVIDER` | `off` in Production (`VERCEL_ENV=production`), `llimllib` in Preview and locally | `llimllib` in Production **only after** the owner accepts the data-usage terms ([`live-data.md#rights`](live-data.md#rights)). `off` turns current-season pages off anywhere. |
 | `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
-| `LIVE_DATA_BASE_URL` | llimllib/nba_data GitHub release | A mirror, if the source moves. |
+| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` | A mirror with the same layout, if the source moves. |
 | `STYLE_CACHE_SECONDS` | 21600 | Shorter only for testing refreshes. |
 | `SITE_URL` | `https://courtdna.harjotsandhu.com` | The production domain, if different. |
 | `STYLE_REPLAY` | unset | Never in production (ignored there). |
 
 `NEXT_PUBLIC_LIVE_ENABLED` is derived in `next.config.ts`; don't set it.
+
+### Full DNA Daily launch: what production needs
+
+Verified against the code and on the live-data preview on Dec 3 2026.
+
+**Configuration.**
+- Set **one variable** in Vercel → Project → Settings → Environment Variables → Production:
+  `LIVE_DATA_PROVIDER=llimllib`. Everything else can stay at its default.
+- Then **redeploy**. The server reads the variable at request time, but `next.config.ts` bakes
+  `NEXT_PUBLIC_LIVE_ENABLED` into the client at build time (it decides whether profile pages link to the current season).
+- Production then behaves exactly like the `court-dna-2` preview, which runs with the same default. The only
+  differences come from `VERCEL_ENV=production`: the `/qa/*` and `/api/qa/*` routes return 404, and `STYLE_REPLAY` is ignored.
+
+**Scheduled updates.** None are needed on COURT DNA's side: no cron job, scheduler or database.
+- The source (llimllib/nba_data, published at `basketball-data.billmill.org`) refreshes every 30 minutes from 19:05
+  to 11:35 UTC, plus full runs at 12:43 and 16:43 UTC.
+- Each live page (`/`, `/daily/*`, `/game/*`, `/players/*/current`, `/api/live/shots/*`) is regenerated on request
+  at most every 15 minutes (ISR, `revalidate = 900`). Current-player Style Matches are cached for 6 hours
+  (`STYLE_CACHE_SECONDS`).
+- ISR works on the Hobby plan.
+
+**Independence.**
+- Historical pages read only the static files in `public/data/` and never call the live source.
+- With live data off, all historical tools and journeys pass: `release_qa` journey F, and the `showcase` and
+  `a11y` suites in off mode.
+- With the source down, they're unaffected.
+
+**Refresh failures.** Three layers of fallback:
+1. A failed download (unreachable, 5xx, 429, invalid or schema-changed file) falls back to the last file that
+   downloaded completely, kept in Vercel's shared Data Cache.
+2. Failing that, it falls back to the last validated season in memory, for up to 6 hours (`LAST_GOOD_MAX_MS`).
+3. Failing that, it shows an explicit "temporarily unavailable" state.
+
+The page never shows an error page or blank numbers, and it recovers within 15 minutes of the source recovering.
+The fixture-server suite `docs/qa/reliability_qa.py` exercises each case.
+
+**Staleness.**
+- Every live page shows the last final-score date, when the source last published, and when COURT DNA last checked.
+- After a failed refresh it adds "The latest update failed; this is the last verified data".
+- It marks the data as delayed when the source hasn't published for 36 hours while games were played
+  (`DELAYED_AFTER_HOURS`).
+
+**What was checked on the live preview** (real source, Dec 3 2026):
+- Today's scheduled games with tip-off times.
+- The previous night's finals and the featured performance.
+- Game DNA box scores and the game's historical match.
+- Player Evolution charts, windows, game log and shot chart.
+- Daily's historical match cards.
+
+Results are in the PR #1 description.
+
+**What this does not settle.** The data rights question in [`live-data.md#rights`](live-data.md#rights) is unresolved.
+Setting the variable publishes current-season NBA statistics and play-by-play-derived shot charts. Do that only after
+the owner has accepted that decision.
 
 ### Before merging
 
