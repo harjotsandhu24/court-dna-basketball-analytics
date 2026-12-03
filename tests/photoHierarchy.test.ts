@@ -98,3 +98,18 @@ describe("featured seasons (homepage, Compare matchups, Build a Five, Player Map
     }
   });
 });
+
+describe("masks reviewed on a contact sheet (Dec 3 2026)", () => {
+  it("game photos whose outline failed keep their background and are cropped around the face", () => {
+    for (const id of ["willico02", "horryro01", "hunteli01", "foxri01", "mcinnje01", "mercero01", "delkto01"]) {
+      const c = rankCandidates(id, 112, idx, null, { team: null, shape: "wide" }).find((x) => x.source === "bbref");
+      expect(c, id).toBeTruthy();
+      expect(c!.mask, id).toBeUndefined();
+      expect(c!.face, id).toHaveLength(4);
+    }
+  });
+  it("every other Basketball-Reference photo keeps its reviewed mask", () => {
+    const c = rankCandidates("mariosh01", 112, idx, null, { team: null, shape: "wide" }).find((x) => x.source === "bbref");
+    expect(c?.mask).toBe("/photos/masks/bbref/mariosh01.png");
+  });
+});
