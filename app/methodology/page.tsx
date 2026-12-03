@@ -1,5 +1,6 @@
 "use client";
 
+import { PAIR_SCORE_PERCENTILES } from "@/lib/styleMatchScale";
 import { useEffect, useState } from "react";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
@@ -26,7 +27,7 @@ export default function MethodologyPage() {
         <ol className="mt-3 space-y-3 text-ink-light">
           <li><strong className="text-ink">Twelve stats describe a playing style.</strong> How much a player scores, how efficiently, where his shots come from, how often he passes, rebounds, steals and blocks.</li>
           <li><strong className="text-ink">Each stat is compared with his own season.</strong> The NBA changed a lot since 1996 (teams take three times as many threes), so a player is measured against the players from his season, not against every era at once.</li>
-          <li><strong className="text-ink">Style Match turns the 12 comparisons into one score out of 100.</strong> 100 means identical numbers. The closer two players are on all 12 stats, the higher it goes.</li>
+          <li><strong className="text-ink">Style Match turns the 12 comparisons into one score out of 100.</strong> 100 means identical numbers. The closer two players are on all 12 stats, the higher it goes. A typical pair of players scores about {PAIR_SCORE_PERCENTILES[50]}, so each score is also shown with how it ranks among all pairs.</li>
           <li><strong className="text-ink">Only regular players count.</strong> A season qualifies with at least 20 games and 500 minutes, so a few hot games can&rsquo;t create a fake match.</li>
           <li><strong className="text-ink">Similar numbers aren&rsquo;t identical players.</strong> Defense beyond steals and blocks, and off-ball movement, aren&rsquo;t in the stats.</li>
         </ol>
@@ -130,6 +131,15 @@ export default function MethodologyPage() {
           A score of 91 means 91/100 on this project&rsquo;s statistical similarity index — <strong>not</strong> a
           91% probability that two players are alike. Awards, popularity, Hall of Fame status, draft position, names,
           and team reputation never factor into this calculation.
+        </p>
+        <p className="mt-3" id="style-match-scale">
+          <strong className="text-ink">Reading a Style Match score.</strong> The scale doesn&rsquo;t start at zero in practice: across 1,000,000 random
+          pairs of different players&rsquo; qualified seasons, the middle score is {PAIR_SCORE_PERCENTILES[50]}, the middle half of pairs falls between{" "}
+          {PAIR_SCORE_PERCENTILES[25]} and {PAIR_SCORE_PERCENTILES[75]}, and only 10% score above {PAIR_SCORE_PERCENTILES[90]}. So next to the score, Compare
+          says how it ranks among all pairs (&ldquo;more alike than 30% of player-season pairs&rdquo;) and uses those landmarks for a short description:
+          top 10% &ldquo;Very similar styles&rdquo;, the next 15% &ldquo;Similar styles&rdquo;, the middle half &ldquo;Some similarities, some
+          differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged. It is a different
+          measure from DNA Daily&rsquo;s percentile match (below), which ranks a single game against past seasons.
         </p>
       </Section>
 

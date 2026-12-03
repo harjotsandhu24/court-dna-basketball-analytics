@@ -10,7 +10,8 @@ import { loadStyle, styleReplayEnabled } from "@/lib/live/style";
 import { parsePlayerSeasonKey } from "@/lib/similarity";
 import { playerStyleState } from "@/lib/style/season";
 import { parseLeagueDate } from "@/lib/live/dates";
-import { seasonText } from "@/lib/live/view";
+import { seasonText, teamView } from "@/lib/live/view";
+import { playerLines } from "@/lib/live/derive";
 
 /**
  * This season vs history: one current player's provisional Style Match profile against one historical
@@ -45,12 +46,17 @@ export default async function CompareHistoryPage({ searchParams }: { searchParam
   const state = playerStyleState(style.ok ? style.style : null, nbaId);
   const snapshots = state.kind === "open" ? state.snapshots : [];
   const snap = (at && snapshots.find((s) => s.through === at)) || snapshots[snapshots.length - 1] || null;
+  // The current team, for the faded logo behind the current player's portrait (same rule as Player Evolution).
+  const lines = live.ok ? playerLines(live.season, nbaId) : [];
+  const team = live.ok && lines.length ? teamView(live.season.teams, lines[lines.length - 1].teamId) : null;
   return (
     <CompareHistory
       season={season}
       seasonText={seasonText(season)}
       nbaId={nbaId}
       name={name}
+      team={team?.abbrev ?? null}
+      teamId={team?.id ?? null}
       historicalId={link.status === "linked" ? link.courtDnaId : null}
       snapshot={snap}
       closedState={state.kind === "open" ? null : state}
