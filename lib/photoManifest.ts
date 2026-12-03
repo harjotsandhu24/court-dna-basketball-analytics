@@ -88,6 +88,10 @@ export interface PhotoCandidate {
   face?: [number, number, number, number];
   /** The image's width / height. */
   aspect?: number;
+  /** A game-action photo (portrait_masks.json action): framed a little tighter, ranked below an unmarked clean headshot. */
+  action?: boolean;
+  /** The jersey shows no team identity, so the image never reads as another team (photo_eras.json jersey_unmarked). */
+  unmarked?: boolean;
 }
 
 /** A reviewed portrait mask (public/photos/portrait_masks.json). */
@@ -95,6 +99,7 @@ export interface PortraitMask {
   file: string;
   face: [number, number, number, number];
   aspect: number;
+  action?: boolean;
 }
 
 /** Key of a full-bleed photo in portrait_masks.json: "bbref:<id>" or "wm:<Commons file name>". */
@@ -137,6 +142,8 @@ interface HeadshotIndex {
   espnPlaying: Record<string, number>;
   bbrefPlaying: Set<string>;
   imageTeam: Record<string, string>;
+  /** "source:playerId" keys of headshots whose jersey shows no team identity (photo_eras.json jersey_unmarked). */
+  unmarked: Set<string>;
   era: Record<string, EraPhoto[]>;
   masks: Record<string, PortraitMask>;
 }
@@ -168,6 +175,7 @@ export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, e
     espnPlaying: eras?.espn_playing ?? {},
     bbrefPlaying: new Set<string>(eras?.bbref_playing_fallback ?? []),
     imageTeam: eras?.image_team ?? {},
+    unmarked: new Set<string>(eras?.jersey_unmarked ?? []),
     era: era?.photos ?? {},
     masks: masks?.masks ?? {},
   };
@@ -233,18 +241,24 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
     if (c.cutout) continue;
     const k = c.source === "bbref" ? maskKey("bbref", playerId) : maskKey("wikimedia", c.src);
     const m = own(idx.masks, k) ? idx.masks[k] : null;
-    if (m) Object.assign(c, { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect });
+    if (m) Object.assign(c, { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect, action: !!m.action });
   }
+  for (const c of out) if (idx.unmarked?.has(`${c.source}:${playerId}`)) c.unmarked = true;
   const want = ctx.team ? ctx.team.toUpperCase() : null;
   // Priority (owner's order): 1. the right player -- every candidate is, by id; 2. the season's own team when a
   // reviewed photo of it exists (LeBron 2019-20 -> his Lakers photo, never the current 76ers headshot); 3. a clean
-  // portrait: native NBA/ESPN cut-outs, then masked portraits, then any unmasked full-bleed photo; 4. among equals, an
-  // image not known to show another team, then the source order (sharpest first).
+  // portrait: native NBA/ESPN cut-outs, then masked portraits, then masked game-action photos, then unmasked photos;
+  // 4. among equals, an image not known to show another team, then the source order (sharpest first).
+  // One exception keeps the headshot style: a clean cut-out whose jersey shows no team at all (jersey_unmarked) ranks
+  // above a same-team *action* photo -- Olajuwon 1996-97 gets his plain-jersey headshot, not an angled game shot.
   const key = (c: PhotoCandidate) => {
     const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
-    const other = !!want && !same && (!!c.team || !!c.teams?.length);
-    const clean = c.cutout ? 0 : c.mask ? 1 : 2;
-    return (same ? 0 : 100) + clean * 10 + (other ? 1 : 0);
+    const other = !!want && !same && !c.unmarked && (!!c.team || !!c.teams?.length);
+    const clean = c.cutout ? 0 : c.mask ? (c.action ? 2 : 1) : 3;
+    if (same && clean <= 1) return clean;
+    if (want && c.unmarked && clean === 0) return 2;
+    if (same) return 3 + clean;
+    return 100 + clean * 10 + (other ? 1 : 0);
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }
