@@ -46,10 +46,20 @@ describe("portrait logos", async () => {
     const c = portraitLogo({ team: "CHI", season: 2011, size: 40 })!;
     for (const l of [h, c]) {
       expect(l.scale).toBeGreaterThanOrEqual(85); // large, behind the player
-      expect(l.opacity).toBeGreaterThan(0.1);
-      expect(l.opacity).toBeLessThanOrEqual(0.2); // soft
+      expect(l.opacity).toBeGreaterThan(0.08);
+      expect(l.opacity).toBeLessThanOrEqual(0.36); // soft: a background element even for the weakest mark
     }
     expect(h.opacity).toBeGreaterThanOrEqual(c.opacity);
+  });
+  it("logos are evened out: similar visible weight on their own team color (Dec 2026)", async () => {
+    const { LOGO_WEIGHT, logoKey } = await import("../lib/logoWeight");
+    const cases: [string, number][] = [["HOU", 2020], ["MIN", 2020], ["UTA", 2020], ["NJN", 2002], ["SEA", 2008], ["WSB", 1997], ["LAL", 2020], ["BOS", 2020], ["VAN", 2000]];
+    const shown = cases.map(([t, s]) => { const l = portraitLogo({ team: t, season: s, size: 160 })!; return l.opacity * LOGO_WEIGHT[logoKey(l.src)!]; });
+    // Before: a 7x spread at the same opacity. After: within 2.5x (the thin Bullets wordmark is held back by the
+    // opacity ceiling, which keeps every logo a background element).
+    expect(Math.max(...shown) / Math.min(...shown)).toBeLessThan(2.5);
+    // The Rockets' red ball on a red field is lifted; the Timberwolves' bright mark is toned down.
+    expect(portraitLogo({ team: "HOU", season: 2020, size: 160 })!.opacity).toBeGreaterThan(portraitLogo({ team: "MIN", season: 2020, size: 160 })!.opacity * 2.5);
   });
   it("former identities get their own era logo behind the portrait; multi-team rows: none", () => {
     expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBe("/logos/historical/SEA-2002.webp");
@@ -61,7 +71,9 @@ describe("portrait logos", async () => {
     expect(p.top + p.height).toBeGreaterThanOrEqual(100);
     const faceCentre = p.left + ((0.3 + 0.2) * p.width);
     expect(Math.abs(faceCentre - 50)).toBeLessThan(1);
-    expect((0.3 * p.height)).toBeGreaterThanOrEqual(29);
+    expect(0.3 * p.height).toBeGreaterThanOrEqual(39); // the NBA headshot face size (39.7% of the frame)
+    const { ESPN_TO_NBA_TRANSFORM } = await import("../lib/portraitLogo");
+    expect(ESPN_TO_NBA_TRANSFORM).toBe("translateY(-7.9%) scale(1.091)");
   });
   it("the season's team decides, never the photo", () => {
     expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls

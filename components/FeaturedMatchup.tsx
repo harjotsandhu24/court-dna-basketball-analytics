@@ -8,6 +8,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import { pairColors, seriesVars } from "@/lib/teamChartColors";
 import { findPlayerSeason } from "@/lib/dataLoader";
 import { similarityIndex } from "@/lib/similarity";
+import { styleMatchBand } from "@/lib/styleMatchScale";
 import { explainMatch, shortNames } from "@/lib/explain";
 import { TRAIT_DIMENSIONS } from "@/lib/config";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
@@ -111,13 +112,15 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
 
 function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string }) {
   const { a, b } = pair;
-  const sim = Math.round(similarityIndex(a.vector, b.vector));
+  const raw = similarityIndex(a.vector, b.vector);
+  const sim = Math.round(raw);
+  const band = styleMatchBand(raw).label;
   const [sa, sb] = shortNames(a.player, b.player, a.season_label, b.season_label);
   const { similarities, differences } = explainMatch(sa, a.vector, sb, b.vector);
-  return <MatchupBody pair={pair} busy={busy} href={href} sim={sim} sa={sa} sb={sb} similarities={similarities} differences={differences} />;
+  return <MatchupBody pair={pair} busy={busy} href={href} sim={sim} band={band} sa={sa} sb={sb} similarities={similarities} differences={differences} />;
 }
 
-function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences }: { pair: Pair; busy: boolean; href: string; sim: number; sa: string; sb: string; similarities: string[]; differences: string[] }) {
+function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differences }: { pair: Pair; busy: boolean; href: string; sim: number; band: string; sa: string; sb: string; similarities: string[]; differences: string[] }) {
   const { a, b } = pair;
   // Both portraits share one frame whenever either is a full-bleed photo, so the pair never looks assembled.
   const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
@@ -130,10 +133,11 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
       <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
         <Side r={a} framed={framed} onKind={kindA} />
         <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
-          <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100`}>
+          <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100: ${band}`}>
             <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
             <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
           </div>
+          <span className="mt-2 max-w-[7rem] text-center text-[11px] font-semibold leading-tight text-ink-light sm:max-w-[10rem] sm:text-xs" aria-hidden="true" data-style-match-band>{band}</span>
           <span className="ix-cta mt-2 hidden text-xs font-semibold text-stone-light sm:inline" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
         </div>
         <Side r={b} right framed={framed} onKind={kindB} />
@@ -195,7 +199,7 @@ function MatchupBody({ pair, busy, href, sim, sa, sb, similarities, differences 
         </div>
       </div>
       {/* One link covers the whole showcase (band, notes and chart); the matchup pills and the button sit above it. */}
-      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim}`} />
+      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Open the full comparison: ${a.player} ${a.season_label} and ${b.player} ${b.season_label}, Style Match ${sim} (${band})`} />
     </div>
   );
 }

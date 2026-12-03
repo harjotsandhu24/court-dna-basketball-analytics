@@ -12,6 +12,7 @@ import { findPlayerSeason } from "@/lib/dataLoader";
 import { useLoad } from "@/lib/useLoad";
 import { explainMatch } from "@/lib/explain";
 import { similarityIndex } from "@/lib/similarity";
+import { styleMatchBand } from "@/lib/styleMatchScale";
 import { teamLabel } from "@/lib/format";
 import { formatLeagueDate } from "@/lib/live/dates";
 import type { PlayerSeasonRecord } from "@/lib/types";
@@ -22,6 +23,8 @@ interface Props {
   seasonText: string;
   nbaId: string;
   name: string;
+  team?: string | null;
+  teamId?: string | null;
   historicalId: string | null;
   snapshot: PlayerStyleSnapshot | null;
   closedState: StyleMatchState | null;
@@ -99,7 +102,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
       {/* Both identities stay side by side at every width, with the score between them. */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 sm:gap-6" data-testid="compare-history">
         <div className="min-w-0">
-          <span className="hidden sm:block"><PlayerPhoto playerId={p.historicalId ?? `nba-${p.nbaId}`} name={p.name} posGroup={h.pos_group} size={112} rounded="lg" current /></span>
+          <span className="hidden sm:block"><PlayerPhoto playerId={p.historicalId ?? `nba-${p.nbaId}`} name={p.name} posGroup={h.pos_group} team={p.team ?? null} teamId={p.teamId ?? null} season={p.team ? "current" : null} size={112} rounded="lg" current /></span>
           <h2 className="font-display text-xl leading-none text-court-orange-bright sm:mt-2 sm:text-3xl sm:text-ink">{p.name}</h2>
           <p className="mt-1 text-xs text-stone sm:text-sm">{p.seasonText} · <span className="text-ink-light">Provisional</span></p>
           <p className="mt-1 text-xs text-stone tabular">Through {asOf}: {s.g} G, {s.mp.toLocaleString()} MP</p>
@@ -110,6 +113,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
             <div className="font-display text-3xl text-court-orange-bright tabular">{Math.round(sim)}</div>
             <div className="text-[10px] tracking-wide text-stone-light">Style Match</div>
           </div>
+          <span className="mt-1.5 max-w-[7rem] text-center text-[11px] font-semibold leading-tight text-ink-light" data-style-match-band>{styleMatchBand(sim).label}</span>
         </div>
         <div className="flex min-w-0 flex-col items-end text-right">
           <span className="hidden sm:block"><PlayerPhoto playerId={h.player_id} name={h.player} posGroup={h.pos_group} team={h.team} season={h.season} size={112} rounded="lg" /></span>
