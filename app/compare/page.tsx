@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/componen
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SMALL_SAMPLE_LABEL } from "@/lib/lineup";
 import { isSamePlayerSeason, parsePlayerSeasonKey, playerSeasonKey, similarityIndex } from "@/lib/similarity";
+import { styleMatchBand, styleMatchContext } from "@/lib/styleMatchScale";
 import { explainMatch, shortNames } from "@/lib/explain";
 import PageHeader from "@/components/PageHeader";
 import { teamColors } from "@/lib/teamColors";
@@ -324,6 +325,7 @@ function ComparePageInner() {
   }
 
   const sim = similarityIndex(a.vector, b.vector);
+  const band = styleMatchBand(sim);
   const [shortA, shortB] = shortNames(a.player, b.player, a.season_label, b.season_label);
   const { similarities, differences } = explainMatch(shortA, a.vector, shortB, b.vector);
 
@@ -339,20 +341,39 @@ function ComparePageInner() {
         aside={<button onClick={swap} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Swap sides ⇄</button>}
       />
 
-      {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width. */}
-      <section aria-label="Matchup" key={`${aSlug}|${bSlug}`} className="arrive relative overflow-hidden rounded-3xl bg-arena-panel/70">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch">
+      {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width.
+          On phones the score sits in its own row above the two players, so each player gets half the width for a
+          readable name, season and team; from sm up it stands between them. */}
+      <section aria-label="Matchup" key={`${aSlug}|${bSlug}`} className="arrive relative overflow-hidden rounded-3xl bg-arena-panel/70" data-compare-matchup>
+        <div className="grid grid-cols-2 items-stretch sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <MatchSide record={a} side="a" framed={framedPair} onKind={kindA} />
-          <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
-            <div className="score-ring h-[5.5rem] w-[5.5rem] sm:h-40 sm:w-40" role="img" aria-label={`Style Match ${Math.round(sim)} out of 100`}>
-              <div className="font-display text-[2.6rem] leading-none text-ink tabular sm:text-8xl">{Math.round(sim)}</div>
+          <div className="order-first col-span-2 flex items-center justify-center gap-3 border-b border-line/60 px-4 py-3 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-b-0 sm:px-4 sm:py-4" data-style-match>
+            <div className="score-ring h-[5.5rem] w-[5.5rem] shrink-0 sm:h-40 sm:w-40" role="img" aria-label={`Style Match ${Math.round(sim)} out of 100: ${band.label}. ${styleMatchContext(sim)}.`}>
+              <div className="font-display text-[2.5rem] leading-none text-ink tabular sm:text-8xl">{Math.round(sim)}</div>
               <div className="mt-0.5 text-[10px] text-stone-light sm:mt-1 sm:text-sm">Style Match</div>
             </div>
-            <p className="mt-3 hidden max-w-[11rem] text-center text-xs leading-snug text-stone-light lg:block">How similar their statistical styles are, out of 100.</p>
+            <div className="min-w-0 max-w-[13rem] text-left sm:mt-3 sm:max-w-[12rem] sm:text-center" aria-hidden="true">
+              <p className="text-sm font-semibold leading-snug text-ink sm:text-[15px]" data-style-match-band={band.band}>{band.label}</p>
+              <p className="mt-0.5 text-xs leading-snug text-stone-light">{styleMatchContext(sim)}</p>
+            </div>
           </div>
           <MatchSide record={b} side="b" framed={framedPair} onKind={kindB} />
         </div>
       </section>
+      {/* Change either side without starting over: its season, or a different player (the other side is kept). */}
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-6" data-compare-controls>
+        <SideControls record={a} other={b} side="a" onSeason={(s) => router.push(`/compare?a=${playerSeasonKey(a.player_id, s)}&b=${bSlug}`)} changeHref={`/compare?b=${bSlug}`} />
+        <SideControls record={b} other={a} side="b" onSeason={(s) => router.push(`/compare?a=${aSlug}&b=${playerSeasonKey(b.player_id, s)}`)} changeHref={`/compare?a=${aSlug}`} />
+      </div>
+      <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
+        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">What is Style Match?</summary>
+        <p className="mt-1 max-w-[46rem] leading-relaxed">
+          Style Match compares two whole seasons on 12 statistical style measures (scoring, efficiency, playmaking, rebounding, defense, shot diet), each
+          measured against that player&rsquo;s own season. 100 would be identical styles. Most pairs of players land between about 60 and 85, so the score is
+          described by how it ranks among all pairs of player-seasons since 1996-97. It is a different measure from DNA Daily&rsquo;s percentile match, which
+          compares a single game with past seasons.
+        </p>
+      </details>
 
       <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
 
@@ -476,6 +497,44 @@ function RowStat({ label, a, b }: { label: string; a: number | null; b: number |
   );
 }
 
+/** Season picker and "Change player" for one side of a finished comparison. */
+function SideControls({ record, other, side, onSeason, changeHref }: { record: PlayerSeasonRecord; other: PlayerSeasonRecord; side: "a" | "b"; onSeason: (season: number) => void; changeHref: string }) {
+  const [seasons, setSeasons] = useState<number[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    loadPlayersIndex()
+      .then((idx) => !off && setSeasons(idx[record.player_id]?.seasons ?? [record.season]))
+      .catch(() => !off && setSeasons([record.season]));
+    return () => {
+      off = true;
+    };
+  }, [record.player_id, record.season]);
+  const list = seasons ?? [record.season];
+  const blocked = other.player_id === record.player_id ? other.season : null;
+  const right = side === "b";
+  return (
+    <div className={`flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3 ${right ? "items-end sm:justify-end" : "items-start"}`}>
+      <select
+        aria-label={`Season for ${record.player}`}
+        value={record.season}
+        onChange={(e) => onSeason(parseInt(e.target.value, 10))}
+        disabled={list.length <= 1}
+        className={`${SELECT_CLASS} min-h-11 w-full max-w-[11rem] sm:w-auto`}
+        data-compare-season={side}
+      >
+        {[...list].reverse().map((s) => (
+          <option key={s} value={s} disabled={s === blocked}>
+            {seasonLabel(s)}
+          </option>
+        ))}
+      </select>
+      <Link href={changeHref} className="tap-target-44 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light underline decoration-dotted underline-offset-2 hover:text-court-orange-bright" data-compare-change={side}>
+        Change player
+      </Link>
+    </div>
+  );
+}
+
 function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecord; side: "a" | "b"; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const [c1] = teamColors(record.team);
   const right = side === "b";
@@ -488,12 +547,13 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 xl:flex-row xl:items-end xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <h2 className={`masthead font-display text-xl leading-[0.92] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{record.player}</h2>
-          <p className={`mt-1.5 flex items-center gap-1.5 text-xs text-ink-light sm:mt-3 sm:text-base ${right ? "justify-end" : ""}`}>
-            <TeamLogo abbrev={record.team} season={record.season} size={20} /><span><span className="tabular">{record.season_label}</span> · {teamLabel(record.team)}</span>
+          <h2 className={`masthead font-display text-[1.45rem] leading-[0.95] [overflow-wrap:anywhere] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{record.player}</h2>
+          <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-light sm:mt-3 sm:text-base ${right ? "justify-end" : ""}`}>
+            <span className="whitespace-nowrap tabular">{record.season_label}</span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={record.team} season={record.season} size={20} />{teamLabel(record.team)}</span>
           </p>
-          <p className="text-[11px] text-stone sm:text-sm">{record.pos} · {record.archetype}</p>
-          <span className={`ix-arrow mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-stone-light group-hover/side:text-court-orange-bright`} aria-hidden="true">Season profile →</span>
+          <p className="mt-0.5 text-xs leading-snug text-stone sm:text-sm"><span className="whitespace-nowrap">{record.pos}</span><span className="hidden sm:inline"> · </span><br className="sm:hidden" />{record.archetype}</p>
+          <span className={`ix-arrow mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light group-hover/side:text-court-orange-bright sm:min-h-8 sm:text-xs`} aria-hidden="true">Season profile →</span>
         </div>
         <div className="stand order-1 xl:order-none">
           <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} />
