@@ -1,28 +1,27 @@
 import { teamLogo } from "./teamLogos";
 
 /**
- * The team mark on a player portrait (PlayerPhoto) -- one treatment for every headshot on the site.
+ * The team logo behind a player portrait (PlayerPhoto) -- one treatment for every headshot on the site.
  *
- * A small, crisp chip on the portrait's bottom-right corner: the official logo (or, for a season whose identity has no
- * official mark today -- the SuperSonics, the New Jersey Nets -- the team-color monogram) on a dark rounded plate. It
- * sits on top of the photo's corner, so it is equally visible on a transparent cut-out and on an opaque older photo,
- * never hidden behind the image, and it covers only the shoulder corner: no face is covered or cut out.
+ * A large, soft, low-opacity official logo centred behind the player, on the team-color field: it gives team identity
+ * without competing with the face. Every portrait is drawn as a cut-out (NBA/ESPN headshots natively, other photos
+ * through a reviewed silhouette mask), so the logo is visible around the player in every card. It is the same
+ * treatment as the featured story's watermark, scaled to the card.
  *
- * Era-correct only: the season's team decides the mark (lib/teamLogos.ts), never the photo, and nothing is shown
- * without an explicit season context. Size follows the portrait: larger on hero portraits, quiet on cards and compact
- * rows, none below PORTRAIT_LOGO_MIN_SIZE. Sizes are CSS clamps on the photo's width, so a portrait drawn smaller on
- * phones (ResponsivePhoto) gets a proportionally smaller chip.
+ * Era-correct only: the season's team decides the logo (lib/teamLogos.ts), never the photo, and nothing is shown
+ * without an explicit season context. Opacity steps down with size so small cards stay quiet.
  */
 export type LogoTier = "hero" | "card" | "compact";
 export interface PortraitLogo {
-  /** Official logo, or null: show the team-color monogram. */
-  src: string | null;
+  src: string;
   team: string;
   tier: LogoTier;
-  /** Chip width/height as a CSS length (a clamp on the portrait's width). */
-  chip: string;
+  opacity: number;
+  /** Logo box as % of the frame (centred horizontally), and its top offset (% of the frame). */
+  scale: number;
+  top: number;
 }
-export const PORTRAIT_LOGO_MIN_SIZE = 32;
+export const PORTRAIT_LOGO_MIN_SIZE = 20;
 
 export function portraitLogoTier(size: number): LogoTier | null {
   if (size >= 180) return "hero";
@@ -31,19 +30,37 @@ export function portraitLogoTier(size: number): LogoTier | null {
   return null;
 }
 
-export const CHIP: Record<LogoTier, { min: number; pct: number; max: number }> = {
-  hero: { min: 18, pct: 15, max: 44 },
-  card: { min: 14, pct: 17, max: 28 },
-  compact: { min: 14, pct: 36, max: 20 },
+export const LOGO_STYLE: Record<LogoTier, { opacity: number; scale: number; top: number }> = {
+  hero: { opacity: 0.2, scale: 88, top: 2 },
+  card: { opacity: 0.18, scale: 90, top: 2 },
+  compact: { opacity: 0.17, scale: 92, top: 2 },
 };
 
 export function portraitLogo(o: { team?: string | null; teamId?: string | null; season?: number | "current" | null; size: number }): PortraitLogo | null {
   if (o.season == null || !o.team) return null;
   const team = o.team.toUpperCase();
-  if (/^(\dTM|TOT)$/.test(team)) return null;
   const tier = portraitLogoTier(o.size);
   if (!tier) return null;
   const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season });
-  const c = CHIP[tier];
-  return { src, team, tier, chip: `clamp(${c.min}px, ${c.pct}%, ${c.max}px)` };
+  return src ? { src, team, tier, ...LOGO_STYLE[tier] } : null;
+}
+
+/**
+ * Where a masked full-bleed photo goes in a frame so it reads like an NBA headshot: the face centred, its top at
+ * `faceTop` of the frame, about `faceHeight` of the frame tall, and the chest reaching the bottom edge.
+ * Returns the image box in % of the frame (left, top, width, height). Pure; exported for tests.
+ */
+export function portraitPlacement(face: [number, number, number, number], imageAspect: number, frameAspect: number, faceHeight = 0.3, faceTop = 0.2): { left: number; top: number; width: number; height: number } {
+  const [fx, fy, fw, fh] = face;
+  // Image height as a multiple of the frame height: the face at the target size, and tall enough to reach the bottom.
+  let kh = Math.max(faceHeight / Math.max(fh, 0.01), (1 - faceTop) / Math.max(1 - fy, 0.05));
+  // Cover the frame's width when that doesn't blow the face up past ~45% of the frame (no hard side edges on shoulders).
+  const cover = frameAspect / imageAspect;
+  if (kh < cover && cover * fh <= 0.45) kh = cover;
+  const kw = (kh * imageAspect) / frameAspect;
+  let left = 0.5 - (fx + fw / 2) * kw;
+  if (kw >= 1) left = Math.min(0, Math.max(1 - kw, left));
+  const top = faceTop - fy * kh;
+  const r = (n: number) => Math.round(n * 1000) / 10;
+  return { left: r(left), top: r(top), width: r(kw), height: r(kh) };
 }

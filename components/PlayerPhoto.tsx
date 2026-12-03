@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { portraitLogo } from "@/lib/portraitLogo";
+import { portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -122,9 +122,12 @@ export default function PlayerPhoto({
     };
   }, [playerId, size, ctxTeam]);
 
+  // A masked full-bleed photo is drawn like a cut-out (see PortraitMask); only an unmasked one keeps the portrait card.
+  const masked = !!candidate && !candidate.cutout && !!candidate.mask && !!candidate.face && !!candidate.aspect;
+  const asCutout = !!candidate && (candidate.cutout || masked);
   // Portrait sources keep their own proportions inside wide frames and large square frames (see the image below).
-  const portrait = !!candidate && (framed || (!candidate.cutout && (shape === "wide" || fill || size > 180)));
-  const kind: "cutout" | "portrait" | "tile" = !shown ? "tile" : candidate!.cutout ? "cutout" : "portrait";
+  const portrait = !!candidate && (framed || (!asCutout && (shape === "wide" || fill || size > 180)));
+  const kind: "cutout" | "portrait" | "tile" = !shown ? "tile" : asCutout ? "cutout" : "portrait";
   useEffect(() => {
     onKind?.(kind);
   }, [kind, onKind]);
@@ -132,35 +135,14 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The team mark: one treatment on every headshot (lib/portraitLogo.ts) -- a crisp chip on the portrait's bottom-right
-  // corner, on top of the photo so it is never hidden, sized to the portrait. Era-correct only; a season without an
-  // official mark for its identity gets the team-color monogram. The featured story column has its own watermark.
+  // The team logo: one treatment behind every headshot (lib/portraitLogo.ts) -- large, soft and low-opacity, centred
+  // behind the player on the team field. Era-correct only. The featured story column has its own (same-style) watermark.
   const logo = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
-  const logoSrc = logo && logo.src && logoFailed !== logo.src ? logo.src : null;
-  // A bare portrait card (matchup bands) has no visible frame, so its chip rides on the card's own corner.
-  const chipOnCard = !!logo && bare && portrait && shown;
-  const chip = (onCard: boolean) => {
-    const lg = logo!;
-    return (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute z-[1] flex items-center justify-center rounded-md bg-arena-bg ring-1 ring-line"
-          style={{ width: lg.chip, height: lg.chip, right: onCard ? 4 : bare ? "3%" : -4, bottom: onCard ? 4 : bare ? "3%" : -4, padding: lg.tier === "hero" ? 4 : 2, containerType: "inline-size" }}
-          data-portrait-logo={lg.tier}
-          data-portrait-logo-kind={logoSrc ? "logo" : "monogram"}
-          data-portrait-logo-team={lg.team}
-          data-portrait-logo-src={lg.src ?? ""}
-        >
-          {logoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLogoFailed(logoSrc)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc); }} className="h-full w-full select-none object-contain" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-[3px] font-display leading-none text-white" style={{ fontSize: "34cqw", background: `linear-gradient(160deg, ${tc1 === "#000000" ? "#1b1f27" : tc1}, color-mix(in srgb, ${tc1 === "#000000" ? "#1b1f27" : tc1} 70%, #000))` }}>{lg.team}</span>
-          )}
-        </span>
-    );
-  };
+  const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
+  // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
+  const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
+  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.24 : 0.3, framed ? 0.2 : 0.2) : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -170,7 +152,7 @@ export default function PlayerPhoto({
           width: fluid || fill ? "100%" : size,
           height: fluid || fill ? "100%" : height,
           // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box.
-          background: bare && ((shown && candidate?.cutout) || fill) ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
+          background: bare && ((shown && asCutout) || fill) ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
           boxShadow: bare ? "none" : "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
           transition: "background 200ms ease-out",
           containerType: "inline-size",
@@ -182,6 +164,26 @@ export default function PlayerPhoto({
           <rect x="34" y="70" width="32" height="34" fill="none" stroke={tc2} strokeOpacity="0.3" strokeWidth="1.2" />
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
         </svg>}
+        {logo && logoSrc && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logoSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            onError={() => setLogoFailed(logoSrc)}
+            ref={(el) => {
+              if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc);
+            }}
+            className="pointer-events-none absolute select-none"
+            style={{ width: `${logo.scale}%`, height: `${logo.scale}%`, left: `${(100 - logo.scale) / 2}%`, top: `${logo.top}%`, objectFit: "contain", opacity: logo.opacity }}
+            data-portrait-logo={logo.tier}
+            data-portrait-logo-team={logo.team}
+            data-portrait-logo-src={logo.src}
+          />
+        )}
         {!shown && (
           <span className="relative leading-none text-white" style={{ fontSize: fill ? "min(22cqw, 5rem)" : shape === "wide" ? "26cqw" : "36cqw", textShadow: "0 1px 0 rgba(0,0,0,.35)" }}>{initials(name)}</span>
         )}
@@ -207,18 +209,36 @@ export default function PlayerPhoto({
               referrerPolicy="no-referrer"
               onLoad={() => setLoadedSrc(candidate.src)}
               onError={() => setFailed((f) => ({ id: playerId, srcs: [...(f.id === playerId ? f.srcs : []), candidate.src] }))}
-              className="photo-fade absolute inset-0 h-full w-full"
-              style={{
-                objectFit: "cover",
-                objectPosition: candidate.cutout ? (portrait ? "50% 0%" : shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
-                opacity: shown ? 1 : 0,
-              }}
+              className={place ? "photo-fade absolute max-w-none" : "photo-fade absolute inset-0 h-full w-full"}
+              style={
+                place
+                  ? {
+                      left: `${place.left}%`,
+                      top: `${place.top}%`,
+                      width: `${place.width}%`,
+                      height: `${place.height}%`,
+                      opacity: shown ? 1 : 0,
+                      // The reviewed silhouette, intersected with a soft fade at the photo's own side and bottom edges.
+                      maskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
+                      WebkitMaskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
+                      maskSize: "100% 100%",
+                      WebkitMaskSize: "100% 100%",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskRepeat: "no-repeat",
+                      maskComposite: "intersect",
+                      WebkitMaskComposite: "source-in",
+                    }
+                  : {
+                      objectFit: "cover",
+                      objectPosition: candidate.cutout ? (portrait ? "50% 0%" : shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
+                      opacity: shown ? 1 : 0,
+                    }
+              }
+              data-photo-masked={place ? "" : undefined}
             />
-            {chipOnCard && chip(true)}
           </span>
         )}
       </div>
-      {logo && !chipOnCard && chip(false)}
 
       {showAttribution && shown && candidate?.source === "wikimedia" && credit && (
         <>
@@ -227,13 +247,13 @@ export default function PlayerPhoto({
             onClick={() => setCreditFor((c) => (c === playerId ? null : playerId))}
             aria-label={`Photo credit for ${name}`}
             aria-expanded={showCredit}
-            className={`tap-target-44 absolute bottom-0 ${logo ? "left-0" : "right-0"} flex h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-arena-panel-strong text-[10px] text-stone-light hover:text-ink-light`}
+            className={`tap-target-44 absolute bottom-0 right-0 flex h-5 w-5 items-center justify-center rounded-full border border-line-strong bg-arena-panel-strong text-[10px] text-stone-light hover:text-ink-light`}
           >
             <span aria-hidden="true">i</span>
           </button>
           {showCredit && (
             <div
-              className={`absolute ${logo ? "left-0" : "right-0"} top-full z-20 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-md border border-line bg-arena-panel-strong p-3 text-[11px] leading-relaxed text-stone-light shadow-xl`}
+              className={`absolute right-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-md border border-line bg-arena-panel-strong p-3 text-[11px] leading-relaxed text-stone-light shadow-xl`}
             >
               <p className="text-ink-light font-medium mb-1">{credit.attribution_text}</p>
               <p>License: {credit.license_name}</p>

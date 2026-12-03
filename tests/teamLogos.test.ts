@@ -40,23 +40,35 @@ describe("era-safe team logos", () => {
 
 describe("portrait logos", async () => {
   const { portraitLogo, portraitLogoTier } = await import("../lib/portraitLogo");
-  it("one chip treatment, sized by portrait: hero, card, compact, none on tiny photos", () => {
-    expect([400, 180, 160, 96, 56, 36, 32, 28].map(portraitLogoTier)).toEqual(["hero", "hero", "card", "card", "compact", "compact", "compact", null]);
+  it("one large faded logo behind every portrait, quieter on small cards; none on tiny photos", () => {
+    expect([400, 180, 160, 96, 56, 28, 20, 16].map(portraitLogoTier)).toEqual(["hero", "hero", "card", "card", "compact", "compact", "compact", null]);
     const h = portraitLogo({ team: "CHI", season: 2011, size: 260 })!;
     const c = portraitLogo({ team: "CHI", season: 2011, size: 40 })!;
-    expect(h.chip).toBe("clamp(18px, 15%, 44px)");
-    expect(c.chip).toBe("clamp(14px, 36%, 20px)");
+    for (const l of [h, c]) {
+      expect(l.scale).toBeGreaterThanOrEqual(85); // large, behind the player
+      expect(l.opacity).toBeGreaterThan(0.1);
+      expect(l.opacity).toBeLessThanOrEqual(0.2); // soft
+    }
+    expect(h.opacity).toBeGreaterThanOrEqual(c.opacity);
   });
-  it("a season without an official mark for its identity gets the monogram chip; multi-team rows get none", () => {
-    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })).toMatchObject({ src: null, team: "SEA" });
+  it("no official logo for the season's identity: no logo (the team-color field stays); multi-team rows: none", () => {
+    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })).toBeNull();
     expect(portraitLogo({ team: "2TM", season: 2008, size: 160 })).toBeNull();
+  });
+  it("masked photos are placed like an NBA headshot: face centred, chest to the bottom edge", async () => {
+    const { portraitPlacement } = await import("../lib/portraitLogo");
+    const p = portraitPlacement([0.3, 0.1, 0.4, 0.3], 2 / 3, 1);
+    expect(p.top + p.height).toBeGreaterThanOrEqual(100);
+    const faceCentre = p.left + ((0.3 + 0.2) * p.width);
+    expect(Math.abs(faceCentre - 50)).toBeLessThan(1);
+    expect((0.3 * p.height)).toBeGreaterThanOrEqual(29);
   });
   it("the season's team decides, never the photo", () => {
     expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls
     expect(portraitLogo({ team: "LAL", season: 2020, size: 160 })?.src).toContain("1610612747"); // LeBron 2019-20 Lakers
     expect(portraitLogo({ team: "CLE", season: 2009, size: 160 })?.src).toContain("1610612739"); // LeBron 2008-09 Cavaliers
-    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBeNull(); // Durant's SuperSonics: never the Thunder
-    expect(portraitLogo({ team: "NJN", season: 2002, size: 160 })?.src).toBeNull(); // Kidd's New Jersey Nets
+    expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })).toBeNull(); // Durant's SuperSonics: never the Thunder
+    expect(portraitLogo({ team: "NJN", season: 2002, size: 160 })).toBeNull(); // Kidd's New Jersey Nets
     expect(portraitLogo({ team: "CHI", season: null, size: 160 })).toBeNull(); // no season context, no logo
     expect(portraitLogo({ team: "DET", season: "current", size: 160 })?.src).toContain("1610612765");
   });
