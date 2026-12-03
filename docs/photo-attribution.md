@@ -81,7 +81,54 @@ image. Exception: side-by-side cut-out groups (homepage five, matchups) keep cut
 | Kevin Durant | OKC (2008-16) | Kevin Durant Feb 2014.jpg | Feb 2014, Thunder | Keith Allison, CC BY-SA 2.0 |
 | Chris Paul | NOH / NOK (2005-11) | Chris Paul 02.jpg | 11 Mar 2009, Hornets | Keith Allison, CC BY-SA 2.0 |
 | Richard Hamilton | DET (2002-11) | Rip Hamilton pregame.jpg | 9 Dec 2008, Pistons | Keith Allison, CC BY-SA 2.0 |
+| Jason Kidd | NJN (2002-08), large frames | KiddFTline.jpg | 8 Jan 2006, Nets | The CJM (Flickr), CC BY 2.0; kept with its background, cropped |
+| Kevin Durant | SEA (2007-08), same franchise | Kevin Durant Feb 2014.jpg | Feb 2014, Thunder | Keith Allison, CC BY-SA 2.0 |
 
 Retained after review (already a playing-career photo with the right team, or nothing better verified): Jason Kidd
-(Basketball-Reference, Nets), Steve Nash (Basketball-Reference, Suns), Dwyane Wade (NBA, Heat), Glen Rice
+(Basketball-Reference, Nets; now used for cards only), Steve Nash (Basketball-Reference, Suns), Dwyane Wade (NBA, Heat), Glen Rice
 (Basketball-Reference, Hornets-era jersey; Commons only has post-career and college photos of him).
+
+## Release audit (Dec 3 2026): hierarchy, resolution and Media Day photos
+
+**Order of preference** (lib/photoManifest.ts `rankCandidates`, the owner's hierarchy):
+1. The season's own team.
+2. The same franchise under another name (lib/teamLogos.ts `franchiseKey`: SEA→OKC, NJN→BRK, VAN→MEM, WSB→WAS,
+   NOH/NOK→NOP, CHH/CHA→CHO).
+3. A clear playing-era studio headshot (NBA or ESPN cut-out) with another team.
+4. Only then, a same-team photo whose face would be drawn larger than its own pixels at that frame size (a 120×180
+   Basketball-Reference headshot in a 320px hero).
+
+An era photo is never pushed onto another team's season.
+
+**Resolution.**
+- Each candidate's face height in its own pixels is known from its source: NBA 1040×760 or 260×190, ESPN 600×436,
+  Basketball-Reference 120×180, or Commons (face box × thumbnail size).
+- It's compared with the face size the frame draws.
+- Commons thumbnails are requested at the width the face needs, never wider than the original (original sizes are
+  recorded in `era_photos.json` and `photo_manifest.json`). When even the largest standard thumbnail falls short, the
+  original file is used.
+
+**NBA Media Day portraits.** Researched for Jason Kidd's Nets seasons (e.g. the Oct 3 2005 Nets Media Day portraits) and
+not used.
+- They are NBAE photographs licensed through Getty Images as rights-managed editorial images.
+- Getty marks them "user is not permitted to download or use image without prior approval".
+- Using them needs a paid licence agreed with NBAE/Getty for this use. Adding a credit doesn't make them usable.
+
+**Seasons where no suitable photo of that team exists** (checked on Commons, Dec 3 2026). These show a clear
+playing-era headshot in large frames and the same-team photo, where one exists, in cards:
+- Tracy McGrady: Raptors 1997-2000 and Magic 2000-04. Commons has no Raptors or Magic photo, so the Rockets headshot is shown.
+- Steve Nash: Suns. Commons' Suns photos are distant full-body game shots (faces about 30–60 px), so the hero shows his
+  ESPN Lakers headshot and cards keep the Basketball-Reference Suns photo.
+- Deron Williams: Jazz. The only Jazz photo has his head tilted as he leans toward a child at a school event, so the
+  Cavaliers headshot is shown.
+- Shareef Abdur-Rahim: Grizzlies and Hawks. Commons has only small Kings photos, so the Kings headshot is shown.
+- Rip Hamilton: Wizards. No Commons photo exists, so the Basketball-Reference photo stays.
+
+**Mask review.**
+- Two contact sheets were drawn on the live preview with the real photos, using the site's own placement at card size:
+  the 96 most-played masked seasons, and every action-photo and older-format Basketball-Reference mask (129).
+- Seven outlines failed: background left around raised arms, or the player never separated. These are Corliss
+  Williamson, Robert Horry, Lindsey Hunter, Rick Fox, Jeff McInnis, Ron Mercer and Tony Delk.
+- Those seven are now marked `keep_background` in `portrait_masks.json`. They're shown uncut and cropped around the face,
+  like Kidd's Nets photo.
+- The rest read as clean cut-outs: same head size, shoulders to the bottom edge. They're unchanged.

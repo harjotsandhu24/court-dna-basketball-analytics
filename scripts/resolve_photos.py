@@ -91,7 +91,7 @@ def get_p18_filename(entity: dict):
 def commons_file_info(filename: str):
     r = SESSION.get(COMMONS_API, params={
         "action": "query", "titles": f"File:{filename}", "prop": "imageinfo",
-        "iiprop": "url|extmetadata|user", "iiurlwidth": 400, "format": "json",
+        "iiprop": "url|extmetadata|user|size", "iiurlwidth": 400, "format": "json",
     }, timeout=15)
     r.raise_for_status()
     pages = r.json().get("query", {}).get("pages", {})
@@ -103,6 +103,9 @@ def commons_file_info(filename: str):
         meta = info.get("extmetadata", {})
         return {
             "thumbnail_url": info.get("thumburl") or info.get("url"),
+            # Original size: the app never asks for a thumbnail wider than the original (lib/photoManifest.ts).
+            "width": info.get("width"),
+            "height": info.get("height"),
             "source_page": f"https://commons.wikimedia.org/wiki/File:{filename.replace(' ', '_')}",
             "creator": strip_html(meta.get("Artist", {}).get("value")),
             "license_name": meta.get("LicenseShortName", {}).get("value"),

@@ -228,3 +228,32 @@ No change. The Similarity Index still uses the same 12 features, weights, normal
 ## Simulate and season honors (Oct 2026, Phase 10 revision)
 
 Build a Lineup has a **Simulate** panel (82-game season, seven-game series, playoff bracket 1996–97 to 2025–26) driven by a model separate from the six lineup scores. It uses completed-season performance and is not a preseason forecast. A support check compares the lineup with the real teams the model was fitted on; unsupported lineups keep their assessment but win, series and title numbers are withheld (a session-only button can show them, marked not reliable). Bracket replays keep the real host for series that happened; for new matchups the better regular-season record hosts, then an uneven season series between two real teams, then a labelled assumption you can change (default: better point differential; not an official rule). Seeds are published seeds, shown for display only. Season honors appear on player-season pages and never feed similarity, scores or simulation. Method, sources, validation (RMSE and MAE separately, baselines, calibration, support-check results) and limits: `docs/model/validation_report.md`, `docs/model/source_log.json`, `docs/limitations.md`. Software tests: `docs/sim_software_tests.md`.
+
+## Style Match scale: exhaustive check (Dec 3 2026)
+
+The plain-language label and "more alike than N% of player-season pairs" come from `lib/styleMatchScale.ts`, a
+percentile table drawn from 1,000,000 random pairs.
+
+**Exhaustive check.** For the release audit, every unordered pair of different players among the 10,121 qualified
+player-seasons was scored with the shipped model: 51,172,627 pairs.
+
+| Percentile | Exhaustive | Table |
+|---|---|---|
+| p25 | 67.40 | 67.4 |
+| p50 | 73.99 | 74.0 |
+| p75 | 79.67 | 79.7 |
+| p90 | 83.95 | 83.9 |
+
+**Worked example.** Jason Kidd 2001-02 vs Kevin Durant 2007-08 scores 69.45.
+- Exactly 31.84% of all pairs score lower.
+- The site shows "More alike than 31%": the percentile is computed from the unrounded score and rounded down.
+- A score of exactly 69 is above 30.22% of pairs.
+
+The score itself and the 12-feature model are unchanged; the label only describes where a score falls.
+
+**Three different scales.**
+- Compare's Style Match (two whole seasons).
+- DNA Daily's percentile match (one game against past seasons).
+- The 0–100 stat bars (each player's percentile within his own season).
+
+The Compare explainer and the Daily match's help text each say which one they are.
