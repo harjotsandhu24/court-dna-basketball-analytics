@@ -138,6 +138,29 @@ export default function PlayerPhoto({
   const logo = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
   const logoSrc = logo && logo.src && logoFailed !== logo.src ? logo.src : null;
+  // A bare portrait card (matchup bands) has no visible frame, so its chip rides on the card's own corner.
+  const chipOnCard = !!logo && bare && portrait && shown;
+  const chip = (onCard: boolean) => {
+    const lg = logo!;
+    return (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute z-[1] flex items-center justify-center rounded-md bg-arena-bg ring-1 ring-line"
+          style={{ width: lg.chip, height: lg.chip, right: onCard ? 4 : bare ? "3%" : -4, bottom: onCard ? 4 : bare ? "3%" : -4, padding: lg.tier === "hero" ? 4 : 2, containerType: "inline-size" }}
+          data-portrait-logo={lg.tier}
+          data-portrait-logo-kind={logoSrc ? "logo" : "monogram"}
+          data-portrait-logo-team={lg.team}
+          data-portrait-logo-src={lg.src ?? ""}
+        >
+          {logoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLogoFailed(logoSrc)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc); }} className="h-full w-full select-none object-contain" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center rounded-[3px] font-display leading-none text-white" style={{ fontSize: "34cqw", background: `linear-gradient(160deg, ${tc1 === "#000000" ? "#1b1f27" : tc1}, color-mix(in srgb, ${tc1 === "#000000" ? "#1b1f27" : tc1} 70%, #000))` }}>{lg.team}</span>
+          )}
+        </span>
+    );
+  };
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -191,27 +214,11 @@ export default function PlayerPhoto({
                 opacity: shown ? 1 : 0,
               }}
             />
+            {chipOnCard && chip(true)}
           </span>
         )}
       </div>
-      {logo && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute z-[1] flex items-center justify-center rounded-md bg-arena-bg ring-1 ring-line"
-          style={{ width: logo.chip, height: logo.chip, right: bare ? "3%" : -4, bottom: bare ? "3%" : -4, padding: logo.tier === "hero" ? 4 : 2, containerType: "inline-size" }}
-          data-portrait-logo={logo.tier}
-          data-portrait-logo-kind={logoSrc ? "logo" : "monogram"}
-          data-portrait-logo-team={logo.team}
-          data-portrait-logo-src={logo.src ?? ""}
-        >
-          {logoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoSrc} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLogoFailed(logoSrc)} ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc); }} className="h-full w-full select-none object-contain" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-[3px] font-display leading-none text-white" style={{ fontSize: "34cqw", background: `linear-gradient(160deg, ${tc1 === "#000000" ? "#1b1f27" : tc1}, color-mix(in srgb, ${tc1 === "#000000" ? "#1b1f27" : tc1} 70%, #000))` }}>{logo.team}</span>
-          )}
-        </span>
-      )}
+      {logo && !chipOnCard && chip(false)}
 
       {showAttribution && shown && candidate?.source === "wikimedia" && credit && (
         <>
