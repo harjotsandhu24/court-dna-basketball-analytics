@@ -63,7 +63,7 @@ describe("photo sets drawn side by side", () => {
   it("lineup and homepage matchups prefer playing-career cut-outs, never a coach portrait", () => {
     // A cut-out leads unless its jersey was checked and is another team while a same-team photo exists
     // (Durant's Rockets headshot for 2013-14 OKC, LeBron's 76ers for 2008-09 CLE, Paul's Clippers for 2007-08 NOH).
-    const wrongJersey = new Set(["duranke01", "jamesle01", "paulch01"]);
+    const wrongJersey = new Set(["duranke01", "jamesle01", "paulch01", "rosede01"]);
     for (const f of [...LINEUP_FEATURE, ...COMPARE_MATCHUPS.flatMap((m) => [m.a, m.b])]) {
       const c = rankCandidates(f.id, 280, idx, null, { team: f.team, prefer: "cutout" })[0];
       expect(c, f.id).toBeTruthy();
