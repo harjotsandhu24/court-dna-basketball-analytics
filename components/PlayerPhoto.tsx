@@ -114,16 +114,19 @@ export default function PlayerPhoto({
 
   useEffect(() => {
     let cancelled = false;
-    resolvePhoto(playerId, size, { team: ctxTeam.split("|")[0] || null, prefer: ctxTeam.endsWith("|cut") ? "cutout" : null }).then((r) => {
+    resolvePhoto(playerId, size, { team: ctxTeam.split("|")[0] || null, shape, prefer: ctxTeam.endsWith("|cut") ? "cutout" : null }).then((r) => {
       if (!cancelled) setResolved({ id: playerId, size, team: ctxTeam, ...r });
     });
     return () => {
       cancelled = true;
     };
-  }, [playerId, size, ctxTeam]);
+  }, [playerId, size, ctxTeam, shape]);
 
   // A masked full-bleed photo is drawn like a cut-out (see PortraitMask); only an unmasked one keeps the portrait card.
   const masked = !!candidate && !candidate.cutout && !!candidate.mask && !!candidate.face && !!candidate.aspect;
+  // A photo kept with its own background (no mask) but with a reviewed face box: cropped around the face inside the
+  // portrait card, so a game photo shows head, shoulders and jersey rather than a centre crop of the whole frame.
+  const positioned = !!candidate && !candidate.cutout && !candidate.mask && !!candidate.face && !!candidate.aspect;
   const asCutout = !!candidate && (candidate.cutout || masked);
   // Portrait sources keep their own proportions inside wide frames and large square frames (see the image below).
   const portrait = !!candidate && (framed || (!asCutout && (shape === "wide" || fill || size > 180)));
@@ -143,7 +146,13 @@ export default function PlayerPhoto({
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
   const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
   // Same face size and height as the NBA cut-outs (NBA_FACE); a game-action photo a touch tighter to trim arms and ball.
-  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.26 : NBA_FACE.height * (candidate!.action ? 1.08 : 1), framed ? 0.2 : NBA_FACE.top) : null;
+  const place = masked
+    ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.26 : NBA_FACE.height * (candidate!.action ? 1.08 : 1), framed ? 0.2 : NBA_FACE.top)
+    : positioned
+      ? portrait
+        ? portraitPlacement(candidate!.face!, candidate!.aspect!, 2 / 3, 0.26, 0.2)
+        : portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, NBA_FACE.height, NBA_FACE.top)
+      : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -220,14 +229,18 @@ export default function PlayerPhoto({
                       height: `${place.height}%`,
                       opacity: shown ? 1 : 0,
                       // The reviewed silhouette, intersected with a soft fade at the photo's own side and bottom edges.
-                      maskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
-                      WebkitMaskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
-                      maskSize: "100% 100%",
-                      WebkitMaskSize: "100% 100%",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskRepeat: "no-repeat",
-                      maskComposite: "intersect",
-                      WebkitMaskComposite: "source-in",
+                      ...(masked
+                        ? {
+                            maskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
+                            WebkitMaskImage: `url(${candidate.mask}), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)`,
+                            maskSize: "100% 100%",
+                            WebkitMaskSize: "100% 100%",
+                            maskRepeat: "no-repeat",
+                            WebkitMaskRepeat: "no-repeat",
+                            maskComposite: "intersect",
+                            WebkitMaskComposite: "source-in",
+                          }
+                        : {}),
                     }
                   : {
                       objectFit: "cover",
@@ -238,7 +251,8 @@ export default function PlayerPhoto({
                       opacity: shown ? 1 : 0,
                     }
               }
-              data-photo-masked={place ? "" : undefined}
+              data-photo-masked={masked ? "" : undefined}
+              data-photo-positioned={positioned ? "" : undefined}
             />
           </span>
         )}
@@ -261,7 +275,8 @@ export default function PlayerPhoto({
             >
               <p className="text-ink-light font-medium mb-1">{credit.attribution_text}</p>
               <p>License: {credit.license_name}</p>
-              {place && <p>Changes: cropped, background removed.</p>}
+              {masked && <p>Changes: cropped, background removed.</p>}
+              {positioned && <p>Changes: cropped.</p>}
               <a href={credit.source_page || undefined} target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">
                 View source →
               </a>

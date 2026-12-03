@@ -72,8 +72,15 @@ describe("photo sets drawn side by side", () => {
     }
     expect(rankCandidates("nashst01", 280, idx, null, { team: "PHO", prefer: "cutout" }).some((c) => c.src.includes("/959.png"))).toBe(false);
   });
-  it("without the group preference the same-team photo still comes first (Nash 2004-05 → Suns photo)", () => {
-    expect(rankCandidates("nashst01", 280, idx, null, { team: "PHO" })[0]).toMatchObject({ source: "bbref", team: "PHO" });
+  it("without the group preference the same-team photo comes first wherever it is sharp enough (Nash 2004-05 → Suns photo)", () => {
+    // Owner's hierarchy (Dec 3 2026): the 120x180 Suns photo leads in cards; in a large frame, where it would be blown up
+    // past its own pixels, a clear playing-era headshot (his ESPN Lakers photo, never the post-career NBA one) leads.
+    expect(rankCandidates("nashst01", 112, idx, null, { team: "PHO" })[0]).toMatchObject({ source: "bbref", team: "PHO" });
+    expect(rankCandidates("nashst01", 160, idx, null, { team: "PHO" })[0]).toMatchObject({ source: "bbref", team: "PHO" });
+    const big = rankCandidates("nashst01", 280, idx, null, { team: "PHO" });
+    expect(big[0]).toMatchObject({ source: "espn", cutout: true });
+    expect(big[0].lowRes).toBeFalsy();
+    expect(big.find((c) => c.source === "bbref")).toMatchObject({ team: "PHO", lowRes: true });
   });
 });
 
@@ -170,7 +177,10 @@ describe("portrait system: clean cut-outs everywhere (Dec 2026 owner pass)", () 
     const lal = rankCandidates("jamesle01", 160, idx, manifest.jamesle01, { team: "LAL" })[0];
     expect(lal.src).toContain("51959723161"); // the Lakers photo beats the 76ers cut-out
     expect(lal.mask).toBe("/photos/masks/wm/LeBron-James-51959723161.png");
-    expect(first("duranke01", "SEA").source).toBe("nba"); // no Sonics portrait: the clean cut-out, not an action photo
+    // No Sonics photo exists: the same franchise's Thunder photo (2014) beats his current Rockets headshot (Dec 3 2026).
+    const sea = first("duranke01", "SEA");
+    expect(sea).toMatchObject({ source: "wikimedia", teams: ["OKC"] });
+    expect(sea.src).toContain("Kevin_Durant_Feb_2014");
     expect(first("curryst01", "GSW").source).toBe("nba");
     expect(first("wadedw01", "MIA").source).toBe("nba");
   });

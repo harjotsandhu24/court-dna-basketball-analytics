@@ -59,6 +59,24 @@ export const IDENTITY_SINCE: Readonly<Record<string, number>> = {
 const IDENTITY_ALIAS: Readonly<Record<string, string>> = {};
 
 /**
+ * Former identities -> today's franchise, by the NBA's official lineage: the Seattle SuperSonics' history belongs to
+ * Oklahoma City, the New Jersey Nets' to Brooklyn, the Vancouver Grizzlies' to Memphis, the Washington Bullets' to the
+ * Wizards, the New Orleans (and Oklahoma City) Hornets' to the Pelicans, and both the 1988-2002 Charlotte Hornets' and
+ * the Bobcats' to today's Charlotte Hornets (the NBA reassigned that history in 2014). Spelling variants included.
+ */
+const FRANCHISE_OF: Readonly<Record<string, string>> = {
+  NJN: "BRK", BKN: "BRK", SEA: "OKC", VAN: "MEM", WSB: "WAS", NOH: "NOP", NOK: "NOP", CHH: "CHO", CHA: "CHO", PHX: "PHO",
+};
+
+/** One key per franchise (the NBA team id when known), so a Sonics season and a Thunder photo compare equal. */
+export function franchiseKey(abbrev: string | null | undefined): string | null {
+  if (!abbrev) return null;
+  const ab = abbrev.toUpperCase();
+  const cur = has(FRANCHISE_OF, ab) ? FRANCHISE_OF[ab] : ab;
+  return has(CURRENT_TEAM_IDS, cur) ? CURRENT_TEAM_IDS[cur] : cur;
+}
+
+/**
  * Primary logos of identities that no longer exist, by era (season end years, inclusive), served from
  * public/logos/historical/. Each is the team's primary logo for exactly those seasons, as catalogued by SportsLogos.net
  * (Chris Creamer's logo archive; page id in `ref`), with transparent backgrounds trimmed and resized to 320px. Where an

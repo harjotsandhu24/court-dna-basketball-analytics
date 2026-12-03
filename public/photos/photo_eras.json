@@ -1,5 +1,5 @@
 {
-  "note": "Era metadata for the headshot resolver (lib/photoManifest.ts). Every entry was checked by eye on 2026-11-29: post_career_nba lists NBA person ids whose cdn.nba.com 'latest' headshot shows the player after his playing career (coach or team-staff portrait in a polo, jacket or tee; all 890 retired players with a verified NBA headshot were reviewed). Those images are never used for a player-season. post_career_bbref / placeholder_bbref are Basketball-Reference headshots that show a staff portrait or the generic silhouette (all 461 Basketball-Reference headshots in use were reviewed). espn_playing maps a Basketball-Reference id to the ESPN athlete id of the same player (exact normalized name, ESPN debut year no later than the player's first COURT DNA season, ESPN headshot reviewed by eye and showing a playing-career photo). image_team records the team jersey visible in a reviewed image ('source:playerId' -> team abbreviation as used by the season data); it is only used to rank images, never as a label.",
+  "note": "Era metadata for the headshot resolver (lib/photoManifest.ts). Every entry was checked by eye on 2026-11-29: post_career_nba lists NBA person ids whose cdn.nba.com 'latest' headshot shows the player after his playing career (coach or team-staff portrait in a polo, jacket or tee; all 890 retired players with a verified NBA headshot were reviewed). Those images are never used for a player-season. post_career_bbref / placeholder_bbref are Basketball-Reference headshots that show a staff portrait or the generic silhouette (all 461 Basketball-Reference headshots in use were reviewed). espn_playing maps a Basketball-Reference id to the ESPN athlete id of the same player (exact normalized name, ESPN debut year no later than the player's first COURT DNA season, ESPN headshot reviewed by eye and showing a playing-career photo). image_team records the team jersey visible in a reviewed image ('source:playerId' -> team abbreviation as used by the season data); it is only used to rank images, never as a label. nba:willide01 (Cavaliers) and nba:abdursh01 (Kings) were added on 2026-12-03 after checking the featured seasons by eye.",
   "verified": "2026-11-29",
   "post_career_nba": [17, 57, 422, 699, 722, 959, 1497, 1563, 1891, 2571, 2757, 2763, 101198, 101249, 200755, 200756, 201147, 201168, 201582, 201960, 201975, 202066, 202328, 202689, 203112, 203143, 203488],
   "post_career_bbref": ["splitti01", "breweco01", "templga01"],
@@ -13,6 +13,8 @@
   "jersey_unmarked_note": "Headshots whose jersey shows no team name, logo or number (checked by eye), so they never read as another team: Hakeem Olajuwon's NBA headshot is a plain white jersey with red and navy trim from his last season.",
   "jersey_unmarked": ["nba:olajuha01"],
   "image_team": {
+    "nba:willide01": "CLE",
+    "nba:abdursh01": "SAC",
     "nba:jamesle01": "PHI",
     "wikimedia:jamesle01": "LAL",
     "nba:rosede01": "MEM",
