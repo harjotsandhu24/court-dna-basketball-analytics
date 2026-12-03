@@ -48,7 +48,7 @@ async def stext(pg, code):
     import re
     # The team mark is a logo image or, when the logo can't load (offline QA), its monogram text: drop it so a logo
     # that fails a moment later doesn't count as a changed spot. The team still shows on screen either way.
-    t = (await spot(pg, code).evaluate("b => { const c = b.cloneNode(true); c.querySelectorAll('[data-team-logo]').forEach(e => e.remove()); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; }")).replace("\n", " | ")
+    t = (await spot(pg, code).evaluate("b => { const c = b.cloneNode(true); c.querySelectorAll('[data-team-logo], [data-portrait-logo]').forEach(e => e.remove()); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; }")).replace("\n", " | ")
     return re.sub(r"^(PG|SG|SF|PF|C) \| ", "", t)  # drop the position chip so spots can be compared
 def sfrag(season_end): return f"{season_end - 1}-{str(season_end)[-2:]}"
 async def season_of(pg, code):
@@ -490,7 +490,7 @@ async def main():
             pg = await ctx.new_page(); await pg.add_init_script("try{if(!sessionStorage.getItem('qa_init')){localStorage.clear();sessionStorage.setItem('qa_init','1')}}catch(e){}")
             await pg.route("**/upload.wikimedia.org/**", slow_fail)
             await goto(pg); await add_to(pg, "PG", uname, uname)
-            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("[data-photo-player] img:not([data-portrait-logo])").count()
+            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("[data-photo-player] [data-photo-fit] img").count()
             await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").wait_for(timeout=15000)
             box2 = await spot(pg, "PG").bounding_box(); has_init = await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").count()
             ok(f"photo loading then failing for {uname}: initials appear, card size unchanged", has_img == 1 and has_init == 1 and box1["width"] == box2["width"] and box1["height"] == box2["height"], (box1, box2, has_img, has_init))
