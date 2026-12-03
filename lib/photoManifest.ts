@@ -112,6 +112,8 @@ export interface PortraitMask {
   face: [number, number, number, number];
   aspect: number;
   action?: boolean;
+  /** The outline doesn't work for this photo (raised arms, background left behind): show it uncut, cropped around the face. */
+  keep_background?: boolean;
 }
 
 /** Key of a full-bleed photo in portrait_masks.json: "bbref:<id>" or "wm:<Commons file name>". */
@@ -282,7 +284,7 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
     if (c.cutout) continue;
     const k = c.source === "bbref" ? maskKey("bbref", playerId) : maskKey("wikimedia", c.src);
     const m = own(idx.masks, k) ? idx.masks[k] : null;
-    if (m) Object.assign(c, { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect, action: !!m.action });
+    if (m) Object.assign(c, m.keep_background ? { face: m.face, aspect: m.aspect, action: !!m.action } : { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect, action: !!m.action });
   }
   for (const c of out) if (idx.unmarked?.has(`${c.source}:${playerId}`)) c.unmarked = true;
   // How sharp each photo is at this size: the face's own pixels against the face size it is drawn at (NBA geometry).

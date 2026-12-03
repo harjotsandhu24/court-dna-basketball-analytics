@@ -123,3 +123,12 @@ playing-era headshot in large frames and the same-team photo, where one exists, 
   Cavaliers headshot is shown.
 - Shareef Abdur-Rahim: Grizzlies and Hawks. Commons has only small Kings photos, so the Kings headshot is shown.
 - Rip Hamilton: Wizards. No Commons photo exists, so the Basketball-Reference photo stays.
+
+**Mask review.**
+- Two contact sheets were drawn on the live preview with the real photos, using the site's own placement at card size:
+  the 96 most-played masked seasons, and every action-photo and older-format Basketball-Reference mask (129).
+- Seven outlines failed: background left around raised arms, or the player never separated. These are Corliss
+  Williamson, Robert Horry, Lindsey Hunter, Rick Fox, Jeff McInnis, Ron Mercer and Tony Delk.
+- Those seven are now marked `keep_background` in `portrait_masks.json`. They're shown uncut and cropped around the face,
+  like Kidd's Nets photo.
+- The rest read as clean cut-outs: same head size, shoulders to the bottom edge. They're unchanged.
