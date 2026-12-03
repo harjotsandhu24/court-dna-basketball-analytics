@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { ESPN_TO_NBA_TRANSFORM, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -142,7 +142,8 @@ export default function PlayerPhoto({
   const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
   const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
-  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, (framed ? 0.24 : 0.3) * (candidate!.action ? 1.2 : 1), 0.2) : null;
+  // Same face size and height as the NBA cut-outs (NBA_FACE); a game-action photo a touch tighter to trim arms and ball.
+  const place = masked ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.26 : NBA_FACE.height * (candidate!.action ? 1.08 : 1), framed ? 0.2 : NBA_FACE.top) : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
@@ -231,6 +232,9 @@ export default function PlayerPhoto({
                   : {
                       objectFit: "cover",
                       objectPosition: candidate.cutout ? (portrait ? "50% 0%" : shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
+                      // ESPN cut-outs frame the head a little lower and smaller than NBA ones; nudge them to match.
+                      transform: candidate.source === "espn" && !portrait ? ESPN_TO_NBA_TRANSFORM : undefined,
+                      transformOrigin: "50% 0%",
                       opacity: shown ? 1 : 0,
                     }
               }
