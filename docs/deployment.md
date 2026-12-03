@@ -1,4 +1,81 @@
-# Deployment guide (Phase 7 package)
+# Deployment guide
+
+## COURT DNA 2.0 release (PR #1)
+
+PR #1 merges `court-dna-2` into `main`. **Merging and the production deploy need the owner's
+approval**; nothing here has been run against production.
+
+### What production needs
+
+- **No new infrastructure.** No database, scheduler, cron job, API key or paid plan. Current-season
+  pages fetch a free public source server-side and regenerate at most every 15 minutes (ISR on
+  Vercel Hobby). Historical pages are static JSON, as before.
+- **Environment variables** (Vercel → Project → Settings → Environment Variables, per environment,
+  then redeploy). All are optional; with none set, production serves the historical tools only.
+
+| Variable | Default | Set it to |
+|---|---|---|
+| `LIVE_DATA_PROVIDER` | `off` in Production (`VERCEL_ENV=production`), `llimllib` in Preview and locally | `llimllib` in Production **only after** the owner accepts the data-usage terms ([`live-data.md#rights`](live-data.md#rights)). `off` turns current-season pages off anywhere. |
+| `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
+| `LIVE_DATA_BASE_URL` | llimllib/nba_data GitHub release | A mirror, if the source moves. |
+| `STYLE_CACHE_SECONDS` | 21600 | Shorter only for testing refreshes. |
+| `SITE_URL` | `https://courtdna.harjotsandhu.com` | The production domain, if different. |
+| `STYLE_REPLAY` | unset | Never in production (ignored there). |
+
+`NEXT_PUBLIC_LIVE_ENABLED` is derived in `next.config.ts`; don't set it.
+
+### Before merging
+
+1. Read the launch concerns below and decide each one.
+2. Run the checks on a clean checkout of `court-dna-2`:
+   `npm ci && npm run lint && npx tsc --noEmit && npm test && npm run verify:data && npm run build`,
+   then the browser suites in `docs/qa/` against a local build (see `docs/qa/release_qa.py` header).
+3. Open the latest preview of `court-dna-2-live-off-check` and of `court-dna-2` and confirm the
+   commit shown in Vercel matches the PR head. Check `/`, `/compare?a=abdursh01_2001&b=kiddja01_2002`,
+   `/build-a-five`, a `/game/…` link and a `/players/…/current` link, at desktop and phone width.
+
+### Merging and deploying
+
+1. Merge PR #1 on GitHub (a merge commit, so it can be reverted as one unit).
+2. Vercel builds `main` and promotes it to Production automatically. With no env vars changed,
+   production's home page shows the historical tools, and current-season URLs (`/game/…`, `/players/…/current`, `/compare/current`) return 404.
+3. Only if the data terms are accepted: set `LIVE_DATA_PROVIDER=llimllib` for Production and
+   redeploy. Then open `/`, a game and a player-evolution page on the production domain.
+
+### Rolling back
+
+- **Fastest:** Vercel → Deployments → the previous production deployment → *Promote to
+  Production* (instant; no rebuild).
+- **Current-season data only:** set `LIVE_DATA_PROVIDER=off` for Production and redeploy. The
+  historical site is unaffected.
+- **Code:** `git revert -m 1 <merge commit>` on `main` and push. There's no database or migration
+  to undo.
+
+### Launch concerns
+
+These are owner decisions, not code defects. Each has a working fallback.
+
+1. **Current-season data rights.** Unresolved; production defaults to off (above).
+2. **Shot-location redistribution.** Unresolved, carried over from Phase 7 (item 1 below).
+3. **Team logos.** Current logos load from the NBA's CDN; former identities (e.g. Sonics, Grizzlies
+   in Vancouver, New Jersey Nets) are copies of SportsLogos.net files stored in `public/logos/historical/`.
+   No licence to any of these marks has been granted; they're used to identify teams. *Options:*
+   accept the risk with owner sign-off, ask for permission, or turn historical logos off (the
+   card falls back to the plain team-colour field and team code) while keeping current-team logos.
+4. **Player photos.** NBA, ESPN and Basketball-Reference headshots are loaded from those sites
+   without a licence; background-removal masks derived from Basketball-Reference photos are stored
+   in `public/photos/masks/`. Wikimedia Commons photos are credited and marked as changed
+   (cropped, background removed), as CC BY-SA requires. *Options:* owner sign-off, permission, or
+   limit photos to Commons and the NBA CDN (others fall back to initials tiles).
+5. **Next.js advisories.** `npm audit` reports advisories for `next@16.3.8`, fixed in 16.4.5+. The
+   site doesn't use the affected features (`"use cache"`, `next/image`, Server Actions, Edge
+   routes), and Vercel serves image optimization itself. Next 16.4.6 was trial-built during the
+   release audit: typecheck, all unit tests and the journey suite passed. Upgrading is a
+   separate, small PR the owner can approve; it was not forced into this one.
+
+## Historical: Phase 7 package guide
+
+> Kept for reference. It describes the earlier ZIP-delivered build; sections 1–3 still work for a local preview, but the release steps above supersede it. Item 4 below (Chromium only) is out of date: see the release audit.
 
 Nothing has been committed, pushed or deployed. This page is the exact procedure for when you decide to.
 
@@ -72,20 +149,3 @@ Facts to check on the Vercel side (not verifiable from here):
 3. Known data gaps carried forward (see `docs/limitations.md`): 2008-09 to 2016-17 have 23–186 shots missing league-wide (up to 114 players per season labelled "Recorded shots"); one identity (Vincent Edwards 2019) is unmapped; playoffs are not integrated; about a quarter of shots in many seasons sit exactly at the hoop centre (a source artifact).
 4. Browser coverage: Chromium only. No Firefox/WebKit, real-device touch or screen-reader testing.
 5. The 331 reviewed distribution exceptions were reviewed by the assistant and still need human sign-off (`analysis/reviewed_distribution_exceptions.json`).
-
-
-## COURT DNA 2.0: current-season pages
-
-- **No new infrastructure.** No database, scheduler, cron job, API key or paid plan. Pages
-  fetch the free source server-side and regenerate at most every 15 minutes (Next.js ISR on
-  Vercel Hobby).
-- **Environment variables (all optional):** `LIVE_DATA_PROVIDER` (`llimllib` default, `off` to
-  disable), `LIVE_SHOTS` (`on`/`off`), `LIVE_DATA_BASE_URL` (mirror). Set them in Vercel → Project →
-  Settings → Environment Variables, per environment, then redeploy.
-- **Preview:** pushing the `court-dna-2` branch builds a Vercel preview through the existing Git
-  integration. It reads the same public source as production; nothing is written anywhere.
-- **Merge checklist:** CI-equivalent checks (`npm ci && npm run lint && npx tsc --noEmit && npm test
-  && npm run verify:data && npm run build`), then open `/`, a `/game/…` link and a
-  `/players/…/current` link on the preview.
-- **Rollback:** set `LIVE_DATA_PROVIDER=off` and redeploy (historical site unchanged), or revert the
-  merge commit. There's no database or migration history to undo.

@@ -261,6 +261,7 @@ export default function PlayerPhoto({
             >
               <p className="text-ink-light font-medium mb-1">{credit.attribution_text}</p>
               <p>License: {credit.license_name}</p>
+              {place && <p>Changes: cropped, background removed.</p>}
               <a href={credit.source_page || undefined} target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">
                 View source →
               </a>

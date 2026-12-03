@@ -218,7 +218,7 @@ export default function CourtPrint({
               return (
                 <div
                   key={lp.dimension}
-                  className="pointer-events-none absolute w-[108px] text-xs leading-tight"
+                  className="pointer-events-none absolute w-max max-w-[108px] text-xs leading-tight"
                   style={{
                     left: `${lp.leftPct}%`,
                     top: `${lp.topPct}%`,
