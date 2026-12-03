@@ -203,7 +203,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
                           <span className="flex min-w-0 items-center gap-2" data-standout-match>
-                            <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} size={28} rounded="lg" decorative fluid /></span>
+                            <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone">{top.seasonLabel}</span></span>
                           </span>
                         ) : (
