@@ -114,9 +114,9 @@ async def main():
         await pg.goto(B + "/compare?a=paulch01_2008&b=kiddja01_2002"); await settle(pg); await pg.wait_for_timeout(800)
         kidd = pg.locator('[data-photo-player="kiddja01"]').first
         ok("Jason Kidd 2001-02 shows his Nets-era photo", await kidd.get_attribute("data-photo-source") == "bbref")
-        ok("a small portrait photo is framed as a portrait card, never stretched across the wide frame", await kidd.locator('[data-photo-fit="portrait"]').count() == 1)
-        fr = await kidd.locator('[data-photo-fit="portrait"]').bounding_box(); outer = await kidd.bounding_box()
-        ok("the portrait card keeps the head inside the frame (no extreme zoom)", fr["height"] <= outer["height"] + 1 and fr["width"] < outer["width"])
+        ok("his older full-bleed photo is drawn through its silhouette mask as a cut-out, never stretched", await kidd.locator('[data-photo-masked]').count() == 1)
+        geo = await kidd.evaluate("""e => { const f = e.getBoundingClientRect(); const i = e.querySelector('[data-photo-masked]').getBoundingClientRect(); return { top: i.top - f.top, bottom: i.bottom - f.bottom, h: f.height, ih: i.height } }""")
+        ok("the masked photo is placed like a headshot: head inside the frame, chest to the bottom, no extreme zoom", geo["top"] > -geo["h"] and geo["bottom"] >= -1 and geo["ih"] <= 6 * geo["h"], geo)
         await ctx.close()
 
         # ---------- Daily featured story + Daily DNA Match ----------

@@ -78,6 +78,30 @@ export interface PhotoCandidate {
   teams?: string[];
   /** Its own credit, for era photos (public/photos/era_photos.json); manifest photos use the manifest entry. */
   credit?: { attribution_text: string; license_name: string; license_url: string; source_page: string };
+  /**
+   * A reviewed player-silhouette mask for a full-bleed photo (public/photos/portrait_masks.json): the photo is drawn
+   * through it, so it reads as a portrait cut-out on the team field like the NBA/ESPN headshots. Only the mask is
+   * stored here; the photo itself still loads from its source.
+   */
+  mask?: string;
+  /** The main face in the photo (fractions of the image: x, y, width, height), for a consistent chest-up crop. */
+  face?: [number, number, number, number];
+  /** The image's width / height. */
+  aspect?: number;
+}
+
+/** A reviewed portrait mask (public/photos/portrait_masks.json). */
+export interface PortraitMask {
+  file: string;
+  face: [number, number, number, number];
+  aspect: number;
+}
+
+/** Key of a full-bleed photo in portrait_masks.json: "bbref:<id>" or "wm:<Commons file name>". */
+export function maskKey(source: "bbref" | "wikimedia", idOrUrl: string): string {
+  if (source === "bbref") return `bbref:${idOrUrl}`;
+  const m = /\/\d+px-([^/]+)$/.exec(idOrUrl);
+  return `wm:${decodeURIComponent(m ? m[1] : idOrUrl).replace(/_/g, " ")}`;
 }
 
 /** A verified playing-era Commons photo in a given team's uniform (public/photos/era_photos.json). */
@@ -99,11 +123,7 @@ export interface EraPhoto {
 /** Which player-season the picture is for. The team is the season's own team from the data (never inferred from a photo). */
 export interface PhotoContext {
   team?: string | null;
-  /**
-   * "cutout": in groups of portraits drawn side by side (lineup cards, homepage matchups), a playing-career cut-out
-   * (NBA / ESPN) ranks ahead of a full-bleed white-background portrait, so the group reads as one set. Same-team
-   * cut-outs still come first; coach and staff portraits are never candidates either way.
-   */
+  /** @deprecated Every view now ranks the same way (see rankCandidates); kept so older call sites still compile. */
   prefer?: "cutout" | null;
 }
 
@@ -118,6 +138,7 @@ interface HeadshotIndex {
   bbrefPlaying: Set<string>;
   imageTeam: Record<string, string>;
   era: Record<string, EraPhoto[]>;
+  masks: Record<string, PortraitMask>;
 }
 
 let indexPromise: Promise<HeadshotIndex> | null = null;
@@ -128,15 +149,15 @@ function loadHeadshotIndex(): Promise<HeadshotIndex> {
       fetch(u)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
-    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json"), get("/photos/photo_eras.json"), get("/photos/era_photos.json")]).then(([ids, shots, hist, eras, era]) =>
-      buildHeadshotIndex(ids, shots, hist, eras, era),
+    indexPromise = Promise.all([get("/photos/nba_ids.json"), get("/photos/nba_headshots.json"), get("/photos/historical_headshots.json"), get("/photos/photo_eras.json"), get("/photos/era_photos.json"), get("/photos/portrait_masks.json")]).then(([ids, shots, hist, eras, era, masks]) =>
+      buildHeadshotIndex(ids, shots, hist, eras, era, masks),
     );
   }
   return indexPromise;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, era: any = null): HeadshotIndex {
+export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, era: any = null, masks: any = null): HeadshotIndex {
   return {
     bbrefToNba: (ids && ids.map) || {},
     verified: new Set<number>((shots && shots.ids) || []),
@@ -148,6 +169,7 @@ export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, e
     bbrefPlaying: new Set<string>(eras?.bbref_playing_fallback ?? []),
     imageTeam: eras?.image_team ?? {},
     era: era?.photos ?? {},
+    masks: masks?.masks ?? {},
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -186,8 +208,8 @@ const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
  *  - A photo that shows the player after his career (coach or staff portrait) is never used: every COURT DNA view of a
  *    player is a view of a playing season. When the NBA image is post-career, the reviewed ESPN and Basketball-Reference
  *    playing-career photos take its place; when neither exists the caller shows the team tile instead.
- *  - Among the remaining (all playing-career) images, one whose jersey matches the season's own team comes first
- *    (Steve Nash 2004-05 -> his Phoenix Suns photo); otherwise the source order (sharpest first) is kept.
+ *  - Among the remaining (all playing-career) images: the season's own team first, then the cleanest portrait
+ *    (see the key below).
  */
 export function rankCandidates(playerId: string, size: number, idx: HeadshotIndex, entry: PhotoEntry | null, ctx: PhotoContext = {}): PhotoCandidate[] {
   const out: PhotoCandidate[] = [];
@@ -206,20 +228,23 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
     const src = wikimediaUrl({ verification_status: "usable", thumbnail_url: e.thumbnail_url } as PhotoEntry, size);
     if (src) out.push({ src, source: "wikimedia", cutout: false, team: e.teams[0], teams: e.teams, credit: { attribution_text: e.attribution_text, license_name: e.license_name, license_url: e.license_url, source_page: e.source_page } });
   }
+  // Full-bleed photos with a reviewed silhouette mask are drawn as portrait cut-outs (see PortraitMask).
+  for (const c of out) {
+    if (c.cutout) continue;
+    const k = c.source === "bbref" ? maskKey("bbref", playerId) : maskKey("wikimedia", c.src);
+    const m = own(idx.masks, k) ? idx.masks[k] : null;
+    if (m) Object.assign(c, { mask: `/photos/masks/${m.file}`, face: m.face, aspect: m.aspect });
+  }
   const want = ctx.team ? ctx.team.toUpperCase() : null;
-  const cut = ctx.prefer === "cutout";
-  if (!want && !cut) return out;
-  // Stable sort: a photo in the season's own team's uniform comes first (a 2010-11 Bulls season shows the 2011 Bulls
-  // era photo, not a later-career headshot). The one exception is a side-by-side group of cut-outs ("cutout": the
-  // homepage five and matchups), where a full-bleed action photo among four cut-outs would read as a broken card:
-  // there same-team cut-outs lead, then other cut-outs, then portraits. Otherwise the source order (sharpest first).
-  // An image whose jersey was checked and is a *different* team (LeBron's current 76ers headshot for a 2019-20 Lakers
-  // season) never leads a cut-out group when a same-team image exists: the wrong jersey is worse than a portrait.
+  // Priority (owner's order): 1. the right player -- every candidate is, by id; 2. the season's own team when a
+  // reviewed photo of it exists (LeBron 2019-20 -> his Lakers photo, never the current 76ers headshot); 3. a clean
+  // portrait: native NBA/ESPN cut-outs, then masked portraits, then any unmasked full-bleed photo; 4. among equals, an
+  // image not known to show another team, then the source order (sharpest first).
   const key = (c: PhotoCandidate) => {
     const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
     const other = !!want && !same && (!!c.team || !!c.teams?.length);
-    if (!cut) return same ? 0 : 1;
-    return c.cutout && same ? 0 : c.cutout && !other ? 1 : same ? 2 : c.cutout ? 3 : other ? 5 : 4;
+    const clean = c.cutout ? 0 : c.mask ? 1 : 2;
+    return (same ? 0 : 100) + clean * 10 + (other ? 1 : 0);
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }
