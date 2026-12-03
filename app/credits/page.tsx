@@ -4,15 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import { getAllPhotoEntries, getEraPhotos, type PhotoEntry } from "@/lib/photoManifest";
 
 export default function CreditsPage() {
-  const [entries, setEntries] = useState<PhotoEntry[]>([]);
+  // "changes": how the photo is shown. Most Commons photos are cut out through a reviewed outline; an era photo with its
+  // own face box (era_photos.json) keeps its background and is only cropped.
+  const [entries, setEntries] = useState<(PhotoEntry & { changes: string })[]>([]);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
     Promise.all([getAllPhotoEntries(), getEraPhotos()]).then(([m, era]) => {
-      const eraEntries: PhotoEntry[] = Object.entries(era).flatMap(([id, list]) =>
-        list.map((e) => ({ player_id: `${id}:${e.commons_filename}`, player_name: `${e.player_name} (${e.description})`, wikidata_id: null, commons_filename: e.commons_filename, thumbnail_url: e.thumbnail_url, source_page: e.source_page, creator: e.creator, license_name: e.license_name, license_url: e.license_url, attribution_text: e.attribution_text, verification_status: "usable" as const })),
+      const eraEntries = Object.entries(era).flatMap(([id, list]) =>
+        list.map((e) => ({ player_id: `${id}:${e.commons_filename}`, player_name: `${e.player_name} (${e.description})`, wikidata_id: null, commons_filename: e.commons_filename, thumbnail_url: e.thumbnail_url, source_page: e.source_page, creator: e.creator, license_name: e.license_name, license_url: e.license_url, attribution_text: e.attribution_text, verification_status: "usable" as const, changes: e.face ? "Shown cropped, with its own background." : "Shown cropped, background removed." })),
       );
-      setEntries([...Object.values(m).filter((e) => e.verification_status === "usable"), ...eraEntries]);
+      setEntries([...Object.values(m).filter((e) => e.verification_status === "usable").map((e) => ({ ...e, changes: "Shown cropped, background removed." })), ...eraEntries]);
     });
   }, []);
 
@@ -54,14 +56,16 @@ export default function CreditsPage() {
             record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
             Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
             noncommercial project. Photos always come from a player&rsquo;s playing career: every retired player&rsquo;s image
-            was reviewed, and coach or staff portraits are never used. A photo from the same team is preferred where one is
-            available (for featured seasons, a dated Commons photo from that era), so the jersey may still differ from the season on screen
-            when none exists; the team and season always come from the data.
+            was reviewed, and coach or staff portraits are never used. The order of preference: a photo with the season&rsquo;s own
+            team; one with the same franchise under another name (a Thunder photo for a SuperSonics season); a clear studio
+            headshot from his playing career; and only then a same-team photo too small for a large frame. So the jersey can
+            differ from the season on screen when no suitable photo of that team exists; the team and season always come from the data.
           </p>
           <p className="mt-2">
             <strong className="text-ink-light">Changes to photos.</strong> Photos that aren&rsquo;t already cut-outs (Basketball-Reference and Commons photos) are
             shown cropped, with the background removed through an outline generated automatically (MediaPipe) and reviewed by hand, on a team-color field.
-            Only the outlines are stored by COURT DNA; the photos still load from their source. The Commons photos below are therefore shown as adaptations
+            Where a cut-out would look wrong (Jason Kidd&rsquo;s Nets photo, taken at the free-throw line with his arms raised), the photo keeps
+            its own background and is only cropped around the face. Only the outlines are stored by COURT DNA; the photos still load from their source. The Commons photos below are therefore shown as adaptations
             under their own licenses, and the outlines made from CC BY-SA photos are shared under that same license.
           </p>
           <p className="mt-2">Players without a verified image get a team-color tile with their initials instead of a guessed photo.</p>
@@ -83,7 +87,7 @@ export default function CreditsPage() {
         {filtered.map((e) => (
           <li key={e.player_id} className="py-4">
             <p className="font-semibold text-ink-light">{e.player_name}</p>
-            <p className="mt-0.5 text-sm text-stone">{e.attribution_text}. Shown cropped, background removed.</p>
+            <p className="mt-0.5 text-sm text-stone">{e.attribution_text}. {e.changes}</p>
             <p className="mt-0.5 text-xs text-stone-light">
               License: {e.license_name}
               {e.license_url && (
