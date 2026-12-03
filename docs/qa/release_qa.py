@@ -96,6 +96,8 @@ async def main():
             }""")
             ok(f"[compare {w}] the score sits above the players (no overlap with names)", geo["ringBottom"] <= geo["nameTop"], geo)
             ok(f"[compare {w}] each player gets half the width, names unclipped and at least 20px", all(s["w"] >= (w - 40) / 2 - 2 and not s["clipped"] and s["fs"] >= 20 for s in geo["sides"]), geo["sides"])
+            pins = await pg.evaluate("""() => [...document.querySelectorAll('[data-compare-pin]')].map(p => ({ t: p.textContent, clipped: p.scrollWidth > p.clientWidth + 1 || getComputedStyle(p).textOverflow === 'ellipsis' }))""")
+            ok(f"[compare {w}] the pinned player bar shows full names and seasons", len(pins) == 2 and all(not p["clipped"] for p in pins) and "Shareef Abdur-Rahim" in pins[0]["t"] and "2000-01" in pins[0]["t"] and "2001-02" in pins[1]["t"], pins)
             ok(f"[compare {w}] Style Match is described in plain words", geo["band"] in ("Very similar styles", "Similar styles", "Some similarities, some differences", "Different playing styles"), geo["band"])
             sel = pg.locator("[data-compare-season=a]")
             box = await sel.bounding_box(); link = await pg.locator("[data-compare-change=b]").bounding_box()
