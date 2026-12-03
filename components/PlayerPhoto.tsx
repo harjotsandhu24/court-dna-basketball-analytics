@@ -198,10 +198,11 @@ export default function PlayerPhoto({
         <span
           aria-hidden="true"
           className="pointer-events-none absolute z-[1] flex items-center justify-center rounded-md bg-arena-bg ring-1 ring-line"
-          style={{ width: logo.chip, height: logo.chip, right: bare ? "3%" : -4, bottom: bare ? "3%" : -4, padding: "8%", containerType: "inline-size" }}
+          style={{ width: logo.chip, height: logo.chip, right: bare ? "3%" : -4, bottom: bare ? "3%" : -4, padding: logo.tier === "hero" ? 4 : 2, containerType: "inline-size" }}
           data-portrait-logo={logo.tier}
           data-portrait-logo-kind={logoSrc ? "logo" : "monogram"}
           data-portrait-logo-team={logo.team}
+          data-portrait-logo-src={logo.src ?? ""}
         >
           {logoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
