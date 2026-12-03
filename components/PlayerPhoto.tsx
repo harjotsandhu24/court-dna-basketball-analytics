@@ -161,8 +161,9 @@ export default function PlayerPhoto({
         style={{
           width: fluid || fill ? "100%" : size,
           height: fluid || fill ? "100%" : height,
-          // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box.
-          background: bare && ((shown && asCutout) || fill) ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
+          // The team's color field: a quiet two-tone wash, so a cut-out headshot sits on the team, not on a box. A bare frame
+          // (Compare) drops it for a portrait card too, which carries its own field, so both sides match.
+          background: bare && ((shown && (asCutout || portrait)) || fill) ? "transparent" : `linear-gradient(165deg, color-mix(in srgb, ${tc1} 62%, #0d0f13) 0%, color-mix(in srgb, ${tc1} 26%, #0d0f13) 100%)`,
           boxShadow: bare ? "none" : "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
           transition: "background 200ms ease-out",
           containerType: "inline-size",
