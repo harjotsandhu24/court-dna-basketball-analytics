@@ -74,6 +74,8 @@ describe("portrait logos", async () => {
     expect(0.3 * p.height).toBeGreaterThanOrEqual(39); // the NBA headshot face size (39.7% of the frame)
     const { ESPN_TO_NBA_TRANSFORM } = await import("../lib/portraitLogo");
     expect(ESPN_TO_NBA_TRANSFORM).toBe("translateY(-7.9%) scale(1.091)");
+    const { espnTransform } = await import("../lib/portraitLogo");
+    expect(espnTransform(0.14)).toBe(ESPN_TO_NBA_TRANSFORM); // full alignment when the image has the headroom
   });
   it("the season's team decides, never the photo", () => {
     expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls

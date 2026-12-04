@@ -127,10 +127,8 @@ async def main():
         ctx, pg, errs = await page(b)
         await pg.goto(B + "/"); await scroll_all(pg)
         srcs = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-showcase=compare] [data-photo-player], [data-showcase=lineup] [data-photo-player]')].map(e=>[e.dataset.photoPlayer, e.dataset.photoSource]))")
-        # Cut-outs everywhere, except where the only cut-out shows a later team's jersey (Durant's Rockets headshot for
-        # 2013-14 OKC, LeBron's 76ers for 2008-09 CLE, Rose's Grizzlies for 2010-11 CHI): those use the verified era photo in the right uniform.
-        era = {"duranke01", "jamesle01", "rosede01"}
-        ok("homepage matchup and lineup photos: cut-outs, or the era photo where the cut-out is the wrong team (no white rectangles)", srcs and all(v == "wikimedia" if k in era else v in ("nba", "espn") for k, v in srcs.items()), srcs)
+        # Consistency rule (Dec 3 2026, evening): every homepage matchup and lineup portrait is a studio cut-out.
+        ok("homepage matchup and lineup photos: one portrait style, studio cut-outs (no game photos, no white rectangles)", srcs and all(v in ("nba", "espn") for v in srcs.values()), srcs)
         for tag in ["2008-09", "Scorers", "Twin Towers", "Point guards"]:
             await pg.get_by_role("button", name=tag).click(); await pg.wait_for_timeout(1200)
             m = pg.locator("[data-series-a]").first
