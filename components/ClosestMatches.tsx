@@ -61,7 +61,7 @@ export default function ClosestMatches({ query, queryName }: Props) {
             { value: "Big", label: "Bigs" },
           ]}
         />
-        <label className="flex items-center gap-2 text-sm text-stone">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-stone">
           <input
             type="checkbox"
             checked={includeOtherSeasons}

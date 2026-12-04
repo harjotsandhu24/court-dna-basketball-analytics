@@ -47,6 +47,11 @@ describe("game status labels", () => {
   it("labels every status in words, with OT and pending box scores", () => {
     expect(statusLabel(g({}), "2026-11-28T20:00:00Z")).toBe("7:30 PM ET");
     expect(statusLabel(g({ startTime: null }), "2026-11-28T20:00:00Z")).toBe("TBD");
+    // Past tip-off with no result yet (the source publishes after games): say so, never a live score.
+    expect(statusLabel(g({}), "2026-11-29T00:35:00Z")).toBe("7:30 PM ET"); // within 10 minutes of tip-off
+    expect(statusLabel(g({}), "2026-11-29T02:54:00Z")).toBe("7:30 PM ET · awaiting result");
+    expect(statusLabel(g({ startTime: null }), "2026-11-29T02:54:00Z")).toBe("TBD");
+    expect(statusLabel(g({ status: "postponed" }), "2026-11-29T02:54:00Z")).toBe("Postponed");
     expect(statusLabel(g({ status: "final", homeScore: 100, awayScore: 99, overtimes: 0 }), "x")).toBe("Final");
     expect(statusLabel(g({ status: "final", homeScore: 100, awayScore: 99, overtimes: 2 }), "x")).toBe("Final/2OT");
     expect(statusLabel(g({ status: "final" }), "x")).toBe("Final · box score pending");

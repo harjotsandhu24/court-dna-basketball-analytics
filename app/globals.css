@@ -448,6 +448,9 @@ li a.inline-text-link {
 @media (prefers-reduced-motion: reduce) { .spot-pop { animation: none; } }
 .photo-resp.wide { height: calc(var(--m) * 0.73); }
 @media (min-width: 1024px) { .photo-resp.wide { height: calc(var(--d) * 0.73); } }
+/* Phones: a "fluid" portrait takes the width of its column (up to --m) and keeps the 0.73 frame, so two side-by-side
+   portraits always fit their halves of a card instead of a fixed 132px each. */
+@media (max-width: 639.98px) { .photo-resp.wide.fluid { width: min(100%, var(--m)); height: auto; aspect-ratio: 1 / 0.73; } }
 /* Masthead: Anton set at a slight forward slant, like a sports-page headline. Uppercase via the face itself. */
 .masthead { font-style: italic; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
 /* Section label: the masthead's slash at section size. Anton caps, so it reads as a sports-page rubric. */

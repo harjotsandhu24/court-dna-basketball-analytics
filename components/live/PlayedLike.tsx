@@ -35,7 +35,7 @@ function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg"
   const label = `Style Resemblance: ${ordinal(value)} percentile`;
   if (size === "inline")
     return (
-      <span className="mt-1.5 inline-flex items-baseline gap-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} aria-label={label}>
+      <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} aria-label={label}>
         <span className="font-display text-xl leading-none text-ink tabular">{ordinal(value)}</span>
         <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.04em] text-court-orange-bright">percentile match</span>
       </span>
@@ -113,7 +113,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
       <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game${m.resemblance != null ? `, Style Resemblance ${ordinal(m.resemblance)} percentile` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
         <span className="w-16 shrink-0 min-[360px]:w-20 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
         <span className="min-w-0 flex-1">
-          <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light" data-match-kind={explainable ? "explainable" : "overall"}>{pick === 0 && !explainable ? "Closest overall match" : RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light" data-match-kind={explainable ? "explainable" : "overall"}>{pick === 0 && !explainable ? "Closest overall match" : RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
           <span className="ix-title masthead block font-display text-[1.375rem] leading-none text-ink [overflow-wrap:break-word] sm:text-3xl" data-match-name>{m.name}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
@@ -142,7 +142,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         <div className="mt-3 grid gap-3">
           {primary}
           {view.matches.length > 1 && (
-            <div className={`grid min-w-0 gap-2 grid-cols-1 ${view.matches.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`} role="group" aria-label="Closest matches: pick one to compare below">
+            <div className={`grid min-w-0 gap-2 grid-cols-1 ${view.matches.length === 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"}`} role="group" aria-label="Closest matches: pick one to compare below">
               {view.matches.map((x, i) => (
                 <button
                   key={`${x.id}_${x.season}`}
@@ -154,7 +154,8 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                 >
                   <span className="w-9 shrink-0"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={36} rounded="lg" decorative /></span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[13px] font-semibold leading-tight ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
+                    {/* Names wrap (up to two lines) rather than truncate to "Sam ..." in a narrow card. */}
+                    <span className={`line-clamp-2 block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
                     <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · {x.seasonLabel}</span>
                   </span>
                   <Resemblance value={x.resemblance} size="sm" />

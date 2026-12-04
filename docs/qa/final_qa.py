@@ -65,7 +65,7 @@ async def main():
         ok("an arrow turns white on hover", await prev.evaluate("e => getComputedStyle(e).color") == "rgb(255, 255, 255)", bg0)
         card = pg.locator("[data-score-card]").first
         await card.scroll_into_view_if_needed()
-        href = await card.locator("a.ix-hit").get_attribute("href")
+        href = await card.locator("a[data-game-link]").get_attribute("href")
         ok("each game card opens that game's Game DNA", bool(re.match(r"^/game/\d+$", href or "")), href)
 
         chip = pg.locator("[data-avg-chip]")

@@ -42,7 +42,7 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
       ) : (
         <GameStrip count={shown.length}>
           {shown.map((g) => (
-            <li key={g.id} className="ix-card group relative w-[15rem] shrink-0 snap-start rounded-2xl bg-arena-panel/80 px-3" data-score-card>
+            <li key={g.id} className="ix-card group relative w-[15rem] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start rounded-2xl bg-arena-panel/80" data-score-card>
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -52,53 +52,66 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
   );
 }
 
+/*
+ * One game card. The card's content IS the link (a real <a> with the teams and status inside), and the follow stars are
+ * separate buttons laid over its left edge, outside the link. iPhone Safari didn't reliably open games from the earlier
+ * empty full-card link layered under the stars (Dec 3 2026), so no tap target here relies on an empty overlay.
+ */
 function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
   const final = g.homeScore != null && g.awayScore != null;
+  const label = `${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}, ${g.statusLabel}`;
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 py-2.5">
-      <div className="min-w-0">
-        <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} fav={!!g.away.id && favTeams.includes(g.away.id)} />
-        <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} fav={!!g.home.id && favTeams.includes(g.home.id)} home={!g.neutralSite} />
-      </div>
-      <div className="max-w-[6.5rem] text-right text-xs">
-        <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
-          <StatusMark status={g.status} />
-          {g.statusLabel}
+    <div className="relative">
+      <Link href={`/game/${g.id}`} aria-label={label} className="grid min-h-[4.75rem] grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl py-2.5 pl-8 pr-3 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]" data-game-link>
+        <span className="min-w-0">
+          <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} />
+          <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} home={!g.neutralSite} />
         </span>
-        {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
-      </div>
-      {/* The whole card opens the game; the follow stars sit above this link. */}
-      <Link href={`/game/${g.id}`} className="ix-hit absolute inset-0 z-[1] rounded-2xl" aria-label={`${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}`} />
+        <span className="max-w-[6.5rem] text-right text-xs">
+          <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
+            <StatusMark status={g.status} />
+            {g.statusLabel}
+          </span>
+          {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
+        </span>
+      </Link>
+      {/* Follow stars: their own buttons, one per team row, beside (not inside) the link. */}
+      <span className="absolute left-1 top-1/2 flex -translate-y-1/2 flex-col">
+        <FavStar team={g.away} fav={!!g.away.id && favTeams.includes(g.away.id)} />
+        <FavStar team={g.home} fav={!!g.home.id && favTeams.includes(g.home.id)} />
+      </span>
     </div>
   );
 }
 
-function TeamLine({ team, score, won, final, fav, home }: { team: TeamView; score: number | null; won: boolean; final: boolean; fav: boolean; home?: boolean }) {
+function FavStar({ team, fav }: { team: TeamView; fav: boolean }) {
+  if (!team.id) return <span className="h-7 w-7" />;
   return (
-    <div className="flex items-baseline gap-2 py-0.5">
-      {team.id ? (
-        <button
-          type="button"
-          onClick={() => toggleFavorite("teams", team.id!)}
-          aria-pressed={fav}
-          aria-label={fav ? `Remove ${team.name} from my teams` : `Add ${team.name} to my teams`}
-          className="tap-target-44 relative z-10 -ml-1 flex h-6 w-6 shrink-0 items-center justify-center self-center rounded text-stone-light hover:text-ink"
-        >
-          <StarIcon filled={fav} className={fav ? "text-court-orange-bright" : ""} />
-        </button>
-      ) : (
-        <span className="h-6 w-6 shrink-0 self-center" />
-      )}
+    <button
+      type="button"
+      onClick={() => toggleFavorite("teams", team.id!)}
+      aria-pressed={fav}
+      aria-label={fav ? `Remove ${team.name} from my teams` : `Add ${team.name} to my teams`}
+      className="flex h-7 w-7 items-center justify-center rounded text-stone-light touch-manipulation hover:text-ink"
+    >
+      <StarIcon filled={fav} className={fav ? "text-court-orange-bright" : ""} />
+    </button>
+  );
+}
+
+function TeamLine({ team, score, won, final, home }: { team: TeamView; score: number | null; won: boolean; final: boolean; home?: boolean }) {
+  return (
+    <span className="flex items-baseline gap-2 py-0.5" aria-hidden="true">
       <TeamLogo abbrev={team.abbrev} teamId={team.id} size={22} className="self-center" />
       <span className={`ix-title font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
       <span className="sr-only">
         {team.name}
-        {home && <span className="sr-only"> (home)</span>}
+        {home && " (home)"}
       </span>
-      <span className={`font-display ml-auto w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} aria-hidden={!final}>
+      <span className={`font-display ml-auto w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`}>
         {final ? score : "–"}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -136,13 +149,17 @@ function GameStrip({ count, children }: { count: number; children: React.ReactNo
     el.scrollBy({ left: dir * Math.max(240, el.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
   };
   const overflow = !(edges.start && edges.end);
-  const fade = !edges.start && !edges.end ? "edge-fade-both" : !edges.end ? "edge-fade" : !edges.start ? "edge-fade-start" : "";
   return (
     <div className="relative mt-2 flex items-center gap-2" data-game-strip>
       {overflow && <StripButton dir={-1} disabled={edges.start} onClick={() => go(-1)} />}
-      <ul ref={ref} className={`relative flex min-w-0 flex-1 snap-x snap-proximity gap-2 overflow-x-auto scroll-smooth px-0.5 pb-2 pt-1 motion-reduce:scroll-auto ${fade}`} aria-label="Games (scroll sideways for more)" tabIndex={0}>
-        {children}
-      </ul>
+      {/* The edge fades are overlays that ignore taps, not a CSS mask on the scroller (Safari mishandles masked scrollers). */}
+      <div className="relative min-w-0 flex-1">
+        <ul ref={ref} className="flex snap-x snap-proximity gap-2 overflow-x-auto scroll-smooth px-0.5 pb-2 pt-1 motion-reduce:scroll-auto" aria-label="Games (scroll sideways for more)" tabIndex={0}>
+          {children}
+        </ul>
+        {!edges.start && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-arena-bg to-transparent" data-strip-fade="start" />}
+        {!edges.end && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-arena-bg to-transparent" data-strip-fade="end" />}
+      </div>
       {overflow && <StripButton dir={1} disabled={edges.end} onClick={() => go(1)} />}
     </div>
   );
@@ -156,7 +173,8 @@ function StripButton({ dir, disabled, onClick }: { dir: -1 | 1; disabled: boolea
       disabled={disabled}
       aria-label={dir < 0 ? "Earlier games" : "More games"}
       data-strip={dir < 0 ? "prev" : "next"}
-      className="strip-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-arena-panel text-stone-light"
+      // Phones swipe the strip (the next card peeks in); the buttons appear from 640px, where a mouse is likely.
+      className="strip-btn hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-arena-panel text-stone-light sm:flex"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         {dir < 0 ? <path d="M12.5 4.5 7 10l5.5 5.5" /> : <path d="M7.5 4.5 13 10l-5.5 5.5" />}
