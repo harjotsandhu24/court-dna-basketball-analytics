@@ -113,18 +113,16 @@ async def main():
         await ctx2.close()
         await pg.goto(B + "/compare?a=paulch01_2008&b=kiddja01_2002"); await settle(pg); await pg.wait_for_timeout(800)
         kidd = pg.locator('[data-photo-player="kiddja01"]').first
-        # Release audit (Dec 3 2026): in the large Compare frame the 120x180 Basketball-Reference shot would be blown up,
-        # so Kidd gets the sharp Commons Nets photo, kept with its background (arms raised) and placed around its face.
-        ok("Jason Kidd 2001-02 shows his Nets-era photo", await kidd.get_attribute("data-photo-source") == "wikimedia" and "KiddFTline" in (await kidd.locator("img[data-photo-positioned]").get_attribute("src") or ""))
-        ok("a game photo with raised arms keeps its background (no cut-out) and is cropped around the face, never stretched", await kidd.locator("[data-photo-positioned]").count() == 1 and await kidd.locator("[data-photo-masked]").count() == 0)
-        geo = await kidd.evaluate("""e => { const f = e.querySelector('[data-photo-fit]').getBoundingClientRect(); const i = e.querySelector('[data-photo-positioned]').getBoundingClientRect(); return { top: i.top - f.top, bottom: i.bottom - f.bottom, h: f.height, ih: i.height } }""")
-        ok("the positioned photo is placed like a headshot: head inside the card, chest to the bottom, no extreme zoom", geo["top"] > -geo["h"] and geo["bottom"] >= -1 and geo["ih"] <= 6 * geo["h"], geo)
-        # Smaller frames keep the Nets Basketball-Reference headshot, drawn through its silhouette mask.
-        await pg.goto(B + "/player/kiddja01/2002"); await settle(pg); await pg.wait_for_timeout(800)
-        kidd = pg.locator('[data-photo-player="kiddja01"]').first
-        ok("his season page keeps the Nets Basketball-Reference photo", await kidd.get_attribute("data-photo-source") == "bbref")
-        ok("his older full-bleed photo is drawn through its silhouette mask as a cut-out, never stretched", await kidd.locator('[data-photo-masked]').count() == 1)
-        geo = await kidd.evaluate("""e => { const f = e.getBoundingClientRect(); const i = e.querySelector('[data-photo-masked]').getBoundingClientRect(); return { top: i.top - f.top, bottom: i.bottom - f.bottom, h: f.height, ih: i.height } }""")
+        # Consistency rule (Dec 3 2026, evening): a studio cut-out leads whenever one exists, so Kidd's hero is his ESPN
+        # studio headshot, matching Paul's NBA one beside it -- no game photo, no framed card.
+        ok("Jason Kidd 2001-02 shows a studio cut-out like the player beside him", await kidd.get_attribute("data-photo-source") == "espn" and await pg.locator('[data-photo-player="paulch01"]').first.get_attribute("data-photo-source") == "nba")
+        ok("neither side falls back to a game photo or a framed card", await pg.locator("[data-compare-side] [data-photo-positioned]").count() == 0 and await pg.locator('[data-compare-side] [data-photo-fit="portrait"]').count() == 0)
+        # A player with only a Basketball-Reference studio headshot: drawn through its silhouette mask, placed like a cut-out.
+        await pg.goto(B + "/player/mariosh01/2005"); await settle(pg); await pg.wait_for_timeout(800)
+        mar = pg.locator('[data-photo-player="mariosh01"]').first
+        ok("an older studio headshot comes from Basketball-Reference", await mar.get_attribute("data-photo-source") == "bbref")
+        ok("his older full-bleed photo is drawn through its silhouette mask as a cut-out, never stretched", await mar.locator('[data-photo-masked]').count() == 1)
+        geo = await mar.evaluate("""e => { const f = e.getBoundingClientRect(); const i = e.querySelector('[data-photo-masked]').getBoundingClientRect(); return { top: i.top - f.top, bottom: i.bottom - f.bottom, h: f.height, ih: i.height } }""")
         ok("the masked photo is placed like a headshot: head inside the frame, chest to the bottom, no extreme zoom", geo["top"] > -geo["h"] and geo["bottom"] >= -1 and geo["ih"] <= 6 * geo["h"], geo)
         await ctx.close()
 
