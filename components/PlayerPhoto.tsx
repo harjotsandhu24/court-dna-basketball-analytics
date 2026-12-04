@@ -3,7 +3,7 @@
 import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
-import { resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
+import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
 import { ESPN_TO_NBA_TRANSFORM, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
@@ -130,7 +130,9 @@ export default function PlayerPhoto({
   const asCutout = !!candidate && (candidate.cutout || masked);
   // Portrait sources keep their own proportions inside wide frames and large square frames (see the image below).
   const portrait = !!candidate && (framed || (!asCutout && (shape === "wide" || fill || size > 180)));
-  const kind: "cutout" | "portrait" | "tile" = !shown ? "tile" : asCutout ? "cutout" : "portrait";
+  // Pairs (Compare hero, homepage matchups) frame both sides alike when either photo isn't a studio-style portrait, so a
+  // game photo never stands next to a studio cut-out in the same style (owner's consistency rule, Dec 3 2026).
+  const kind: "cutout" | "portrait" | "tile" = !shown ? "tile" : asCutout && portraitClass(candidate!) !== "fallback" ? "cutout" : "portrait";
   useEffect(() => {
     onKind?.(kind);
   }, [kind, onKind]);

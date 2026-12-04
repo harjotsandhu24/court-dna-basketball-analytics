@@ -173,13 +173,11 @@ async def main():
         await pg.goto(B + "/compare?a=paulch01_2008&b=kiddja01_2002"); await settle(pg); await pg.wait_for_timeout(1000)
         fits = await pg.locator("[data-compare-side] [data-photo-fit]").evaluate_all("els => els.map(e => e.dataset.photoFit)")
         masked = await pg.locator("[data-compare-side] [data-photo-masked]").count()
-        # Release audit (Dec 3 2026): Kidd's hero is a game photo kept with its background, so both sides become matching
-        # portrait cards; Paul's Hornets photo is still cut out through its mask inside its card.
-        positioned = await pg.locator("[data-compare-side] [data-photo-positioned]").count()
-        ok("a photo kept with its background puts both sides in matching portrait cards", fits == ["portrait", "portrait"] and masked == 1 and positioned == 1, (fits, masked, positioned))
+        # Consistency rule (Dec 3 2026, evening): both sides are studio cut-outs, drawn the same way (no framed cards).
+        ok("both hero portraits share one style: studio cut-outs, no portrait boxes", fits == ["fill", "fill"] and masked == 0 and await pg.locator("[data-compare-side] [data-photo-positioned]").count() == 0, (fits, masked))
         ok("a shared comparison link still opens the comparison", await pg.get_by_role("button", name="Swap sides").count() == 1)
         ok("each court links to that player's full shot profile", await pg.locator('a[href="/shots?player=paulch01&season=2008"]').count() >= 1)
-        await pg.goto(B + "/compare?a=jamesle01_2009&b=rosede01_2011"); await settle(pg); await pg.wait_for_timeout(1000)
+        await pg.goto(B + "/compare?a=mariosh01_2005&b=jamisan01_2005"); await settle(pg); await pg.wait_for_timeout(1000)
         fits = await pg.locator("[data-compare-side] [data-photo-fit]").evaluate_all("els => els.map(e => e.dataset.photoFit)")
         masked = await pg.locator("[data-compare-side] [data-photo-masked]").count()
         ok("older full-bleed photos are drawn as masked cut-outs like the NBA headshots (no portrait boxes)", fits == ["fill", "fill"] and masked == 2, (fits, masked))

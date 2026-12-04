@@ -142,7 +142,7 @@ function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differ
         </div>
         <Side r={b} right framed={framed} onKind={kindB} />
       </div>
-      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
+      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
         <div className="min-w-0 space-y-5">
