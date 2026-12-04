@@ -5,7 +5,7 @@ import Link from "next/link";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { findClosestMatches, type SimilarityPoolEntry, type CandidateFilters } from "@/lib/similarity";
 import { explainMatch } from "@/lib/explain";
-import PlayerPhoto from "./PlayerPhoto";
+import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import StatusPanel from "./StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { ERA_WINDOW_SEASONS } from "@/lib/config";
@@ -61,7 +61,7 @@ export default function ClosestMatches({ query, queryName }: Props) {
             { value: "Big", label: "Bigs" },
           ]}
         />
-        <label className="flex items-center gap-2 text-sm text-stone">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-stone">
           <input
             type="checkbox"
             checked={includeOtherSeasons}
@@ -88,12 +88,12 @@ export default function ClosestMatches({ query, queryName }: Props) {
                 key={`${m.player_id}-${m.season}`}
                 data-testid="similar-card"
                 href={`/compare?a=${query.player_id}_${query.season}&b=${m.player_id}_${m.season}`}
-                className="card-interactive flex gap-3 rounded-xl bg-arena-panel p-3.5"
+                className="ix-card flex gap-3 rounded-xl bg-arena-panel p-3.5"
               >
-                <PlayerPhoto playerId={m.player_id} name={m.player} posGroup={m.pos_group} size={48} decorative />
+                <SeasonPlayerPhoto playerId={m.player_id} name={m.player} posGroup={m.pos_group} season={m.season} size={52} rounded="lg" decorative />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-ink-light">{m.player}</p>
+                    <p className="ix-title truncate text-sm font-semibold text-ink-light">{m.player}</p>
                     <span className="font-display shrink-0 text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
                   </div>
                   <p className="text-xs text-stone-light">{m.season_label} · {m.archetype}</p>

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/anton";
 @import "@fontsource-variable/inter";
 
 /* ==========================================================================
@@ -36,10 +35,21 @@
   --wing-accent: #ff6a1a;
   --big-accent: #ffb23d;
 
-  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-display: var(--font-anton), "Anton", "Arial Narrow", sans-serif;
   --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --focus-ring: #ff8a3d;
+
+  /* comparison series: brand orange and blue by default; matchups set both from the two seasons' teams */
+  --series-a: #ff8a3d;
+  --series-b: #86b9f5;
+
+  /* motion tokens: one easing for entries, one for moves between stable positions */
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-press: 120ms;
+  --dur-compare: 220ms;
+  --dur-chart: 200ms;
 }
 
 @theme inline {
@@ -90,12 +100,9 @@ html {
   transform: translateY(0);
 }
 
+/* Flat canvas: the fixed decorative glow was removed (it repainted on scroll and read as template decoration). */
 body {
   background: var(--arena-bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 106, 26, 0.12), transparent),
-    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255, 106, 26, 0.05), transparent);
-  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -108,12 +115,11 @@ body {
   text-transform: uppercase;
 }
 
+/* Small section labels: sentence case, no wide tracking (uppercase tracked labels read as template chrome). */
 .text-eyebrow {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--stone);
 }
 
@@ -146,46 +152,176 @@ button {
   gap: 0.5rem;
   border-radius: 0.5rem;
   font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--ease-enter);
 }
 .btn-primary {
   background: var(--court-orange);
   color: #14100a;
   border: 1px solid var(--court-orange);
 }
-.btn-primary:hover {
-  background: var(--court-orange-bright);
-  border-color: var(--court-orange-bright);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--court-orange-bright);
+    border-color: var(--court-orange-bright);
+  }
 }
 .btn-primary:active {
   background: var(--court-orange-deep);
-  transform: translateY(1px);
 }
 .btn-secondary {
   background: var(--arena-panel);
   color: var(--ink-light);
   border: 1px solid var(--line-strong);
 }
-.btn-secondary:hover {
-  background: var(--arena-panel-strong);
-  border-color: var(--court-orange);
-  color: var(--court-orange-bright);
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: var(--arena-panel-strong);
+    border-color: var(--court-orange);
+    color: var(--court-orange-bright);
+  }
 }
-.btn-secondary:active {
-  transform: translateY(1px);
+/* Press: scale to 0.97 on the same frame as the input, gliding back on release (ease-out, 150 ms). */
+.btn:active,
+.seg:active {
+  transform: scale(0.97);
 }
 
+/* Linked cards: a border change on hover, no lift or glow. */
 .card-interactive {
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  position: relative;
+  transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease;
   border: 1px solid var(--line);
 }
-.card-interactive:hover {
-  border-color: var(--court-orange);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px -12px rgba(255, 106, 26, 0.35);
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    border-color: var(--line-strong);
+    background-color: var(--arena-panel-strong);
+  }
 }
-.card-interactive:active {
-  transform: translateY(-1px);
+
+/* ==========================================================================
+   Editorial primitives used by the daily, game and player pages
+   ========================================================================== */
+/* The one elevated surface: used where containment helps (a featured story, a chart, a focused comparison). */
+.surface {
+  background: var(--arena-bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+/* Segmented controls and date links: 44px tall targets, pressed state carried by aria-pressed/aria-current. */
+.seg {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease, transform 150ms var(--ease-enter);
+}
+@media (hover: hover) and (pointer: fine) {
+  .seg:hover {
+    background: var(--arena-panel);
+    color: var(--ink);
+  }
+}
+.seg-on,
+.seg[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--arena-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .seg-on:hover,
+  .seg[aria-pressed="true"]:hover {
+    background: var(--ink-light);
+    color: var(--arena-bg);
+  }
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+}
+.status-final { color: var(--ink-light); }
+.status-live { color: var(--court-orange-bright); }
+.status-off { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+
+/* Links inside running text are underlined, so they never depend on color alone (WCAG 1.4.1). */
+p a:not(.btn):not(.seg),
+li a.inline-text-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.link-accent {
+  color: var(--court-orange-bright);
+  font-weight: 500;
+}
+.link-accent:hover { text-decoration: underline; text-underline-offset: 3px; }
+.link-quiet { color: var(--stone); }
+.link-quiet:hover { color: var(--ink); }
+
+/* Comparison bars: positions move between stable states on the shared axis (reduced motion: instant, via the global rule). */
+.compare-bar {
+  transition: transform var(--dur-compare) var(--ease-move);
+}
+.compare-bar-b {
+  background: repeating-linear-gradient(135deg, var(--series-b) 0 4px, color-mix(in srgb, var(--series-b) 72%, #000) 4px 6px);
+}
+
+/* Dense tables: an explicit, focusable scroll region with a visible overflow cue. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, var(--arena-bg) 30%, transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--arena-bg) 30%, transparent) right center / 24px 100% no-repeat local,
+    linear-gradient(to right, rgba(0, 0, 0, 0.45), transparent) left center / 12px 100% no-repeat scroll,
+    linear-gradient(to left, rgba(0, 0, 0, 0.45), transparent) right center / 12px 100% no-repeat scroll;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--stone);
+  border-bottom-color: var(--line-strong);
+}
+.data-table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+}
+.data-table td { color: var(--ink-light); }
+/* links in table rows get a 24px+ tap height without changing row height (WCAG 2.2 target size) */
+.data-table a,
+.data-table button { display: inline-block; padding-block: 4px; }
+.data-table .num { text-align: right; }
+.data-table .sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--arena-bg);
+  z-index: 1;
 }
 
 :focus-visible {
@@ -277,3 +413,170 @@ button {
   background: var(--line-strong);
   border-radius: 6px;
 }
+
+/* --- Final design pass ------------------------------------------------------------------------------ */
+/* Anchored headings clear the sticky header (4rem) with a little air. */
+[id] { scroll-margin-top: 5rem; }
+
+/* Details panels open from their trigger: a short drop from the summary, 160ms, ease-out. */
+.explain[open] > .explain-body { animation: explain-in 160ms cubic-bezier(0.22, 1, 0.36, 1); transform-origin: top left; }
+@keyframes explain-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.explain-summary::-webkit-details-marker { display: none; }
+
+/* Larger hit areas for compact controls without changing how they look: the pseudo-element extends the
+   clickable box. Use only where neighbours are far enough apart not to overlap. */
+.hit-y, .hit-x { position: relative; }
+.hit-y::before { content: ""; position: absolute; inset: -10px 0; }
+.hit-x::before { content: ""; position: absolute; inset: -6px -8px; }
+
+/* A newly selected result arrives with a short rise; numbers swap immediately (no fake intermediate values). */
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.arrive { animation: arrive 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .arrive, .explain[open] > .explain-body { animation: none; } }
+
+/* Responsive player photo: one PlayerPhoto (one image request, one DOM node) sized per breakpoint. */
+.photo-resp { width: var(--m); height: var(--m); flex-shrink: 0; }
+@media (min-width: 1024px) { .photo-resp { width: var(--d); height: var(--d); } }
+.photo-resp > [data-photo-player], .photo-resp > [data-photo-player] > img, .photo-resp > [data-photo-player] > div { width: 100% !important; height: 100% !important; }
+
+/* Score ring: the one number a comparison is about. */
+.score-ring { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid color-mix(in srgb, var(--color-court-orange, #f36c21) 70%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color-court-orange, #f36c21) 16%, transparent), transparent 70%); }
+.photo-fade { transition: opacity 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .photo-fade { transition: none; } }
+@keyframes spot-pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+.spot-pop { animation: spot-pop 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .spot-pop { animation: none; } }
+.photo-resp.wide { height: calc(var(--m) * 0.73); }
+@media (min-width: 1024px) { .photo-resp.wide { height: calc(var(--d) * 0.73); } }
+/* Phones: a "fluid" portrait takes the width of its column (up to --m) and keeps the 0.73 frame, so two side-by-side
+   portraits always fit their halves of a card instead of a fixed 132px each. */
+@media (max-width: 639.98px) { .photo-resp.wide.fluid { width: min(100%, var(--m)); height: auto; aspect-ratio: 1 / 0.73; } }
+/* Masthead: Anton set at a slight forward slant, like a sports-page headline. Uppercase via the face itself. */
+.masthead { font-style: italic; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+/* Section label: the masthead's slash at section size. Anton caps, so it reads as a sports-page rubric. */
+.section-label { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+/* Featured story: the portrait stands on the card's bottom edge. */
+.story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
+@media (min-width: 640px) { .story-photo { padding-left: 1.5rem; } }
+/* A sideways scroller says there is more: its last few pixels fade out. */
+.edge-fade { mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+@media (min-width: 1024px) { .stand [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; } }
+.score-ring { background: var(--arena-bg) !important; border-width: 3px !important; border-color: var(--court-orange) !important; }
+.stand-always [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
+.edge-fade-start { mask-image: linear-gradient(to right, transparent, #000 3rem); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem); }
+.edge-fade-both { mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+
+/* ==========================================================================
+   Interaction system (one language for every clickable surface)
+   - ix-card: a whole surface that opens something (a card, a showcase, a list row). Hover (fine pointers only):
+     brighter panel, warmer border, title to white, 2px lift, arrow nudges toward the destination. Press: settles
+     back with a darker panel within 100ms (also on touch). Focus: the same 2px ring around the whole surface.
+   - ix-hit: the primary link of a surface whose ::after covers the surface, so the whole area is the target while
+     buttons inside (marked ix-above) keep their own clicks. No nested links.
+   - ix-row: a compact list target (search result, table row link): no lift, panel + text only.
+   - Selected states (aria-pressed / aria-current / aria-selected) use solid ink or orange fills, never just hover.
+   Timing: hover 170ms, press 100ms, natural ease-out; reduced motion removes the lift (colors still change).
+   ========================================================================== */
+:root { --ix-hover: 170ms; --ix-press: 100ms; --ix-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.ix-card {
+  position: relative;
+  border: 1px solid var(--line);
+  transition: background-color var(--ix-hover) var(--ix-ease), border-color var(--ix-hover) var(--ix-ease), box-shadow var(--ix-hover) var(--ix-ease), transform var(--ix-hover) var(--ix-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ix-card .ix-title { transition: color var(--ix-hover) var(--ix-ease); }
+.ix-arrow { display: inline-block; transition: transform var(--ix-hover) var(--ix-ease), color var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .ix-card:hover {
+    background-color: color-mix(in srgb, var(--arena-panel-strong) 88%, white 4%);
+    border-color: color-mix(in srgb, var(--court-orange) 55%, var(--line-strong));
+    box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.75);
+    transform: translateY(-2px);
+  }
+  .ix-card.ix-flat:hover { transform: none; }
+  .ix-card:hover .ix-title { color: #fff; }
+  .ix-card:hover .ix-arrow, .btn:hover .ix-arrow, .ix-row:hover .ix-arrow { transform: translateX(3px); color: var(--court-orange-bright); }
+  .ix-card:hover .ix-cta { color: var(--court-orange-bright); }
+}
+.ix-card:active { transform: translateY(0) scale(0.995); transition-duration: var(--ix-press); background-color: var(--arena-panel); }
+.ix-card:has(.ix-above:active) { transform: none; }
+.ix-hit { outline: none; }
+.ix-hit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.ix-above { position: relative; z-index: 2; }
+.ix-card:has(.ix-hit:focus-visible), a.ix-card:focus-visible, button.ix-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.ix-row { transition: background-color var(--ix-hover) var(--ix-ease), color var(--ix-hover) var(--ix-ease); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .ix-row:hover { background-color: var(--arena-panel); color: var(--ink); } }
+.ix-row:active { background-color: var(--arena-panel-strong); transition-duration: var(--ix-press); }
+/* Buttons arrive at the press state on the same frame (Doherty: feedback well under 400ms). */
+.btn:active { transition-duration: var(--ix-press); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ix-card:hover, .ix-card:active { transform: none !important; }
+  .ix-arrow { transition: none; }
+}
+/* Featured story: the team's logo, large and faint, behind the portrait. */
+.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.11; filter: saturate(0.85); }
+.story-watermark img { width: 100%; height: 100%; object-fit: contain; }
+.ix-row:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Touch screens: every link and button answers a press at once (no hover on these devices). */
+@media (hover: none) {
+  a:active, button:not(:disabled):active, [role="option"]:active, summary:active { opacity: 0.78; transition: opacity 80ms ease-out; }
+}
+
+/* Scoreboard previous/next: white on hover, dim and inert at the end of the strip. */
+.strip-btn { transition: color var(--ix-hover) var(--ix-ease), background-color var(--ix-hover) var(--ix-ease), border-color var(--ix-hover) var(--ix-ease), opacity var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) { .strip-btn:not(:disabled):hover { color: #fff; border-color: rgb(255 255 255 / 0.45); background-color: var(--arena-panel-strong); } }
+.strip-btn:not(:disabled):active { background-color: var(--arena-panel-strong); transition-duration: var(--ix-press); }
+.strip-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Standout rows: the whole row opens that player's game (stretched link on the name). */
+.standout-table tbody tr { cursor: pointer; }
+.standout-table tbody tr:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* Career preview bars: each bar is a link to its season; focus draws a ring around the bar. */
+.career-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.standout-table a.ix-hit { display: flex; }
+.standout-table tbody th { white-space: normal; min-width: 8.5rem; }
+@media (max-width: 639px) { .standout-table th, .standout-table td { padding-inline: 0.4rem; } }
+
+/* Large feature surfaces (homepage showcases, the Daily story): the whole surface is one entry point. On hover it
+   lightens a little, its border turns soft white, headings go white and the arrow moves; no solid white fill. */
+@media (hover: hover) and (pointer: fine) {
+  .ix-card.ix-feature { cursor: pointer; }
+  .ix-card.ix-feature.ix-flat { cursor: auto; }
+  .ix-card.ix-feature:hover { border-color: rgb(255 255 255 / 0.42); background-color: color-mix(in srgb, var(--arena-panel) 82%, white 5%); box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.06); }
+  .ix-card.ix-feature:hover .section-label, .ix-card.ix-feature:hover .ix-title { color: #fff; }
+  .ix-card.ix-feature .ix-above { cursor: auto; }
+  .ix-card.ix-feature :is(a, button, [tabindex="0"]).ix-above, .ix-card.ix-feature .ix-above :is(a, button, select, [tabindex="0"]) { cursor: pointer; }
+}
+/* The Daily story keeps its team-color field on hover: only the border, shadow and a faint lift change. */
+.story.ix-card { border-color: rgb(255 255 255 / 0.06); }
+/* A feature surface's hover never animates the separate cards and buttons inside it: only their own hover does. */
+@media (hover: hover) and (pointer: fine) {
+  .ix-card.ix-feature:hover .ix-above .ix-card:not(:hover) .ix-arrow,
+  .ix-card.ix-feature:hover .ix-above.btn:not(:hover) .ix-arrow,
+  .ix-card.ix-feature:hover .ix-above .btn:not(:hover) .ix-arrow { transform: none; color: inherit; }
+  .ix-card.ix-feature:hover .ix-above .ix-card:not(:hover) .ix-cta { color: inherit; }
+}
+.btn-primary .ix-arrow { color: inherit !important; }
+
+/* The player a Daily link points to, marked in the box score. */
+.data-table tr.box-focus > * { background-color: color-mix(in srgb, var(--court-orange) 12%, var(--arena-bg)); }
+.data-table tr.box-focus > th { box-shadow: inset 3px 0 0 var(--court-orange-bright); }
+/* The Daily story's main performance: the one region that navigates gets the lighter hover, nothing else. The whole
+   region (portrait, headline, text and their surrounding space) lightens, gets a clear 2px soft-white edge, and the
+   Game DNA button lights up as the destination. */
+.story-main { position: relative; transition: background-color var(--ix-hover) var(--ix-ease), box-shadow var(--ix-hover) var(--ix-ease); }
+.story-main .story-cta { transition: box-shadow var(--ix-hover) var(--ix-ease), background-color var(--ix-hover) var(--ix-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .story-main { cursor: pointer; }
+  .story-main:hover { background-color: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6), inset 0 0 60px rgb(255 255 255 / 0.04); }
+  .story-main:hover .story-cta { box-shadow: 0 0 0 2px #fff; }
+  .story-main:hover .story-cta .ix-arrow { transform: translateX(4px); }
+  .story-main .ix-above { cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) { .story-main:hover .story-cta .ix-arrow { transform: none; } }
+.story-main:active { background-color: rgb(255 255 255 / 0.05); transition-duration: var(--ix-press); }
+
+/* A box-score row the page scrolls to stops below the sticky header. */
+.data-table tr.box-focus { scroll-margin-top: 7rem; }

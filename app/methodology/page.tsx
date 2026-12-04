@@ -1,8 +1,10 @@
 "use client";
 
+import { PAIR_SCORE_PERCENTILES } from "@/lib/styleMatchScale";
 import { useEffect, useState } from "react";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
+import CurrentSeasonSection from "@/components/live/CurrentSeasonMethod";
 import type { DatasetMeta } from "@/lib/types";
 import { FEATURE_GROUPS, GALAXY_MIN_MINUTES, GALAXY_MIN_GAMES, CAREER_DISPLAY_MIN_MINUTES, SIMILARITY_SCALE, SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
@@ -19,9 +21,41 @@ export default function MethodologyPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-eyebrow mb-2">How It Works</p>
-      <h1 className="font-display text-5xl text-ink mb-8">How COURT DNA works</h1>
+      <h1 className="font-display text-5xl text-ink mb-6">How COURT DNA works</h1>
+      <section aria-labelledby="short-h" className="mb-10">
+        <h2 id="short-h" className="text-lg font-semibold text-ink">The short version</h2>
+        <ol className="mt-3 space-y-3 text-ink-light">
+          <li><strong className="text-ink">Twelve stats describe a playing style.</strong> How much a player scores, how efficiently, where his shots come from, how often he passes, rebounds, steals and blocks.</li>
+          <li><strong className="text-ink">Each stat is compared with his own season.</strong> The NBA changed a lot since 1996 (teams take three times as many threes), so a player is measured against the players from his season, not against every era at once.</li>
+          <li><strong className="text-ink">Style Match turns the 12 comparisons into one score out of 100.</strong> 100 means identical numbers. The closer two players are on all 12 stats, the higher it goes. A typical pair of players scores about {PAIR_SCORE_PERCENTILES[50]}, so each score is also shown with how it ranks among all pairs.</li>
+          <li><strong className="text-ink">Only regular players count.</strong> A season qualifies with at least 20 games and 500 minutes, so a few hot games can&rsquo;t create a fake match.</li>
+          <li><strong className="text-ink">Similar numbers aren&rsquo;t identical players.</strong> Defense beyond steals and blocks, and off-ball movement, aren&rsquo;t in the stats.</li>
+        </ol>
+        <p className="mt-3 text-sm text-stone">Everything below is the full detail behind those five points.</p>
+      </section>
+      <nav aria-label="On this page" className="mb-12 border-y border-line py-4">
+        <p className="mb-2 text-sm font-medium text-ink-light">On this page</p>
+        <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          <li><a href="#current-season" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Current season: DNA Daily, Game DNA, Player Evolution</a></li>
+          <li><a href="#data-source" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Data source</a></li>
+          <li><a href="#canonical" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Canonical player-season rule</a></li>
+          <li><a href="#thresholds" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Qualification thresholds</a></li>
+          <li><a href="#features" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Features and season-relative normalization</a></li>
+          <li><a href="#similarity" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Similarity formula</a></li>
+          <li><a href="#explain" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Explain the match</a></li>
+          <li><a href="#traits" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Traits and archetypes</a></li>
+          <li><a href="#court-print" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Court Print</a></li>
+          <li><a href="#shooting-profile" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Shooting Profile</a></li>
+          <li><a href="#player-map" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Player Map and PCA</a></li>
+          <li><a href="#simulate" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Simulate and season honors</a></li>
+          <li><a href="#lineup-scores" className="inline-flex min-h-9 items-center text-stone hover:text-ink">How lineup scores are calculated</a></li>
+          <li><a href="#limitations" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Limitations</a></li>
+        </ol>
+      </nav>
 
-      <Section title="Data source">
+      <CurrentSeasonSection />
+
+      <Section id="data-source" title="Data source">
         <p>
           Player-season statistics from Basketball-Reference.com, NBA regular seasons {meta?.season_range_label[0] ?? seasonLabel(SEASON_MIN)}
           {" "}through {meta?.season_range_label[1] ?? seasonLabel(SEASON_MAX)}. COURT DNA begins with the {seasonLabel(SEASON_MIN)} season, the
@@ -33,7 +67,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Canonical player-season rule">
+      <Section id="canonical" title="Canonical player-season rule">
         <p>
           A player traded mid-season appears in the raw data as an aggregate row (team code &ldquo;2TM&rdquo;,
           &ldquo;3TM&rdquo;, etc.) plus one row per individual team. COURT DNA uses the aggregate row as that
@@ -44,7 +78,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Qualification thresholds">
+      <Section id="thresholds" title="Qualification thresholds">
         <ul className="list-disc pl-5 space-y-1">
           <li>Comparison / Player Map pool: at least {GALAXY_MIN_MINUTES} minutes and {GALAXY_MIN_GAMES} games in the season.</li>
           <li>Player detail / career display: at least {CAREER_DISPLAY_MIN_MINUTES} minutes — below the comparison bar, a season still gets
@@ -62,7 +96,7 @@ export default function MethodologyPage() {
         )}
       </Section>
 
-      <Section title="Features and season-relative normalization">
+      <Section id="features" title="Features and season-relative normalization">
         <p>
           League environments changed substantially between {seasonLabel(SEASON_MIN)} and {seasonLabel(SEASON_MAX)} — three-point rate alone roughly
           tripled. Every similarity feature is therefore winsorized at the 1st/99th percentile and standardized
@@ -74,7 +108,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Similarity formula">
+      <Section id="similarity" title="Similarity formula">
         <p>Six feature groups, each divided evenly across its listed features:</p>
         <div className="relative mt-3 overflow-x-auto" role="region" aria-label="Similarity feature groups table, scrolls sideways on narrow screens" tabIndex={0}>
           <table className="w-full min-w-[480px] text-sm">
@@ -98,9 +132,18 @@ export default function MethodologyPage() {
           91% probability that two players are alike. Awards, popularity, Hall of Fame status, draft position, names,
           and team reputation never factor into this calculation.
         </p>
+        <p className="mt-3" id="style-match-scale">
+          <strong className="text-ink">Reading a Style Match score.</strong> The scale doesn&rsquo;t start at zero in practice: across 1,000,000 random
+          pairs of different players&rsquo; qualified seasons, the middle score is {PAIR_SCORE_PERCENTILES[50]}, the middle half of pairs falls between{" "}
+          {PAIR_SCORE_PERCENTILES[25]} and {PAIR_SCORE_PERCENTILES[75]}, and only 10% score above {PAIR_SCORE_PERCENTILES[90]}. So next to the score, Compare
+          says how it ranks among all pairs (&ldquo;more alike than 30% of player-season pairs&rdquo;) and uses those landmarks for a short description:
+          top 10% &ldquo;Very similar styles&rdquo;, the next 15% &ldquo;Similar styles&rdquo;, the middle half &ldquo;Some similarities, some
+          differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged. It is a different
+          measure from DNA Daily&rsquo;s percentile match (below), which ranks a single game against past seasons.
+        </p>
       </Section>
 
-      <Section title="Explain the match">
+      <Section id="explain" title="Explain the match">
         <p>
           Every comparison&rsquo;s &ldquo;where they match&rdquo; and &ldquo;where they separate&rdquo; language comes
           from fixed templates selected by which features have the smallest or largest weighted gap between two
@@ -109,7 +152,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Traits and archetypes">
+      <Section id="traits" title="Traits and archetypes">
         <p>
           Seven percentile trait dimensions (Scoring, Efficiency, Playmaking, Rebounding, Defensive Activity, Rim
           Pressure, Perimeter Profile) are each a weighted average of standardized features, converted to a
@@ -119,7 +162,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Court Print">
+      <Section id="court-print" title="Court Print">
         <p>
           The signature graphic is a direct visualization of the seven trait percentiles above: seven spokes at fixed
           angles, each spoke&rsquo;s length equal to that dimension&rsquo;s percentile, connected by a smooth curve.
@@ -127,7 +170,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Shooting Profile">
+      <Section id="shooting-profile" title="Shooting Profile">
         <p>
           A half-court of distance zones: 0&ndash;3 ft, 3&ndash;10 ft, 10&ndash;16 ft, 16 ft to the three-point line,
           three-pointers, and (where shot locations exist) deep threes, meaning three-point attempts 30 feet or more from the
@@ -139,7 +182,7 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section title="Player Map and PCA">
+      <Section id="player-map" title="Player Map and PCA">
         <p>
           The Player Map plots each season&rsquo;s qualified pool in 2D using deterministic PCA (fixed random state) on
           the same standardized features used everywhere else. This is for visualization only — proximity in the 2D
@@ -150,7 +193,7 @@ export default function MethodologyPage() {
 
       <Section id="lineup-scores" title="How lineup scores are calculated">
         <p>
-          In Build a Lineup, each of the six scores is the plain average, across the selected players, of that stat for
+          In Build a Five, each of the six scores is the plain average, across the selected players, of that stat for
           the season you chose. Five are trait percentiles from 0 to 100, each measured against the other qualified
           players in the same season: Passing &amp; Creation, Three-Point Shooting, Attacking the Basket, Rebounding
           and Defensive box-score signals (built from steals and blocks only, not defensive rebounds or complete defensive impact). &ldquo;How Much They Handle the Ball&rdquo; comes from the usage rate, standardized within its
@@ -179,7 +222,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
-      <Section title="Simulate and season honors">
+      <Section id="simulate" title="Simulate and season honors">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong>What it does.</strong> Simulate uses what players did over a <em>completed season</em> to estimate how a
@@ -220,13 +263,92 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
-      <Section title="Limitations">
+      <Section id="daily-dna-match" title="Daily DNA Match: which season did one game resemble?">
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong>What it compares.</strong> One current game against qualified historical player-seasons (1996&ndash;97 to
+            2025&ndash;26). It is not a game-to-game comparison, it doesn&rsquo;t say two players are alike overall, and it is separate
+            from the Similarity Index above, which it does not use or change.
+          </li>
+          <li>
+            <strong>The ten features.</strong> Points per 100 possessions, usage, true shooting, free throws per shot, three-point share
+            of shots, assist, turnover, rebound, steal and block rates. They use the same Basketball-Reference formulas for the game and for
+            the seasons, so minutes and pace are already accounted for. Each value is measured against its own era: the game against
+            2025&ndash;26, each season against that season.
+          </li>
+          <li>
+            <strong>One game is a small sample.</strong> Each feature counts in proportion to how precisely this game measured it. Four free
+            throws say little; twenty shots say more. How much a feature varies from game to game was fitted on 4,549 real 2025&ndash;26
+            player-games. Points never decide a match alone: they are one feature of ten.
+          </li>
+          <li>
+            <strong>Who is eligible.</strong> At least 20 minutes, 8 field-goal attempts and 12 plays (shots, free-throw trips and
+            turnovers), with complete box scores for both teams. Smaller games get no match.
+          </li>
+          <li>
+            <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. A
+            game gets no match when even its closest season is farther than 95% of closest matches were in testing. Then the next two
+            closest players are shown by the same model, each with its own percentile and a plain strength label (very close 95+,
+            close 85&ndash;94, fair 77&ndash;84, looser below 77), so a 90th, 86th and 82nd percentile set is shown as exactly that. Only
+            the highest-ranked season of each player is used, so the three are different players.
+          </li>
+          <li>
+            <strong>Style Resemblance: a percentile, shown as &ldquo;99th percentile match&rdquo;.</strong> The reference is real
+            2025&ndash;26 games, each measured against that same player&rsquo;s <em>own</em> season. A 90th percentile match means this
+            game sat closer to the matched season than 90% of those games sat to their own player&rsquo;s season. It is not a percent
+            similar (a 99th percentile match is not &ldquo;99% identical&rdquo;), not the match&rsquo;s rank among the 10,000 seasons
+            (that is shown separately), and not a probability. It was fitted on 2,269 held-out games and checked on 2,316 others: each
+            tenth of the scale held 9&ndash;11% of them, the same for short and long minutes. Typical values: closest match 98th (most
+            88th&ndash;100th), second 97th, third 96th; the player&rsquo;s own previous season 39th. The bar for showing a match is about
+            the 77th. It is capped at 99 and does not change the order of matches. High 90s are normal for the closest of 10,000 seasons:
+            close numbers in one game, not proof of the same playing style.
+          </li>
+          <li>
+            <strong>Why they match, where they differ.</strong> A measure is listed as matching only when the game and the season are
+            close given one game&rsquo;s noise, close on the era scale, and within 15% in plain numbers. A difference is listed when the
+            two are clearly apart on the era scale, or at least 25% and a meaningful amount apart in plain numbers (for example 5
+            true-shooting points). Differences are worded as this game against that season&rsquo;s averages (&ldquo;Collins shot more
+            efficiently in this game than Rice did that season&rdquo;), never as one player being better, and a higher number isn&rsquo;t
+            always better: fewer turnovers is better, and usage or three-point share describe a role, not quality.
+          </li>
+          <li>
+            <strong>How it was tested.</strong> On held-out 2025&ndash;26 games, the player&rsquo;s own previous season ranked in the top 5%
+            of about 10,000 seasons 39% of the time (median: top 9%). A points-only comparison managed 16% (median: top 29%), and a
+            points-rebounds-assists comparison managed 24%. When the game&rsquo;s numbers were re-sampled, the closest season stayed closest
+            only about 5% of the time. One game can&rsquo;t single out one season, so treat the closest season as one of several similar ones.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="pregame-trends" title="Pregame: who is producing more or less lately">
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong>What it compares.</strong> A player&rsquo;s last five regular-season games before the game date against his earlier
+            games this season (at least ten). Nothing on or after the game date is used.
+          </li>
+          <li>
+            <strong>Who is listed.</strong> Players who played within the last seven days and averaged at least 15 minutes in both stretches.
+            At most two per list, and a player appears in only one list. If fewer players show a clear change, fewer are listed.
+          </li>
+          <li>
+            <strong>Percentages.</strong> Change in points, rebounds and assists per game from the earlier average to the last five. When
+            the earlier average is very small (under 3 points, 1 rebound or 1 assist), no percentage is shown, only both averages.
+          </li>
+          <li>
+            <strong>Ranking.</strong> Each change is scaled by how much that stat normally moves at that level (a square-root rule), then
+            the three are added. A player needs a combined change of at least 0.75 to be listed. This is a description of recent box scores,
+            not a forecast.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="limitations" title="Limitations">
         <LimitationsNote className="mb-4" />
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>
           <li>Steals and blocks are the only defensive box-score signals available; they are an incomplete measure of defensive activity, not a complete one.</li>
           <li>Correlation in a statistical profile is not causation, and a high Similarity Index is not a claim that two players play alike in ways beyond what these specific features measure.</li>
-          <li>Player photos are sourced only from Wikimedia Commons with verified license metadata; most players use a fallback graphic rather than a guessed or unverified image — see <a href="/credits" className="text-court-orange-bright hover:underline">Photo Credits</a>.</li>
+          <li>Player photos come from the NBA, ESPN and Basketball-Reference headshot libraries and verified Wikimedia Commons files, matched by player id (never by name). A historical season never shows a photo of the player as a coach or broadcaster. Players without a verified photo get a team-color graphic. Behind each portrait sits that season&rsquo;s team color and, when a logo is confirmed for that season, a faint team logo: stronger behind large portraits, very faint on small cards, none on the smallest. A historical season never gets today&rsquo;s logo unless that logo was already in use then (Glen Rice&rsquo;s 1996-97 Hornets or LeBron James&rsquo;s 2008-09 Cavaliers show the team color only). See <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
         </ul>
       </Section>
     </div>

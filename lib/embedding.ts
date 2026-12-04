@@ -64,15 +64,21 @@ function topTwoEigenvectors(cov: number[][]): number[][] {
 
 const cache = new WeakMap<readonly SimilarityPoolEntry[], Map<string, EmbeddingPoint>>();
 
-/** Coordinates keyed by playerSeasonKey. Observations with unusable vectors are
- * omitted. Computed once per pool array and cached. */
-export function computeSharedEmbedding(pool: readonly SimilarityPoolEntry[]): Map<string, EmbeddingPoint> {
-  const cached = cache.get(pool);
-  if (cached) return cached;
+/** The shared map's fitted basis: the pool mean and its top two principal directions. */
+export interface SharedBasis {
+  mean: number[];
+  e1: number[];
+  e2: number[];
+}
 
+const basisCache = new WeakMap<readonly SimilarityPoolEntry[], SharedBasis | null>();
+
+/** Fits the basis on the historical pool only. Null when fewer than two usable observations. */
+export function sharedBasis(pool: readonly SimilarityPoolEntry[]): SharedBasis | null {
+  if (basisCache.has(pool)) return basisCache.get(pool)!;
   const usable = pool.filter((e) => hasUsableVector(e.vector));
-  const result = new Map<string, EmbeddingPoint>();
   const d = SIMILARITY_FEATURES.length;
+  let basis: SharedBasis | null = null;
   if (usable.length >= 2) {
     const rows = usable.map((e) => SIMILARITY_FEATURES.map((f) => e.vector[f] as number));
     const mean = Array.from({ length: d }, (_, j) => rows.reduce((s, r) => s + r[j], 0) / rows.length);
@@ -90,12 +96,36 @@ export function computeSharedEmbedding(pool: readonly SimilarityPoolEntry[]): Ma
       }
     }
     const [e1, e2] = topTwoEigenvectors(cov);
-    usable.forEach((e, idx) => {
-      const c = rows[idx].map((v, j) => v - mean[j]);
-      const x = dot(c, e1);
-      const y = dot(c, e2);
-      if (Number.isFinite(x) && Number.isFinite(y)) result.set(playerSeasonKey(e.player_id, e.season), { x, y });
-    });
+    basis = { mean, e1, e2 };
+  }
+  basisCache.set(pool, basis);
+  return basis;
+}
+
+/**
+ * Places any season-standardized vector on the shared map without refitting: the basis comes from the
+ * historical pool alone, so historical positions never move when other points (a current season) are drawn.
+ */
+export function projectVector(basis: SharedBasis, vector: Readonly<Record<string, number | null | undefined>>): EmbeddingPoint | null {
+  const c = SIMILARITY_FEATURES.map((f, j) => (vector[f] as number) - basis.mean[j]);
+  const x = dot(c, basis.e1);
+  const y = dot(c, basis.e2);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
+/** Coordinates keyed by playerSeasonKey. Observations with unusable vectors are
+ * omitted. Computed once per pool array and cached. */
+export function computeSharedEmbedding(pool: readonly SimilarityPoolEntry[]): Map<string, EmbeddingPoint> {
+  const cached = cache.get(pool);
+  if (cached) return cached;
+  const result = new Map<string, EmbeddingPoint>();
+  const basis = sharedBasis(pool);
+  if (basis) {
+    for (const e of pool) {
+      if (!hasUsableVector(e.vector)) continue;
+      const p = projectVector(basis, e.vector);
+      if (p) result.set(playerSeasonKey(e.player_id, e.season), p);
+    }
   }
   cache.set(pool, result);
   return result;

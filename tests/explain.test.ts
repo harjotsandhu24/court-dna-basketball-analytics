@@ -25,3 +25,13 @@ describe("explainMatch", () => {
     expect(differences.length).toBeLessThanOrEqual(3);
   });
 });
+
+import { shortNames } from "../lib/explain";
+describe("shortNames", () => {
+  it("uses first names, then last names, then seasons", () => {
+    expect(shortNames("LeBron James", "Dwyane Wade")).toEqual(["LeBron", "Dwyane"]);
+    expect(shortNames("Anthony Davis", "Anthony Edwards")).toEqual(["Davis", "Edwards"]);
+    expect(shortNames("LeBron James", "LeBron James", "2008-09", "2012-13")).toEqual(["LeBron (2008-09)", "LeBron (2012-13)"]);
+    expect(shortNames("Gary Payton II", "Gary Payton")).toEqual(["Gary Payton II", "Gary Payton"]);
+  });
+});

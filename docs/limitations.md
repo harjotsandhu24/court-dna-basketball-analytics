@@ -81,3 +81,31 @@ environment doesn't have); screen-reader software testing.
 - Game and bracket data run through 2025–26 (2019–20 played at one neutral site; no play-in). Seeds are the published seeds from Wikipedia season pages (secondary, single source, checked against bracket progression); the NBA's own seed tables were not obtained. Seeds are display-only. Home court follows the real host for series that happened, then the better regular-season record, then (equal records, two real teams) an uneven season series, then a labelled simulation assumption that you can change (default: better point differential; the NBA's season-specific tiebreak rules were not obtained). The choice of that final step used all-season tie evidence, including test seasons, and moved two bracket test log scores slightly (1.8030 to 1.8040 and 2.6766 to 2.6788); it was not tuned against model accuracy. Every champion is confirmed by at least two sources, 2025–26 included. Average coaching and full health are assumed.
 - Three championship facts are kept apart: the team won (verified), the player appeared in a playoff game for it ("Played in the playoffs for the champion", derived from game results) and the player was on the championship roster ("On the championship roster", known only for the 30 Finals MVP winners; full roster and ring lists are missing). Awards for 1997–2025 come from one source (Kaggle); Finals MVP and all 2025–26 awards are confirmed by two or more sources, read as text extractions. The steps to supply what is missing are in `docs/model/honors_import.md`. Voting placements are never counted as wins.
 - Only Chromium was used for browser testing.
+
+## Current season (DNA Daily, Game DNA, Player Evolution)
+
+- **Not live.** The source refreshes about every 30 minutes overnight and COURT DNA regenerates
+  pages at most every 15 minutes. In-progress games show the time they were checked, never a
+  clock, and their box score appears after they end.
+- **One free source.** If llimllib/nba_data stops publishing, current-season pages keep the last
+  validated data on warm servers for up to 6 hours, then show "temporarily unavailable". The
+  historical tools are unaffected. SportsDataverse (ESPN-derived) is the documented fallback
+  candidate; no adapter for it has been built.
+- **Rights are unresolved.** The source has no license file and the numbers originate at
+  stats.nba.com (see `docs/live-data.md`).
+- **No current-season Style Match or Player Map dots.** The 12 historical inputs haven't been
+  reproduced and parity-checked for current data, so no score is computed.
+- **No injury reports, lineups, odds or predictions.** These are deliberately not shown.
+- **Players who didn't play aren't listed**, and nothing is inferred about why.
+- **Trends are scoring-only** (last 5 games vs every earlier game). Other metrics are explored on
+  each player's page.
+- **Historical-profile links** cover players in COURT DNA's map whose current name matches. Others
+  stay unlinked rather than guessed.
+
+
+## Current-season Style Match
+
+Provisional and changing: it opens only once 265 players have qualified (mid-January in recent seasons), uses games
+through the latest complete night, and its matches change as games are played and the cohort grows. Not on the
+Player Map yet. Off in production, like all current-season data, until the data rights are settled. Details:
+`docs/style-match-current.md`.

@@ -20,8 +20,10 @@ async def page(ctx, inject=(), routes=(), photos="block", init=None):
     E.attach(pg)
     await pg.add_init_script("try{if(!sessionStorage.getItem('qa_init')){localStorage.clear();sessionStorage.setItem('qa_init','1')}}catch(e){}")
     if init: await pg.add_init_script(init)  # after the clear, so a seeded lineup/setting survives
-    if photos == "block": await pg.route("**/upload.wikimedia.org/**", lambda r: r.abort())
-    elif photos == "ok": await pg.route("**/upload.wikimedia.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
+    # Every photo host the shared resolver can use (NBA CDN, ESPN, Basketball-Reference, Wikimedia).
+    for host in ("**/upload.wikimedia.org/**", "**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**"):
+        if photos == "block": await pg.route(host, lambda r: r.abort())
+        elif photos == "ok": await pg.route(host, lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
     for pat, h in routes: await pg.route(pat, h)
     pg._E = E
     return pg
@@ -150,9 +152,10 @@ async def main():
         ok("a refresh keeps the season from the URL", await pg.locator('[data-testid="season-picker"] select').input_value() == "2009")
         tally(pg); await pg.close()
 
-        # ================= Discover / search opens display-eligible profiles =================
+        # ================= site search (header) opens display-eligible profiles =================
+        # COURT DNA 2.0: the homepage is DNA Daily; player search moved to the header's Search panel.
         pg = await page(ctx)
-        await pg.goto(B + "/"); inp = pg.get_by_role("combobox").first
+        await pg.goto(B + "/"); await pg.get_by_role("button", name=re.compile("search", re.I)).first.click(); inp = pg.get_by_role("combobox").first
         ok("the home search has an explicit accessible name", bool(await inp.get_attribute("aria-label")))
         await inp.fill("hassan adams")
         opt = pg.get_by_role("option").filter(has_text="Hassan Adams").first
@@ -161,7 +164,7 @@ async def main():
         ok("a small-sample-only player (Hassan Adams) is offered, labelled, at their only season", "2006-07" in txt and "Small sample" in txt, txt)
         await opt.click(); await pg.wait_for_url("**/player/adamsha01/2007")
         await pg.locator("h1").filter(has_text=re.compile("hassan adams", re.I)).wait_for(timeout=15000)
-        ok("Discover opens his profile (it used to do nothing)", "Small sample" in await pg.locator("body").inner_text())
+        ok("header search opens his profile (it used to do nothing)", "Small sample" in await pg.locator("body").inner_text())
         ok("a small-sample profile loads without an error state", await pg.locator("[data-testid=profile-error], [data-testid=profile-unavailable]").count() == 0)
         tally(pg); await pg.close()
 
@@ -218,7 +221,11 @@ async def main():
         pg = await page(ctx, inject=[r"seasons/2012\.json"], routes=[("**/data/seasons/2012.json", once_abort(c))])
         await pg.goto(B + "/compare?a=nashst01_2005&b=jamesle01_2012")
         await pg.locator("[data-testid=compare-slot-b-error]").wait_for(timeout=15000)
-        ok("Compare: a failed download on one side shows a connection error with Retry and keeps the other player", await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").count() == 1 and "Steve Nash" in await pg.locator("[data-testid=compare-slot-a]").inner_text())
+        # Root cause of the old intermittent failure: the aborted request fails instantly, so Player 2's error could appear
+        # while Player 1's season file was still downloading. Wait for Player 1 to finish (or the check below fails).
+        try: await pg.locator("[data-testid=compare-slot-a]").filter(has_text="Steve Nash").wait_for(timeout=10000)
+        except Exception: pass
+        ok("Compare: a failed download on one side shows a connection error with Retry and keeps the other player", await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").count() == 1 and "Steve Nash" in (await pg.locator("[data-testid=compare-slot-a]").text_content() or ""))
         await pg.locator("[data-testid=compare-slot-b-error] button:has-text('Retry')").click()
         await pg.get_by_role("button", name="Swap sides").wait_for(timeout=15000)
         ok("Retry completes the comparison in place", True)
@@ -227,7 +234,7 @@ async def main():
         await pg.goto(B + "/compare?a=nashst01_2005&b=jamesle01_1990")
         await pg.locator("[data-testid=compare-slot-b-invalid], [data-testid=compare-slot-b-notfound]").first.wait_for(timeout=15000)
         await pg.locator("[data-testid=compare-slot-a]").get_by_text("Steve Nash").wait_for(timeout=15000)
-        ok("Compare: a season outside the data is 'invalid/unavailable' (not an error, not a skeleton) and Player 1 is kept", "Steve Nash" in await pg.locator("[data-testid=compare-slot-a]").inner_text() and await pg.locator("[data-testid=compare-loading]").count() == 0)
+        ok("Compare: a season outside the data is 'invalid/unavailable' (not an error, not a skeleton) and Player 1 is kept", "Steve Nash" in (await pg.locator("[data-testid=compare-slot-a]").text_content() or "") and await pg.locator("[data-testid=compare-loading]").count() == 0)
         tally(pg); await pg.close()
         # an old compare with a missing statistic shows 'Unavailable', not a 0 bar
         pg = await page(ctx, routes=[("**/data/seasons/2005.json", nulltrait)])
@@ -259,11 +266,11 @@ async def main():
         tally(pg); await pg.close()
 
         # ================= photo state follows the player =================
-        # LeBron's photo is refused, Curry's is the PNG fixture: the replacement must show Curry's photo, not initials.
+        # LeBron's photo is refused (NBA id 2544), Curry's is the PNG fixture: the replacement must show Curry's photo.
         async def photo_route(route):
-            if "LeBron" in route.request.url: await route.abort()
+            if "LeBron" in route.request.url or "/2544.png" in route.request.url or "jamesle01" in route.request.url: await route.abort()
             else: await route.fulfill(status=200, content_type="image/png", body=PHOTO_PNG)
-        pg = await page(ctx, inject=[r"LeBron_James"], photos="pass", routes=[("**/upload.wikimedia.org/**", photo_route)])
+        pg = await page(ctx, inject=[r"LeBron_James", r"/2544\.png", r"jamesle01"], photos="pass", routes=[(h, photo_route) for h in ("**/upload.wikimedia.org/**", "**/cdn.nba.com/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**")])
         await pg.goto(B + "/build-a-five"); await pg.wait_for_selector('button[data-slot="PG"]'); await settle(pg)
         async def add(code, q, name):
             await pg.locator(f'button[data-slot="{code}"]').click(); await settle(pg)
@@ -272,20 +279,25 @@ async def main():
             await pg.wait_for_function("!document.querySelector('button[data-slot][aria-busy=true]')", timeout=20000); await settle(pg)
         await add("PG", "lebron", "LeBron James")
         await pg.locator('button[data-slot="PG"] [data-photo-player] div[aria-hidden="true"]').wait_for(timeout=15000)
-        ok("a failed photo falls back to initials at the same size", await pg.locator('button[data-slot="PG"] img').count() == 0)
+        await pg.wait_for_timeout(800)
+        ok("a failed photo falls back to initials at the same size", await pg.locator('button[data-slot="PG"] [data-photo-player]').get_attribute("data-photo-source") == "tile")
         await pg.locator('button[data-slot="PG"]').click(); await settle(pg)
         await pg.get_by_role("button", name="Change player", exact=True).click(); await settle(pg)
         await pg.get_by_role("combobox").fill("stephen curry"); await pg.get_by_role("option").filter(has_text="Stephen Curry").first.click()
         await pg.wait_for_function("!document.querySelector('button[data-slot][aria-busy=true]')", timeout=20000); await settle(pg)
-        await pg.locator('button[data-slot="PG"] img').wait_for(timeout=15000)
-        ok("the replacement (Curry) shows his own photo, not the previous player's failed state", await pg.locator('button[data-slot="PG"] img').count() == 1 and "Curry" in await pg.locator('button[data-slot="PG"]').inner_text())
-        ok("the photo is decorative to assistive technology on the lineup card (name is written beside it)", (await pg.locator('button[data-slot="PG"] img').get_attribute("alt")) == "")
+        await pg.locator('button[data-slot="PG"] [data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
+        ok("the replacement (Curry) shows his own photo, not the previous player's failed state", await pg.locator('button[data-slot="PG"] [data-photo-player] [data-photo-fit] img').count() == 1 and "Curry" in await pg.locator('button[data-slot="PG"]').inner_text())
+        ok("the photo is decorative to assistive technology on the lineup card (name is written beside it)", (await pg.locator('button[data-slot="PG"] [data-photo-player] [data-photo-fit] img').get_attribute("alt")) == "")
         tally(pg); await pg.close()
 
         pg = await page(ctx, photos="ok")
         await pg.goto(B + "/player/curryst01/2016"); await pg.locator("h1").filter(has_text=re.compile("curry", re.I)).wait_for(timeout=15000)
-        await pg.locator('[data-photo-player="curryst01"] img').wait_for(timeout=15000)
-        ok("a controlled photo fixture loads and keeps its attribution control", await pg.get_by_role("button", name=re.compile("Photo credit for")).count() >= 1)
+        await pg.locator('[data-photo-player="curryst01"] [data-photo-fit] img').wait_for(timeout=15000)
+        await pg.locator('[data-photo-player="curryst01"]:not([data-photo-source="tile"])').wait_for(timeout=15000)
+        src = await pg.locator('[data-photo-player="curryst01"]').get_attribute("data-photo-source")
+        credit = await pg.get_by_role("button", name=re.compile("Photo credit for")).count()
+        # A per-photo credit button exists for Wikimedia photos (individually licensed); other sources are credited on /credits.
+        ok("a controlled photo fixture loads; a credit control appears exactly when the photo is from Wikimedia", (credit >= 1) == (src == "wikimedia"), (src, credit))
         w0 = await pg.locator('[data-photo-player="curryst01"]').bounding_box()
         pg2 = await page(ctx, photos="block")
         await pg2.goto(B + "/player/curryst01/2016"); await pg2.locator('[data-photo-player="curryst01"] [role=img]').wait_for(timeout=15000)
@@ -396,7 +408,8 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.locator("nav[aria-label='Primary mobile']").wait_for(state="detached")
         ok("Escape closes the mobile menu and returns focus to the menu button", await pg.evaluate("document.activeElement.getAttribute('aria-label')") == "Toggle navigation menu")
-        bb = await menu.bounding_box()
+        # Layout size (offsetWidth), not the on-screen box: right after a tap the press scale (0.97) is still gliding back.
+        bb = await menu.evaluate("e => ({ width: e.offsetWidth, height: e.offsetHeight })")
         ok("the menu button is at least 44px", bb["width"] >= 44 and bb["height"] >= 44, bb)
         tally(pg); await pg.close(); await mctx.close()
 

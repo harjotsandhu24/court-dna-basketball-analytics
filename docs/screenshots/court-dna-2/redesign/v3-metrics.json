@@ -1,0 +1,552 @@
+{
+ "home@320": {
+  "words": 647,
+  "firstScreenWords": 83,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@320": {
+  "words": 473,
+  "firstScreenWords": 86,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@320": {
+  "words": 532,
+  "firstScreenWords": 60,
+  "longParagraphs": 0,
+  "smallTargets": 19,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@320": {
+  "words": 672,
+  "firstScreenWords": 51,
+  "longParagraphs": 0,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@320": {
+  "words": 315,
+  "firstScreenWords": 37,
+  "longParagraphs": 4,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "Compare players \u2014 COURT DNA"
+ },
+ "compare-current@320": {
+  "words": 212,
+  "firstScreenWords": 47,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@320": {
+  "words": 115,
+  "firstScreenWords": 52,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "Player Map \u2014 COURT DNA"
+ },
+ "career@320": {
+  "words": 311,
+  "firstScreenWords": 87,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/career/curryst01/opengraph-image?e537050583d65d37",
+  "title": "Stephen Curry's career \u2014 COURT DNA"
+ },
+ "player@320": {
+  "words": 526,
+  "firstScreenWords": 51,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/player/curryst01/2016/opengraph-image?12c3a33ab6a7b769",
+  "title": "Stephen Curry, 2015-16 \u2014 COURT DNA"
+ },
+ "build-a-five@320": {
+  "words": 92,
+  "firstScreenWords": 71,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "Build a Five \u2014 COURT DNA"
+ },
+ "methodology@320": {
+  "words": 3023,
+  "firstScreenWords": 10,
+  "longParagraphs": 23,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "How COURT DNA works"
+ },
+ "home@390": {
+  "words": 647,
+  "firstScreenWords": 84,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@390": {
+  "words": 473,
+  "firstScreenWords": 86,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@390": {
+  "words": 532,
+  "firstScreenWords": 60,
+  "longParagraphs": 0,
+  "smallTargets": 19,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@390": {
+  "words": 672,
+  "firstScreenWords": 54,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@390": {
+  "words": 315,
+  "firstScreenWords": 38,
+  "longParagraphs": 4,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "Compare players \u2014 COURT DNA"
+ },
+ "compare-current@390": {
+  "words": 212,
+  "firstScreenWords": 52,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@390": {
+  "words": 115,
+  "firstScreenWords": 52,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "Player Map \u2014 COURT DNA"
+ },
+ "career@390": {
+  "words": 311,
+  "firstScreenWords": 121,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/career/curryst01/opengraph-image?e537050583d65d37",
+  "title": "Stephen Curry's career \u2014 COURT DNA"
+ },
+ "player@390": {
+  "words": 526,
+  "firstScreenWords": 64,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/player/curryst01/2016/opengraph-image?12c3a33ab6a7b769",
+  "title": "Stephen Curry, 2015-16 \u2014 COURT DNA"
+ },
+ "build-a-five@390": {
+  "words": 92,
+  "firstScreenWords": 66,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "Build a Five \u2014 COURT DNA"
+ },
+ "methodology@390": {
+  "words": 3023,
+  "firstScreenWords": 10,
+  "longParagraphs": 23,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "How COURT DNA works"
+ },
+ "home@768": {
+  "words": 647,
+  "firstScreenWords": 84,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@768": {
+  "words": 473,
+  "firstScreenWords": 87,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@768": {
+  "words": 534,
+  "firstScreenWords": 79,
+  "longParagraphs": 0,
+  "smallTargets": 19,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@768": {
+  "words": 680,
+  "firstScreenWords": 62,
+  "longParagraphs": 0,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@768": {
+  "words": 327,
+  "firstScreenWords": 61,
+  "longParagraphs": 4,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "Compare players \u2014 COURT DNA"
+ },
+ "compare-current@768": {
+  "words": 213,
+  "firstScreenWords": 74,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@768": {
+  "words": 149,
+  "firstScreenWords": 54,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "Player Map \u2014 COURT DNA"
+ },
+ "career@768": {
+  "words": 311,
+  "firstScreenWords": 134,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/career/curryst01/opengraph-image?e537050583d65d37",
+  "title": "Stephen Curry's career \u2014 COURT DNA"
+ },
+ "player@768": {
+  "words": 527,
+  "firstScreenWords": 72,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/player/curryst01/2016/opengraph-image?12c3a33ab6a7b769",
+  "title": "Stephen Curry, 2015-16 \u2014 COURT DNA"
+ },
+ "build-a-five@768": {
+  "words": 92,
+  "firstScreenWords": 43,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "Build a Five \u2014 COURT DNA"
+ },
+ "methodology@768": {
+  "words": 3023,
+  "firstScreenWords": 62,
+  "longParagraphs": 23,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "How COURT DNA works"
+ },
+ "home@1024": {
+  "words": 647,
+  "firstScreenWords": 87,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@1024": {
+  "words": 473,
+  "firstScreenWords": 90,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@1024": {
+  "words": 534,
+  "firstScreenWords": 104,
+  "longParagraphs": 0,
+  "smallTargets": 19,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@1024": {
+  "words": 680,
+  "firstScreenWords": 62,
+  "longParagraphs": 0,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@1024": {
+  "words": 339,
+  "firstScreenWords": 62,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "Compare players \u2014 COURT DNA"
+ },
+ "compare-current@1024": {
+  "words": 213,
+  "firstScreenWords": 78,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@1024": {
+  "words": 149,
+  "firstScreenWords": 18,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "Player Map \u2014 COURT DNA"
+ },
+ "career@1024": {
+  "words": 311,
+  "firstScreenWords": 157,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/career/curryst01/opengraph-image?e537050583d65d37",
+  "title": "Stephen Curry's career \u2014 COURT DNA"
+ },
+ "player@1024": {
+  "words": 527,
+  "firstScreenWords": 87,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/player/curryst01/2016/opengraph-image?12c3a33ab6a7b769",
+  "title": "Stephen Curry, 2015-16 \u2014 COURT DNA"
+ },
+ "build-a-five@1024": {
+  "words": 92,
+  "firstScreenWords": 65,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "Build a Five \u2014 COURT DNA"
+ },
+ "methodology@1024": {
+  "words": 3023,
+  "firstScreenWords": 62,
+  "longParagraphs": 23,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "How COURT DNA works"
+ },
+ "home@1440": {
+  "words": 647,
+  "firstScreenWords": 88,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@1440": {
+  "words": 473,
+  "firstScreenWords": 91,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@1440": {
+  "words": 534,
+  "firstScreenWords": 104,
+  "longParagraphs": 0,
+  "smallTargets": 19,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@1440": {
+  "words": 680,
+  "firstScreenWords": 62,
+  "longParagraphs": 0,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": "https://courtdna.harjotsandhu.com/opengraph-image?ec21423ed5fb8d57",
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@1440": {
+  "words": 339,
+  "firstScreenWords": 66,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "Compare players \u2014 COURT DNA"
+ },
+ "compare-current@1440": {
+  "words": 213,
+  "firstScreenWords": 78,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@1440": {
+  "words": 149,
+  "firstScreenWords": 18,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "Player Map \u2014 COURT DNA"
+ },
+ "career@1440": {
+  "words": 311,
+  "firstScreenWords": 157,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/career/curryst01/opengraph-image?e537050583d65d37",
+  "title": "Stephen Curry's career \u2014 COURT DNA"
+ },
+ "player@1440": {
+  "words": 527,
+  "firstScreenWords": 125,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": "https://courtdna.harjotsandhu.com/player/curryst01/2016/opengraph-image?12c3a33ab6a7b769",
+  "title": "Stephen Curry, 2015-16 \u2014 COURT DNA"
+ },
+ "build-a-five@1440": {
+  "words": 92,
+  "firstScreenWords": 65,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "Build a Five \u2014 COURT DNA"
+ },
+ "methodology@1440": {
+  "words": 3023,
+  "firstScreenWords": 62,
+  "longParagraphs": 23,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "How COURT DNA works"
+ }
+}

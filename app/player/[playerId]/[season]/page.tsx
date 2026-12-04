@@ -21,7 +21,7 @@ import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
 
-const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to Discover</Link>;
+const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>;
 
 export default function PlayerDnaPage({
   params,
@@ -93,11 +93,11 @@ export default function PlayerDnaPage({
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
       {/* HERO */}
       <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} size={140} showAttribution priority />
+        {/* On phones the name and stats come first and the photo follows, so the first screen is the player's numbers. */}
+        <div className="order-last lg:order-none"><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} rounded="lg" size={160} showAttribution priority /></div>
 
         <div>
-          <p className="text-eyebrow text-court-orange-bright">Player DNA</p>
-          <p className="mb-2 text-sm text-stone-light">See a player&rsquo;s strengths and playing style.</p>
+          <p className="mb-1 text-eyebrow text-court-orange-bright">Player DNA</p>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-eyebrow">
               {record.team_stints.length > 1 ? record.team_stints.join(" · ") : record.team} · {record.pos}
@@ -110,6 +110,9 @@ export default function PlayerDnaPage({
           </div>
           <h1 className="font-display text-5xl leading-none text-ink sm:text-6xl">{record.player}</h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
+          {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
+            <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
+          )}
 
           <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
             <Stat label="PPG" value={fmt1(record.basic.pts)} />
@@ -168,12 +171,13 @@ export default function PlayerDnaPage({
       {/* TRAITS + SHOT DNA */}
       <div className="grid grid-cols-1 gap-10 border-b border-line py-10 lg:grid-cols-2">
         <div>
-          <h2 className="font-display text-2xl text-ink mb-4">Percentile Traits</h2>
-          <p className="mb-4 text-xs text-stone-light">Compared with other players from the same season.</p>
+          <h2 className="font-display text-2xl text-ink mb-4">How he ranks in his season</h2>
+          <p className="mb-4 text-xs text-stone-light">0 to 100 against players from the same season: 50 is average, 90 means better than 90% of them.</p>
           <TraitBars traits={record.traits} />
         </div>
         <div>
           <ShotDna data={record.shot_dna} season={record.season} playerId={record.player_id} />
+          <Link href={`/shots?player=${record.player_id}&season=${record.season}`} className="link-accent mt-3 inline-flex min-h-11 items-center text-sm" data-shots-link>Open his full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
       </div>
 
@@ -183,7 +187,7 @@ export default function PlayerDnaPage({
 
       {/* CLOSEST MATCHES */}
       <div className="border-b border-line py-10">
-        <h2 className="font-display text-2xl text-ink mb-1">Similar Players</h2>
+        <h2 className="font-display text-2xl text-ink mb-1">Players with a similar style</h2>
         <p className="mb-5 text-sm text-stone-light">
           These players had the most similar overall playing styles. Scored by Style Match — not a
           probability. See{" "}
