@@ -57,9 +57,10 @@ export default function FeaturedMatchup({ eyebrow = "Compare Players", title = "
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">{eyebrow}</p>
           <h2 id={id} className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{title}</h2>
         </div>
-        <div role="group" aria-label="Choose a matchup" className="ix-above flex flex-wrap gap-1">
+        {/* Phones: an even 2x2 grid of presets; from 640px the original row. */}
+        <div role="group" aria-label="Choose a matchup" className="ix-above grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-1" data-matchup-presets>
           {MATCHUPS.map((m, i) => (
-            <button key={i} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg ${pick === i ? "seg-on" : ""}`}>
+            <button key={i} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg min-h-11 justify-center ${pick === i ? "seg-on" : ""}`}>
               {m.tag}
             </button>
           ))}
@@ -91,17 +92,18 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
   const [c1] = teamColors(r.team);
   return (
     <div
-      className="flex min-w-0 flex-col justify-end"
+      className="flex min-w-0 flex-col justify-start sm:justify-end"
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
         <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
           <p className={`masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{r.player}</p>
-          <p className={`mt-1.5 flex items-center gap-1.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><TeamLogo abbrev={r.team} season={r.season} size={18} /><span><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</span></p>
+          <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span></span><span className="whitespace-nowrap">· {teamLabel(r.team)}</span></p>
           <p className="text-[11px] text-stone sm:text-sm">{r.archetype}</p>
         </div>
-        <div className="stand order-1 xl:order-none">
-          <div className="photo-resp wide" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
+        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
+          {/* Phones: the portrait fills its half of the card (never wider), so the pair never overlaps. */}
+          <div className="photo-resp wide fluid" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
             <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} />
           </div>
         </div>
@@ -130,15 +132,18 @@ function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differ
   return (
     <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`} style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
-      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
+      {/* Phones: score row on top, then the two players side by side (like the Compare page). From 640px: player, score, player. */}
+      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-2 items-stretch overflow-hidden rounded-3xl bg-arena-panel/70 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-showcase="compare">
         <Side r={a} framed={framed} onKind={kindA} />
-        <div className="flex flex-col items-center justify-center px-1 py-4 sm:px-4">
+        <div className="order-first col-span-2 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4" data-style-match-cell>
           <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100: ${band}`}>
             <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
             <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
           </div>
-          <span className="mt-2 max-w-[7rem] text-center text-[11px] font-semibold leading-tight text-ink-light sm:max-w-[10rem] sm:text-xs" aria-hidden="true" data-style-match-band>{band}</span>
-          <span className="ix-cta mt-2 hidden text-xs font-semibold text-stone-light sm:inline" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
+          <span className="flex flex-col items-start sm:items-center">
+            <span className="max-w-[11rem] text-left text-sm font-semibold leading-tight text-ink-light sm:mt-2 sm:max-w-[10rem] sm:text-center sm:text-xs" aria-hidden="true" data-style-match-band>{band}</span>
+            <span className="ix-cta mt-1 text-xs font-semibold text-stone-light sm:mt-2" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
+          </span>
         </div>
         <Side r={b} right framed={framed} onKind={kindB} />
       </div>

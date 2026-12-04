@@ -32,6 +32,13 @@ export function teamView(teams: Map<string, LiveTeam>, id: string | null): TeamV
   return { id, abbrev: t?.abbrev ?? id, name: t?.name ?? id };
 }
 
+/** A scheduled game whose tip-off was more than 10 minutes before the last data check. */
+export function tipOffPassed(g: Pick<LiveGame, "status" | "startTime">, checkedAt: string): boolean {
+  if (g.status !== "scheduled" || !g.startTime) return false;
+  const tip = Date.parse(g.startTime), now = Date.parse(checkedAt);
+  return Number.isFinite(tip) && Number.isFinite(now) && now - tip > 10 * 60 * 1000;
+}
+
 export function statusLabel(g: LiveGame, checkedAt: string): string {
   switch (g.status) {
     case "final":
@@ -44,7 +51,9 @@ export function statusLabel(g: LiveGame, checkedAt: string): string {
     case "cancelled":
       return "Cancelled";
     case "scheduled":
-      return formatTipTime(g.startTime);
+      // The source publishes results only after a game, so a game past its tip-off still reads "scheduled". Say so
+      // instead of showing a start time that has already gone by (a live score isn't available from this source).
+      return tipOffPassed(g, checkedAt) ? `${formatTipTime(g.startTime)} · awaiting result` : formatTipTime(g.startTime);
     default:
       return g.statusText ?? "Status unknown";
   }

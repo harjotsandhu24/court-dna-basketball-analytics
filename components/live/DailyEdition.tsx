@@ -57,7 +57,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
         aside={
           <>
             <p className="mr-2 font-display text-2xl leading-none text-ink tabular sm:text-3xl">{formatLeagueDate(date, { year: true })}</p>
-            <nav aria-label="Edition date" className="flex items-center gap-1">
+            <nav aria-label="Edition date" className="flex flex-wrap items-center gap-1">
               <DateLink date={prev} label="Previous" dir="prev" />
               {isToday ? (
                 <span className="seg seg-on" aria-current="date">Today</span>
@@ -179,7 +179,10 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
       {storyDate && (
         <section aria-labelledby="standouts-h" className="mt-10 min-w-0 max-w-4xl">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>Standout performances</SectionHeading>
-          <div className="mt-3" data-standouts>
+          {/* "relative" here and the row transform below: WebKit (iPhone Safari) doesn't let a table row contain the row link's
+              full-row hit area, which then covered the whole page, game cards included (Dec 3 2026). */}
+          {/* overflow-x-auto: with larger text settings the table can be wider than a phone; it scrolls instead of the page. */}
+          <div className="relative mt-3 overflow-x-auto" data-standouts>
             <table className="data-table standout-table w-full">
               <thead>
                 <tr><th scope="col">Player</th><th scope="col" className="hidden md:table-cell">Played like</th><th scope="col" className="hidden sm:table-cell">Game</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th><th scope="col" className="num hidden sm:table-cell">MIN</th></tr>
@@ -192,7 +195,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                   const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
                   const none = m?.status === "ineligible" ? "Sample too small" : "No close match";
                   return (
-                    <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative" data-standout-row>
+                    <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative [transform:translateZ(0)]" data-standout-row>
                       <th scope="row" className="min-w-0">
                         <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}: ${p.line.pts ?? "—"} points${top ? `; played most like ${top.name} ${top.seasonLabel}` : ""}. Open his game in Game DNA.`}>
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>

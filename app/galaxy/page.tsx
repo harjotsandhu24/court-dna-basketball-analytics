@@ -851,7 +851,7 @@ function GalaxyPageInner() {
           <div className="flex items-center gap-4">
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} season={selRecord?.season ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
-              <p className="masthead font-display text-2xl leading-[0.95] text-ink">{selectedEntry.player}</p>
+              <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere]">{selectedEntry.player}</p>
               <p className="mt-1 text-sm text-ink-light">{selRecord ? `${teamLabel(selRecord.team)} · ` : ""}{selectedEntry.pos_group}</p>
               <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
               {playerSeasons && playerSeasons.length > 1 ? (

@@ -90,7 +90,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
     <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-arena-bg/85 backdrop-blur">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-3 md:px-8">
         <Link href="/" className="group flex min-h-11 shrink-0 items-center gap-2" aria-label="COURTDNA home">
-          <span className="font-display text-2xl tracking-wide text-ink group-hover:text-court-orange-bright transition-colors">
+          {/* Logo and header buttons are capped/sized in px so the header row still fits a phone at 200% text. */}
+          <span className="font-display text-[min(1.5rem,7.5vw)] tracking-wide text-ink group-hover:text-court-orange-bright transition-colors">
             COURT<span className="text-court-orange">DNA</span>
           </span>
         </Link>
@@ -117,7 +118,7 @@ export default function Nav({ live = true }: { live?: boolean }) {
         <button
           ref={searchButtonRef}
           type="button"
-          className="btn btn-secondary min-h-11 min-w-11 px-3 py-2 text-sm xl:w-[224px] xl:justify-start xl:overflow-hidden xl:whitespace-nowrap xl:gap-2 xl:border-line xl:bg-arena-panel xl:font-normal xl:text-stone"
+          className="btn btn-secondary min-h-[44px] min-w-[44px] px-[12px] py-[8px] text-sm xl:w-[224px] xl:justify-start xl:overflow-hidden xl:whitespace-nowrap xl:gap-2 xl:border-line xl:bg-arena-panel xl:font-normal xl:text-stone"
           onClick={() => { setSearchOpen((o) => !o); setOpen(false); }}
           aria-expanded={searchOpen}
           aria-controls="site-search"
@@ -130,7 +131,7 @@ export default function Nav({ live = true }: { live?: boolean }) {
         <button
           ref={menuButtonRef}
           type="button"
-          className="btn btn-secondary lg:hidden! min-h-11 min-w-11 px-3 py-2"
+          className="btn btn-secondary lg:hidden! min-h-[44px] min-w-[44px] px-[12px] py-[8px]"
           onClick={() => { setOpen((o) => !o); setSearchOpen(false); }}
           aria-expanded={open}
           aria-controls="mobile-nav"
@@ -142,7 +143,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
       </div>
 
       {searchOpen && (
-        <div id="site-search" className="border-t border-line bg-arena-bg">
+        // An overlay under the header (not in the page flow), so opening it never moves the page beneath.
+        <div id="site-search" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-line bg-arena-bg shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)]">
           <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 md:px-8">
             <div className="max-w-xl">
               <SearchBar autoFocus />
@@ -153,7 +155,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
       )}
 
       {open && (
-        <nav id="mobile-nav" className="lg:hidden border-t border-line px-5 py-3 flex flex-col gap-1" aria-label="Primary mobile">
+        // An overlay under the header, like the search panel: opening or closing it never shifts the page (Dec 3 2026).
+        <nav id="mobile-nav" className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-4.5rem)] flex-col gap-1 overflow-y-auto border-y border-line bg-arena-bg px-5 py-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] lg:hidden" aria-label="Primary mobile">
           {LINKS.map((l) => {
             const active = l.match(pathname);
             return (
