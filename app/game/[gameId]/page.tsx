@@ -122,7 +122,8 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
         <p className="text-xs text-stone">{side}</p>
         <p className="font-display truncate text-2xl leading-none text-ink sm:text-3xl"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
       </div>
-      <p className={`font-display text-5xl leading-none tabular sm:text-7xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
+      {/* Capped by the screen width too, so larger text settings never push the score out of its box onto the date. */}
+      <p className={`font-display max-w-full text-[min(3rem,12.5vw)] leading-none tabular sm:text-7xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
         {score == null ? team.abbrev : score}
         {won && <span className="sr-only"> (winner)</span>}
       </p>
@@ -181,7 +182,8 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
       )}
 
       <section aria-labelledby="summary-h" className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
-        {/* Top performers: the points leader is the featured card */}
+        {/* Top performers: the points leader is the featured card. The photo column is capped in px so larger text settings
+            widen the text column, not the photo. */}
         <div className="min-w-0">
           <SectionHeading id="summary-h">Top performers</SectionHeading>
           <ul className="mt-3 grid grid-cols-2 gap-3">
@@ -189,13 +191,13 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
               const team = teamOf(r.playerId);
               const featured = i === 0;
               return (
-                <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
+                <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,min(10rem,160px))_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,min(13rem,208px))_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
                   {featured ? (
                     <>
                       <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={208} shape="wide" rounded="lg" decorative fluid /></div>
                       <div className="min-w-0 p-4 sm:p-5">
-                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
-                        <p className="mt-2 flex items-baseline gap-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 masthead block font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
+                        <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
                         <p className="mt-2 text-sm text-stone tabular">{r.reb ?? "—"} reb · {r.ast ?? "—"} ast · {r.min != null ? `${Math.round(r.min)} min` : "—"}</p>
                       </div>
                     </>
@@ -203,8 +205,8 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     <>
                       <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={56} rounded="lg" decorative />
                       <div className="min-w-0">
-                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
-                        <p className="flex items-baseline gap-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
+                        <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>
                       </div>
                     </>
                   )}

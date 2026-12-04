@@ -299,7 +299,8 @@ export default function ShotDna({
                 type="button"
                 aria-pressed={filter === f.key}
                 onClick={() => setUi((u) => (u.data !== data ? u : { ...u, filter: f.key }))}
-                className={`px-3 py-1 ${filter === f.key ? "bg-[#ffb27a]/25 text-ink" : "text-ink-light"}`}
+                // Touch screens get a full 44px target; mouse screens keep the compact pill.
+                className={`px-3 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-4 ${filter === f.key ? "bg-[#ffb27a]/25 text-ink" : "text-ink-light"}`}
               >
                 {f.label}
               </button>
