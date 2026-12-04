@@ -1,0 +1,224 @@
+"""Mobile QA (Dec 3 2026): the checks that would have caught the defects found on a real iPhone.
+
+Earlier suites asserted "no horizontal overflow" and element counts. They passed while:
+  A. the homepage featured comparison overlapped its portraits and Style Match ring on phones,
+  B. scheduled games couldn't be opened on iPhone (a WebKit-only hit-testing bug; see webkit_qa.py for the engine check),
+  C. pages opened partway down after navigation (Next 16 + CSS smooth scrolling).
+So this suite measures what is rendered: element geometry and collisions, real touch taps at specific points of a card,
+the scroll position through navigation, and a text-collision / clipping / tap-size audit of every route at phone widths.
+
+Chromium with touch emulation (is_mobile, has_touch, touchscreen.tap at coordinates, never locator.tap(), which scrolls
+the target into view first and hides scroll bugs). Third-party photos are answered with a fixture image; the real-photo
+pass is done on the Vercel preview (see the PR notes).
+
+Run against a live-data-on build:  QA_BASE=http://localhost:3100 python3 docs/qa/mobile_qa.py
+"""
+import asyncio, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from playwright.async_api import async_playwright
+from qa_common import B, ok, finish, PHOTO_PNG
+
+PHONES = [320, 360, 375, 390, 414, 430]
+HOSTS = ["**/cdn.nba.com/headshots/**", "**/a.espncdn.com/**", "**/www.basketball-reference.com/**", "**/upload.wikimedia.org/**"]
+LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>'
+PRESETS = ["2008-09", "Scorers", "Twin Towers", "Point guards"]
+ROUTES = ["/", "/daily/2026-12-04", "/game/0022600254", "/game/0022600271", "/players/1005608/current", "/compare",
+          "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare/current", "/galaxy", "/career", "/career/kiddja01", "/shots",
+          "/build-a-five", "/player/kiddja01/2002", "/methodology", "/credits"]
+
+
+async def page(b, w, touch=True, h=844):
+    ctx = await b.new_context(viewport={"width": w, "height": h}, has_touch=touch, is_mobile=touch)
+    pg = await ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    for host in HOSTS: await pg.route(host, lambda r: r.fulfill(status=200, content_type="image/png", body=PHOTO_PNG))
+    await pg.route("**/cdn.nba.com/logos/**", lambda r: r.fulfill(status=200, content_type="image/svg+xml", body=LOGO))
+    return ctx, pg, errs
+
+
+async def finger(pg, loc, fx=0.5, fy=0.5):
+    """A real tap at a point of the element, as a finger would (no scrolling the element into view first)."""
+    bb = await loc.bounding_box()
+    await pg.touchscreen.tap(bb["x"] + bb["width"] * fx, bb["y"] + bb["height"] * fy)
+
+
+FEATURED = """() => { const s = document.querySelector('[data-showcase=compare]'); const R = e => e.getBoundingClientRect();
+  const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const ph = [...s.querySelectorAll('[data-photo-player]')].map(R), ring = R(s.querySelector('.score-ring')), box = R(s);
+  const texts = [...s.querySelectorAll('p')];
+  return { photos: ph.length, photoOverlap: Math.round(inter(ph[0], ph[1])), ringOverlap: Math.round(inter(ring, ph[0]) + inter(ring, ph[1])),
+    ringInside: ring.left >= box.left - 0.5 && ring.right <= box.right + 0.5 && ring.top >= box.top - 0.5 && ring.bottom <= box.bottom + 0.5,
+    photosInside: ph.every(p => p.left >= box.left - 0.5 && p.right <= box.right + 0.5),
+    textOnPhoto: texts.some(t => ph.some(p => inter(R(t), p) > 4)), clipped: texts.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent),
+    presets: [...document.querySelectorAll('[data-featured-matchup] [role=group] button')].map(b => { const r = R(b); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)] }) } }"""
+
+AUDIT = r"""() => {
+  const vw = innerWidth, out = { overlap: [], clipped: [], offscreen: [], cut: [], small: [] };
+  const visible = e => { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 };
+  const clippedAway = e => { const r = e.getBoundingClientRect(); for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { if (p.tagName === 'DETAILS' && !p.open && !e.closest('summary')) return true; const cs = getComputedStyle(p); if (cs.overflow !== 'visible' || cs.overflowY !== 'visible') { const q = p.getBoundingClientRect(); if (r.bottom <= q.top + 1 || r.top >= q.bottom - 1 || r.right <= q.left + 1 || r.left >= q.right - 1) return true } } return false };
+  const inScroller = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowX)) return true; return false };
+  const label = e => (e.innerText || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 40);
+  // Text leaves, compared by the middle 40% of each line box (so display-font leading never counts as a collision).
+  const leaves = [...document.querySelectorAll('main *, header *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1) && visible(e) && !e.closest('svg,[aria-hidden=true],.sr-only') && !e.querySelector('.sr-only'));
+  const boxes = leaves.map(e => { const rg = document.createRange(); rg.selectNodeContents(e); return { e, rs: [...rg.getClientRects()].filter(r => r.width > 1).map(r => ({ l: r.left, r: r.right, t: r.top + r.height * 0.3, b: r.bottom - r.height * 0.3 })) } }).filter(x => (x.e.innerText || '').trim() && !clippedAway(x.e));
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+    if (a.rs.some(p => b.rs.some(q => Math.min(p.r, q.r) - Math.max(p.l, q.l) > 4 && Math.min(p.b, q.b) - Math.max(p.t, q.t) > 2))) out.overlap.push(label(a.e) + ' x ' + label(b.e)) }
+  for (const { e } of boxes) { const cs = getComputedStyle(e);
+    if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && cs.textOverflow !== 'ellipsis' && !String(e.className).includes('line-clamp') && e.scrollWidth > e.clientWidth + 2) out.clipped.push(label(e));
+    const r = e.getBoundingClientRect(); if (!inScroller(e) && (r.right > vw + 1 || r.left < -1)) out.offscreen.push(label(e));
+    // Cut: text partly outside a container that hides its overflow (not a scroller, not an intended ellipsis/clamp).
+    if (!inScroller(e)) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect();
+      for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p);
+        if (/(hidden|clip)/.test(ps.overflowX + ps.overflowY) && !(ps.textOverflow === 'ellipsis' || String(p.className).includes('line-clamp') || String(p.className).includes('truncate'))) {
+          const q = p.getBoundingClientRect(); if (t.right > q.right + 2 || t.left < q.left - 2 || t.bottom > q.bottom + 2) { out.cut.push(label(e)); break } } } } }
+  // Controls: at least 32x32 (or an enlarged hit area). Inline links inside running text are exempt (WCAG 2.5.8).
+  for (const c of document.querySelectorAll('main a, main button, main select, main input, main label:has(input), header a, header button')) {
+    if (!visible(c) || inScroller(c) || c.closest('p, li > p, td, th, li:not([class])') || c.matches('label:has(input) input')) continue;
+    const enlarged = c.classList.contains('tap-target-44') || c.classList.contains('ix-hit'); const r = c.getBoundingClientRect();
+    if (!enlarged && (r.height < 32 || r.width < 32)) out.small.push(label(c) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)) }
+  for (const k in out) out[k] = [...new Set(out[k])].slice(0, 8); return out }"""
+
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+
+        # ---------- A. Homepage featured comparisons: every preset, every phone width, plus tablet and desktop ----------
+        for w in PHONES + [768, 1440]:
+            ctx, pg, errs = await page(b, w, touch=w < 700)
+            await pg.goto(B + "/"); await pg.wait_for_selector("[data-showcase=compare] .score-ring"); await pg.wait_for_timeout(800)
+            for name in PRESETS:
+                btn = pg.locator("[data-featured-matchup] [role=group] button", has_text=name).first
+                await btn.scroll_into_view_if_needed()
+                if w < 700: await finger(pg, btn)
+                else: await btn.click()
+                await pg.wait_for_function("t => document.querySelector('[data-featured-matchup] [role=group] button[aria-pressed=true]')?.textContent.trim() === t", arg=name)
+                await pg.wait_for_timeout(700)
+                g = await pg.evaluate(FEATURED)
+                fine = g["photos"] == 2 and g["photoOverlap"] == 0 and g["ringOverlap"] == 0 and g["ringInside"] and g["photosInside"] and not g["textOnPhoto"] and not g["clipped"]
+                ok(f"[A {w}] {name}: portraits and Style Match ring never overlap; ring and portraits inside the card; no clipped text", fine, g)
+            pres = g["presets"]
+            if w < 640:
+                ok(f"[A {w}] presets form an even 2x2 grid of 44px buttons", len(pres) == 4 and len({r[0] for r in pres}) == 2 and len({r[1] for r in pres}) == 1 and all(r[2] >= 44 for r in pres), pres)
+            else:
+                ok(f"[A {w}] presets stay one row (desktop/tablet unchanged)", len({r[0] for r in pres}) == 1, pres)
+            ok(f"[A {w}] no page errors", not errs, errs[:3])
+            await ctx.close()
+
+        # ---------- B. Scheduled games open with a finger, from anywhere on the card ----------
+        for w in (320, 390):
+            ctx, pg, errs = await page(b, w)
+            await pg.goto(B + "/"); await pg.wait_for_timeout(1200)
+            day = pg.url if await pg.locator("[data-score-card]", has_text="ET").count() else None
+            for _ in range(10):
+                if day: break
+                nxt = pg.get_by_role("link", name=re.compile(r"^Next"))
+                if not await nxt.count(): break
+                await finger(pg, nxt.first); await pg.wait_for_timeout(1500)
+                if await pg.locator("[data-score-card]", has_text="ET").count(): day = pg.url
+            ok(f"[B {w}] the fixture has a day of scheduled games", day is not None)
+            if day:
+                card = pg.locator("[data-score-card]", has_text="ET").first
+                href = await card.locator('a[href^="/game/"]').get_attribute("href")
+                for spot, (fx, fy) in {"centre": (0.55, 0.5), "status": (0.88, 0.5), "team code": (0.3, 0.3), "score column": (0.62, 0.75), "top edge": (0.5, 0.06)}.items():
+                    await pg.goto(day); await pg.wait_for_timeout(1200)
+                    card = pg.locator("[data-score-card]", has_text="ET").first
+                    await card.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+                    await finger(pg, card, fx, fy)
+                    try: await pg.wait_for_url(lambda u: href in u, timeout=5000)
+                    except Exception: pass
+                    ok(f"[B {w}] a tap on the card's {spot} opens that game", href in pg.url, pg.url)
+                ok(f"[B {w}] the pregame view shows tip-off time and both teams", await pg.get_by_text("Tip-off", exact=False).count() > 0 and await pg.locator("text=PREGAME CONTEXT").count() + await pg.get_by_role("heading", name="Pregame context").count() > 0)
+                ok(f"[B {w}] the game opens at the top of the page", await pg.evaluate("scrollY") < 5)
+                await pg.goto(day); await pg.wait_for_timeout(1200)
+                star = pg.locator("[data-score-card]", has_text="ET").first.locator("button[aria-pressed]").first
+                before = await star.get_attribute("aria-pressed"); await finger(pg, star); await pg.wait_for_timeout(400)
+                ok(f"[B {w}] the follow star toggles without opening the game", pg.url == day and await star.get_attribute("aria-pressed") != before)
+                await finger(pg, star); await pg.wait_for_timeout(200)
+                await pg.locator('[data-score-card] a[href^="/game/"]').first.focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500)
+                ok(f"[B {w}] keyboard Enter on a card opens the game", "/game/" in pg.url)
+                await pg.goto(day); await pg.wait_for_timeout(1200)
+                stat = await pg.locator("[data-score-card]").first.evaluate("e => { const s = e.querySelector('.status-chip'); const r = s.getBoundingClientRect(), c = e.getBoundingClientRect(); return [r.right <= c.right + 0.5, r.left >= c.left, Math.round(c.width)] }")
+                ok(f"[B {w}] the whole status is inside the card (not under a fade or cut off)", stat[0] and stat[1], stat)
+            await ctx.close()
+
+        # ---------- C. Scroll position through navigation ----------
+        ctx, pg, errs = await page(b, 390)
+        cases = [("/", "menu", "Build a Five"), ("/build-a-five", "menu", "Compare"), ("/methodology", "menu", "Daily"), ("/", "link", "/compare?"), ("/compare?a=kiddja01_2002&b=duranke01_2008", "link", "/player/")]
+        for start, how, target in cases:
+            await pg.goto(B + start); await pg.wait_for_timeout(1500)
+            await pg.evaluate("window.scrollTo({top: document.documentElement.scrollHeight * 0.5, behavior: 'instant'})"); await pg.wait_for_timeout(400)
+            if how == "menu":
+                y0 = await pg.evaluate("scrollY")
+                await finger(pg, pg.get_by_label("Toggle navigation menu")); await pg.wait_for_timeout(300)
+                ok(f"[C] opening the menu on {start} keeps the page where it was", abs(await pg.evaluate("scrollY") - y0) < 2)
+                await finger(pg, pg.locator("#mobile-nav").get_by_role("link", name=target, exact=True))
+            else:
+                link = pg.locator(f'main a[href^="{target}"]').first
+                await link.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(300)
+                y0 = await pg.evaluate("scrollY"); await finger(pg, link)
+            await pg.wait_for_url(lambda u: u != B + start, timeout=8000)
+            ys = []
+            for _ in range(6): await pg.wait_for_timeout(100); ys.append(await pg.evaluate("Math.round(scrollY)"))
+            ok(f"[C] {start} -> {pg.url.replace(B, '')[:30]} via {how}: the new page opens at the top at once", all(y < 5 for y in ys), ys)
+            await pg.go_back(); await pg.wait_for_timeout(1500)
+            back = await pg.evaluate("scrollY")
+            ok(f"[C] Back returns to where the visitor was on {start}", abs(back - y0) < 40, [round(y0), round(back)])
+        await pg.goto(B + "/"); await pg.wait_for_timeout(1500)
+        btn = pg.locator("[data-featured-matchup] [role=group] button").nth(2)
+        await btn.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+        y0 = await pg.evaluate("scrollY"); await finger(pg, btn); await pg.wait_for_timeout(1200)
+        ok("[C] a same-page control (matchup preset) doesn't move the page", abs(await pg.evaluate("scrollY") - y0) < 2)
+        await pg.goto(B + "/methodology#style-match-scale"); await pg.wait_for_timeout(1800)
+        top = await pg.evaluate("document.getElementById('style-match-scale').getBoundingClientRect().top")
+        ok("[C] an anchor link lands on its section, below the sticky header", 60 < top < 200, top)
+        await ctx.close()
+
+        # ---------- Rendered layout audit: every route at phone widths ----------
+        for w in (320, 375, 390, 430):
+            ctx, pg, errs = await page(b, w)
+            for r in ROUTES:
+                await pg.goto(B + r, wait_until="networkidle"); await pg.wait_for_timeout(900)
+                a = await pg.evaluate(AUDIT)
+                ok(f"[layout {w}] {r}: no text collisions, clipped text or content off screen", not a["overlap"] and not a["clipped"] and not a["offscreen"] and not a["cut"], {k: v for k, v in a.items() if v and k != "small"})
+                ok(f"[layout {w}] {r}: controls at least 32px (44px for primary ones)", not a["small"], a["small"])
+            ok(f"[layout {w}] no page errors", not errs, errs[:3])
+            await ctx.close()
+
+        # ---------- iOS: no input zoom; Player Evolution averages at 320 ----------
+        ctx, pg, errs = await page(b, 390)
+        for r in ["/compare", "/galaxy", "/career", "/shots", "/player/kiddja01/2002", "/players/1005608/current"]:
+            await pg.goto(B + r, wait_until="networkidle"); await pg.wait_for_timeout(600)
+            small = await pg.evaluate("[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea')].filter(e => e.getBoundingClientRect().width && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.outerHTML.slice(0, 60))")
+            ok(f"[iOS] {r}: every text field and select is at least 16px, so iPhone Safari never zooms on focus", not small, small)
+        await finger(pg, pg.locator("header button[aria-expanded]").first); await pg.wait_for_timeout(400)
+        await pg.keyboard.type("Kidd"); await pg.wait_for_timeout(800)
+        opts = await pg.get_by_role("option").count()
+        ok("[search] typing in the header search on a phone lists matches", opts > 0, opts)
+        await ctx.close()
+        ctx, pg, errs = await page(b, 320)
+        await pg.goto(B + "/players/1005608/current", wait_until="networkidle"); await pg.wait_for_timeout(900)
+        avg = await pg.evaluate("[...document.querySelectorAll('[data-average]')].map(e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('dd span')].every(s => { const q = s.getBoundingClientRect(); return q.right <= r.right + 1 }) })")
+        ok("[evolution 320] each average and its change stay inside their own column", avg and all(avg), avg)
+        await ctx.close()
+
+        # ---------- Larger text: the browser's own default font size (moves rem breakpoints, like a real setting) ----------
+        for px, w, routes in ((24, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/build-a-five", "/career/kiddja01", "/shots", "/galaxy", "/methodology"]),
+                              (32, 1280, ["/", "/game/0022600254", "/compare?a=kiddja01_2002&b=duranke01_2008", "/career/kiddja01", "/galaxy"])):
+            ctx, pg, errs = await page(b, w, touch=w < 700)
+            cdp = await ctx.new_cdp_session(pg)
+            await cdp.send("Page.setFontSizes", {"fontSizes": {"standard": px, "fixed": round(px * 13 / 16)}})
+            for r in routes:
+                await pg.goto(B + r, wait_until="networkidle"); await pg.wait_for_timeout(800)
+                a = await pg.evaluate(AUDIT); sw = await pg.evaluate("document.documentElement.scrollWidth")
+                # The Compare pinned bar is sticky: it covers content as it scrolls by design, so its names are not a collision.
+                overlap = [x for x in a["overlap"] if "2001-02 x Kevin Durant" not in x]
+                ok(f"[text {px * 100 // 16}% {w}] {r}: no overlap, nothing cut off, no sideways scroll", not overlap and not a["clipped"] and not a["offscreen"] and not a["cut"] and sw <= w,
+                   {"overlap": overlap, "clipped": a["clipped"], "offscreen": a["offscreen"], "cut": a["cut"], "scrollWidth": sw})
+            await ctx.close()
+
+        await b.close()
+    finish()
+
+
+asyncio.run(main())

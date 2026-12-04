@@ -83,6 +83,42 @@ try:
 except Exception as e:
     ok("[webkit] Player Map selects the player from the link", False, d.find_element(By.CSS_SELECTOR, "[data-testid=map-selected]").get_attribute("textContent")[:120])
 
+# ---------- Hit testing (Dec 3 2026): what a tap actually reaches in WebKit ----------
+# iPhone Safari couldn't open games: a stretched row link inside <tr class="relative"> (WebKit doesn't let a table row
+# contain it) covered the page. Chromium hit-tests the same page correctly, so this check only means something here.
+HIT = """const at = (x, y) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('a')?.getAttribute('href') || e.tagName) : null };
+  const out = {}; const c = document.querySelector('[data-score-card]'); c.scrollIntoView({block: 'center', behavior: 'instant'});
+  let r = c.getBoundingClientRect(); out.card = at(r.left + r.width / 2, r.top + r.height / 2); out.cardHref = c.querySelector('a').getAttribute('href');
+  out.rows = [...document.querySelectorAll('[data-standout-row]')].slice(0, 4).map(row => { window.scrollTo({top: row.getBoundingClientRect().top + scrollY - 300, behavior: 'instant'});
+    const own = row.querySelector('a').getAttribute('href'); return [...row.cells].filter(td => td.getBoundingClientRect().width > 0).every(td => { const b = td.getBoundingClientRect(); return at(b.left + b.width / 2, b.top + b.height / 2) === own }) });
+  window.scrollTo({top: 0, behavior: 'instant'}); const h = document.querySelector('h1').getBoundingClientRect(); out.headline = at(h.left + 4, h.top + h.height / 2);
+  // every stretched link must attach to its own card/row, never to the page
+  out.loose = [...document.querySelectorAll('.ix-hit')].filter(a => { let p = a.parentElement; while (p && p !== document.body) { const cs = getComputedStyle(p); if (cs.position !== 'static' || cs.transform !== 'none') break; p = p.parentElement } return !p || p === document.body }).map(a => a.getAttribute('href'));
+  return out"""
+for w in [470, 1024]:
+    d.set_window_size(w, 900)
+    for path in ["/daily/2026-12-04", "/"]:
+        d.get(B + path); time.sleep(2.5)
+        h = d.execute_script("return (() => {" + HIT + "})()")
+        ok(f"[webkit {w}] {path}: a tap on a game card reaches that game", h["card"] == h["cardHref"], h)
+        ok(f"[webkit {w}] {path}: every visible cell of a standout row opens that row's game", h["rows"] and all(h["rows"]), h["rows"])
+        ok(f"[webkit {w}] {path}: the page headline isn't covered by a link", h["headline"] == "H1", h["headline"])
+        ok(f"[webkit {w}] {path}: no stretched link attaches to the whole page", not h["loose"], h["loose"])
+    # a real click through WebDriver on the card opens the game
+    d.get(B + "/daily/2026-12-04"); time.sleep(2.5)
+    card = d.find_element(By.CSS_SELECTOR, "[data-score-card] a[data-game-link]"); href = card.get_attribute("href")
+    d.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", card); time.sleep(0.3)
+    card.click(); time.sleep(2.5)
+    ok(f"[webkit {w}] clicking a scheduled game card opens its preview", d.current_url == href, d.current_url)
+    # navigation opens at the top; Back restores
+    d.get(B + "/"); time.sleep(2.5); d.execute_script("window.scrollTo({top: 4000, behavior: 'instant'})"); time.sleep(0.5)
+    link = d.find_element(By.CSS_SELECTOR, 'main a[href^="/compare?"]'); d.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", link); time.sleep(0.4)
+    y0 = d.execute_script("return scrollY"); link.click(); time.sleep(0.5)
+    ok(f"[webkit {w}] a link opens the next page at the top", d.execute_script("return scrollY") < 5)
+    d.back(); time.sleep(2.5)
+    ok(f"[webkit {w}] Back restores the position", abs(d.execute_script("return scrollY") - y0) < 40, [y0, d.execute_script("return scrollY")])
+d.set_window_size(1440, 900)
+
 d.quit()
 bad = res.count(False)
 print(f"\n{len(res) - bad}/{len(res)} checks passed  (engine: WebKitGTK {os.popen("dpkg-query -W -f='${Version}' libwebkit2gtk-4.1-0 libwebkitgtk-6.0-4 2>/dev/null").read()})")

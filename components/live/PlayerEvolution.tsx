@@ -216,10 +216,11 @@ function WindowAverages({ current, previous, season, n, windowName }: { current:
           return (
             <div key={k} className="min-w-0 border-t border-white/5 pt-2" data-average={k}>
               <dt className="text-xs text-stone">{METRIC_BY_KEY[k].label}</dt>
-              <dd>
+              {/* A wrapping row: on a narrow phone the change drops under the value instead of running into the next column. */}
+              <dd className="flex flex-wrap items-baseline gap-x-1.5">
                 <span className="font-display text-2xl leading-none tabular text-ink sm:text-3xl">{formatMetric(k, c)}</span>
                 {d != null && (
-                  <span className={`ml-1.5 text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
+                  <span className={`whitespace-nowrap text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
                     {formatDelta(k, d).replace(" pts", "")}
                   </span>
                 )}
