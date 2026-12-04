@@ -68,6 +68,23 @@ export const ESPN_FACE = { top: 0.278, height: 0.364 } as const;
 /** CSS transform that moves an ESPN cut-out's face onto the NBA geometry (scale from the top edge, then lift). */
 export const ESPN_TO_NBA_TRANSFORM = `translateY(${(Math.round((NBA_FACE.top - ESPN_FACE.top * (NBA_FACE.height / ESPN_FACE.height)) * 1000) / 10)}%) scale(${Math.round((NBA_FACE.height / ESPN_FACE.height) * 1000) / 1000})`;
 
+/** Space kept above the head (fraction of the frame) when an ESPN cut-out is lifted. */
+export const HEAD_MARGIN = 0.025;
+
+/**
+ * The ESPN-to-NBA alignment for one image: the same scale, but lifted only as far as its own headroom allows, so the
+ * top of the head always stays HEAD_MARGIN inside the frame. `headTop` is where the head starts in that image
+ * (photo_eras.json espn_head_top); unknown -> no lift. Many ESPN cut-outs start the head 2-5% from the top, where the
+ * full 7.9% lift used to crop it (Jason Kidd, Dec 3 2026).
+ */
+export function espnTransform(headTop: number | null | undefined): string {
+  const scale = Math.round((NBA_FACE.height / ESPN_FACE.height) * 1000) / 1000;
+  const full = ESPN_FACE.top * scale - NBA_FACE.top;
+  const room = headTop == null ? 0 : Math.max(0, headTop * scale - HEAD_MARGIN);
+  const lift = Math.round(Math.min(full, room) * 1000) / 10;
+  return `translateY(${lift ? -lift : 0}%) scale(${scale})`;
+}
+
 export function portraitPlacement(face: [number, number, number, number], imageAspect: number, frameAspect: number, faceHeight: number = NBA_FACE.height, faceTop: number = NBA_FACE.top): { left: number; top: number; width: number; height: number } {
   const [fx, fy, fw, fh] = face;
   // Image height as a multiple of the frame height: the face at the target size, and tall enough to reach the bottom.
