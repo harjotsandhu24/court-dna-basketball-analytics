@@ -216,6 +216,7 @@ export default function PlayerPhoto({
               width={size}
               height={height}
               loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
               decoding="async"
               referrerPolicy="no-referrer"
               onLoad={() => setLoadedSrc(candidate.src)}
@@ -255,6 +256,16 @@ export default function PlayerPhoto({
               data-photo-masked={masked ? "" : undefined}
               data-photo-positioned={positioned ? "" : undefined}
             />
+            {/* A photo that keeps its own background (a busy arena) fades into the team colour at its edges, so it sits
+                on the same field as the cut-outs beside it; the face and jersey in the middle stay untouched. */}
+            {positioned && shown && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ background: `radial-gradient(ellipse 78% 70% at 50% 42%, transparent 52%, color-mix(in srgb, ${tc1} 45%, #0d0f13) 100%)`, opacity: 0.85 }}
+                data-photo-vignette=""
+              />
+            )}
           </span>
         )}
       </div>
