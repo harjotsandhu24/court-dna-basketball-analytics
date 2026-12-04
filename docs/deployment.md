@@ -121,11 +121,11 @@ These are owner decisions, not code defects. Each has a working fallback.
    in `public/photos/masks/`. Wikimedia Commons photos are credited and marked as changed
    (cropped, background removed), as CC BY-SA requires. *Options:* owner sign-off, permission, or
    limit photos to Commons and the NBA CDN (others fall back to initials tiles).
-5. **Next.js advisories.** `npm audit` reports advisories for `next@16.3.8`, fixed in 16.4.5+. The
-   site doesn't use the affected features (`"use cache"`, `next/image`, Server Actions, Edge
-   routes), and Vercel serves image optimization itself. Next 16.4.6 was trial-built during the
-   release audit: typecheck, all unit tests and the journey suite passed. Upgrading is a
-   separate, small PR the owner can approve; it was not forced into this one.
+5. **Next.js advisories: resolved.** Upgraded from 16.3.8 to 16.4.6, the latest 16.4 patch, which covers every
+   advisory `npm audit` listed, including the two critical ones. `npm audit fix` (without `--force`) also patched dev
+   tooling within its existing ranges. `npm audit` now reports 0 vulnerabilities.
+   - Both builds pass, with route tables identical to 16.3.8.
+   - In a same-machine test with the order alternated, load timing was unchanged.
 
 ## Historical: Phase 7 package guide
 
