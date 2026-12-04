@@ -101,3 +101,26 @@ describe("masks reviewed on a contact sheet (Dec 3 2026)", () => {
     expect(c?.mask).toBe("/photos/masks/bbref/mariosh01.png");
   });
 });
+
+describe("no cropped heads (Jason Kidd's ESPN headshot, Dec 3 2026)", () => {
+  const eras = j("photo_eras.json");
+  const ids = new Set<string>([...Object.values(j("historical_headshots.json").espn as Record<string, number>), ...Object.values(eras.espn_playing as Record<string, number>)].map(String));
+  it("every ESPN cut-out in use has a measured head top", () => {
+    for (const id of ids) expect(eras.espn_head_top[id], id).toBeTypeOf("number");
+  });
+  it("after alignment every ESPN head keeps a margin inside the frame", async () => {
+    const { espnTransform, HEAD_MARGIN } = await import("../lib/portraitLogo");
+    for (const id of ids) {
+      const top = eras.espn_head_top[id];
+      const m = /translateY\((-?[\d.]+)%\) scale\(([\d.]+)\)/.exec(espnTransform(top))!;
+      const headAfter = top * Number(m[2]) + Number(m[1]) / 100;
+      expect(headAfter, id).toBeGreaterThanOrEqual(Math.min(HEAD_MARGIN, top * Number(m[2])) - 0.001);
+    }
+  });
+  it("Kidd's hero candidate carries its head top, and the lift no longer crops it", async () => {
+    const { espnTransform } = await import("../lib/portraitLogo");
+    const c = hero("kiddja01", "NJN");
+    expect(c).toMatchObject({ source: "espn", headTop: 0.039 });
+    expect(espnTransform(c.headTop)).toBe("translateY(-1.8%) scale(1.091)");
+  });
+});

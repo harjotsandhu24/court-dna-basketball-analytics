@@ -98,6 +98,8 @@ export interface PhotoCandidate {
   action?: boolean;
   /** The jersey shows no team identity, so the image never reads as another team (photo_eras.json jersey_unmarked). */
   unmarked?: boolean;
+  /** ESPN cut-outs: where the head starts in the image (fraction of its height), so the alignment never crops it. */
+  headTop?: number;
   /** The original file's width (Commons photos), which caps the thumbnail width. */
   origWidth?: number;
   /** Height of the face in the image's own pixels at the URL chosen, when known (see FACE_PX in rankCandidates). */
@@ -181,6 +183,7 @@ interface HeadshotIndex {
   postCareerNba: Set<number>;
   postCareerBbref: Set<string>;
   espnPlaying: Record<string, number>;
+  espnHeadTop: Record<string, number>;
   bbrefPlaying: Set<string>;
   imageTeam: Record<string, string>;
   /** "source:playerId" keys of headshots whose jersey shows no team identity (photo_eras.json jersey_unmarked). */
@@ -214,6 +217,7 @@ export function buildHeadshotIndex(ids: any, shots: any, hist: any, eras: any, e
     postCareerNba: new Set<number>(eras?.post_career_nba ?? []),
     postCareerBbref: new Set<string>([...(eras?.post_career_bbref ?? []), ...(eras?.placeholder_bbref ?? [])]),
     espnPlaying: eras?.espn_playing ?? {},
+    espnHeadTop: eras?.espn_head_top ?? {},
     bbrefPlaying: new Set<string>(eras?.bbref_playing_fallback ?? []),
     imageTeam: eras?.image_team ?? {},
     unmarked: new Set<string>(eras?.jersey_unmarked ?? []),
@@ -284,7 +288,7 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   const nbaPost = nbaId !== null && idx.postCareerNba.has(nbaId);
   if (nbaId !== null && idx.verified.has(nbaId) && !nbaPost) out.push({ src: nbaHeadshotUrl(nbaId, size > 130), source: "nba", cutout: true, team: tag("nba") });
   const espnId = own(idx.espnPlaying, playerId) ? idx.espnPlaying[playerId] : own(idx.espn, playerId) ? idx.espn[playerId] : null;
-  if (typeof espnId === "number") out.push({ src: espnHeadshotUrl(espnId), source: "espn", cutout: true, team: tag("espn") });
+  if (typeof espnId === "number") out.push({ src: espnHeadshotUrl(espnId), source: "espn", cutout: true, team: tag("espn"), headTop: idx.espnHeadTop?.[String(espnId)] });
   const bbrefOk = /^[a-z.'-]{1,9}\d{2}$/.test(playerId) && !idx.postCareerBbref.has(playerId) && (idx.bbref.has(playerId) || (nbaPost && idx.bbrefPlaying.has(playerId)) || own(idx.imageTeam, `bbref:${playerId}`));
   if (bbrefOk) out.push({ src: bbrefHeadshotUrl(playerId), source: "bbref", cutout: false, team: tag("bbref") });
   const wm = wikimediaUrl(entry, size, entry?.width);

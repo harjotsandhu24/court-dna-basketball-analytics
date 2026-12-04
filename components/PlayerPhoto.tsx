@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { ESPN_TO_NBA_TRANSFORM, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { espnTransform, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -250,7 +250,7 @@ export default function PlayerPhoto({
                       objectFit: "cover",
                       objectPosition: candidate.cutout ? (portrait ? "50% 0%" : shape === "wide" ? "50% 100%" : "50% 0%") : "50% 18%",
                       // ESPN cut-outs frame the head a little lower and smaller than NBA ones; nudge them to match.
-                      transform: candidate.source === "espn" && !portrait ? ESPN_TO_NBA_TRANSFORM : undefined,
+                      transform: candidate.source === "espn" && !portrait ? espnTransform(candidate.headTop) : undefined,
                       transformOrigin: "50% 0%",
                       opacity: shown ? 1 : 0,
                     }
