@@ -142,7 +142,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
       </div>
 
       {searchOpen && (
-        <div id="site-search" className="border-t border-line bg-arena-bg">
+        // An overlay under the header (not in the page flow), so opening it never moves the page beneath.
+        <div id="site-search" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-line bg-arena-bg shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)]">
           <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 md:px-8">
             <div className="max-w-xl">
               <SearchBar autoFocus />
@@ -153,7 +154,8 @@ export default function Nav({ live = true }: { live?: boolean }) {
       )}
 
       {open && (
-        <nav id="mobile-nav" className="lg:hidden border-t border-line px-5 py-3 flex flex-col gap-1" aria-label="Primary mobile">
+        // An overlay under the header, like the search panel: opening or closing it never shifts the page (Dec 3 2026).
+        <nav id="mobile-nav" className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-4.5rem)] flex-col gap-1 overflow-y-auto border-y border-line bg-arena-bg px-5 py-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] lg:hidden" aria-label="Primary mobile">
           {LINKS.map((l) => {
             const active = l.match(pathname);
             return (

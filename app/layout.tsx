@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const live = liveEnabled();
   return (
-    <html lang="en" className={anton.variable}>
+    <html lang="en" className={anton.variable} data-scroll-behavior="smooth">
       <body className="min-h-screen flex flex-col">
         <MotionProvider>
           <a href="#main" className="skip-link">Skip to content</a>
