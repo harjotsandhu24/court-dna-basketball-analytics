@@ -11,26 +11,28 @@ const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("hi
 const first = (id: string, team?: string, size = 400) => rankCandidates(id, size, idx, null, { team })[0];
 
 describe("era-aware headshot selection", () => {
-  it("never uses a post-career (coach) NBA portrait: Steve Nash 2004-05 gets his Phoenix Suns photo", () => {
+  it("never uses a post-career (coach) NBA portrait: Steve Nash 2004-05 gets his playing-career studio headshot", () => {
     const list = rankCandidates("nashst01", 400, idx, null, { team: "PHO" });
     expect(list.some((c) => c.src.includes("/959.png"))).toBe(false);
-    expect(list[0].source).toBe("bbref");
-    expect(list[0].team).toBe("PHO");
+    // Owner's consistency rule (Dec 3 2026): the studio cut-out (ESPN, playing career) leads; the Suns photo stays a candidate.
+    expect(list[0]).toMatchObject({ source: "espn", cutout: true });
+    expect(list.find((c) => c.source === "bbref")?.team).toBe("PHO");
   });
 
   it("Nash in a Lakers season prefers the reviewed ESPN Lakers photo", () => {
     expect(first("nashst01", "LAL")?.source).toBe("espn");
   });
 
-  it("Jason Kidd 2001-02 NJN gets the Nets-era Basketball-Reference photo; other seasons fall back to his ESPN playing photo", () => {
-    expect(first("kiddja01", "NJN")).toMatchObject({ source: "bbref", team: "NJN" });
+  it("Jason Kidd gets his studio cut-out (ESPN, playing career) in every season; the Nets photo stays a candidate", () => {
+    expect(first("kiddja01", "NJN")).toMatchObject({ source: "espn", cutout: true });
     expect(first("kiddja01", "DAL")?.source).toBe("espn");
+    expect(rankCandidates("kiddja01", 400, idx, null, { team: "NJN" }).find((c) => c.source === "bbref")?.team).toBe("NJN");
   });
 
   it("same-team images win only among playing-career images; otherwise the sharpest source stays first", () => {
     // Olajuwon's Rockets photo is a game-action shot; his plain-jersey headshot (no team shown) keeps the portrait style.
     expect(first("olajuha01", "HOU")).toMatchObject({ source: "nba", unmarked: true });
-    expect(first("nashst01", "PHO")).toMatchObject({ source: "bbref", team: "PHO" }); // a clean same-team portrait still wins
+    expect(first("nashst01", "PHO")).toMatchObject({ source: "espn", cutout: true }); // studio style first (consistency rule)
     expect(first("olajuha01", "TOR")).toMatchObject({ source: "nba", team: "TOR" });
     expect(first("mcgratr01", "ORL")?.source).toBe("nba");
   });

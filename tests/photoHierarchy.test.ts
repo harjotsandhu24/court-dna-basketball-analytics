@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { buildHeadshotIndex, rankCandidates, wikimediaWidth, wikimediaOriginalUrl, MAX_FACE_UPSCALE } from "../lib/photoManifest";
+import { buildHeadshotIndex, rankCandidates, wikimediaWidth, wikimediaOriginalUrl, portraitClass } from "../lib/photoManifest";
 import { franchiseKey } from "../lib/teamLogos";
 import { COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, CAREER_FEATURE, SHOT_FEATURE } from "../lib/showcase";
 
-// Owner's photo hierarchy (Dec 3 2026): right player always; the season's own team; the same franchise under another
-// name; a clear playing-era headshot; and only then a same-team photo too small for the frame it is drawn in.
+// Owner's rules (Dec 3 2026): right player always, never a post-career portrait; then visual consistency first -- the
+// portrait class (studio cut-out > masked studio headshot > game photo) -- and within a class the season's own team,
+// the same franchise, then others, with a photo too small for its frame after a sharp one.
 const P = path.join(__dirname, "..", "public", "photos");
 const j = (f: string) => JSON.parse(fs.readFileSync(path.join(P, f), "utf8"));
 const idx = buildHeadshotIndex(j("nba_ids.json"), j("nba_headshots.json"), j("historical_headshots.json"), j("photo_eras.json"), j("era_photos.json"), j("portrait_masks.json"));
@@ -24,40 +25,30 @@ describe("franchise lineage", () => {
   });
 });
 
-describe("Jason Kidd 2001-02 Nets", () => {
-  it("the Compare hero gets a sharp Nets photo, kept with its background and cropped around the face", () => {
-    const c = hero("kiddja01", "NJN");
-    expect(c.src).toContain("KiddFTline.jpg");
-    expect(c.teams).toEqual(["NJN"]);
-    expect(c.mask).toBeUndefined(); // arms raised: no cut-out
-    expect(c.face).toHaveLength(4);
-    expect(c.lowRes).toBe(false);
-    expect(c.credit).toMatchObject({ license_name: "CC BY 2.0", source_page: "https://commons.wikimedia.org/wiki/File:KiddFTline.jpg" });
-    expect(c.credit?.attribution_text).toContain("The CJM");
-  });
-  it("small cards keep the Nets Basketball-Reference headshot, which is sharp at that size", () => {
-    expect(card("kiddja01", "NJN")).toMatchObject({ source: "bbref", team: "NJN", mask: "/photos/masks/bbref/kiddja01.png", lowRes: false });
-  });
-  it("the 120x180 headshot is marked too small for the hero, not for the card", () => {
-    const all = rankCandidates("kiddja01", 320, idx, null, { team: "NJN", shape: "wide" });
-    expect(all.find((c) => c.source === "bbref")).toMatchObject({ lowRes: true });
-    expect((all.find((c) => c.source === "bbref")?.facePx ?? 0) * MAX_FACE_UPSCALE).toBeLessThan(0.397 * 320 * 0.73);
-  });
-  it("his other teams keep their photos", () => {
-    expect(hero("kiddja01", "DAL").src).not.toContain("KiddFTline");
-    expect(hero("kiddja01", "NYK").src).not.toContain("KiddFTline");
+describe("portrait classes", () => {
+  it("studio cut-outs are preferred, masked Basketball-Reference studio headshots acceptable, everything else fallback", () => {
+    expect(portraitClass({ cutout: true, source: "nba" })).toBe("preferred");
+    expect(portraitClass({ cutout: true, source: "espn" })).toBe("preferred");
+    expect(portraitClass({ cutout: false, source: "bbref", mask: "/m.png" })).toBe("acceptable");
+    expect(portraitClass({ cutout: false, source: "bbref", mask: "/m.png", action: true })).toBe("fallback");
+    expect(portraitClass({ cutout: false, source: "wikimedia", mask: "/m.png" })).toBe("fallback"); // Commons game photos
+    expect(portraitClass({ cutout: false, source: "bbref" })).toBe("fallback"); // kept with its background
   });
 });
 
-describe("Kevin Durant 2007-08 SuperSonics", () => {
-  it("gets his Thunder-era photo (same franchise) at every size, never the Rockets headshot", () => {
-    for (const c of [hero("duranke01", "SEA"), card("duranke01", "SEA")]) {
-      expect(c.src).toContain("Kevin_Durant_Feb_2014");
-      expect(c.lowRes).toBe(false);
-    }
-  });
-  it("his Rockets season still gets the Rockets headshot", () => {
-    expect(hero("duranke01", "HOU")).toMatchObject({ source: "nba", team: "HOU" });
+describe("the four players the owner flagged (LeBron, Paul, Rose, Durant) and Kidd", () => {
+  for (const [id, team] of [["jamesle01", "CLE"], ["paulch01", "NOH"], ["rosede01", "CHI"], ["duranke01", "OKC"], ["duranke01", "SEA"], ["kiddja01", "NJN"]] as const) {
+    it(`${id} ${team}: a studio cut-out at hero and card size, matching the players beside him`, () => {
+      for (const c of [hero(id, team), card(id, team)]) {
+        expect(portraitClass(c), `${id} ${team}`).toBe("preferred");
+        expect(c.lowRes).toBeFalsy();
+      }
+    });
+  }
+  it("the era photos stay in the list as fallbacks (Kidd's Nets photo with its credit)", () => {
+    const k = rankCandidates("kiddja01", 320, idx, null, { team: "NJN", shape: "wide" }).find((c) => c.src.includes("KiddFTline"));
+    expect(k?.credit?.license_name).toBe("CC BY 2.0");
+    expect(k?.mask).toBeUndefined();
   });
 });
 
@@ -69,7 +60,7 @@ describe("resolution", () => {
     expect(wikimediaWidth(400)).toBe(500); // original size unknown: the old 500px cap
   });
   it("uses the original file when even the largest thumbnail is too small (Chris Paul's 780px Hornets photo)", () => {
-    const c = hero("paulch01", "NOH");
+    const c = rankCandidates("paulch01", 320, idx, null, { team: "NOH", shape: "wide" }).find((x) => x.src.includes("Chris_Paul_02"))!;
     expect(c.src).toBe("https://upload.wikimedia.org/wikipedia/commons/d/d6/Chris_Paul_02.jpg");
     expect(wikimediaOriginalUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Chris_Paul_02.jpg/330px-Chris_Paul_02.jpg")).toBe(c.src);
     expect(c.src).not.toContain("/thumb/");
@@ -81,21 +72,18 @@ describe("resolution", () => {
   });
 });
 
-describe("featured seasons (homepage, Compare matchups, Build a Five, Player Map, Career, Shot Profiles)", () => {
+describe("featured seasons (homepage matchups and five, Player Map, Career, Shot Profiles)", () => {
   const featured = [...COMPARE_MATCHUPS.flatMap((m) => [m.a, m.b]), ...LINEUP_FEATURE, MAP_FEATURE, CAREER_FEATURE, SHOT_FEATURE];
-  // Checked by eye on Dec 3 2026: no verified, licensed photo from that team or franchise exists on Wikimedia Commons.
-  // McGrady: no Magic photo at all. Deron Williams: the only Jazz photo has his head tilted ~25 degrees as he leans
-  // toward a child at a school event, which doesn't work as a portrait.
-  const documented: Record<string, string> = { "mcgratr01 ORL": "HOU", "willide01 UTA": "CLE" };
-  it("each shows a sharp photo from that team or franchise, a team-neutral one, or a documented exception", () => {
+  it("every one gets a sharp studio cut-out, so each section reads as one portrait set", () => {
     for (const f of featured) {
-      const c = hero(f.id, f.team);
-      expect(c, f.id).toBeTruthy();
-      expect(c.lowRes, `${f.id} ${f.team} sharp`).toBeFalsy();
-      const shown = [c.team, ...(c.teams ?? [])].filter(Boolean) as string[];
-      const ok = shown.length === 0 || c.unmarked || shown.some((t) => franchiseKey(t) === franchiseKey(f.team)) || documented[`${f.id} ${f.team}`] === shown[0];
-      expect(ok, `${f.id} ${f.team} shows ${shown.join("/")}`).toBe(true);
+      for (const c of [hero(f.id, f.team), card(f.id, f.team)]) {
+        expect(portraitClass(c), `${f.id} ${f.team}`).toBe("preferred");
+        expect(c.lowRes, `${f.id} ${f.team}`).toBeFalsy();
+      }
     }
+  });
+  it("each matchup pair shares one portrait class", () => {
+    for (const m of COMPARE_MATCHUPS) expect(portraitClass(hero(m.a.id, m.a.team)), m.tag).toBe(portraitClass(hero(m.b.id, m.b.team)));
   });
 });
 

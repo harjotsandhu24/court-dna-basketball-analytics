@@ -56,10 +56,9 @@ export default function CreditsPage() {
             record agree on the player), Basketball-Reference (by the player&rsquo;s own Basketball-Reference id) and
             Wikimedia Commons (credited individually below). Images belong to their owners; COURT DNA is an independent,
             noncommercial project. Photos always come from a player&rsquo;s playing career: every retired player&rsquo;s image
-            was reviewed, and coach or staff portraits are never used. The order of preference: a photo with the season&rsquo;s own
-            team; one with the same franchise under another name (a Thunder photo for a SuperSonics season); a clear studio
-            headshot from his playing career; and only then a same-team photo too small for a large frame. So the jersey can
-            differ from the season on screen when no suitable photo of that team exists; the team and season always come from the data.
+            was reviewed, and coach or staff portraits are never used. So that portraits shown together look like one set, a clean
+            studio headshot is preferred over a game photo, even when it comes from another season; among photos of the same style,
+            one from the season&rsquo;s own team (or the same franchise) comes first. The team and season on screen always come from the data.
           </p>
           <p className="mt-2">
             <strong className="text-ink-light">Changes to photos.</strong> Photos that aren&rsquo;t already cut-outs (Basketball-Reference and Commons photos) are

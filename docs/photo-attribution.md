@@ -132,3 +132,27 @@ playing-era headshot in large frames and the same-team photo, where one exists, 
 - Those seven are now marked `keep_background` in `portrait_masks.json`. They're shown uncut and cropped around the face,
   like Kidd's Nets photo.
 - The rest read as clean cut-outs: same head size, shoulders to the bottom edge. They're unchanged.
+
+## Consistency rule (Dec 3 2026, evening)
+
+Owner's rule: **visual consistency within a component matters more than absolute photo accuracy.**
+`rankCandidates` now ranks by portrait class first (`portraitClass`):
+1. **preferred:** an NBA or ESPN studio cut-out;
+2. **acceptable:** a Basketball-Reference studio headshot drawn through its reviewed mask;
+3. **fallback:** any game photo (every Commons photo, Basketball-Reference action shots), a photo kept with its
+   background, or an unmasked photo.
+
+Within a class, the order is: the season's own team, then the same franchise, then an unknown team, then another team.
+A photo too small for its frame goes after a sharp one of the same rank.
+
+**Effects:**
+- A player shows the same class in heroes and cards.
+- Every featured homepage season (both matchup pairs and the five) gets a studio cut-out. So do LeBron, Chris Paul,
+  Derrick Rose, Kevin Durant and Jason Kidd.
+- The era photos above stay available as fallbacks for players with no studio portrait.
+
+**Pairs.** In Compare and the homepage matchups, if either side ends up with a fallback photo, both sides switch to
+matching framed cards.
+
+**Jerseys.** The jersey can now be from another season (LeBron's Cavaliers seasons show his current headshot). The
+team and season on screen always come from the data.
