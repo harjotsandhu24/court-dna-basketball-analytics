@@ -18,7 +18,7 @@ import { parseGameId } from "@/lib/live/ids";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 import { periodLabel } from "@/lib/live/pbp";
-import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
+import { freshnessView, gameRow, seasonText, teamView, tipOffPassed } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame, PeriodScore, TeamGameLine } from "@/lib/live/types";
 
@@ -93,7 +93,7 @@ export default async function GamePage({ params }: { params: Params }) {
           <TeamScore team={row.home} score={row.homeScore} won={row.winner === "home"} side={g.neutralSite ? "Neutral site" : "Home"} alignEnd />
         </div>
         <p className="mt-4 text-sm text-stone">
-          {g.status === "scheduled" ? <>Tip-off {formatTipTime(g.startTime)}. </> : null}
+          {g.status === "scheduled" ? (tipOffPassed(g, s.freshness.checkedAt) ? <>Tipped off {formatTipTime(g.startTime)}. The box score appears here once the data source publishes the result (usually within a few hours of the final buzzer). </> : <>Tip-off {formatTipTime(g.startTime)}. </>) : null}
           {g.arena ? <>{g.arena}.</> : null}
         </p>
       </header>
