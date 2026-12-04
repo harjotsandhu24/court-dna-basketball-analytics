@@ -106,6 +106,22 @@ export interface PhotoCandidate {
   lowRes?: boolean;
 }
 
+/**
+ * Portrait classes (owner's rule: one visual system per component).
+ *  - preferred:  a studio cut-out (NBA or ESPN headshot): chest-up, facing the camera, transparent background.
+ *  - acceptable: a Basketball-Reference studio headshot drawn through its reviewed mask (reads as the same cut-out).
+ *  - fallback:   anything else -- a game/action photo (every Commons photo, Basketball-Reference action shots), a photo
+ *                kept with its own background, or an unmasked photo.
+ * Sharpness never changes the class; it only breaks ties inside one.
+ */
+export type PortraitClass = "preferred" | "acceptable" | "fallback";
+export const PORTRAIT_CLASS_RANK: Readonly<Record<PortraitClass, number>> = { preferred: 0, acceptable: 1, fallback: 2 };
+export function portraitClass(c: Pick<PhotoCandidate, "cutout" | "source" | "mask" | "action">): PortraitClass {
+  if (c.cutout) return "preferred";
+  if (c.source === "bbref" && c.mask && !c.action) return "acceptable";
+  return "fallback";
+}
+
 /** A reviewed portrait mask (public/photos/portrait_masks.json). */
 export interface PortraitMask {
   file: string;
@@ -324,27 +340,19 @@ export function rankCandidates(playerId: string, size: number, idx: HeadshotInde
   // 4. among equals, an image not known to show another team, then the source order (sharpest first).
   // One exception keeps the headshot style: a clean cut-out whose jersey shows no team at all (jersey_unmarked) ranks
   // above a same-team *action* photo -- Olajuwon 1996-97 gets his plain-jersey headshot, not an angled game shot.
-  // Owner's photo hierarchy (Dec 3 2026): the season's own team, then the same franchise under another name (a Thunder
-  // photo for a SuperSonics season), then a clear playing-era headshot with another team, and only then a same-team
-  // photo that would have to be blown up past its own pixels (a 120x180 Basketball-Reference headshot in a hero).
-  // "Clear" means a studio cut-out (NBA/ESPN); another team's game photo never outranks the season's own team.
+  // Owner's rule (Dec 3 2026, evening): visual consistency within a component matters more than photo accuracy.
+  // So the portrait CLASS decides first (see portraitClass): a studio cut-out beats any game photo, whatever the team.
+  // Within a class: the season's own team, then the same franchise under another name, then a photo of unknown team,
+  // then a photo known to show another team; a photo too small for the frame goes after a sharp one of the same rank.
   const key = (c: PhotoCandidate) => {
     const same = !!want && ((!!c.team && c.team === want) || !!c.teams?.includes(want));
     const fr = !!wantFranchise && !same && [c.team, ...(c.teams ?? [])].some((t) => !!t && franchiseKey(t) === wantFranchise);
     const other = !!want && !same && !c.unmarked && (!!c.team || !!c.teams?.length);
-    const clean = c.cutout ? 0 : c.mask ? (c.action ? 2 : 1) : c.face ? 2.5 : 3;
-    if (!c.lowRes) {
-      if (same && clean <= 1) return clean;
-      if (want && c.unmarked && clean === 0) return 2;
-      if (same) return 3 + clean;
-      if (fr) return 10 + clean;
-      if (want && clean === 0) return 15 + (other ? 1 : 0);
-    }
-    if (same) return 20 + clean;
-    if (fr) return 30 + clean;
-    // Among the rest, a photo known to show another team stays behind one that doesn't, even a small one: an era photo
-    // is never pushed onto another team's season (Hamilton's Pistons photo for his Bulls season).
-    return 100 + clean * 10 + (other ? 4 : 0) + (c.lowRes ? 2 : 0);
+    const teamRank = same ? 0 : fr ? 1 : other ? 3 : 2;
+    const cls = PORTRAIT_CLASS_RANK[portraitClass(c)];
+    // Inside the fallback class: a cut-out game photo, then one kept with its background, then an uncropped photo.
+    const sub = cls === 2 ? (c.mask ? 0 : c.face ? 1 : 2) : 0;
+    return cls * 100 + teamRank * 10 + (c.lowRes ? 5 : 0) + sub;
   };
   return out.map((c, i) => ({ c, i, k: key(c) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.c);
 }

@@ -375,7 +375,7 @@ function ComparePageInner() {
         </p>
       </details>
 
-      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are from each player&rsquo;s playing career (the same team where one is available); the season and team shown come from the data.</p>
+      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
 
       {/* Pinned identities while scrolling on phones (the matchup scrolls away) */}
       <div className="sticky top-[4.25rem] z-10 -mx-4 mt-4 grid grid-cols-2 gap-3 border-y border-line bg-arena-bg/95 px-4 py-2 text-sm backdrop-blur lg:hidden" aria-hidden="true">
