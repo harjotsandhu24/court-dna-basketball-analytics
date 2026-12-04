@@ -100,7 +100,7 @@ npm run build
 
 ## QA
 
-Release audit (Dec 2026): 570 TypeScript tests, the Chromium browser suites in `docs/qa/` (including `release_qa.py`, which walks six complete user journeys at desktop and phone widths and sweeps 8 widths from 320 to 1920 px for overflow), a WebKit pass (`webkit_qa.py`), axe on desktop and phone, plus lint, typecheck, data verification and both production builds (current-season data on and off). Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
+Release audit (Dec 2026): 583 TypeScript tests, the Chromium browser suites in `docs/qa/` (including `release_qa.py`, which walks six complete user journeys at desktop and phone widths and sweeps 8 widths from 320 to 1920 px for overflow), a WebKit pass (`webkit_qa.py`), axe on desktop and phone, plus lint, typecheck, data verification and both production builds (current-season data on and off). Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
 
 ## Known limitations
 
