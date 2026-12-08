@@ -17,7 +17,7 @@ approval**; nothing here has been run against production.
 |---|---|---|
 | `LIVE_DATA_PROVIDER` | `off` in Production (`VERCEL_ENV=production`), `llimllib` in Preview and locally | `llimllib` in Production **only after** the owner accepts the data-usage terms ([`live-data.md#rights`](live-data.md#rights)). `off` turns current-season pages off anywhere. |
 | `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
-| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` | A mirror with the same layout, if the source moves. |
+| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` | A mirror with the same layout, if the source moves. Ignored in Production, and ignored on Previews unless it is a public `https://` address, so the local synthetic QA source can never be served by a deployment (`tests/liveSourceUrl.test.ts`). |
 | `STYLE_CACHE_SECONDS` | 21600 | Shorter only for testing refreshes. |
 | `SITE_URL` | `https://courtdna.harjotsandhu.com` | The production domain, if different. |
 | `STYLE_REPLAY` | unset | Never in production (ignored there). |

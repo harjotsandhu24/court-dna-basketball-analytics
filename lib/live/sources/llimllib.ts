@@ -33,8 +33,19 @@ export interface SourceMetadata {
   datasets: Record<string, { updated?: string; last_season?: number }>;
 }
 
-function baseUrl(): string {
-  return (process.env.LIVE_DATA_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, "");
+/**
+ * LIVE_DATA_BASE_URL exists so QA can point a local build at the synthetic fixture source. A deployed site never
+ * follows it in production, and never to a local or non-https address on a preview, so test data cannot reach a
+ * public page through configuration.
+ */
+export function baseUrl(env: Record<string, string | undefined> = process.env): string {
+  const override = env.LIVE_DATA_BASE_URL?.trim();
+  const deployed = !!env.VERCEL || !!env.VERCEL_ENV;
+  const allowed =
+    !!override &&
+    (!deployed ||
+      (env.VERCEL_ENV !== "production" && /^https:\/\//i.test(override) && !/^https:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(override)));
+  return (allowed ? override! : DEFAULT_BASE_URL).replace(/\/$/, "");
 }
 
 export function tableUrl(table: TableName, season: number): string {

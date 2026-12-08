@@ -848,7 +848,7 @@ function GalaxyPageInner() {
       {selectedEntry && (
         <div key={playerSeasonKey(selectedEntry.player_id, selectedEntry.season)} className="arrive rounded-3xl bg-arena-panel/80 p-5" data-testid="map-selected">
           {exampleId === selectedEntry.player_id && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-testid="map-example">Example · click any dot to change</p>}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 [@media(max-width:15em)]:flex-wrap">
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} season={selRecord?.season ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
               <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere]">{selectedEntry.player}</p>
@@ -868,7 +868,7 @@ function GalaxyPageInner() {
               )}
             </div>
           </div>
-          <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-white/5 py-3 text-center" aria-label={`${selectedEntry.player}, ${seasonLabel(selectedEntry.season)} per game`}>
+          <dl className="mt-4 grid grid-cols-3 gap-2 [@media(max-width:15em)]:grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] border-y border-white/5 py-3 text-center" aria-label={`${selectedEntry.player}, ${seasonLabel(selectedEntry.season)} per game`}>
             {([["PTS", selRecord?.basic.pts, fmt1], ["AST", selRecord?.basic.ast, fmt1], ["3P%", selRecord?.basic.x3p_percent, (v: number | null) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`)]] as const).map(([k, v, f]) => (
               <div key={k}>
                 <dt className="text-[11px] font-semibold tracking-[0.08em] text-stone">{k}</dt>
@@ -876,7 +876,7 @@ function GalaxyPageInner() {
               </div>
             ))}
           </dl>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 [@media(max-width:15em)]:grid-cols-1">
             <Link href={`/player/${selectedEntry.player_id}/${selectedEntry.season}`} className="btn btn-primary min-h-11 px-3 py-2 text-center text-sm">
               Profile →
             </Link>

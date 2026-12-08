@@ -110,12 +110,16 @@ async def main():
             ctx, pg, errs = await page(b, w)
             await pg.goto(B + "/"); await pg.wait_for_timeout(1200)
             day = pg.url if await pg.locator("[data-score-card]", has_text="ET").count() else None
-            for _ in range(10):
+            # The fixture's calendar is fixed, so its scheduled day can lie after or before the real date: look both ways.
+            for direction in (r"^Next", r"^Previous"):
+                for _ in range(10):
+                    if day: break
+                    step = pg.get_by_role("link", name=re.compile(direction))
+                    if not await step.count(): break
+                    await finger(pg, step.first); await pg.wait_for_timeout(1500)
+                    if await pg.locator("[data-score-card]", has_text="ET").count(): day = pg.url
                 if day: break
-                nxt = pg.get_by_role("link", name=re.compile(r"^Next"))
-                if not await nxt.count(): break
-                await finger(pg, nxt.first); await pg.wait_for_timeout(1500)
-                if await pg.locator("[data-score-card]", has_text="ET").count(): day = pg.url
+                await pg.goto(B + "/"); await pg.wait_for_timeout(1200)
             ok(f"[B {w}] the fixture has a day of scheduled games", day is not None)
             if day:
                 card = pg.locator("[data-score-card]", has_text="ET").first
@@ -128,7 +132,7 @@ async def main():
                     try: await pg.wait_for_url(lambda u: href in u, timeout=5000)
                     except Exception: pass
                     ok(f"[B {w}] a tap on the card's {spot} opens that game", href in pg.url, pg.url)
-                ok(f"[B {w}] the pregame view shows tip-off time and both teams", await pg.get_by_text("Tip-off", exact=False).count() > 0 and await pg.locator("text=PREGAME CONTEXT").count() + await pg.get_by_role("heading", name="Pregame context").count() > 0)
+                ok(f"[B {w}] the pregame view shows tip-off time and both teams", await pg.get_by_text(re.compile(r"Tip-off|Tipped off")).count() > 0 and await pg.locator("text=PREGAME CONTEXT").count() + await pg.get_by_role("heading", name="Pregame context").count() > 0)
                 ok(f"[B {w}] the game opens at the top of the page", await pg.evaluate("scrollY") < 5)
                 await pg.goto(day); await pg.wait_for_timeout(1200)
                 star = pg.locator("[data-score-card]", has_text="ET").first.locator("button[aria-pressed]").first
@@ -204,7 +208,9 @@ async def main():
 
         # ---------- Larger text: the browser's own default font size (moves rem breakpoints, like a real setting) ----------
         for px, w, routes in ((24, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/build-a-five", "/career/kiddja01", "/shots", "/galaxy", "/methodology"]),
-                              (32, 1280, ["/", "/game/0022600254", "/compare?a=kiddja01_2002&b=duranke01_2008", "/career/kiddja01", "/galaxy"])):
+                              (32, 1280, ["/", "/game/0022600254", "/compare?a=kiddja01_2002&b=duranke01_2008", "/career/kiddja01", "/galaxy"]),
+                              (32, 320, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"]),
+                              (32, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"])):
             ctx, pg, errs = await page(b, w, touch=w < 700)
             cdp = await ctx.new_cdp_session(pg)
             await cdp.send("Page.setFontSizes", {"fontSizes": {"standard": px, "fixed": round(px * 13 / 16)}})
@@ -215,6 +221,109 @@ async def main():
                 overlap = [x for x in a["overlap"] if "2001-02 x Kevin Durant" not in x]
                 ok(f"[text {px * 100 // 16}% {w}] {r}: no overlap, nothing cut off, no sideways scroll", not overlap and not a["clipped"] and not a["offscreen"] and not a["cut"] and sw <= w,
                    {"overlap": overlap, "clipped": a["clipped"], "offscreen": a["offscreen"], "cut": a["cut"], "scrollWidth": sw})
+            await ctx.close()
+
+        # ---------- Slow network: Compare never looks blank while it loads, and then renders ----------
+        ctx, pg, errs = await page(b, 390)
+        cdp = await ctx.new_cdp_session(pg)
+        await cdp.send("Network.enable")
+        await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 400, "downloadThroughput": 51200, "uploadThroughput": 51200})
+        await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+        await pg.goto(B + "/compare?a=kiddja01_2002&b=duranke01_2008", wait_until="commit")
+        blank, states, done = [], set(), False
+        for _ in range(80):
+            await pg.wait_for_timeout(500)
+            st = await pg.evaluate("""() => { const m = document.querySelector('main'); if (!m) return null;
+              return { h1: (m.querySelector('h1')?.innerText || '').trim(), status: (m.querySelector('[role=status]')?.innerText || '').trim(),
+                       ready: !!m.querySelector('.score-ring') && !m.querySelector('[data-testid^=compare-loading]') } }""")
+            if not st: continue
+            if st["ready"]: done = True; break
+            states.add(st["status"])
+            if not (st["h1"] and st["status"]): blank.append(st)
+        ok("[slow net] Compare shows its title and a loading message the whole time (never an empty page)", not blank and states, {"blank": blank[:2], "states": sorted(states)})
+        ok("[slow net] Compare then renders the comparison", done)
+        ok("[slow net] no page errors", not errs, errs[:3])
+        await ctx.close()
+
+        # ---------- 200% text on a phone: content stays reachable and controls still work (real taps) ----------
+        REACH = """() => { const vw = document.documentElement.clientWidth, bad = [];
+          for (const e of document.querySelectorAll('main a[href], main button, main input, main select, header button, header a[href]')) {
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if (!r.width || !r.height || cs.visibility === 'hidden' || e.closest('[inert], [aria-hidden=true], details:not([open]) > :not(summary), .sr-only')) continue;
+            let p = e.parentElement, inScroller = false; while (p) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') { inScroller = true; break } p = p.parentElement }
+            if (!inScroller && (r.left < -1 || r.right > vw + 1)) bad.push((e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40)) }
+          return bad.slice(0, 8) }"""
+        for w in (320, 390):
+            ctx, pg, errs = await page(b, w)
+            cdp = await ctx.new_cdp_session(pg)
+            await cdp.send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+            T = f"[text 200% {w}]"
+            for r in ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/career/kiddja01", "/galaxy", "/compare?a=kiddja01_2002&b=duranke01_2008", "/build-a-five", "/shots"]:
+                await pg.goto(B + r, wait_until="networkidle"); await pg.wait_for_timeout(700)
+                off = await pg.evaluate(REACH)
+                ok(f"{T} {r}: every link, button and field is on screen", not off, off)
+            # Menu: opens, scrolls within the screen, a link at the bottom can be tapped
+            await pg.goto(B + "/methodology", wait_until="networkidle"); await pg.wait_for_timeout(500)
+            await finger(pg, pg.locator('button[aria-controls="mobile-nav"]'))
+            await pg.wait_for_timeout(300)
+            nav = pg.locator("#mobile-nav")
+            last = nav.locator("a").last
+            await last.evaluate("e => e.scrollIntoView({block: 'nearest', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            box = await last.bounding_box(); href = await last.get_attribute("href")
+            ok(f"{T} menu: last link reachable inside the screen", await nav.is_visible() and box and box["y"] + box["height"] <= 844 + 1, box)
+            await finger(pg, last)
+            try: await pg.wait_for_url("**" + href.split("?")[0] + "*", timeout=8000)
+            except Exception: pass
+            ok(f"{T} menu: tapping the last link opens it", href.split("?")[0] in pg.url, pg.url)
+            # Search
+            await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(500)
+            await finger(pg, pg.locator('button[aria-controls="site-search"]'))
+            inp = pg.locator("#site-search input").first
+            await inp.fill("Kidd"); await pg.wait_for_timeout(700)
+            opts = await pg.locator("#site-search [role=option], #site-search li a").count()
+            fs = await inp.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
+            ok(f"{T} search lists players and its text grows with the setting", opts > 0 and fs >= 24, {"options": opts, "fontSize": fs})
+            # Featured presets: every preset tappable, matchup changes
+            await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(600)
+            presets = pg.locator("[data-featured-matchup] [role=group] button")
+            names = []
+            for i in range(await presets.count()):
+                bt = presets.nth(i); await bt.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(150)
+                await finger(pg, bt); await pg.wait_for_timeout(500)
+                names.append(await pg.locator("[data-showcase=compare]").inner_text())
+            ok(f"{T} featured: each preset tap shows a different matchup", len(set(names)) == len(names) == 4, len(set(names)))
+            geo = await pg.evaluate(FEATURED)
+            ok(f"{T} featured: portraits, ring and text don't collide", geo["photos"] == 2 and geo["photoOverlap"] == 0 and geo["ringOverlap"] == 0 and geo["ringInside"] and geo["photosInside"] and not geo["textOnPhoto"] and not geo["clipped"], geo)
+            # Game card opens by tap
+            await pg.goto(B + "/daily/2026-12-04", wait_until="networkidle"); await pg.wait_for_timeout(600)
+            card = pg.locator("a[data-game-link]").first
+            await card.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            await finger(pg, card, 0.6, 0.5)
+            try: await pg.wait_for_url("**/game/**", timeout=8000)
+            except Exception: pass
+            ok(f"{T} a tap on a game card opens the game", "/game/" in pg.url, pg.url)
+            # Career: both season arrows on screen and working
+            await pg.goto(B + "/career/kiddja01", wait_until="networkidle"); await pg.wait_for_timeout(600)
+            prev = pg.get_by_role("button", name="Previous season").first
+            await prev.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            label = pg.locator("p[aria-live=polite]").first; before = await label.inner_text()
+            await finger(pg, prev); await pg.wait_for_timeout(400)
+            nxt = pg.get_by_role("button", name="Next season").first
+            nb = await nxt.bounding_box()
+            ok(f"{T} career: previous-season arrow works, next arrow on screen", await label.inner_text() != before and nb and nb["x"] + nb["width"] <= w + 1, {"before": before, "next": nb})
+            # Player Map: zoom button and closest-styles list respond to taps
+            await pg.goto(B + "/galaxy", wait_until="networkidle"); await pg.wait_for_timeout(900)
+            zin = pg.get_by_role("button", name="Zoom in")
+            await zin.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            zb = await zin.bounding_box()
+            hit = await pg.evaluate("([x, y]) => !!document.elementFromPoint(x, y)?.closest('[aria-label=\"Zoom in\"]')", [zb["x"] + zb["width"] / 2, zb["y"] + zb["height"] / 2])
+            ok(f"{T} Player Map: zoom-in button is what a finger hits", hit)
+            row = pg.locator("button[aria-label^='Compare'], a[aria-label^='Compare']").filter(has_text="Deni").first
+            if await row.count() == 0: row = pg.get_by_text("Deni Avdija", exact=True).last
+            await row.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            u0 = pg.url; await finger(pg, row); await pg.wait_for_timeout(900)
+            ok(f"{T} Player Map: tapping a closest-style player responds", pg.url != u0 or "Deni" in (await pg.locator("aside, [data-selected-player]").first.inner_text()), pg.url)
+            ok(f"{T} no page errors", not errs, errs[:3])
             await ctx.close()
 
         await b.close()
