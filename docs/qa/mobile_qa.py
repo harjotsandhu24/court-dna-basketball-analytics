@@ -229,6 +229,153 @@ async def main():
                    {"overlap": overlap, "clipped": a["clipped"], "offscreen": a["offscreen"], "cut": a["cut"], "scrollWidth": sw})
             await ctx.close()
 
+        # ---------- Global search: input stays put, only the list scrolls, swipes never pick, taps do (Dec 7 round 3) ----------
+        async def swipe(cdp, x, y0, y1, steps=8):
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y0}]})
+            for i in range(1, steps + 1):
+                await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y0 + (y1 - y0) * i / steps}]}); await asyncio.sleep(0.016)
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        for w in (320, 390):
+            ctx, pg, errs = await page(b, w)
+            cdp = await ctx.new_cdp_session(pg)
+            S = f"[search {w}]"
+            await pg.goto(B + "/methodology", wait_until="networkidle"); await pg.wait_for_timeout(500)
+            await pg.evaluate("scrollTo({top: 1200, behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            sbtn = pg.locator('button[aria-controls="site-search"]')
+            await finger(pg, sbtn); await pg.wait_for_timeout(300)
+            inp = pg.locator("#site-search input")
+            await inp.type("Damian", delay=30); await pg.wait_for_timeout(900)
+            g = await pg.evaluate("""() => { const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
+              return { headerBottom: h.bottom, inputTop: i.top, listBottom: l.bottom, vh: innerHeight, names: [...document.querySelectorAll('#site-search [role=option]')].map(o => o.innerText.split('\\n')[0]) } }""")
+            ok(f"{S} 'Damian' lists Damian Jones and Damian Lillard, input below the header, list inside the screen",
+               {"Damian Jones", "Damian Lillard"} <= set(g["names"]) and g["inputTop"] >= g["headerBottom"] and g["listBottom"] <= g["vh"], g)
+            first = pg.locator("#site-search [role=option]").first; fb = await first.bounding_box(); u0 = pg.url; in0 = (await inp.bounding_box())["y"]
+            await swipe(cdp, fb["x"] + 60, fb["y"] + fb["height"] / 2, fb["y"] - 150); await pg.wait_for_timeout(800)
+            ok(f"{S} a swipe that starts on a result never opens a player, and the input doesn't move", pg.url == u0 and abs((await inp.bounding_box())["y"] - in0) < 1 and await pg.locator("#site-search").count() == 1)
+            lil = pg.locator("#site-search [role=option]", has_text="Damian Lillard")
+            await lil.evaluate("e => { const l = e.closest('[role=listbox]'); l.scrollTop = e.offsetTop - 8 }"); await pg.wait_for_timeout(150)
+            await finger(pg, lil, 0.3, 0.5)
+            try: await pg.wait_for_url("**/player/lillada01/**", timeout=8000)
+            except Exception: pass
+            ok(f"{S} a tap on Damian Lillard opens his page, at the top", "/player/lillada01/" in pg.url and await pg.evaluate("scrollY") == 0, pg.url)
+            # Keyboard open: the visible area is shorter; the list stays inside it and its last match is reachable
+            await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(400)
+            await pg.set_viewport_size({"width": w, "height": 420})
+            await finger(pg, sbtn); await pg.wait_for_timeout(300); await inp.type("Johnson", delay=25); await pg.wait_for_timeout(900)
+            lst = pg.locator("#site-search [role=listbox]")
+            await lst.evaluate("l => l.scrollTop = l.scrollHeight"); await pg.wait_for_timeout(150)
+            lb = await pg.locator("#site-search [role=option]").last.bounding_box(); ib = await inp.bounding_box(); lr = await lst.bounding_box()
+            ok(f"{S} keyboard-height screen: the list fits, the last 'Johnson' is reachable, the input stays visible",
+               lr["y"] + lr["height"] <= 420 and lb["y"] + lb["height"] <= 420 and ib["y"] >= 60, {"list": lr, "last": lb, "input": ib})
+            await pg.keyboard.press("Escape"); await pg.set_viewport_size({"width": w, "height": 844}); await pg.wait_for_timeout(200)
+            # Escape / closing: focus back on the search button, page where it was
+            await pg.goto(B + "/methodology", wait_until="networkidle"); await pg.wait_for_timeout(400)
+            await pg.evaluate("scrollTo({top: 900, behavior: 'instant'})"); await pg.wait_for_timeout(200)
+            await finger(pg, sbtn); await pg.wait_for_timeout(300); await inp.type("lill", delay=25); await pg.wait_for_timeout(600)
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+            ok(f"{S} Escape closes search, focus returns to the search button, scroll position kept",
+               await pg.locator("#site-search").count() == 0 and await pg.evaluate("document.activeElement?.getAttribute('aria-controls')") == "site-search" and await pg.evaluate("scrollY") == 900)
+            await finger(pg, sbtn); await pg.wait_for_timeout(300); await finger(pg, sbtn); await pg.wait_for_timeout(300)
+            ok(f"{S} closing with the search button keeps the scroll position", await pg.evaluate("scrollY") == 900)
+            ok(f"{S} no page errors", not errs, errs[:3])
+            await ctx.close()
+        ctx, pg, errs = await page(b, 1280, touch=False)
+        await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(400)
+        for q, want in (("lill", "Damian Lillard"), ("Lillard", "Damian Lillard"), ("Damian Lillard", "Damian Lillard"), ("dam lil", "Damian Lillard"), ("jones", "Damian Jones")):
+            await pg.locator('button[aria-controls="site-search"]').click(); await pg.wait_for_timeout(200)
+            await pg.locator("#site-search input").fill(q); await pg.wait_for_timeout(700)
+            names = await pg.locator("#site-search [role=option]").evaluate_all("os => os.map(o => o.innerText.split('\\n')[0])")
+            ok(f"[search] {q!r} finds {want}", want in names, names[:5])
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(150)
+        await pg.locator('button[aria-controls="site-search"]').click(); await pg.locator("#site-search input").fill("j"); await pg.wait_for_timeout(700)
+        more = await pg.locator("#site-search [data-search-more]").count(); n = await pg.locator("#site-search [role=option]").count()
+        ok("[search] a very common query lists 50 and says how many more there are", n == 50 and more == 1, n)
+        await pg.keyboard.press("Escape"); await ctx.close()
+
+        # ---------- Shot Profile: highlight, tooltip and description always name the same zone, whatever the input ----------
+        STATE = """() => { const tip = document.querySelector('[data-testid=zone-tooltip]'); const desc = document.querySelector('[data-zone][aria-describedby]');
+          return { sel: document.querySelector('[data-selected-zone]')?.getAttribute('data-selected-zone') || null,
+            tip: tip && getComputedStyle(tip).visibility !== 'hidden' ? tip.innerText.replace(/\\s+/g, ' ') : null, described: desc?.getAttribute('data-zone') || null } }"""
+        ZPT = """k => { const e = document.querySelector(`[data-zone="${k}"]`); const r = e.getBoundingClientRect(); const pts = [];
+          for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = r.left + r.width * i / 12, y = r.top + r.height * j / 12;
+            if (y > 0 && y < innerHeight && document.elementFromPoint(x, y)?.closest('[data-zone]')?.getAttribute('data-zone') === k) pts.push([x, y]) }
+          return pts[Math.floor(pts.length / 2)] }"""
+        NAME = {"x0_3": "0–3 ft", "x3_10": "3–10 ft", "x10_16": "10–16 ft", "x16_3p": "16 ft", "x3d": "Deep threes"}
+        ctx, pg, errs = await page(b, 1280, touch=False)
+        await pg.goto(B + "/player/lillada01/2020", wait_until="networkidle"); await pg.wait_for_timeout(1200)
+        await pg.locator('path[data-zone="x0_3"]').evaluate("e => e.ownerSVGElement.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(300)
+        ORDER = ["x0_3", "x3_10", "x10_16", "x16_3p", "x3p", "x3d"]
+        for hov, kb in (("x0_3", "x3d"), ("x3d", "x0_3"), ("x10_16", "x3_10")):
+            # The reported order: keyboard focus is on the neighbouring zone, the mouse then rests over another zone,
+            # and a single Tab (no scrolling) moves to the zone that Enter selects.
+            i = ORDER.index(kb); before, step = (ORDER[i - 1], "Tab") if i > 0 else (ORDER[i + 1], "Shift+Tab")
+            await pg.locator(f'path[data-zone="{before}"]').focus(); await pg.keyboard.press("Shift+Tab" if step == "Tab" else "Tab"); await pg.keyboard.press(step if step == "Tab" else "Shift+Tab")
+            await pg.locator(f'path[data-zone="{before}"]').focus(); await pg.wait_for_timeout(100)
+            x, y = await pg.evaluate(ZPT, hov); await pg.mouse.move(x, y, steps=3); await pg.wait_for_timeout(200)
+            await pg.keyboard.press(step); await pg.wait_for_timeout(200)
+            st1 = await pg.evaluate(STATE)
+            await pg.keyboard.press("Enter"); await pg.wait_for_timeout(250); st2 = await pg.evaluate(STATE)
+            ok(f"[shots] hover {hov}, then keyboard focus + Enter on {kb}: tooltip, description and selection all show {kb}",
+               st1["described"] == kb and NAME[kb] in (st1["tip"] or "") and st2["sel"] == kb and st2["described"] == kb and NAME[kb] in (st2["tip"] or ""), (st1, st2))
+            await pg.keyboard.press("Enter"); await pg.wait_for_timeout(150)   # clear the selection again
+        x, y = await pg.evaluate(ZPT, "x10_16"); await pg.mouse.move(x, y, steps=4); await pg.wait_for_timeout(200)
+        st = await pg.evaluate(STATE)
+        ok("[shots] moving the mouse afterwards previews the zone under it, in tooltip and description alike", st["described"] == "x10_16" and NAME["x10_16"] in (st["tip"] or ""), st)
+        await pg.mouse.click(x, y); await pg.wait_for_timeout(200); st = await pg.evaluate(STATE)
+        ok("[shots] a click selects the zone under the pointer; tooltip agrees", st["sel"] == "x10_16" and NAME["x10_16"] in (st["tip"] or ""), st)
+        await ctx.close()
+        ctx, pg, errs = await page(b, 390)
+        await pg.goto(B + "/player/lillada01/2020", wait_until="networkidle"); await pg.wait_for_timeout(1200)
+        await pg.locator('path[data-zone="x0_3"]').evaluate("e => e.ownerSVGElement.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(300)
+        for k in ("x0_3", "x3d", "x10_16"):
+            x, y = await pg.evaluate(ZPT, k); await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(300)
+            st = await pg.evaluate(STATE); det = await pg.locator("[data-testid=shot-details]").inner_text()
+            ok(f"[shots touch] a tap on {k} selects it, the details show it, and no hover tooltip lingers", st["sel"] == k and st["tip"] is None and NAME[k].split(" ")[0] in det, (st, det[:40]))
+        await ctx.close()
+
+        # ---------- Current-season shots: never another game's shots under the selected game's label ----------
+        ctx, pg, errs = await page(b, 1280, touch=False)
+        await pg.goto(B + "/players/1005608/current", wait_until="networkidle"); await pg.wait_for_timeout(1000)
+        await pg.locator("[data-evolution-shots]").scroll_into_view_if_needed()
+        await pg.locator("[data-shot-scope=game]").click(); await pg.wait_for_selector("[data-shot-key^=g]", timeout=15000)
+        order = {"n": 0}
+        async def late(route):
+            order["n"] += 1; await asyncio.sleep([2.5, 0.4, 1.2, 0.2][order["n"] % 4]); await route.continue_()
+        await pg.route("**/api/live/shots/**", late)
+        # The chart's data key must be the selected game's: the old code drew the previous game's shots under the new label,
+        # so comparing labels alone can't see it.
+        SAMPLE = """() => { const lab = document.querySelector('[data-shot-label]')?.innerText.split(':')[0]; const box = document.querySelector('[data-shot-key]'); const svg = box?.querySelector('svg[role=img]');
+          const gid = (document.querySelector('tr[aria-selected=true] a[href^="/game/"]')?.getAttribute('href') || '').split('/game/')[1]?.split(/[?#]/)[0];
+          const fg = document.querySelector('tr[aria-selected=true]')?.querySelectorAll('td')[6]?.innerText.match(/(\\d+)\\D+(\\d+)/);
+          const shots = box?.querySelector('[data-box-attempts]') ? +box.querySelector('[data-box-attempts]').getAttribute('data-box-attempts') : null;
+          return { lab, want: 'g' + gid, fga: fg ? +fg[2] : null, shots, key: box?.getAttribute('data-shot-key') || null, chart: svg ? svg.getAttribute('aria-label').split(':')[0] : null, loading: !!document.querySelector('[data-shots-loading]') } }"""
+        rows = pg.locator("tbody tr th button"); bad, loads = [], 0
+        for i in (1, 2, 3, 4, 2, 5):
+            await rows.nth(i).click(); await pg.wait_for_timeout(100)
+            for _ in range(3):
+                s_ = await pg.evaluate(SAMPLE); loads += s_["loading"]
+                # the plotted count is the selected game's (the fixture locates every attempt, so it equals that row's FGA)
+                if s_["key"] and (s_["key"] != s_["want"] or s_["chart"] != s_["lab"] or s_["shots"] != s_["fga"]): bad.append(s_)
+                await pg.wait_for_timeout(150)
+        await pg.wait_for_timeout(4000); fin = await pg.evaluate(SAMPLE)
+        ok("[live shots] rapid switching with late, out-of-order responses: the chart is never shown under another game's label", not bad and loads > 0, bad[:2])
+        ok("[live shots] after the last switch the chart belongs to the selected game", fin["key"] == fin["want"] and fin["chart"] == fin["lab"] and fin["shots"] == fin["fga"] and not fin["loading"], fin)
+        await pg.unroute("**/api/live/shots/**"); await pg.route("**/api/live/shots/**", lambda r: r.fulfill(status=500, body="x"))
+        await rows.nth(6).click(); await pg.wait_for_timeout(1200)
+        ok("[live shots] a failed request shows 'Try again', not the previous game's chart", await pg.locator("[data-shot-key]").count() == 0 and await pg.locator("[data-evolution-shots] [role=alert]").count() == 1)
+        await pg.unroute("**/api/live/shots/**"); await pg.get_by_role("button", name="Try again").click(); await pg.wait_for_timeout(2000)
+        fin = await pg.evaluate(SAMPLE)
+        ok("[live shots] Try again loads the selected game", fin["key"] == fin["want"] and fin["chart"] == fin["lab"], fin)
+        await ctx.close()
+
+        # ---------- DNA Daily portrait: fades into the card on phones, untouched on desktop ----------
+        for w in (320, 375, 390, 430, 1280):
+            ctx, pg, errs = await page(b, w, touch=w < 700)
+            await pg.goto(B + "/daily/2026-12-01", wait_until="networkidle"); await pg.wait_for_timeout(600)
+            m = await pg.locator(".story-photo [data-photo-player]").first.evaluate("e => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage")
+            ok(f"[portrait {w}] the story portrait {'fades into the card' if w < 640 else 'is unmasked on desktop'}", ("gradient" in m) == (w < 640), m)
+            await ctx.close()
+
         # ---------- Game header with real-length team names (the fixture's "Team 26" hid this on tablets) ----------
         LONG = """() => { const names = ['Minnesota Timberwolves', 'Oklahoma City Thunder'];
           [...document.querySelectorAll('main p.font-display span.hidden')].slice(0, 2).forEach((s, i) => { s.textContent = names[i] });

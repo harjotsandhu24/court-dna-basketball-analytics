@@ -119,6 +119,45 @@ for w in [470, 1024]:
     ok(f"[webkit {w}] Back restores the position", abs(d.execute_script("return scrollY") - y0) < 40, [y0, d.execute_script("return scrollY")])
 d.set_window_size(1440, 900)
 
+# ---------- Round 3 (Dec 7): search panel, Shot Profile input precedence, portrait mask ----------
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.keys import Keys
+for w in (470, 1024):
+    d.set_window_size(w, 760)
+    d.get(B + "/methodology"); time.sleep(2.5)
+    d.execute_script("window.scrollTo({top: 900, behavior: 'instant'})"); time.sleep(0.4)
+    d.find_element(By.CSS_SELECTOR, 'button[aria-controls="site-search"]').click(); time.sleep(0.5)
+    inp = d.find_element(By.CSS_SELECTOR, "#site-search input"); inp.send_keys("Damian"); time.sleep(1.2)
+    g = d.execute_script("""const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
+      const opts = [...document.querySelectorAll('#site-search [role=option]')].map(o => { const r = o.getBoundingClientRect(); return [o.innerText.split(String.fromCharCode(10))[0], r.bottom <= l.bottom + 1 && document.elementFromPoint(r.left + 20, r.top + r.height / 2)?.closest('[role=option]') === o] });
+      return { inputTop: i.top, headerBottom: h.bottom, listBottom: l.bottom, vh: innerHeight, opts }""")
+    vis = {n for n, v in g["opts"] if v}
+    ok(f"[webkit {w}] search 'Damian': Damian Jones and Damian Lillard both visible and hittable, input below the header", {"Damian Jones", "Damian Lillard"} <= vis and g["inputTop"] >= g["headerBottom"] and g["listBottom"] <= g["vh"], g)
+    inp.send_keys(Keys.ESCAPE); time.sleep(0.5)
+    ok(f"[webkit {w}] Escape closes search, keeps the scroll position, focus on the search button",
+       not d.find_elements(By.CSS_SELECTOR, "#site-search") and d.execute_script("return scrollY") == 900 and d.execute_script("return document.activeElement?.getAttribute('aria-controls')") == "site-search")
+    d.find_element(By.CSS_SELECTOR, 'button[aria-controls="site-search"]').click(); time.sleep(0.5)
+    d.find_element(By.CSS_SELECTOR, "#site-search input").send_keys("Damian"); time.sleep(1.2)
+    d.find_element(By.XPATH, "//*[@id='site-search']//*[@role='option'][contains(., 'Damian Lillard')]").click(); time.sleep(2.5)
+    ok(f"[webkit {w}] clicking Damian Lillard opens his page at the top", "/player/lillada01/" in d.current_url and d.execute_script("return scrollY") < 5, d.current_url)
+# Shot Profile: keyboard focus on the zone before Deep threes, mouse resting over the rim, then Tab + Enter
+d.set_window_size(1280, 900)
+d.get(B + "/player/lillada01/2020"); time.sleep(3)
+d.execute_script("document.querySelector('[data-zone=x0_3]').ownerSVGElement.scrollIntoView({block: 'center', behavior: 'instant'})"); time.sleep(0.4)
+d.execute_script("document.querySelector('[data-zone=x3p]').focus()")
+d.find_element(By.CSS_SELECTOR, "[data-zone=x3p]").send_keys(Keys.TAB); time.sleep(0.2)          # keyboard focus on Deep threes
+ActionChains(d).move_to_element(d.find_element(By.CSS_SELECTOR, "[data-zone=x0_3]")).perform(); time.sleep(0.4)   # mouse comes to rest over Rim
+d.find_element(By.CSS_SELECTOR, "[data-zone=x3d]").send_keys(Keys.ENTER); time.sleep(0.5)       # Enter on the focused Deep threes
+st = d.execute_script("""const tip = document.querySelector('[data-testid=zone-tooltip]'); const desc = document.querySelector('[data-zone][aria-describedby]');
+  return { sel: document.querySelector('[data-selected-zone]')?.getAttribute('data-selected-zone'), tip: tip && getComputedStyle(tip).visibility !== 'hidden' ? tip.innerText : null, described: desc?.getAttribute('data-zone') }""")
+ok("[webkit] Shot Profile: mouse over Rim, keyboard picks Deep threes: selection, tooltip and description all Deep threes",
+   st["sel"] == "x3d" and st["described"] == "x3d" and "Deep threes" in (st["tip"] or ""), st)
+# Portrait mask (Safari uses -webkit-mask-image)
+d.set_window_size(470, 900); d.get(B + "/daily/2026-12-01"); time.sleep(2.5)
+mk = d.execute_script("const e = document.querySelector('.story-photo [data-photo-player]'); const cs = getComputedStyle(e); return (cs.webkitMaskImage || '') + ' ' + (cs.maskImage || '')")
+ok("[webkit 470] the story portrait fades into the card (mask applied in WebKit)", "gradient" in mk, mk)
+d.set_window_size(1440, 900)
+
 d.quit()
 bad = res.count(False)
 print(f"\n{len(res) - bad}/{len(res)} checks passed  (engine: WebKitGTK {os.popen("dpkg-query -W -f='${Version}' libwebkit2gtk-4.1-0 libwebkitgtk-6.0-4 2>/dev/null").read()})")
