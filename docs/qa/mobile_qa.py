@@ -376,7 +376,9 @@ async def main():
             await pg.locator("path[data-zone]").first.evaluate("e => e.ownerSVGElement.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(300)
             zs = await pg.locator("path[data-zone]").evaluate_all("es => es.map(e => e.getAttribute('data-zone'))"); badz = []
             for f in ("All", "Made", "Missed"):
-                await pg.get_by_role("group", name="Which shots to show").get_by_role("button", name=f, exact=True).click(); await pg.wait_for_timeout(200)
+                fbtn = pg.get_by_role("group", name="Which shots to show").get_by_role("button", name=f, exact=True)
+                if await fbtn.count(): await fbtn.click(); await pg.wait_for_timeout(200)
+                elif f != "All": continue   # seasons without located shots have no made/missed filter
                 for z in zs:
                     pt = await pg.evaluate(ZPT, z)
                     if not pt: continue
@@ -458,6 +460,10 @@ async def main():
                 await pg.evaluate("async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(z => setTimeout(z, 80)) } scrollTo(0, 0) }")
                 await pg.wait_for_timeout(1200)
                 res = await pg.evaluate(BADGE)
+                # Some sections load their data only once scrolled into view: give a portrait without a badge that chance.
+                for x in [x for x in res if not x["badge"]]:
+                    await pg.locator(f'[data-photo-player="{x["id"]}"]').first.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(1500)
+                if any(not x["badge"] for x in res): res = await pg.evaluate(BADGE)
                 if w < 640:
                     ok(f"[logos {w}] {r}: every portrait with a team has its badge beside the team/season line", all(x["badge"] for x in res) and res, [x for x in res if not x["badge"]][:4])
                     ok(f"[logos {w}] {r}: no logo behind any portrait on a phone", not any(x["behind"] for x in res), [x for x in res if x["behind"]][:4])

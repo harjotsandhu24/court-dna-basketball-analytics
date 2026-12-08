@@ -460,6 +460,8 @@ li a.inline-text-link {
 .story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
 /* Phones: no logo behind portraits (the head covered it); the team badge sits beside the team/season line instead. */
 @media (max-width: 639.98px) { .portrait-logo, .story-watermark { display: none; } }
+/* A portrait drawn smaller than 96px (fluid avatars) is too small for a logo beside the head: badge only. */
+@container (max-width: 95.98px) { .portrait-logo { display: none; } }
 /* Phones: the headshot ends mid-chest; fade its lower part into the card so it doesn't stop on a hard line above the
    headline. Desktop (where the photo sits beside the text, bottom-aligned) is unchanged. */
 @media (max-width: 639.98px) {

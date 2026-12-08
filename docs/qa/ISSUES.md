@@ -38,14 +38,26 @@ Details and screenshots: `docs/qa/mobile-desktop-qa-report.md`, `docs/screenshot
 | 16 | Live shots: 102 season shots under Dec 6 label (Dec 7) | old data kept while loading | `PlayerEvolution.tsx`, `LiveShotCourt.tsx` | per-key loading state, stale responses ignored, timeout | mobile_qa `[live shots]` (13 mismatches on 63c5a26) | Fixed and verified (fixture + preview Ingram) | — |
 | 17 | Story portrait hard edge on phones (Dec 7) | headshot cut at chest above headline | `globals.css` `.story-photo` | bottom fade < 640px | mobile_qa/webkit_qa mask check | Fixed and verified for Ingram on preview | Other portraits: see #22 |
 
-## Current pass (Dec 7, evening): priorities from the owner
+## Pass 4 (Dec 7, evening): owner's priorities
 
-| # | Issue | Status | Notes |
-|---|---|---|---|
-| 18 | Mobile team-logo badges beside team/season; no logo behind portraits on phones | In progress | Owner decisions: badge only on phones; all portraits with team context |
-| 19 | Desktop watermark in open space beside the head | In progress | Owner decision: beside the head, away from the text |
-| 20 | Search with the real mobile keyboard | In progress | |
-| 21 | Search scrolling without accidental selection, every search box | In progress | |
-| 22 | Shot-chart tooltips and game-specific data, every chart | In progress | |
-| 23 | Natural portrait framing and fading, every portrait | In progress | |
-| 24 | Preserve all earlier fixes | In progress | full suites + preview review |
+Acceptance criteria were written before implementation:
+- **Logos on phones:** under 640px, no logo is drawn behind any portrait. Every portrait with team context has an era-correct team badge beside the team/season line it already shows, or in its team section's heading or roster list (pregame trends, home lineup court). Traded-mid-season "2TM" lines have no single logo.
+- **Logos on wider screens:** the faint logo sits in the open strip beside the head, on the side away from the text (the right-hand player of a pair uses the right side). It's sized from the frame's proportions so it never overlaps the head. Portraits drawn under 96px get no logo, only the badge.
+- **Search:** every search box (header, Compare ×2, Player Map, Shot Profiles, Career, Build a Five slots, Compare history, opponents) uses the shared component.
+  - Its list must be fully reachable and tappable at the visible screen position, and fit the space above a keyboard.
+  - A swipe never selects; a tap does.
+- **Shot charts:** for every zone, filter and input method, the highlight, tooltip, details and accessible description agree. A switched season or game never shows the previous data.
+- **Portraits:** no portrait ends on a hard line in the middle of a card. Checked with real photos at phone and desktop sizes.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Verification | Status |
+|---|---|---|---|---|---|---|---|
+| 18 | Phones: logo behind portraits mostly hidden by the head; no badge beside most team lines | One treatment (big faint logo centred behind the head) at every size | `PlayerPhoto.tsx`, `globals.css`, ~17 call sites, new `SeasonTeamBadge.tsx` | Hidden under 640px. `TeamLogo` badge beside the team/season line everywhere (list in commit d8b9438) | mobile_qa `[logos 320/390]` across 9 routes; webkit_qa `[webkit 470]` logos | Fixture (local) + preview with real photos at 390 (home, Compare, profile, Player Map, Player Evolution, Career, Game DNA) | see section *Status* |
+| 19 | Desktop: logo should sit in open space, not behind the head | Same | `lib/portraitLogo.ts` (`logoBesideHead`), `PlayerPhoto.tsx`, `TeamWatermark` placement | Logo square in the strip beside the head; side prop; none under 96px drawn width (container query) | `tests/portraitLogoBeside.test.ts` (head clearance, 4 frames × 2 sides); mobile_qa `[logos 1280]`; webkit_qa `[webkit 1280]` | Preview 1280 real photos: featured pair, story, profile | see *Status* |
+| 20 | Search with the real phone keyboard | Floating dropdowns were up to 288px tall regardless of the visible space | `PlayerAutocomplete.tsx` | Dropdown height is the visual-viewport space below the input, refitted on keyboard and scroll changes | mobile_qa `[search boxes 420]` (keyboard-height viewport) | Chromium with a shorter viewport only | **Needs owner verification** (a real iOS keyboard can't be simulated here) |
+| 21 | Swipe/scroll without accidental selection, every search box | Same root cause as #13 (shared component) | all search boxes | covered by #13 | mobile_qa `[search boxes 844/420]` Compare ×2, Player Map, Shots, Career, Build a Five | Chromium touch events | see *Status* |
+| 22 | Shot tooltips and game-specific data, every chart | Shot Profile fixed in #15; the current-season chart already shared one state for hover and focus | `ShotDna.tsx`, `LiveShotCourt.tsx` | none needed beyond #15/#16 | mobile_qa: tooltip-vs-details for every zone × All/Made/Missed (2 players); current-season precedence; out-of-order responses | Chromium: 90 zone checks over 5 players, rapid season switching on /shots equals a direct load. Preview: Ingram Dec 6 = 21 of 21 FGA | see *Status* |
+| 23 | Natural portrait framing and fading | Only the phone story portrait ended mid-card (#17); the rest stand on a card edge or in their own tile | — | none beyond #17 | mobile_qa/webkit_qa mask check | Preview real photos at 390: home, Compare, profile, Player Map, Game DNA, Player Evolution, Career, story at 320/375/390/430 | see *Status* |
+| 24 | Preserve earlier fixes | — | — | — | all suites | see *Status* | see *Status* |
+
+### Status
+(filled in after the final runs on the final commit)
