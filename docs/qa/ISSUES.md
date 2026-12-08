@@ -196,3 +196,25 @@ A first full run (18) failed 4 mobile checks. Those were badges in the sideways-
 | 27 | **Needs owner verification** on a physical iPhone (not reproduced in Chromium touch or WebKitGTK) |
 
 Noted, not changed (it predates this pass and is outside the requested edits): at 390px the Game DNA row label "True shooting" wraps as "True / shooting DIFFER".
+
+## Pass 7 (Dec 8, afternoon): four finishing touches
+The owner confirmed Deep Threes (#27) on a physical iPhone, so it is **resolved**. Mobile story framing (#29) and the desktop logo treatment (#30) are approved and unchanged.
+
+Acceptance criteria were written before any change:
+- **Desktop story portrait (ESPN header as the composition reference):**
+  - On 640px and wider, the headshot keeps its 1040:760 shape, stands on the card's edge, and is drawn 1.32× the column's width. The head moves up, and only the outer shoulder tips (about 12% a side) pass the column.
+  - It is never taller than the column, and the Raptors logo keeps its on-screen size, place and 65% opacity.
+  - Phones stay identical to the pixel.
+- **Match card:** the takeaway is said once ("His game played most like"). The "Closest match" eyebrow and the "X played most like …" sentence are gone. "In common" and "Biggest difference" stay, and so does "How the match works".
+  - The ranking shows as "#1 of 10,116 seasons" and stays separate from the percentile.
+- **Percentiles:** every historical match (featured, #2, #3, Game DNA's picker, the DNA Daily standouts) shows its computed match-strength percentile, using the model's own value with nothing filled in.
+  - A match without a value says "No percentile".
+  - The featured percentile is explained once in words.
+- **Phone badges:** 1.44× the desktop size (+18% on top of the 1.22×). None off-screen, clipped or wrapping.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 33 | Empty space above Barnes on desktop; head too low | The headshot was drawn at the column's width (352px → 257px tall) in a 437px column, standing on the bottom edge: 41% of the column empty above his head | `DailyEdition.tsx` story photo (sm+ classes only), `TeamWatermark` placement | `sm:w-[min(132%, column height × 1040/760)]` via container units; logo re-expressed in the larger box (same px). Head top: 1280 41%→26%, 1440 38%→22%, 1024 →13%; phones unchanged (288×210 at 320, 304×222 at 375–430) | `tests/portraitLogoBeside.test.ts` (scale, cap, logo position); mobile_qa `[story *]` | see Status |
+| 34 | Match card repeats its takeaway | Three ways of saying "played most like" (section label, "Closest match" eyebrow, headline sentence) | `PlayedLike.tsx` | Eyebrow → "#1 of N seasons" (hidden in Game DNA's compact view, where the picker shows the rank); headline sentence removed; "In common" label | copy_qa (said once, no "Closest match"); vitest | see Status |
+| 35 | #2/#3 show only "Fair match" | The small badge showed the strength word only (pass 5 rule) | `PlayedLike.tsx` `Resemblance` (lg/sm/inline), `DailyEdition.tsx` standouts, `lib/gameMatch/strength.ts` `ordinal` | Every badge: "83rd percentile · Fair match"; standouts: "· 98th percentile"; no value → "No percentile" | copy_qa (each badge shows its own value), polish_qa (order, labels fit values), evolution_qa, vitest | see Status |
+| 36 | Phone badges still hard to recognize | — | `globals.css` `.team-badge` | 1.22× → 1.44× | mobile_qa `[logos *]` (1.41–1.47×, none off-screen or clipped); vitest CSS rule | see Status |
