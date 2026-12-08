@@ -281,7 +281,7 @@ function ComparePageInner() {
 
     return (
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
-        <PageHeader title="Compare Players" sub="Pick two player-seasons from 1996-97 to 2025-26 to see how alike they played." />
+        <PageHeader title="Compare Players" sub="Pick any two players’ seasons from 1996-97 to 2025-26 and see how alike they played." />
 
         {duplicate && (
           <p role="status" className="mb-5 rounded-md border border-line-strong bg-arena-panel px-4 py-3 text-sm text-ink-light">
@@ -376,12 +376,13 @@ function ComparePageInner() {
         <SideControls record={b} other={a} side="b" onSeason={(s) => router.push(`/compare?a=${aSlug}&b=${playerSeasonKey(b.player_id, s)}`)} changeHref={`/compare?a=${aSlug}`} />
       </div>
       <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
-        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">What is Style Match?</summary>
+        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">How Style Match works</summary>
         <p className="mt-1 max-w-[46rem] leading-relaxed">
-          Style Match compares two whole seasons on 12 statistical style measures (scoring, efficiency, playmaking, rebounding, defense, shot diet), each
-          measured against the league in that player&rsquo;s own season. 100 would be identical styles. Most pairs of players land between about 60 and 85, so the score is
-          described by how it ranks among all pairs of player-seasons since 1996-97. It is a different measure from DNA Daily&rsquo;s percentile match, which
-          compares a single game with past seasons, and from the 0&ndash;100 bars below, which place each player within his own season (50 is average).
+          A score out of 100 for how alike two players&rsquo; seasons look in the stats: scoring, efficiency, playmaking, rebounding, steals and blocks,
+          and where their shots came from. Each player is measured against the league in his own season, so different eras compare fairly. 100 would mean
+          identical. Most pairs land between about 60 and 85, so we also say how a score ranks against every pair of players since 1996-97. It compares
+          two whole seasons; DNA Daily&rsquo;s match compares one game with a season. The 0&ndash;100 bars below are different again: they show where each
+          player ranks in his own season (50 is average).
         </p>
       </details>
 

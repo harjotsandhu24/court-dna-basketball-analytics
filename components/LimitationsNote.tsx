@@ -1,5 +1,5 @@
 export const LIMITATIONS_TEXT =
-  "These comparisons use recorded statistics. They miss off-ball impact and much of defense. A high Similarity Index means the measured profiles are close; it does not establish equal ability or identical playing styles.";
+  "Built from box-score stats, so it misses screens, off-ball movement and most defense. A high Style Match means two players’ numbers look alike, not that they are equally good.";
 
 /** Visible one-paragraph limitation + expandable detail on sources and coverage. */
 export default function LimitationsNote({ className = "" }: { className?: string }) {
@@ -13,8 +13,8 @@ export default function LimitationsNote({ className = "" }: { className?: string
         <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
           <li>
             <strong className="text-ink-light">Source and coverage:</strong> Basketball-Reference season statistics
-            (via a public Kaggle dataset), regular season only, 1996&ndash;97 to the present. The 12 similarity features are
-            the same for every player-season in that range.
+            (via a public Kaggle dataset), regular season only, 1996&ndash;97 to the present. The same 12 stats are used
+            for every season in that range.
           </li>
           <li>
             <strong className="text-ink-light">Shooting Profile:</strong> shows distance zones (0&ndash;3, 3&ndash;10, 10&ndash;16, 16 ft&ndash;3PT,

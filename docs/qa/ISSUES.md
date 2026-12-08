@@ -89,3 +89,25 @@ Lessons kept:
 - **One shared component means one fix,** but every place that uses it gets its own test (#21).
 - **An old test can encode an old design** ("logo large and behind the player"). When the owner changes a decision, the test is rewritten to the new rule, not deleted.
 - **Lazily loaded sections** (home Career showcase) need the audit to scroll them into view and wait before judging.
+
+## Pass 5 (Dec 8): final refinements
+
+Acceptance criteria were written before any change:
+- **Desktop logos (owner's new direction; replaces #19):** on screens 640px and wider, a larger, recognizable logo sits behind the portrait. It is anchored to the side away from the text (the right-hand player of a pair uses the right side).
+  - The logo is 30–62% of the frame's width, with at least half of it beside the head.
+  - It sits above the waist, at 25–50% opacity. The player stays in front.
+  - Phones keep the badge only (#18). Portraits under 96px keep the full-color badge.
+  - The team is always the season's own team, even with a modern photo.
+- **Portraits:** the DNA Daily story shows Scottie Barnes's full shoulders and upper chest at every width, with no side crop. Every story frame keeps the headshot's own 1040×760 shape.
+- **Shot charts:** a finger tap inside any drawn zone, including Deep Threes at the corners and bottom, selects that zone. Lines, dots and the tooltip are never what is hit.
+- **Copy:**
+  - No visible page uses unexplained analytics jargon (bare percentiles, "qualified", "player-season pairs", "Similarity Index", "provisional", "fitted model" and so on). The Methodology page and "How it works" panels keep the detail.
+  - The game match leads with the insight ("Barnes played most like 2021-22 DeMar DeRozan."). Its number is explained in words.
+  - The ranking ("closest of 10,116 seasons") and the strength ("closer than 89% of games…") stay distinct.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 25 | Barnes's shoulders cropped on DNA Daily (desktop) | The story frame was taller than the headshot (26:25 vs the photo's 1040:760), so `object-fit: cover` trimmed both sides; at 1280 that cut through the shoulders | `DailyEdition.tsx` story photo; `PlayerPhoto` `fill` frame aspect | Frame uses the photo's own 1040:760 shape; masked/ESPN placement uses the same aspect | `tests/portraitLogoBeside.test.ts` (fails on the old code); photo_qa/mobile_qa portrait checks | see Status |
+| 26 | Desktop logo: larger, behind the portrait on the side away from the text | New owner direction (Dec 8) | `lib/portraitLogo.ts` `logoBehindSide`, `PlayerPhoto.tsx`, story `TeamWatermark`, `globals.css` opacity | Square logo anchored 2% from its side, up to 62% of frame width / 60% of height, opacity ×2.2 (max 0.5) | `tests/portraitLogoBeside.test.ts`; final_qa, mobile_qa `[logos *]`, webkit_qa rewritten to the new rule | see Status |
+| 27 | Deep Threes tap area on iPhone | Not reproduced: in Chromium touch emulation and WebKitGTK every point of every zone hits the drawn zone (only points on a boundary line differ). Possibly iOS-specific | `ShotDna.tsx`, `LiveShotCourt.tsx` | none (no cause found) | new `docs/qa/shot_touch_qa.py`: grid hit test + real finger taps at 17 interior points, 320/375/390/430/1280, Shot Profiles, profile, Compare, Player Evolution; WebKit grid | see Status |
+| 28 | Analytics copy not understandable for everyday fans | Copy described the method ("percentile of our reference games", "qualified seasons") instead of the insight | `PlayedLike.tsx`, `GamePlayedLike.tsx`, `lib/gameMatch/strength.ts`, `lib/styleMatchScale.ts`, `lib/explain.ts`, `lib/careerCallouts.ts`, Compare/Galaxy/game pages, `StyleMatches`, `CompareHistory`, `SimResults`, `LimitationsNote`, home | Insight-first rewrites; numbers explained in words; same calculations | new `docs/qa/copy_qa.py` (fails on old code: 10 of 10 pages flagged at 390px); vitest copy tests; evolution/polish/reliability updated | see Status |

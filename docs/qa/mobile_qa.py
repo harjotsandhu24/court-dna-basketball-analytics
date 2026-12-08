@@ -440,7 +440,7 @@ async def main():
         await ctx.close()
 
         # ---------- Team logos (owner's decision, Dec 7): phones = badge beside the team/season line, nothing behind the
-        # portrait; wider screens = faint logo in the open strip beside the head, never over it; small avatars = badge only ----------
+        # portrait; wider screens = larger logo behind the portrait, anchored to the side away from the text; small avatars = badge only ----------
         BADGE = """() => { const out = [];
           for (const ph of document.querySelectorAll('[data-photo-team]')) { const r = ph.getBoundingClientRect(); if (!r.width) continue;
             const team = ph.getAttribute('data-photo-team'); if (/^\\dTM$|^TOT$/.test(team)) continue;   // traded mid-season: no single logo
@@ -448,7 +448,7 @@ async def main():
             const scope = ph.closest('[data-pregame-team]') || (ph.closest('[data-court-logo]') && ph.closest('section')) || card;   // team-section heading / roster list beside a court
             const ok = !!scope && [...scope.querySelectorAll('[data-team-logo]')].some(b => b.getBoundingClientRect().width && b.getAttribute('data-team-logo') === team);
             const behind = ph.querySelector('[data-portrait-logo]'); const lr = behind && getComputedStyle(behind).display !== 'none' ? behind.getBoundingClientRect() : null;
-            const inStrip = !lr || (behind.dataset.portraitLogoSide === 'right' ? lr.left >= r.left + r.width * 0.62 : lr.right <= r.left + r.width * 0.38);
+            const inStrip = !lr || (behind.dataset.portraitLogoSide === 'right' ? r.right - lr.right <= r.width * 0.05 : lr.left - r.left <= r.width * 0.05);
             out.push({ id: ph.getAttribute('data-photo-player'), team, size: Math.round(r.width), badge: ok, behind: !!lr, inStrip }) }
           return out }"""
         LOGO_ROUTES = ["/", "/daily/2026-12-01", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008",
@@ -468,7 +468,7 @@ async def main():
                     ok(f"[logos {w}] {r}: every portrait with a team has its badge beside the team/season line", all(x["badge"] for x in res) and res, [x for x in res if not x["badge"]][:4])
                     ok(f"[logos {w}] {r}: no logo behind any portrait on a phone", not any(x["behind"] for x in res), [x for x in res if x["behind"]][:4])
                 else:
-                    ok(f"[logos {w}] {r}: every faint logo sits in the strip beside the head, never over it", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
+                    ok(f"[logos {w}] {r}: every logo sits behind the portrait, anchored to its side", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
                     ok(f"[logos {w}] {r}: small avatars (< 96px) carry no logo behind them", not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if x["behind"] and x["size"] < 96][:4])
             await ctx.close()
 

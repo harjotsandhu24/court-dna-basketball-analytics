@@ -41,14 +41,14 @@ export default function StyleMatches(props: Props) {
   const { state } = props;
   return (
     <section aria-labelledby="style-matches" className="border-t border-line pt-8">
-      <p className="text-sm text-stone">Historical Style Match · <span className="text-ink-light">Provisional</span></p>
+      <p className="text-sm text-stone">Historical Style Match · <span className="text-ink-light">Season in progress</span></p>
       <h2 id="style-matches" className="masthead font-display mt-1 text-3xl leading-[0.95] text-ink sm:text-4xl">Who in NBA history played like {props.name}?</h2>
       <p className="mt-2 max-w-prose text-sm text-stone">
         His closest statistical matches from 1996-97 to {seasonLabelBefore(props.season)}. The season isn&rsquo;t over, so they can change.
       </p>
       <Explain label="How Style Match works">
         <p>{STYLE_MATCH_PLAIN}</p>
-        <p className="mt-2">It&rsquo;s the same model COURT DNA uses for every historical season, unchanged.</p>
+        <p className="mt-2">It&rsquo;s measured exactly the way every past season is.</p>
       </Explain>
       <div className="mt-5">{state.kind === "open" ? <OpenView {...props} snapshots={state.snapshots} updatedAt={state.updatedAt} /> : <ClosedView {...props} />}</div>
       <p className="mt-6 max-w-prose text-xs leading-relaxed text-stone-light">
@@ -148,7 +148,7 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
   return (
     <div>
       <p className="text-sm text-stone tabular" data-testid="style-sample">
-        <span className="font-semibold text-ink-light">Provisional</span> · {snap.g} games · {snap.mp.toLocaleString()} minutes · games through {asOf} · vs {snap.qualified} qualified players · updated {formatInstantET(updatedAt)}
+        <span className="font-semibold text-ink-light">So far this season</span> · {snap.g} games, {snap.mp.toLocaleString()} minutes through {asOf} · measured against the {snap.qualified} players with enough minutes · updated {formatInstantET(updatedAt)}
       </p>
 
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -419,7 +419,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
           <div className="order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 xl:pl-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">This season</p>
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl xl:text-ink">{name}</p>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-ink-light sm:text-sm">{team ? <TeamLogo abbrev={team} size={14} /> : null}{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-ink-light sm:text-sm">{team ? <TeamLogo abbrev={team} size={14} /> : null}{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · so far</p>
           </div>
           <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} season="current" mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
