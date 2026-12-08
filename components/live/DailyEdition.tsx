@@ -203,7 +203,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · {ordinal(top.resemblance)} percentile</span>}</span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · {ordinal(top.resemblance)} percentile</span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
