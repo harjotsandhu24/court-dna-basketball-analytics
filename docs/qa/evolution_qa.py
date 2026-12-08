@@ -201,8 +201,10 @@ async def main():
         pl = pg.locator("[data-played-like]")
         if await pl.count():
             txt = (await pl.text_content()) or ""
-            ok("resemblance is labelled as a percentile, never with a % sign", re.search(r"\d+(st|nd|rd|th)\s*percentile", (await pl.locator("[data-match-primary]").text_content()) or "") is not None and not re.search(r"resemblance\s*\d+%", txt, re.I))
-            ok("the percentile explanation (one tap away) says it isn't '% identical'", "identical" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "equally talented" in ((await pl.locator("[data-resemblance-help]").text_content()) or "") and "How matching works" in ((await pl.locator("[data-resemblance-help]").text_content()) or ""))
+            prim = (await pl.locator("[data-match-primary]").text_content()) or ""
+            ok("match strength is a plain label explained in words (no bare 'percentile', no '% similar')", re.search(r"(Very close|Close|Fair|Looser) match: this game looked more like .+ than \d+% of NBA games look like the player.s own season", prim) is not None and "percentile" not in txt.lower() and not re.search(r"\d+% (similar|identical)", txt, re.I), prim[:300])
+            hl = (await pl.locator("[data-resemblance-help]").text_content()) or ""
+            ok("the explanation (one tap away) says it isn't '% identical' or a talent ranking, and links the full method", "percent identical" in hl and "talent ranking" in hl and "Full method" in hl, hl[:200])
             for li in await pl.locator("[data-match-different]").all():
                 t = await li.text_content()
                 ok("each claim shows this game's value and the season's", "this game:" in t and re.search(r"\d{4}-\d{2}:", t) is not None, t)

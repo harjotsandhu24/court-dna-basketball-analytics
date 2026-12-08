@@ -9,7 +9,7 @@ import type { PlayerSeasonRecord } from "./types";
 
 export const CALLOUT_THRESHOLD = 15; // percentile points
 export const CALLOUT_NOTE =
-  "Percentile points compare a player with others in the same season, so a change here isn't the same as improving a raw stat.";
+  "Each number compares him with the league that season, so a change can mean he changed or the league did. It isn't the same as improving a raw stat.";
 
 type Seasonal = Pick<PlayerSeasonRecord, "season_label" | "traits">;
 
@@ -27,8 +27,9 @@ export function careerCallouts(seasons: Seasonal[]): string[] {
   });
   rows.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
   return rows.slice(0, 4).map((d) => {
-    const n = Math.abs(Math.round(d.delta));
-    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"} ${n} percentile points from ${d.first.season_label} to ${d.last.season_label}`;
+    // Plain words for a season-relative percentile: "ahead of 87% of players that season" (shown as both ends).
+    const a = Math.round(d.first.traits[d.dim] as number), b = Math.round(d.last.traits[d.dim] as number);
+    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"}: ahead of ${a}% of players in ${d.first.season_label}, ${b}% in ${d.last.season_label}`;
   });
 }
 

@@ -235,7 +235,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
       {!incomplete && (
         <section aria-labelledby="played-like" className="mt-12 max-w-5xl">
           <SectionHeading id="played-like">Who did they play like?</SectionHeading>
-          <p className="mt-1 text-sm text-stone">Each player&rsquo;s game against every qualified season from 1996-97 to 2025-26. Based on one game only.</p>
+          <p className="mt-1 text-sm text-stone">Which past NBA season each player&rsquo;s game looked most like, since 1996-97. Based on this one game.</p>
           <GamePlayedLike gameId={g.id} entries={matchEntries} />
         </section>
       )}

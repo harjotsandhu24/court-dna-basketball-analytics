@@ -651,7 +651,7 @@ function GalaxyPageInner() {
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader
         title="Player Map"
-        sub={<>Each dot is a player-season{view.window === "season" ? ` from ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. Players closer together have more similar statistical playing styles. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
+        sub={<>Each dot is one player&rsquo;s season{view.window === "season" ? ` in ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. The closer two dots, the more alike those players played. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
       />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
@@ -824,7 +824,7 @@ function GalaxyPageInner() {
         )}
         {!loading && !loadFailed && visiblePoints.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-stone-light">
-            No qualified player-seasons match these filters.
+            No players match these filters.
           </div>
         )}
       </div>
@@ -895,7 +895,7 @@ function GalaxyPageInner() {
           <h2 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-light">Closest playing styles</h2>
           <p className="text-xs text-stone-light">Across {rangeLabel} · select one to compare</p>
           {neighbors.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-light">No other qualified player-seasons to compare in this range.</p>
+            <p className="mt-2 text-sm text-stone-light">No other players to compare in this range.</p>
           ) : (
             <ol className="mt-2 divide-y divide-line">
               {neighbors.map((n) => (
@@ -922,8 +922,8 @@ function GalaxyPageInner() {
       </div>
 
       <p className="mt-6 text-sm text-stone-light" aria-live="polite">
-        {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown`} · players with {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes · drag to move, scroll or pinch to zoom.
-        {" "}The map is a flattened picture; the Style Match score is the exact measure.
+        {loading ? "Loading players…" : `${visiblePoints.length.toLocaleString()} player seasons shown`} (each {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes) · drag to move, scroll or pinch to zoom.
+        {" "}Distances on the map are approximate; for an exact score between two players, use Compare.
       </p>
 
       {!loading && visiblePoints.length > 0 && (

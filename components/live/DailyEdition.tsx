@@ -227,7 +227,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
               </tbody>
             </table>
           </div>
-          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the closest qualified season (1996-97 to 2025-26) to that one game, by the same Daily DNA Match as the featured story; it needs 20 minutes and 8 shots.</RuleNote>
+          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 

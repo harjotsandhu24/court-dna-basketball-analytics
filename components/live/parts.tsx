@@ -63,15 +63,15 @@ export function RuleNote({ children }: { children: ReactNode }) {
 /** Compact links into the historical tools: present on every daily page, never dominating it. */
 export function HistoricalDiscovery() {
   const links = [
-    { href: "/compare", title: "Compare players", desc: "Two player-seasons, side by side, 1996-97 to 2025-26." },
-    { href: "/galaxy", title: "Player Map", desc: "Every qualified season placed by statistical style." },
+    { href: "/compare", title: "Compare players", desc: "Any two players’ seasons side by side, 1996-97 to 2025-26." },
+    { href: "/galaxy", title: "Player Map", desc: "Every player on one map: the closer two dots, the more alike they play." },
     { href: "/career", title: "Career Explorer", desc: "How a player's game changed season by season." },
     { href: "/build-a-five", title: "Build a Five", desc: "Pick five players and simulate their lineup." },
   ];
   return (
     <section aria-labelledby="history-h" className="mt-14 pt-2">
       <h2 id="history-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Explore 30 seasons of player DNA</h2>
-      <p className="mt-1 max-w-prose text-sm text-stone">The historical tools cover every player-season from 1996-97 through 2025-26 with one consistent 12-feature model.</p>
+      <p className="mt-1 max-w-prose text-sm text-stone">Every NBA season since 1996-97, measured the same way, so players from different eras compare fairly.</p>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {links.map((l) => (
           <li key={l.href}>

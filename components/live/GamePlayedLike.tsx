@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import PlayedLike, { ordinal } from "./PlayedLike";
+import PlayedLike from "./PlayedLike";
+import { closenessSentence } from "@/lib/gameMatch/strength";
 import type { MatchView } from "@/lib/gameMatch/live";
 
 export interface GameMatchEntry {
@@ -80,12 +81,12 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
-        <p className="text-sm font-semibold text-ink">{cur.name} in this game vs. {m.name}&rsquo;s {m.seasonLabel} season{m.resemblance != null ? <span className="ml-2 font-normal text-stone-light">Style Resemblance <span className="font-semibold text-ink tabular">{ordinal(m.resemblance)} percentile</span></span> : null}</p>
+        <p className="text-sm font-semibold text-ink">{cur.name}&rsquo;s game vs. {m.name}&rsquo;s {m.seasonLabel} season averages</p>
         <p className="mt-1 text-sm text-ink-light" data-match-why-selected>
-          Why this match: across these ten measures, {m.name}&rsquo;s {m.seasonLabel} season was the {m.rank === 1 ? "closest" : `#${m.rank} closest`} of {view.pool.toLocaleString("en-US")} qualified seasons to this game{m.resemblance != null ? `, at the ${ordinal(m.resemblance)} percentile of our reference games` : ""}. Closeness counts most on the measures one game pins down well.
+          Out of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} was the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to this game.{" "}
+          {m.resemblance != null ? closenessSentence(m.resemblance, `${seasonShort.split(" ")[0]}’s ${m.seasonLabel}`) : null}
         </p>
-        <p className="mt-0.5 text-xs text-stone">One game against one historical season&rsquo;s averages: a different comparison from Compare Players&rsquo; season-to-season Style Match.</p>
-        <p className="mt-0.5 text-xs text-stone">Both on the same scale: each against his own era (the season for {m.name}, 2025-26 for this game). The middle line is the league average for the era. A feature counts more when one game measures it well.</p>
+        <p className="mt-1 text-xs text-stone">Each row: this game (dot) and his season average (ring), both measured against the league average of their own era (the middle line). The shaded band shows how much one game can swing; stats one game measures reliably count more in the match.</p>
         <div className="mt-3 flex gap-4 text-xs">
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />This game</span>
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{m.name.split(" ").slice(-1)[0]} {m.seasonLabel}</span>
@@ -121,7 +122,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-stone">Percentages: each feature&rsquo;s share of the match, from how precisely this one game measured it. Shaded band: the range one game can plausibly vary. Ranked #{m.rank} of {view.pool.toLocaleString("en-US")} qualified seasons (one per player shown). <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How the match works</a></p>
+        <p className="mt-3 text-xs text-stone">One game against a full season&rsquo;s averages: a different comparison from Compare Players, which matches two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How the match works</a></p>
       </div>
     </div>
   );

@@ -237,7 +237,7 @@ function Season({ r }: { r: SeasonOut }) {
         )}
         <section>
           <h4 className="font-medium text-ink-light">Contribution of each area</h4>
-          <p className="mt-1 text-xs text-stone-light">Points of net rating per 100 possessions compared with an average lineup, from the fitted model. They are not scores out of 100.</p>
+          <p className="mt-1 text-xs text-stone-light">How many points per 100 possessions each area adds (+) or costs (&minus;) against an average lineup, by our model. Not scores out of 100.</p>
           <ul className="mt-1 space-y-1.5">
             {r.assessment.dimensions.map((d) => (
               <li key={d.name}><strong className="text-ink-light">{d.name}</strong> <span className="tabular text-stone-light">{signed(d.value)}</span><br /><span className="text-xs">{d.evidence}</span></li>
@@ -320,7 +320,7 @@ function Series({ r }: { r: SeriesOut }) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-1 text-xs text-stone-light">Points of net rating per 100 possessions, from the fitted model. It measures how much each area adds; it does not say how a coach would use it. Steals, blocks &amp; defensive rebounds are associations with fitted net rating, not measured defensive impact.</p>
+                <p className="mt-1 text-xs text-stone-light">Points per 100 possessions each area is worth, by our model. It says how much an area adds, not how a coach would use it. Steals, blocks and defensive rebounds only hint at defense; they don&rsquo;t measure it.</p>
               </section>
             )}
             <section>
