@@ -137,3 +137,31 @@ Runs that completed against this code. The local build used live data on with th
 | 26 | Fixed and verified · **Needs owner verification** for taste (size/opacity) | Opacity 0.4–0.5 and size are judgment calls; checked on Barnes, James/Durant, career header |
 | 27 | **Needs owner verification** (not reproduced) | Every zone hits correctly in Chromium touch emulation and WebKitGTK; iOS Safari can't be run here. Exact steps or a screen recording would help |
 | 28 | Fixed and verified (accuracy checked against `lib/gameMatch/model.ts`, `lib/styleMatchScale.ts`, `lib/careerCallouts.ts`) | Readability for real fans is the owner's call |
+
+## Pass 6 (Dec 8, night): final visual and content polish
+
+Acceptance criteria were written before any change:
+- **DNA Daily story:**
+  - No label above "BARNES SCORES 54" at any width.
+  - The game's date sits quietly in the matchup line.
+  - Desktop: the portrait is slightly smaller, keeps the photo's own 1040:760 frame (no side crop) and stands on the card's edge. The empty space above it is under 45% of the photo column.
+  - Phones: framing and fade unchanged.
+- **Logos:**
+  - Desktop logos behind portraits draw at about 65% (0.58–0.70 after each logo's weighting), with the same size and position.
+  - Phone badges beside a team/season line are 20–25% larger (1.22×). None runs off the screen, and wider screens are unchanged.
+  - The team is still the era-correct one.
+- **Game DNA comparison:**
+  - It leads with the takeaway and the ranking.
+  - Heading "How their numbers compare", a legend naming the orange dot and the blue ring, and one sentence scoped to each stat.
+  - Era, band, weighting and method sit behind "How to read this chart". The match strength is not repeated below the card.
+- **Deep Threes:** stays open until confirmed on a real iPhone. Nothing changes without a cause.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 29 | Story: empty space above Barnes on desktop; redundant label | At 1280 the 25rem photo column left the text 276px wide, so the headline took 3 lines and the card grew to 584px; the 292px portrait stood at the bottom with 291px empty above. The label added another line | `DailyEdition.tsx` | Label removed; date in the matchup line; xl photo column 22rem (portrait 352px wide instead of 400), headline 6xl at xl. 1280: 179px above in a 437px column (was 291 of 584); 1440: 156 of 413 (was 150 of 443) | mobile_qa `[story *]` at 320–1440; vitest | see Status |
+| 30 | Desktop logo opacity ~65% | Owner direction | `lib/portraitLogo.ts` `desktopLogoOpacity`, `PlayerPhoto.tsx`, `.story-watermark` | 0.65 at the base weight, kept within 0.58–0.70 | vitest (11 teams and eras); mobile_qa `[logos 1280]`; final_qa range 0.55–0.72 | see Status |
+| 31 | Phone badges 20–25% larger | Owner direction | `TeamLogo.tsx` (`team-badge`, `--logo-size`, `phoneGrow`), `globals.css`; lineup court opts out (fixed spots, see #18 history) | 1.22× under 640px | mobile_qa `[logos 320/390]` size and on-screen checks; vitest CSS rule | see Status |
+| 32 | Game DNA comparison text too long | Chart instructions and the closeness explanation were repeated above the chart | `GamePlayedLike.tsx` | Heading, ranking line, legend, one sentence, and a closed "How to read this chart" | copy_qa (heading, ranking, legend, short note, closed help, no repeated strength) | see Status |
+| 27 | Deep Threes on iPhone | Still not reproduced | — | none | shot_touch_qa | **Needs owner verification** |
+
+Harness lesson (pass 6): requesting the fixture server's root (`/nba/`) crashes it (it reads a directory), and the app then quietly serves its cached copy. Health checks must request a real file (`/nba/stats/games/season=2027/data.parquet`). A run interrupted this way was discarded and redone from the start.
