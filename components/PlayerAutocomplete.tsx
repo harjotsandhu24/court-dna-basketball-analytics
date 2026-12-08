@@ -49,7 +49,13 @@ interface PlayerAutocompleteProps {
   onUnavailable?: (name: string) => void;
   /** Accessible name for the search box (the placeholder alone isn't a label). */
   label?: string;
+  /** "inline": the results list sits in the flow under the input and is the only part that scrolls (the header
+   * search panel, which sizes it to the visible viewport). Default "dropdown" floats it over the page. */
+  listMode?: "dropdown" | "inline";
 }
+
+/** How many matches are listed; past that the list says how many more there are and asks for more of the name. */
+const LIST_LIMIT = 50;
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -65,10 +71,12 @@ export default function PlayerAutocomplete({
   disabled = false,
   onUnavailable,
   label = "Search players",
+  listMode = "dropdown",
 }: PlayerAutocompleteProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [results, setResults] = useState<PlayerSearchResult[]>([]);
+  const [totalMatches, setTotalMatches] = useState(0);
   const [index, setIndex] = useState<PlayersIndex | null>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -113,8 +121,10 @@ export default function PlayerAutocomplete({
         .then((idx) => {
           if (myRequestId !== requestIdRef.current) return; // superseded by a newer keystroke
           setIndex(idx);
-          const matches = searchPlayers(idx, q, 20);
+          const all = searchPlayers(idx, q, Infinity);
+          const matches = all.slice(0, LIST_LIMIT);
           setResults(matches);
+          setTotalMatches(all.length);
           setStatus("ready");
           setOpen(true);
           setActiveIndex(defaultHighlight(matches));
@@ -122,8 +132,8 @@ export default function PlayerAutocomplete({
             matches.length === 0
               ? `No players found for "${q}"`
               : matches.length === 1 || defaultHighlight(matches) === 0
-                ? `${matches.length} player${matches.length === 1 ? "" : "s"} found. Press Enter to choose ${matches[0].name}.`
-                : `${matches.length} players found. Use the arrow keys to choose one.`,
+                ? `${all.length} player${all.length === 1 ? "" : "s"} found. Press Enter to choose ${matches[0].name}.`
+                : `${all.length} players found. Use the arrow keys to choose one.`,
           );
         })
         .catch(() => {
@@ -208,8 +218,10 @@ export default function PlayerAutocomplete({
     loadPlayersIndex()
       .then((idx) => {
         setIndex(idx);
-        const matches = searchPlayers(idx, q, 20);
+        const all = searchPlayers(idx, q, Infinity);
+        const matches = all.slice(0, LIST_LIMIT);
         setResults(matches);
+        setTotalMatches(all.length);
         setStatus("ready");
         setActiveIndex(defaultHighlight(matches));
       })
@@ -257,11 +269,23 @@ export default function PlayerAutocomplete({
     }
   }
 
+  // Focus on mount without scrolling the page (the autoFocus attribute may scroll it, notably on iOS).
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Keep the active option scrolled into view as Arrow keys move it.
   useEffect(() => {
     if (activeIndex < 0 || !listRef.current) return;
     const el = document.getElementById(optionId(activeIndex));
-    el?.scrollIntoView({ block: "nearest" });
+    // Scroll only the list, never the page (scrollIntoView would also move the page and the input with it).
+    const list = listRef.current;
+    if (el && list) {
+      const top = el.offsetTop, bottom = top + el.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex]);
 
@@ -275,7 +299,7 @@ export default function PlayerAutocomplete({
   const showDropdown = !disabled && open && (status === "loading" || status === "error" || results.length > 0 || (status === "ready" && results.length === 0));
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div ref={rootRef} className={`relative ${listMode === "inline" ? "flex min-h-0 flex-col" : ""} ${className}`}>
       <div className="relative">
         <input
           ref={inputRef}
@@ -287,7 +311,6 @@ export default function PlayerAutocomplete({
           aria-label={label}
           aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
           enterKeyHint="search"
-          autoFocus={autoFocus}
           disabled={disabled}
           placeholder={placeholder}
           value={query}
@@ -323,7 +346,9 @@ export default function PlayerAutocomplete({
           id={listboxId}
           role="listbox"
           aria-label="Player search results"
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-md border border-line-strong bg-arena-panel-strong shadow-xl"
+          className={`overflow-y-auto overscroll-contain rounded-md border border-line-strong bg-arena-panel-strong shadow-xl ${
+            listMode === "inline" ? "relative mt-2 min-h-0 flex-1" : "absolute left-0 right-0 top-full z-30 mt-1 max-h-72"
+          }`}
         >
           {status === "loading" && (
             <li className="px-4 py-3 text-sm text-stone-light">Searching…</li>
@@ -355,13 +380,11 @@ export default function PlayerAutocomplete({
                 id={optionId(i)}
                 role="option"
                 aria-selected={isActive}
-                onPointerDown={(e) => {
-                  // pointerdown (not click) so it fires before the
-                  // input's blur-driven outside-click handler can close
-                  // the list first -- works for touch and mouse alike.
-                  e.preventDefault();
-                  commitSelection(r);
-                }}
+                // A pick happens on click: the browser fires it only for a tap or press, never at the end of a swipe
+                // that scrolls the list (choosing on pointerdown opened a player whenever a swipe began on a row).
+                // mousedown's default is cancelled so the input keeps focus while the mouse button is down.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => commitSelection(r)}
                 onMouseEnter={() => setActiveIndex(i)}
                 className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 border-l-2 px-4 py-2.5 text-sm transition-colors duration-150 active:bg-court-orange/25 ${
                   isActive ? "border-court-orange bg-court-orange/15 text-ink" : "border-transparent text-ink-light"
@@ -392,6 +415,11 @@ export default function PlayerAutocomplete({
               </li>
             );
           })}
+          {status === "ready" && totalMatches > results.length && (
+            <li role="presentation" data-search-more className="px-4 py-3 text-xs text-stone-light">
+              {totalMatches - results.length} more match{totalMatches - results.length === 1 ? "" : "es"}. Type more of the name to narrow the list.
+            </li>
+          )}
         </ul>
       )}
     </div>

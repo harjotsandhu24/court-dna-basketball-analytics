@@ -11,7 +11,7 @@ import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "./PlayerAu
  * "search, then go to that player's real profile page" -- stays obvious,
  * while all the actual search/keyboard/accessibility/reliability
  * behavior lives in one hardened shared implementation. */
-export default function SearchBar({ size = "md", autoFocus = false }: { size?: "md" | "lg"; autoFocus?: boolean }) {
+export default function SearchBar({ size = "md", autoFocus = false, listMode = "dropdown" }: { size?: "md" | "lg"; autoFocus?: boolean; listMode?: "dropdown" | "inline" }) {
   const router = useRouter();
 
   function handleSelect(sel: PlayerAutocompleteSelection) {
@@ -26,6 +26,7 @@ export default function SearchBar({ size = "md", autoFocus = false }: { size?: "
       placeholder={`Search any player, ${seasonLabel(SEASON_MIN)} to ${seasonLabel(SEASON_MAX)}…`}
       size={size === "lg" ? "lg" : "sm"}
       autoFocus={autoFocus}
+      listMode={listMode}
     />
   );
 }
