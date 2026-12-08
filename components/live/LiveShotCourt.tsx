@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, ZONE_ORDER, boundaryPathsFor, threeLineFor, threePointLinePath, zonePathsFor } from "@/lib/courtGeometry";
 import { decodeShots, markerPath, type ShotFilter } from "@/lib/shotLocations";
 import { BANDS, DEEP_BAND, type ShotZoneKey } from "@/lib/shotZones";
@@ -35,9 +35,20 @@ const ZONE_NAME: Record<ShotZoneKey, string> = {
  * fills, only the active zone's outer boundary is outlined. The zone list is the keyboard and touch path
  * (every zone is a 44px row); hovering a zone on the court previews it, clicking pins it, Escape clears.
  */
-export default function LiveShotCourt({ data, label, updating = false }: { data: LiveShotPayload; label: string; updating?: boolean }) {
-  const [filter, setFilter] = useState<ShotFilter>("all");
-  const [pinned, setPinned] = useState<ShotZoneKey | null>(null);
+/** The reader's choices on the chart. Kept by the parent so they carry over while another game's or window's shots load. */
+export type LiveShotUi = { filter: ShotFilter; pinned: ShotZoneKey | null; open: boolean };
+export const LIVE_SHOT_UI: LiveShotUi = { filter: "all", pinned: null, open: false };
+
+export default function LiveShotCourt({ data, label, updating = false, ui: uiProp, onUi }: { data: LiveShotPayload; label: string; updating?: boolean; ui?: LiveShotUi; onUi?: (next: LiveShotUi) => void }) {
+  const [own, setOwn] = useState<LiveShotUi>(LIVE_SHOT_UI);
+  const ui = uiProp ?? own;
+  // Always merge into the latest choices (the Escape listener below outlives a render).
+  const uiRef = useRef(ui);
+  useEffect(() => { uiRef.current = ui; });
+  const patch = (p: Partial<LiveShotUi>) => { const next = { ...uiRef.current, ...p }; uiRef.current = next; if (onUi) onUi(next); else setOwn(next); };
+  const { filter, pinned } = ui;
+  const setFilter = (f: ShotFilter) => patch({ filter: f });
+  const setPinned = (f: ShotZoneKey | null | ((p: ShotZoneKey | null) => ShotZoneKey | null)) => patch({ pinned: typeof f === "function" ? f(pinned) : f });
   const [hover, setHover] = useState<ShotZoneKey | null>(null);
   const shots = useMemo(
     () => decodeShots({ v: 2, player_id: "", season: 0, season_type: "regular", attempts: data.packed.length / 5, makes: data.makes, s: data.packed }),
@@ -45,7 +56,8 @@ export default function LiveShotCourt({ data, label, updating = false }: { data:
   );
   const active = hover ?? pinned;
   // Phones: a short summary under the court and a "View all shot zones" disclosure; from 1024px the full list shows.
-  const [open, setOpen] = useState(false);
+  const open = ui.open;
+  const setOpen = (f: boolean | ((o: boolean) => boolean)) => patch({ open: typeof f === "function" ? f(open) : f });
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -70,10 +82,11 @@ export default function LiveShotCourt({ data, label, updating = false }: { data:
   useEffect(() => {
     if (!pinned) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPinned(null);
+      if (e.key === "Escape") patch({ pinned: null });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- patch reads the latest choices through uiRef
   }, [pinned]);
 
   const drawn = shots.filter((s) => s.drawn && (filter === "all" || (filter === "made" ? s.made : !s.made)));
@@ -83,7 +96,7 @@ export default function LiveShotCourt({ data, label, updating = false }: { data:
   const exact = data.attempts === data.boxAttempts && data.makes === data.boxMakes;
 
   return (
-    <div className="@container">
+    <div className="@container" data-box-attempts={data.boxAttempts} data-games={data.games}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1" role="group" aria-label="Show shots">
           {(["all", "made", "missed"] as const).map((f) => (

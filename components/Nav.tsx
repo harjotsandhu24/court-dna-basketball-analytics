@@ -33,21 +33,47 @@ export default function Nav({ live = true }: { live?: boolean }) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Search panel: Escape or a tap outside closes it and returns focus to the button that opened it.
+  // Search panel: Escape or a tap outside closes it and returns focus to the button that opened it. The page's scroll
+  // position is remembered on open and put back on close (a phone keyboard opening and closing can move the page).
+  const searchPanelRef = useRef<HTMLDivElement>(null);
+  const savedScrollRef = useRef<{ y: number; url: string } | null>(null);
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen) {
+      const saved = savedScrollRef.current;
+      savedScrollRef.current = null;
+      // Only when closing on the same page: a pick navigates, and the new page must open at its top.
+      if (saved && saved.url === location.href && Math.abs(window.scrollY - saved.y) > 1) window.scrollTo({ top: saved.y, behavior: "instant" });
+      return;
+    }
+    savedScrollRef.current = { y: window.scrollY, url: location.href };
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setSearchOpen(false);
-        searchButtonRef.current?.focus();
+        searchButtonRef.current?.focus({ preventScroll: true });
       }
     }
     function onDown(e: PointerEvent) {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) setSearchOpen(false);
     }
+    // Fit the panel to what is actually visible: with a phone keyboard open the visual viewport is shorter than the
+    // page's, and only the results list inside the panel scrolls, so the input always stays in view.
+    const vv = window.visualViewport;
+    function fit() {
+      const panel = searchPanelRef.current;
+      if (!panel) return;
+      const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      panel.style.maxHeight = `${Math.max(160, Math.floor(bottom - panel.getBoundingClientRect().top - 8))}px`;
+    }
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    window.addEventListener("resize", fit);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
     return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
@@ -144,11 +170,12 @@ export default function Nav({ live = true }: { live?: boolean }) {
 
       {searchOpen && (
         // An overlay under the header (not in the page flow), so opening it never moves the page beneath.
-        <div id="site-search" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-y border-line bg-arena-bg shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)]">
-          <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 md:px-8">
-            <div className="max-w-xl">
-              <SearchBar autoFocus />
-              <p className="mt-2 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26.{live ? " Current-season pages are linked from DNA Daily and each player’s profile." : ""}</p>
+        // The panel itself never scrolls (so the input can't slide under the header); its results list does.
+        <div ref={searchPanelRef} id="site-search" className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden border-y border-line bg-arena-bg shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)]">
+          <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-col px-4 py-4 sm:px-6 md:px-8">
+            <div className="flex min-h-0 max-w-xl flex-col">
+              <SearchBar autoFocus listMode="inline" />
+              <p className="mt-2 shrink-0 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26.{live ? " Current-season pages are linked from DNA Daily and each player’s profile." : ""}</p>
             </div>
           </div>
         </div>

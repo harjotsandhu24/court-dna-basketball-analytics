@@ -136,3 +136,24 @@ describe("dataLoader: failed requests are never permanently cached", () => {
     expect(callCount).toBe(1);
   });
 });
+
+describe("searchPlayers name matching (Dec 7)", () => {
+  const e = (name: string) => ({ name, seasons: [2020], qualified_seasons: [2020], latest_team: "XXX" });
+  const IDX: PlayersIndex = { jonesda03: e("Damian Jones"), lillada01: e("Damian Lillard"), jamesle01: e("LeBron James") };
+  const names = (q: string) => searchPlayers(IDX, q, Infinity).map((r) => r.name);
+  it("first name lists every player with it", () => {
+    expect(names("Damian")).toEqual(["Damian Jones", "Damian Lillard"]);
+  });
+  it("partial, last and full names find the player", () => {
+    expect(names("lill")).toEqual(["Damian Lillard"]);
+    expect(names("Lillard")).toEqual(["Damian Lillard"]);
+    expect(names("Damian Lillard")).toEqual(["Damian Lillard"]);
+  });
+  it("the start of each name part finds the player in either order", () => {
+    expect(names("dam lil")).toEqual(["Damian Lillard"]);
+    expect(names("lil dam")).toEqual(["Damian Lillard"]);
+  });
+  it("no limit means every match is returned", () => {
+    expect(names("a").length).toBe(3);
+  });
+});

@@ -143,6 +143,8 @@ export interface PlayerSearchResult {
 export function searchPlayers(index: PlayersIndex, query: string, limit = 20): PlayerSearchResult[] {
   const q = normalize(query.trim());
   if (!q) return [];
+  // "dam lil" finds Damian Lillard: every typed word starts some word of the name.
+  const qWords = q.split(/\s+/).filter(Boolean);
 
   const exact: PlayerSearchResult[] = [];
   const prefix: PlayerSearchResult[] = [];
@@ -153,7 +155,7 @@ export function searchPlayers(index: PlayersIndex, query: string, limit = 20): P
     const words = n.split(/\s+/);
     if (n === q) {
       exact.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "exact" });
-    } else if (n.startsWith(q) || words.some((w) => w.startsWith(q))) {
+    } else if (n.startsWith(q) || words.some((w) => w.startsWith(q)) || qWords.length > 1 && qWords.every((t) => words.some((w) => w.startsWith(t)))) {
       prefix.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "prefix" });
     } else if (n.includes(q)) {
       substring.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "substring" });
