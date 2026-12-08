@@ -1,5 +1,7 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
+import SeasonTeamBadge from "@/components/SeasonTeamBadge";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, usePathname } from "next/navigation";
@@ -852,7 +854,7 @@ function GalaxyPageInner() {
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} season={selRecord?.season ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
               <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere]">{selectedEntry.player}</p>
-              <p className="mt-1 text-sm text-ink-light">{selRecord ? `${teamLabel(selRecord.team)} · ` : ""}{selectedEntry.pos_group}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-light">{selRecord ? <><TeamLogo abbrev={selRecord.team} season={selRecord.season} size={16} />{teamLabel(selRecord.team)} ·</> : null} {selectedEntry.pos_group}</p>
               <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
@@ -906,7 +908,7 @@ function GalaxyPageInner() {
                     <SeasonPlayerPhoto playerId={n.player_id} name={n.player} posGroup={n.pos_group} season={n.season} size={36} rounded="lg" decorative />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{n.player}</span>
-                      <span className="block text-xs text-stone tabular">{seasonLabel(n.season)}</span>
+                      <span className="flex items-center gap-1 text-xs text-stone tabular"><SeasonTeamBadge playerId={n.player_id} season={n.season} size={13} />{seasonLabel(n.season)}</span>
                     </span>
                     <span className="font-display text-xl tabular text-court-orange-bright">{Math.round(n.similarity)}</span>
                   </Link>

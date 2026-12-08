@@ -458,6 +458,8 @@ li a.inline-text-link {
 .section-label { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
 /* Featured story: the portrait stands on the card's bottom edge. */
 .story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
+/* Phones: no logo behind portraits (the head covered it); the team badge sits beside the team/season line instead. */
+@media (max-width: 639.98px) { .portrait-logo, .story-watermark { display: none; } }
 /* Phones: the headshot ends mid-chest; fade its lower part into the card so it doesn't stop on a hard line above the
    headline. Desktop (where the photo sits beside the text, bottom-aligned) is unchanged. */
 @media (max-width: 639.98px) {
@@ -524,7 +526,7 @@ li a.inline-text-link {
   .ix-arrow { transition: none; }
 }
 /* Featured story: the team's logo, large and faint, behind the portrait. */
-.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.11; filter: saturate(0.85); }
+.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.2; filter: saturate(0.85); }
 .story-watermark img { width: 100%; height: 100%; object-fit: contain; }
 .ix-row:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Touch screens: every link and button answers a press at once (no hover on these devices). */

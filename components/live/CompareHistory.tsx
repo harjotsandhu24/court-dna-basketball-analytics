@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -104,7 +105,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
         <div className="min-w-0">
           <span className="hidden sm:block"><PlayerPhoto playerId={p.historicalId ?? `nba-${p.nbaId}`} name={p.name} posGroup={h.pos_group} team={p.team ?? null} teamId={p.teamId ?? null} season={p.team ? "current" : null} size={112} rounded="lg" current /></span>
           <h2 className="font-display text-xl leading-none text-court-orange-bright sm:mt-2 sm:text-3xl sm:text-ink">{p.name}</h2>
-          <p className="mt-1 text-xs text-stone sm:text-sm">{p.seasonText} · <span className="text-ink-light">Provisional</span></p>
+          <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-stone sm:text-sm">{p.team ? <TeamLogo abbrev={p.team} teamId={p.teamId ?? null} size={14} /> : null}{p.seasonText}{p.team ? ` · ${p.team}` : ""} · <span className="text-ink-light">Provisional</span></p>
           <p className="mt-1 text-xs text-stone tabular">Through {asOf}: {s.g} G, {s.mp.toLocaleString()} MP</p>
           <p className="mt-1 text-xs text-stone-light">vs {s.qualified} qualified players · <Link href={p.evolutionHref} className="underline underline-offset-2">Player Evolution</Link></p>
         </div>
@@ -118,7 +119,7 @@ function Comparison({ p, s, h, onChange, picking, pick }: { p: Props; s: PlayerS
         <div className="flex min-w-0 flex-col items-end text-right">
           <span className="hidden sm:block"><PlayerPhoto playerId={h.player_id} name={h.player} posGroup={h.pos_group} team={h.team} season={h.season} size={112} rounded="lg" /></span>
           <h2 className="font-display text-xl leading-none text-[var(--series-b)] sm:mt-2 sm:text-3xl sm:text-ink">{h.player}</h2>
-          <p className="mt-1 text-xs text-stone sm:text-sm">{h.season_label} · {teamLabel(h.team)}</p>
+          <p className="mt-1 flex items-center gap-1 text-xs text-stone sm:text-sm"><TeamLogo abbrev={h.team} season={h.season} size={14} />{h.season_label} · {teamLabel(h.team)}</p>
           <p className="mt-1 text-xs text-stone tabular">{h.g ?? "—"} G, {h.mp == null ? "—" : Math.round(h.mp).toLocaleString()} MP{h.small_sample ? " · small sample" : ""}</p>
           <p className="mt-1 text-xs"><Link href={`/player/${h.player_id}/${h.season}`} className="underline underline-offset-2 text-stone-light hover:text-ink">Historical profile</Link></p>
         </div>

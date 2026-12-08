@@ -92,10 +92,10 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
-                    band above the head whatever the headline's length; the team's logo sits large and faint behind it. */}
+                    band above the head whatever the headline's length; the team logo sits faint beside the head (wider screens). */}
                 <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
-                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-1/2 top-[3%] h-[62%] w-[62%] max-w-[13rem] -translate-x-1/2 sm:top-[4%] sm:h-[64%] sm:w-[84%] sm:max-w-none" />
-                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high, the faint logo fills the band above it. */}
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[8%] aspect-square w-[24%]" />
+                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high; the faint team logo sits beside the head on wider screens (phones: badge in the stat line). */}
                   <div className="absolute bottom-0 left-1/2 z-10 aspect-[26/25] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
@@ -207,7 +207,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                         {top ? (
                           <span className="flex min-w-0 items-center gap-2" data-standout-match>
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
-                            <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone">{top.seasonLabel}</span></span>
+                            <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
                           </span>
                         ) : (
                           <span className="text-stone">{none}</span>
@@ -278,7 +278,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
               aria-label={`${n}, ${ab}: ${r.recent.ppg.toFixed(1)} points per game in his last ${TREND_RECENT}, was ${r.prior.ppg.toFixed(1)} (${direction === "up" ? "up" : "down"} ${Math.abs(r.delta).toFixed(1)}). Open his current season.`}
               data-trend-card
             >
-              {/* The team logo rides on the photo's corner, so the line under the name keeps its width for the numbers. */}
+              {/* Team badge beside the team line (no logo behind the small photo). */}
               <span className="relative row-span-2 w-12 xl:w-10 2xl:w-12">
                 <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} teamId={r.teamId} season="current" size={48} rounded="lg" decorative fluid />
               </span>
@@ -288,7 +288,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
                 {Math.abs(r.delta).toFixed(1)}
               </span>
               <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
-                {ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
+                <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
               </span>
             </Link>
           </li>

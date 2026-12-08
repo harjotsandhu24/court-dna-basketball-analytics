@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
@@ -84,7 +85,7 @@ export default function MapShowcase() {
           <PlayerPhoto playerId={MAP_FEATURE.id} name={rec?.player ?? "Stephen Curry"} team={MAP_FEATURE.team} season={MAP_FEATURE.season} size={64} rounded="lg" decorative />
           <div className="min-w-0">
             <p className="masthead truncate font-display text-xl leading-none text-ink">{rec?.player ?? " "}</p>
-            <p className="mt-1 text-xs text-stone">{seasonLabel(MAP_FEATURE.season)} · {teamLabel(MAP_FEATURE.team)}</p>
+            <p className="mt-1 flex items-center gap-1 text-xs text-stone"><TeamLogo abbrev={MAP_FEATURE.team} season={MAP_FEATURE.season} size={14} />{seasonLabel(MAP_FEATURE.season)} · {teamLabel(MAP_FEATURE.team)}</p>
             {rec && (
               <p className="mt-1 text-xs text-ink-light tabular">
                 <strong className="font-semibold text-ink">{fmt1(rec.basic.pts)}</strong> PTS · <strong className="font-semibold text-ink">{fmt1(rec.basic.ast)}</strong> AST · <strong className="font-semibold text-ink">{rec.basic.x3p_percent == null ? "—" : `${(rec.basic.x3p_percent * 100).toFixed(1)}%`}</strong> 3P
