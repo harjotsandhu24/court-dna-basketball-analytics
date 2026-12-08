@@ -58,7 +58,7 @@ export default function FeaturedMatchup({ eyebrow = "Compare Players", title = "
           <h2 id={id} className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{title}</h2>
         </div>
         {/* Phones: an even 2x2 grid of presets; from 640px the original row. */}
-        <div role="group" aria-label="Choose a matchup" className="ix-above grid w-full grid-cols-2 gap-1.5 [@media(max-width:15em)]:grid-cols-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1" data-matchup-presets>
+        <div role="group" aria-label="Choose a matchup" className="ix-above grid w-full grid-cols-2 gap-1.5 [@media(max-width:17.5em)]:grid-cols-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1" data-matchup-presets>
           {MATCHUPS.map((m, i) => (
             <button key={i} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg min-h-11 justify-center ${pick === i ? "seg-on" : ""}`}>
               {m.tag}
@@ -133,9 +133,9 @@ function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differ
     <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`} style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
       {/* Phones: score row on top, then the two players side by side (like the Compare page). From 640px: player, score, player. */}
-      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-2 items-stretch overflow-hidden rounded-3xl bg-arena-panel/70 [@media(max-width:15em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-showcase="compare">
+      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-2 items-stretch overflow-hidden rounded-3xl bg-arena-panel/70 [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-showcase="compare">
         <Side r={a} framed={framed} onKind={kindA} />
-        <div className="order-first col-span-2 [@media(max-width:15em)]:col-span-1 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4" data-style-match-cell>
+        <div className="order-first col-span-2 [@media(max-width:17.5em)]:col-span-1 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4" data-style-match-cell>
           <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100: ${band}`}>
             <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
             <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>

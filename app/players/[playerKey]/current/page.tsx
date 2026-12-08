@@ -80,7 +80,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         className="relative overflow-hidden rounded-3xl bg-arena-panel/70"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(lastTeam?.abbrev ?? null)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 55%)` }}
       >
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end [@media(max-width:17.5em)]:grid-cols-1">
           <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
             <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} teamId={lastTeam?.id ?? null} season="current" mobile={128} desktop={248} shape="wide" priority />
           </div>
