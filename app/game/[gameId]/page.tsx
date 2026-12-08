@@ -112,15 +112,17 @@ function TeamScore({ team, score, won, side, alignEnd }: { team: ReturnType<type
   // big color panels. The team color is a stripe on the outer edge.
   return (
     <div
-      className={`flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-3 sm:items-center sm:gap-5 sm:px-6 sm:py-4 ${alignEnd ? "items-end text-right sm:flex-row-reverse" : "items-start sm:flex-row"}`}
+      className={`flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-3 sm:px-6 sm:py-4 min-[1100px]:items-center min-[1100px]:gap-5 ${alignEnd ? "items-end text-right min-[1100px]:flex-row-reverse" : "items-start min-[1100px]:flex-row"}`}
       style={{
         background: `linear-gradient(${alignEnd ? "270deg" : "90deg"}, color-mix(in srgb, ${c1 === "#000000" ? "#4a505e" : c1} 30%, var(--arena-panel)) 0%, var(--arena-panel) 70%)`,
         boxShadow: `inset ${alignEnd ? "-5px" : "5px"} 0 0 ${stripe}`,
       }}
     >
-      <div className="min-w-0 max-w-full sm:flex-1">
+      {/* Full team names ("Minnesota Timberwolves") don't fit beside a score on tablets, so below 1100px the name sits
+          above the score and may wrap to two lines instead of being cut to "MINNES…". Phones show the abbreviation. */}
+      <div className="min-w-0 max-w-full min-[1100px]:flex-1">
         <p className="text-xs text-stone">{side}</p>
-        <p className="font-display truncate text-2xl leading-none text-ink sm:text-3xl"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
+        <p className="font-display truncate text-2xl leading-none text-ink sm:whitespace-normal sm:text-3xl sm:[overflow-wrap:break-word] sm:[text-wrap:balance] min-[1100px]:truncate"><span className="sm:hidden">{team.abbrev}</span><span className="hidden sm:inline">{team.name}</span></p>
       </div>
       {/* Capped by the screen width too, so larger text settings never push the score out of its box onto the date. */}
       <p className={`font-display max-w-full text-[min(3rem,12.5vw)] leading-none tabular sm:text-7xl ${score == null ? "text-stone-light" : won ? "text-ink" : "text-stone"}`}>
