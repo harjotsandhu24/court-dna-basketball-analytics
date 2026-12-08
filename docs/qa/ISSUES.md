@@ -165,3 +165,34 @@ Acceptance criteria were written before any change:
 | 27 | Deep Threes on iPhone | Still not reproduced | — | none | shot_touch_qa | **Needs owner verification** |
 
 Harness lesson (pass 6): requesting the fixture server's root (`/nba/`) crashes it (it reads a directory), and the app then quietly serves its cached copy. Health checks must request a real file (`/nba/stats/games/season=2027/data.parquet`). A run interrupted this way was discarded and redone from the start.
+
+### Status (pass 6)
+**Test runs:** all completed against 3b7065c. The app code is the same as 7c92c11; 3b7065c only refines one QA check.
+- **mobile 527/527:** includes `[story *]` at 320–1440 and `[logos *]`: phone badges at 1.22×, none off-screen or cut off; desktop opacity in range.
+- **webkit 78/78**
+- **release 168, final 98, polish 53, photo 85, showcase 25 (live data off: 25)**
+- **lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111, pregame 35, evolution 72**
+- **motion 19, a11y_perf 24 (live data off: 24)**
+- **copy 54/54, shot_touch 43/43** (Chromium touch and WebKitGTK)
+- **Vitest 610/610**, typecheck and lint clean
+
+A first full run (18) failed 4 mobile checks. Those were badges in the sideways-scrolling Trending row, off-screen by design. The check now ignores scrolling rows but also catches any badge cut off by its card. The rerun (19) was interrupted by an environment restart and discarded.
+
+**Preview checks with real photos and data** (https://court-dna-basketball-analytics-kgm298hnl-harjot-sandhu.vercel.app):
+- **Story card:**
+  - 1280: 180px above the portrait in a 437px column, portrait 352px wide.
+  - 1440: 156px above in a 413px column.
+  - 320/375/390/430: framing and fade unchanged (photo 288–304px wide); badge 24.4px; no overflow.
+- **Logos behind portraits:** Heat, Thunder, Spurs and the 2002-03 New Jersey Nets on Compare heroes at 1280; Raptors on the story; all at 0.58–0.70 opacity.
+- **Game DNA (Haliburton):** checked at 1280 and 390.
+- **Deep Threes:** grid hit test on the preview at 390 and 320. 0 mismatches in 7,714 interior points, 1,692 of them in Deep Threes.
+
+| # | Status |
+|---|---|
+| 29 | Fixed and verified (real photo, 320–1440) |
+| 30 | Fixed and verified · **Needs owner verification** for taste |
+| 31 | Fixed and verified · **Needs owner verification** on iPhone |
+| 32 | Fixed and verified |
+| 27 | **Needs owner verification** on a physical iPhone (not reproduced in Chromium touch or WebKitGTK) |
+
+Noted, not changed (it predates this pass and is outside the requested edits): at 390px the Game DNA row label "True shooting" wraps as "True / shooting DIFFER".
