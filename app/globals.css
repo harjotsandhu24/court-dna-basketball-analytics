@@ -460,8 +460,8 @@ li a.inline-text-link {
 .story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
 /* Phones: no logo behind portraits (the head covered it); the team badge sits beside the team/season line instead. */
 @media (max-width: 639.98px) { .portrait-logo, .story-watermark { display: none; } }
-/* Phones: team badges beside a team/season line are ~22% larger, so the logo is easy to recognize (owner, Dec 8 2026). */
-@media (max-width: 639.98px) { .team-badge { width: calc(var(--logo-size) * 1.22) !important; height: calc(var(--logo-size) * 1.22) !important; } }
+/* Phones: team badges beside a team/season line draw at 1.44x (owner, Dec 8 2026: +22%, then +18% more) so the logo is easy to recognize. */
+@media (max-width: 639.98px) { .team-badge { width: calc(var(--logo-size) * 1.44) !important; height: calc(var(--logo-size) * 1.44) !important; } }
 /* A portrait drawn smaller than 96px (fluid avatars) is too small for a logo beside the head: badge only. */
 @container (max-width: 95.98px) { .portrait-logo { display: none; } }
 /* Phones: the headshot ends mid-chest; fade its lower part into the card so it doesn't stop on a hard line above the

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 B = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
 BANNED = [
-    r"\d+(st|nd|rd|th) percentile", r"percentile match", r"percentile points", r"qualified (player-)?seasons?",
+    r"percentile match", r"percentile points", r"qualified (player-)?seasons?",
     r"player-season pairs", r"Similarity Index", r"similarity features", r"12-feature model", r"flattened picture",
     r"\bProvisional\b", r"normali[sz]ed", r"standardi[sz]ed", r"z-score", r"reference games", r"Why this match: across",
     r"offensive usage", r"scoring load", r"fitted model", r"net rating per 100",
@@ -40,10 +40,14 @@ with sync_playwright() as p:
             pg.goto(B + u, wait_until="load"); pg.wait_for_timeout(2500)
             pl = pg.locator("[data-played-like]")
             if not pl.count(): continue
-            head = pl.locator("[data-match-headline]").first.inner_text()
-            ok(f"{w}px {u}: match card leads with who he played like", re.match(r"^.+ played most like \d{4}[-\u2011]\d{2} .+\.$", head) is not None, head)
+            # Owner, Dec 8: one takeaway, no repeats ("His game played most like" once; no "Closest match" eyebrow and no
+            # "X played most like ..." sentence), every match shows its computed percentile, explained once in words.
+            t = pl.inner_text()
+            ok(f"{w}px {u}: the takeaway is said once (no repeated 'played most like' / 'Closest match')", len(re.findall(r"played most like", t, re.I)) == 1 and "closest match" not in t.lower(), t[:300])
             clo = pl.locator("[data-match-closeness]").first
-            ok(f"{w}px {u}: the match number is explained in words", clo.count() and re.search(r"than \d+% of NBA games look like the player.s own season", clo.inner_text()) is not None)
+            ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of NBA games look like the player.s own season", clo.inner_text()) is not None)
+            vis = pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.getAttribute('data-match-resemblance'), e.innerText.replace(/\\s+/g, ' ')])")
+            ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx) for v, tx in vis), vis)
             why = pg.locator("[data-match-why-selected]")
             if why.count():
                 wt = why.inner_text()

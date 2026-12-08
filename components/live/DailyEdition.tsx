@@ -3,6 +3,7 @@ import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
 import PlayedLike from "./PlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
+import { matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -92,12 +93,14 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
               >
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
                     band above the head whatever the headline's length; the team logo sits faint beside the head (wider screens). */}
-                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
-                                    {/* The headshot's own 1040x760 proportions, so its shoulders are never trimmed (a taller frame cut them off at the
-                      sides, Dec 2026). Phones fade its lower edge into the card; wider screens show the team logo behind it, left. */}
-                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none">
-                    {/* Same placement as PlayerPhoto's own logo (lib/portraitLogo.ts logoBehindSide for this frame): left, behind the player. */}
-                    <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[2%] top-[10.4%] aspect-square w-[43.8%]" />
+                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5 sm:[container-type:size]">
+                  {/* The headshot keeps its own 1040x760 proportions. Phones (approved framing): the column's width, lower edge faded
+                      into the card. Wider screens (owner, Dec 8, ESPN-style header): drawn 1.32x the column's width, centred and
+                      standing on the card's edge, so the head sits higher and the chest fills the column; only the outer shoulder
+                      tips pass the column's sides. Never taller than the column (a short column, e.g. 1024px, draws it smaller). The team logo keeps its size and place in the column, behind the player, left. */}
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none" data-story-scale="1.32">
+                    {/* logoBehindSide for this frame (left 2%, top 10.4%, width 43.8% of the column's width), re-expressed in the 1.32x box */}
+                    <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[13.6%] top-[10.4%] aspect-square w-[33.2%]" />
                     <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
@@ -200,13 +203,16 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span></span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · {ordinal(top.resemblance)} percentile</span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
                           <span className="flex min-w-0 items-center gap-2" data-standout-match>
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
-                            <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
+                              {top.resemblance != null && <span className="block text-xs tabular text-stone" data-standout-pct={top.resemblance}>{ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                            </span>
                           </span>
                         ) : (
                           <span className="text-stone">{none}</span>

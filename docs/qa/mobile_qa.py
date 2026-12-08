@@ -467,11 +467,11 @@ async def main():
                 if w < 640:
                     ok(f"[logos {w}] {r}: every portrait with a team has its badge beside the team/season line", all(x["badge"] for x in res) and res, [x for x in res if not x["badge"]][:4])
                     ok(f"[logos {w}] {r}: no logo behind any portrait on a phone", not any(x["behind"] for x in res), [x for x in res if x["behind"]][:4])
-                    # Owner, Dec 8 2026: phone badges ~20-25% larger (a size-N badge draws at 1.22 N), none clipped or overflowing.
+                    # Owner, Dec 8 2026: phone badges 1.44x their desktop size (+22%, then +18%), none clipped or overflowing.
                     bs = await pg.evaluate("""() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => { const n = parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')); const r = e.getBoundingClientRect(); let sc = e.parentElement; while (sc && !['auto', 'scroll'].includes(getComputedStyle(sc).overflowX)) sc = sc.parentElement;   // a sideways-scrolling row (Trending) is fine
                       let cl = e.parentElement; while (cl && getComputedStyle(cl).overflow === 'visible') cl = cl.parentElement; const c = cl && cl !== sc ? cl.getBoundingClientRect() : null;
                       return { n, w: r.width, h: r.height, out: !sc && (r.right > innerWidth + 0.5 || r.left < -0.5), clipped: !!c && (r.right > c.right + 0.5 || r.left < c.left - 0.5 || r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5) } })""")
-                    ok(f"[logos {w}] {r}: phone badges are 20-25% larger than their desktop size", bs and all(1.19 <= x["w"] / x["n"] <= 1.26 and abs(x["w"] - x["h"]) < 0.6 for x in bs), [x for x in bs if not 1.19 <= x["w"] / x["n"] <= 1.26][:4])
+                    ok(f"[logos {w}] {r}: phone badges draw at 1.44x their desktop size", bs and all(1.41 <= x["w"] / x["n"] <= 1.47 and abs(x["w"] - x["h"]) < 0.6 for x in bs), [x for x in bs if not 1.41 <= x["w"] / x["n"] <= 1.47][:4])
                     ok(f"[logos {w}] {r}: no badge runs off the screen or is cut off by its card (sideways rows scroll)", not any(x["out"] or x["clipped"] for x in bs), [x for x in bs if x["out"] or x["clipped"]][:4])
                 else:
                     ok(f"[logos {w}] {r}: every logo sits behind the portrait, anchored to its side", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])

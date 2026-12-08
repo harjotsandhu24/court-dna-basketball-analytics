@@ -27,10 +27,15 @@ describe("team logo behind the portrait, to one side", () => {
 import { readFileSync } from "node:fs";
 describe("DNA Daily story portrait", () => {
   const src = readFileSync("components/live/DailyEdition.tsx", "utf8");
-  it("uses the headshot's own proportions", () => expect(src).toContain("aspect-[1040/760] max-h-full"));
-  it("places the logo like logoBehindSide does for that frame", () => {
+  it("uses the headshot's own proportions; phones at the column's width, wider screens 1.32x (owner, Dec 8)", () => {
+    expect(src).toContain("aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none");
+    expect(src).toContain("sm:[container-type:size]");
+  });
+  it("keeps the logo where logoBehindSide puts it in the column, re-expressed in the 1.32x box", () => {
     const b = logoBehindSide(1040 / 760, NBA_FACE.height, NBA_FACE.top, "left");
-    expect(src).toContain(`left-[${b.left}%] top-[${b.top}%] aspect-square w-[${b.width}%]`);
+    const k = 1.32, r = (v: number) => Math.round(v * 10) / 10;
+    const left = r((((k - 1) / 2) * 100 + b.left!) / k), width = r(b.width / k);
+    expect(src).toContain(`left-[${left}%] top-[${b.top}%] aspect-square w-[${width}%]`);
   });
 });
 
@@ -51,8 +56,8 @@ describe("logo strength and phone badges", () => {
   });
   const css = readFileSync("app/globals.css", "utf8");
   it("story watermark matches", () => expect(css).toMatch(/\.story-watermark \{[^}]*opacity: 0\.65/));
-  it("phone badges are 22% larger, wider screens unchanged", () => {
-    expect(css).toMatch(/@media \(max-width: 639\.98px\) \{ \.team-badge \{ width: calc\(var\(--logo-size\) \* 1\.22\) !important; height: calc\(var\(--logo-size\) \* 1\.22\) !important; \} \}/);
+  it("phone badges draw at 1.44x, wider screens unchanged", () => {
+    expect(css).toMatch(/@media \(max-width: 639\.98px\) \{ \.team-badge \{ width: calc\(var\(--logo-size\) \* 1\.44\) !important; height: calc\(var\(--logo-size\) \* 1\.44\) !important; \} \}/);
   });
   it("the story has no label above the headline and shows the game date in the matchup line", () => {
     const src = readFileSync("components/live/DailyEdition.tsx", "utf8");
