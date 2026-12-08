@@ -188,7 +188,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
             widen the text column, not the photo. */}
         <div className="min-w-0">
           <SectionHeading id="summary-h">Top performers</SectionHeading>
-          <ul className="mt-3 grid grid-cols-2 gap-3">
+          <ul className="mt-3 grid grid-cols-2 gap-3 [@media(max-width:17.5em)]:grid-cols-1">
             {perf.map(({ k, r }, i) => {
               const team = teamOf(r.playerId);
               const featured = i === 0;
