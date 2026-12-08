@@ -156,7 +156,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                   <span className="min-w-0 flex-1">
                     {/* Names wrap (up to two lines) rather than truncate to "Sam ..." in a narrow card. */}
                     <span className={`line-clamp-2 block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] ${i === pick ? "text-ink" : "text-ink-light group-hover:text-ink"}`}>{x.name}</span>
-                    <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i]} · <TeamLogo abbrev={x.team} season={x.season} size={13} className="mr-0.5 align-[-2px]" />{x.seasonLabel}</span>
+                    <span className="flex flex-wrap items-center gap-x-1 text-[11px] leading-tight text-stone tabular"><span className="whitespace-nowrap">{RANK_LABEL[i]} ·</span><span className="inline-flex items-center gap-0.5 whitespace-nowrap"><TeamLogo abbrev={x.team} season={x.season} size={13} />{x.seasonLabel}</span></span>
                   </span>
                   <Resemblance value={x.resemblance} size="sm" />
                 </button>
@@ -192,7 +192,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
                       <span className="w-9 shrink-0 min-[360px]:w-10"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={40} rounded="lg" decorative /></span>
                       <span className="min-w-0 flex-1">
                         <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:break-word]">{x.name}</span>
-                        <span className="block truncate text-[11px] text-stone tabular">{RANK_LABEL[i + 1]} · {x.seasonLabel} · <TeamLogo abbrev={x.team} season={x.season} size={13} className="mr-0.5 align-[-2px]" />{x.team}</span>
+                        <span className="flex flex-wrap items-center gap-x-1 text-[11px] leading-tight text-stone tabular"><span className="whitespace-nowrap">{RANK_LABEL[i + 1]} · {x.seasonLabel} ·</span><span className="inline-flex items-center gap-0.5 whitespace-nowrap"><TeamLogo abbrev={x.team} season={x.season} size={13} />{x.team}</span></span>
                         {x.resemblance != null && <span className="block truncate text-[11px] text-stone-light" data-match-strength={matchStrength(x.resemblance) ?? undefined}>{STRENGTH_LABEL[matchStrength(x.resemblance)!]}</span>}
                       </span>
                       <Resemblance value={x.resemblance} size="sm" />

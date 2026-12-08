@@ -156,6 +156,20 @@ ok("[webkit] Shot Profile: mouse over Rim, keyboard picks Deep threes: selection
 d.set_window_size(470, 900); d.get(B + "/daily/2026-12-01"); time.sleep(2.5)
 mk = d.execute_script("const e = document.querySelector('.story-photo [data-photo-player]'); const cs = getComputedStyle(e); return (cs.webkitMaskImage || '') + ' ' + (cs.maskImage || '')")
 ok("[webkit 470] the story portrait fades into the card (mask applied in WebKit)", "gradient" in mk, mk)
+# Team logos (Dec 7): narrow = badge beside the team/season line and nothing behind the portrait; wide = beside the head
+LOGOJS = """const out = []; for (const ph of document.querySelectorAll('[data-photo-team]')) { const r = ph.getBoundingClientRect(); if (!r.width) continue;
+  const lg = ph.querySelector('[data-portrait-logo]'); const shown = lg && getComputedStyle(lg).display !== 'none'; const lr = shown ? lg.getBoundingClientRect() : null;
+  out.push({ id: ph.getAttribute('data-photo-player'), size: Math.round(r.width), behind: !!shown, inStrip: !lr || (lg.dataset.portraitLogoSide === 'right' ? lr.left >= r.left + r.width * 0.62 : lr.right <= r.left + r.width * 0.38) }) } return out"""
+for w in (470, 1280):
+    d.set_window_size(w, 900)
+    for path in ("/", "/player/kiddja01/2002", "/compare?a=jamesle01_2009&b=wadedw01_2009"):
+        d.get(B + path); time.sleep(3)
+        res = d.execute_script(LOGOJS)
+        if w < 640:
+            badges = d.execute_script("return document.querySelectorAll('[data-team-logo]').length")
+            ok(f"[webkit {w}] {path}: no logo behind portraits, team badges present", res and not any(x["behind"] for x in res) and badges > 0, (res[:3], badges))
+        else:
+            ok(f"[webkit {w}] {path}: every faint logo beside the head, none on avatars under 96px", all(x["inStrip"] for x in res) and not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if not x["inStrip"] or (x["behind"] and x["size"] < 96)][:3])
 d.set_window_size(1440, 900)
 
 d.quit()
