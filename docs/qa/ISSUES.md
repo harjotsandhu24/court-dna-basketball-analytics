@@ -111,3 +111,29 @@ Acceptance criteria were written before any change:
 | 26 | Desktop logo: larger, behind the portrait on the side away from the text | New owner direction (Dec 8) | `lib/portraitLogo.ts` `logoBehindSide`, `PlayerPhoto.tsx`, story `TeamWatermark`, `globals.css` opacity | Square logo anchored 2% from its side, up to 62% of frame width / 60% of height, opacity ×2.2 (max 0.5) | `tests/portraitLogoBeside.test.ts`; final_qa, mobile_qa `[logos *]`, webkit_qa rewritten to the new rule | see Status |
 | 27 | Deep Threes tap area on iPhone | Not reproduced: in Chromium touch emulation and WebKitGTK every point of every zone hits the drawn zone (only points on a boundary line differ). Possibly iOS-specific | `ShotDna.tsx`, `LiveShotCourt.tsx` | none (no cause found) | new `docs/qa/shot_touch_qa.py`: grid hit test + real finger taps at 17 interior points, 320/375/390/430/1280, Shot Profiles, profile, Compare, Player Evolution; WebKit grid | see Status |
 | 28 | Analytics copy not understandable for everyday fans | Copy described the method ("percentile of our reference games", "qualified seasons") instead of the insight | `PlayedLike.tsx`, `GamePlayedLike.tsx`, `lib/gameMatch/strength.ts`, `lib/styleMatchScale.ts`, `lib/explain.ts`, `lib/careerCallouts.ts`, Compare/Galaxy/game pages, `StyleMatches`, `CompareHistory`, `SimResults`, `LimitationsNote`, home | Insight-first rewrites; numbers explained in words; same calculations | new `docs/qa/copy_qa.py` (fails on old code: 10 of 10 pages flagged at 390px); vitest copy tests; evolution/polish/reliability updated | see Status |
+
+### Status (pass 5)
+Runs that completed against this code. The local build used live data on with the synthetic fixture; the `_off` runs used live data off.
+- **Full set on 651ba23:**
+  - mobile 458/458, webkit 78/78;
+  - release 168/168, final 98/98, polish 53/53, photo 85/85, showcase 25/25 (off 25/25);
+  - lineup_ui 156/156, reliability 83/83, sim_ui 114/114, shot_ui 111/111, pregame 35/35, evolution 72/72;
+  - motion 19/19, a11y_perf 24/24 (off 24/24);
+  - new: copy 38/38, shot_touch 43/43 (Chromium touch at 320/375/390/430, mouse at 1280, and WebKitGTK at 470/1024).
+- **Final commit:** one display-only change on top of 651ba23 (season labels in the match headline no longer split across lines). Reran on it: copy 38/38, polish 53/53, evolution 72/72, Vitest 606/606, typecheck and lint clean.
+- **Regression tests checked against the old code:**
+  - copy_qa flagged 10 of 10 pages at 390px.
+  - tests/portraitLogoBeside.test.ts: 8 of 8 failed on the old code.
+- **Preview with real data and photos:**
+  - DNA Daily, Dec 7 (Barnes) at 320/375/390/430/1280;
+  - the Compare hero (James/Durant) at 1280;
+  - Career header;
+  - Game DNA detail;
+  - the played-like card at 320/390/1280.
+
+| # | Status | Why not more |
+|---|---|---|
+| 25 | Fixed and verified | Real photo checked at every width: full shoulders, smooth fade on phones |
+| 26 | Fixed and verified · **Needs owner verification** for taste (size/opacity) | Opacity 0.4–0.5 and size are judgment calls; checked on Barnes, James/Durant, career header |
+| 27 | **Needs owner verification** (not reproduced) | Every zone hits correctly in Chromium touch emulation and WebKitGTK; iOS Safari can't be run here. Exact steps or a screen recording would help |
+| 28 | Fixed and verified (accuracy checked against `lib/gameMatch/model.ts`, `lib/styleMatchScale.ts`, `lib/careerCallouts.ts`) | Readability for real fans is the owner's call |

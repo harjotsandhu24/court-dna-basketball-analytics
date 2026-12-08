@@ -41,7 +41,7 @@ with sync_playwright() as p:
             pl = pg.locator("[data-played-like]")
             if not pl.count(): continue
             head = pl.locator("[data-match-headline]").first.inner_text()
-            ok(f"{w}px {u}: match card leads with who he played like", re.match(r"^.+ played most like \d{4}-\d{2} .+\.$", head) is not None, head)
+            ok(f"{w}px {u}: match card leads with who he played like", re.match(r"^.+ played most like \d{4}[-\u2011]\d{2} .+\.$", head) is not None, head)
             clo = pl.locator("[data-match-closeness]").first
             ok(f"{w}px {u}: the match number is explained in words", clo.count() and re.search(r"than \d+% of NBA games look like the player.s own season", clo.inner_text()) is not None)
             why = pg.locator("[data-match-why-selected]")

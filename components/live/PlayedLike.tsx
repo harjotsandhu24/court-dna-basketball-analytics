@@ -79,7 +79,7 @@ function WhyList({ m, gameWho, gameLast, rank }: { m: MatchCard; gameWho: string
   return (
     <div className="mt-3 space-y-3" data-match-why>
       <div>
-        <p className="text-[15px] font-semibold leading-snug text-ink sm:text-base" data-match-headline>{playedLikeHeadline(gameLast, m, rank)}</p>
+        <p className="text-[15px] font-semibold leading-snug text-ink sm:text-base" data-match-headline>{playedLikeHeadline(gameLast, m, rank).replace(/(\d{4})-(\d{2})/g, "$1\u2011$2") /* keep "2021-22" on one line */}</p>
         <p className="mt-0.5 text-[15px] leading-snug text-ink-light sm:text-base" data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
           {resemblanceSentence(m)}
           {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
