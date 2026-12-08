@@ -97,7 +97,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           {/* Season stepper: always shows which season is open and steps through all of them, so a long career never needs the scrollbar. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
             <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx > 0 && pick(activeIdx - 1)} disabled={activeIdx === 0} aria-label="Previous season">‹</button>
-            <p className="min-w-[7.5rem] text-center [@media(max-width:15em)]:min-w-0" aria-live="polite">
+            <p className="min-w-[7.5rem] text-center [@media(max-width:17.5em)]:min-w-0" aria-live="polite">
               <span className="block font-display text-xl leading-none text-ink tabular">{active.season_label}</span>
               <span className="text-[11px] text-stone tabular">Season {activeIdx + 1} of {seasons.length}</span>
             </p>

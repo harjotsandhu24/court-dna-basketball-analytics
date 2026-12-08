@@ -210,7 +210,10 @@ async def main():
         for px, w, routes in ((24, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/build-a-five", "/career/kiddja01", "/shots", "/galaxy", "/methodology"]),
                               (32, 1280, ["/", "/game/0022600254", "/compare?a=kiddja01_2002&b=duranke01_2008", "/career/kiddja01", "/galaxy"]),
                               (32, 320, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"]),
-                              (32, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"])):
+                              (32, 390, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"]),
+                              # Safari page zoom (aA) at 150% / 200% on a 390px iPhone narrows the page to 260 / 195 CSS px
+                              (16, 260, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"]),
+                              (16, 195, ["/", "/daily/2026-12-04", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008", "/compare", "/build-a-five", "/career/kiddja01", "/player/kiddja01/2002", "/shots", "/galaxy", "/methodology", "/credits"])):
             ctx, pg, errs = await page(b, w, touch=w < 700)
             cdp = await ctx.new_cdp_session(pg)
             await cdp.send("Page.setFontSizes", {"fontSizes": {"standard": px, "fixed": round(px * 13 / 16)}})
@@ -219,7 +222,10 @@ async def main():
                 a = await pg.evaluate(AUDIT); sw = await pg.evaluate("document.documentElement.scrollWidth")
                 # The Compare pinned bar is sticky: it covers content as it scrolls by design, so its names are not a collision.
                 overlap = [x for x in a["overlap"] if "2001-02 x Kevin Durant" not in x]
-                ok(f"[text {px * 100 // 16}% {w}] {r}: no overlap, nothing cut off, no sideways scroll", not overlap and not a["clipped"] and not a["offscreen"] and not a["cut"] and sw <= w,
+                # The label drawn on the Player Map for the selected player may meet the map's edge; it is chart content
+                # (WCAG reflow exempts 2-D content) and the same name and season are in the panel below the map.
+                if r == "/galaxy": a["cut"] = [x for x in a["cut"] if not re.fullmatch(r"\d{4}-\d{2}", x)]
+                ok(f"[{'text ' + str(px * 100 // 16) + '%' if px != 16 else 'page zoom ' + str(round(390 / w * 100)) + '%'} {w}] {r}: no overlap, nothing cut off, no sideways scroll", not overlap and not a["clipped"] and not a["offscreen"] and not a["cut"] and sw <= w,
                    {"overlap": overlap, "clipped": a["clipped"], "offscreen": a["offscreen"], "cut": a["cut"], "scrollWidth": sw})
             await ctx.close()
 

@@ -35,7 +35,7 @@ export default function CareerShowcase() {
       <h2 id="career-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>{first}&rsquo;s scoring, season by season</h2>
       <p className="mt-1 text-sm text-stone">{list ? `See how ${first}'s game changed across ${list.length} NBA seasons.` : "\u00a0"}</p>
 
-      <div className="mt-4 flex items-end gap-4">
+      <div className="mt-4 flex items-end gap-4 [@media(max-width:17.5em)]:flex-wrap">
         <PlayerPhoto playerId={CAREER_FEATURE.id} name={name} team={CAREER_FEATURE.team} season={CAREER_FEATURE.season} size={150} shape="wide" rounded="lg" decorative />
         <div className="min-w-0 pb-1">
           <p className="masthead font-display text-3xl leading-[0.92] text-ink sm:text-4xl">{name}</p>

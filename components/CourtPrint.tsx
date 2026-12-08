@@ -188,8 +188,10 @@ export default function CourtPrint({
     );
   }
 
+  // A chart keeps its drawn size (its labels are placed in px); on a page narrowed by very large text or zoom it
+  // scrolls sideways inside its own box instead of widening the page.
   return (
-    <div className="inline-flex w-full flex-col items-center gap-3">
+    <div className="inline-flex w-full flex-col items-center gap-3 [@media(max-width:17.5em)]:items-start [@media(max-width:17.5em)]:overflow-x-auto">
       {showHeading && (
         <div className="w-full max-w-[320px] text-center">
           <p className="font-display text-lg tracking-wide text-ink">Playing Style</p>
