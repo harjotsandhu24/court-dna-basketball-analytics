@@ -59,5 +59,33 @@ Acceptance criteria were written before implementation:
 | 23 | Natural portrait framing and fading | Only the phone story portrait ended mid-card (#17); the rest stand on a card edge or in their own tile | — | none beyond #17 | mobile_qa/webkit_qa mask check | Preview real photos at 390: home, Compare, profile, Player Map, Game DNA, Player Evolution, Career, story at 320/375/390/430 | see *Status* |
 | 24 | Preserve earlier fixes | — | — | — | all suites | see *Status* | see *Status* |
 
-### Status
-(filled in after the final runs on the final commit)
+### Status (commit 97e328a; app code identical to 6514783)
+Runs that completed against this code (local build of 6514783, live data on, synthetic fixture; live data off for `_off`):
+- **mobile_qa:** 458/458 (complete rerun after an environment restart interrupted the first run).
+- **webkit_qa:** 78/78.
+- **Feature suites:** release 168/168, final 98/98, polish 53/53, photo 85/85, showcase 25/25 (off 25/25).
+- **Interaction and data suites:** lineup_ui 156/156, reliability 83/83, sim_ui 114/114, shot_ui 111/111, pregame 35/35, evolution 72/72.
+- **Motion and accessibility:** motion 19/19, a11y_perf 24/24 (off 24/24).
+- **Unit and lint:** Vitest 604/604; lint clean.
+
+Preview with real data and photos (https://court-dna-basketball-analytics-mt52zucq5-harjot-sandhu.vercel.app): an in-page check of 11 pages at 320, 375, 390, 430, 768, 1024 and 1440. It covered:
+- sideways scroll, controls off screen, broken images, synthetic names;
+- the badge and logo rules;
+- the featured comparisons' overlap.
+Results are in the final report.
+
+| # | Status | Why not more |
+|---|---|---|
+| 18 | Fixed and verified | Checked with real photos on the preview at phone sizes; automated in Chromium and WebKitGTK |
+| 19 | Fixed and verified | Real photos at 1280 inspected: featured pair, story, profile. Head clearance is computed from the measured NBA face geometry; a photo whose head sits off-centre could come closer, which the strip check would catch |
+| 20 | **Needs owner verification** | The list fits a shorter visual viewport in Chromium. A real iOS keyboard (and Safari's scroll-into-view when focusing) can't be simulated here |
+| 21 | Fixed and verified (Chromium touch events) · **Needs owner verification** on iPhone | WebKitGTK can't dispatch touch swipes |
+| 22 | Fixed and verified | — |
+| 23 | Fixed and verified for the portraits that exist today | Current-season Style Matches unlock at 265 qualified players (124 today), so those portraits can't be seen yet |
+| 24 | Fixed and verified | — |
+
+Lessons kept:
+- **The fixture hides real-data problems** (team names in #10, missing logos for synthetic teams). Final visual checks always use the preview with real data.
+- **One shared component means one fix,** but every place that uses it gets its own test (#21).
+- **An old test can encode an old design** ("logo large and behind the player"). When the owner changes a decision, the test is rewritten to the new rule, not deleted.
+- **Lazily loaded sections** (home Career showcase) need the audit to scroll them into view and wait before judging.
