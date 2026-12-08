@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
@@ -41,7 +42,7 @@ export default function CareerShowcase() {
           <p className="masthead font-display text-3xl leading-[0.92] text-ink sm:text-4xl">{name}</p>
           {/* Both lines are always rendered (blank while loading) so the card keeps its height when the data arrives. */}
           <p className="mt-1 text-sm text-stone tabular">{list ? `${list[0].season_label} – ${list[list.length - 1].season_label} · ${list.length} seasons` : "\u00a0"}</p>
-          <p className="mt-1 text-sm text-ink-light">{feat ? <>{feat.season_label}: <strong className="font-semibold text-ink tabular">{fmt1(feat.basic.pts)}</strong> PPG · {feat.archetype}</> : "\u00a0"}</p>
+          <p className="mt-1 text-sm text-ink-light">{feat ? <><TeamLogo abbrev={CAREER_FEATURE.team} season={CAREER_FEATURE.season} size={16} className="mr-1 align-[-3px]" />{feat.season_label}: <strong className="font-semibold text-ink tabular">{fmt1(feat.basic.pts)}</strong> PPG · {feat.archetype}</> : "\u00a0"}</p>
         </div>
       </div>
 

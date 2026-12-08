@@ -99,3 +99,23 @@ export function portraitPlacement(face: [number, number, number, number], imageA
   const r = (n: number) => Math.round(n * 1000) / 10;
   return { left: r(left), top: r(top), width: r(kw), height: r(kh) };
 }
+
+/**
+ * Where the faint team logo goes on wider screens: in the open space beside the head, on the side away from the text,
+ * so the player never covers it (owner's decision, Dec 7 2026). Phones show a badge beside the team/season line instead.
+ *
+ * The head is centred; its width in frame-width units is faceHeight x (frame height / width) x 0.78 (face box w/h)
+ * x 1.3 (hair and ears). The logo is a square in the strip beside it, with a margin, near the top (the shoulders
+ * widen lower down). Returns percentages of the frame. Pure; exported for tests.
+ */
+export function logoBesideHead(frameAspect: number, faceHeight: number, faceTop: number, side: "left" | "right") {
+  const head = Math.min(0.8, (faceHeight * 0.78 * 1.3) / frameAspect);
+  const strip = (1 - head) / 2;                            // free width on one side, in frame widths
+  const w = Math.max(0, Math.min(0.36, strip - 0.04));     // logo width (frame widths), 4% clear of the head
+  const h = Math.min(w * frameAspect, faceTop + faceHeight * 0.85 - 0.04); // same box in frame heights, above the shoulders
+  const size = Math.min(w, h / frameAspect);               // keep it square
+  const x = 0.025 + (strip - 0.04 - size) / 2;             // centred in the strip
+  const top = Math.max(0.03, faceTop + faceHeight * 0.1 - (size * frameAspect) / 2 + 0.02);
+  const pct = (v: number) => Math.round(v * 1000) / 10;
+  return { [side]: pct(Math.max(0.02, x)), top: pct(top), width: pct(size), height: pct(size * frameAspect) } as { left?: number; right?: number; top: number; width: number; height: number };
+}

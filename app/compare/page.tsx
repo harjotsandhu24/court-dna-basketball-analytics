@@ -566,7 +566,7 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
           <span className={`ix-arrow mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light group-hover/side:text-court-orange-bright sm:min-h-8 sm:text-xs`} aria-hidden="true">Season profile →</span>
         </div>
         <div className="stand order-1 xl:order-none">
-          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} />
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} logoSide={side === "b" ? "right" : "left"} />
         </div>
       </div>
       {/* The whole side opens that player-season's profile. */}

@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -418,7 +419,7 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
           <div className="order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 xl:pl-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">This season</p>
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-court-orange-bright sm:text-4xl xl:text-ink">{name}</p>
-            <p className="mt-1.5 text-xs text-ink-light sm:text-sm">{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-ink-light sm:text-sm">{team ? <TeamLogo abbrev={team} size={14} /> : null}{season - 1}-{String(season).slice(2)}{team ? ` · ${team}` : ""} · Provisional</p>
           </div>
           <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={photoId} name={name} team={team} season="current" mobile={128} desktop={260} shape="wide" bare /></div>
         </div>
@@ -434,9 +435,9 @@ function Matchup({ name, photoId, team, season, top }: { name: string; photoId: 
           <div className="order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 xl:pr-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Closest in history</p>
             <p className="masthead font-display mt-1 text-xl leading-[0.92] text-[var(--series-b)] sm:text-4xl xl:text-ink">{top.player}</p>
-            <p className="mt-1.5 text-xs text-ink-light sm:text-sm"><span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-ink-light sm:text-sm">{histTeam ? <TeamLogo abbrev={histTeam} season={top.season} size={14} /> : null}<span className="tabular">{top.season_label}</span>{histTeam ? ` · ${teamLabel(histTeam)}` : ""}</p>
           </div>
-          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} season={top.season} mobile={128} desktop={260} shape="wide" bare /></div>
+          <div className="stand order-1 xl:order-none"><ResponsivePhoto playerId={top.player_id} name={top.player} team={histTeam} season={top.season} mobile={128} desktop={260} shape="wide" bare logoSide="right" /></div>
         </div>
       </div>
     </div>

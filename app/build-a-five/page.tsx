@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import { teamLabel } from "@/lib/format";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -562,7 +563,7 @@ export default function BuildAFivePage() {
                     <div className="min-w-0">
                       <p className="text-eyebrow">{pos.code} &middot; {pos.name}</p>
                       <h2 className="truncate font-display text-2xl text-ink">{active.rec.player}</h2>
-                      <p className="text-xs text-stone-light">{active.rec.season_label} &middot; {teamLabel(active.rec.team)}</p>
+                      <p className="flex items-center gap-1 text-xs text-stone-light"><TeamLogo abbrev={active.rec.team} season={active.rec.season} size={14} />{active.rec.season_label} &middot; {teamLabel(active.rec.team)}</p>
                     </div>
                   </div>
 
