@@ -1,3 +1,4 @@
+import TeamLogo from "@/components/TeamLogo";
 import { Fragment } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { photoIdFor } from "@/lib/live/identity";
@@ -191,6 +192,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
           <ul className="mt-3 grid grid-cols-2 gap-3 [@media(max-width:17.5em)]:grid-cols-1">
             {perf.map(({ k, r }, i) => {
               const team = teamOf(r.playerId);
+              const teamId = lines.find((l) => l.playerId === r.playerId)?.teamId ?? null;
               const featured = i === 0;
               return (
                 <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,min(10rem,160px))_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,min(13rem,208px))_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
@@ -199,7 +201,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                       <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={208} shape="wide" rounded="lg" decorative fluid /></div>
                       <div className="min-w-0 p-4 sm:p-5">
                         <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 masthead block font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
-                        <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · {team}</span></p>
+                        <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={16} className="mr-1 align-[-3px]" />{team}</span></p>
                         <p className="mt-2 text-sm text-stone tabular">{r.reb ?? "—"} reb · {r.ast ?? "—"} ast · {r.min != null ? `${Math.round(r.min)} min` : "—"}</p>
                       </div>
                     </>
@@ -208,7 +210,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                       <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={56} rounded="lg" decorative />
                       <div className="min-w-0">
                         <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
-                        <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · {team}</span></p>
+                        <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={14} className="mr-0.5 align-[-2px]" />{team}</span></p>
                       </div>
                     </>
                   )}

@@ -1,3 +1,4 @@
+import TeamLogo from "@/components/TeamLogo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { teamColors } from "@/lib/teamColors";
@@ -87,7 +88,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
           <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
             <p className="text-xs text-stone sm:text-sm">
               Player Evolution · {seasonText(s.season)} regular season
-              {lastTeam ? <> · {lastTeam.name}</> : null}
+              {lastTeam ? <> · <TeamLogo abbrev={lastTeam.abbrev} teamId={lastTeam.id} size={16} className="mr-1 align-[-3px]" />{lastTeam.name}</> : null}
               {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
             </p>
             <h1 className="masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl">{name}</h1>

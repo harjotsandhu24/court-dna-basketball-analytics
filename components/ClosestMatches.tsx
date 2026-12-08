@@ -5,6 +5,7 @@ import Link from "next/link";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { findClosestMatches, type SimilarityPoolEntry, type CandidateFilters } from "@/lib/similarity";
 import { explainMatch } from "@/lib/explain";
+import SeasonTeamBadge from "@/components/SeasonTeamBadge";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import StatusPanel from "./StatusPanel";
 import { useLoad } from "@/lib/useLoad";
@@ -96,7 +97,7 @@ export default function ClosestMatches({ query, queryName }: Props) {
                     <p className="ix-title truncate text-sm font-semibold text-ink-light">{m.player}</p>
                     <span className="font-display shrink-0 text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
                   </div>
-                  <p className="text-xs text-stone-light">{m.season_label} · {m.archetype}</p>
+                  <p className="flex min-w-0 items-center gap-1 text-xs text-stone-light"><SeasonTeamBadge playerId={m.player_id} season={m.season} size={14} /><span className="truncate">{m.season_label} · {m.archetype}</span></p>
                   <ul className="mt-1 text-[11px] text-stone">
                     {reasons.map((r, i) => <li key={i} className="truncate">• {r}</li>)}
                   </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import type { MutableRefObject } from "react";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
 
@@ -152,7 +153,7 @@ export default function LineupCourt({ spots, activeSlot, movingSlot, loadingSlot
                 <span className={`line-clamp-3 max-w-full [overflow-wrap:anywhere] font-semibold leading-[1.15] sm:text-[11px] ${nameSize(spot.name)}`} data-spot-name>{displayName(spot.name)}</span>
                 {/* Same line, same height: the season text is swapped for a status while loading. */}
                 <span className={`tabular text-[10px] leading-none ${spot.updating || isLoading ? "font-semibold text-court-orange-bright" : "text-stone-light"}`}>
-                  {spot.updating ? "Updating\u2026" : isLoading ? "Loading\u2026" : spot.seasonLabel}
+                  {spot.updating ? "Updating\u2026" : isLoading ? "Loading\u2026" : <>{spot.team ? <TeamLogo abbrev={spot.team} season={seasonEnd(spot.seasonLabel)} size={11} className="mr-0.5 align-[-1px]" /> : null}{spot.seasonLabel}</>}
                 </span>
                 {spot.smallSample && (
                   <span className="whitespace-nowrap rounded-full border border-court-orange/50 bg-court-orange/10 px-1 py-0.5 text-[8px] font-medium leading-none text-court-orange-bright min-[420px]:px-1.5 min-[420px]:text-[9px]">
