@@ -1,8 +1,7 @@
 # COURT DNA 2.0 — Mobile & desktop QA and fix pass
 
-Branch `court-dna-2`, commits 49f7be4 (bugs A–C) and 35d6183 (everything else).
-Previews: live data https://court-dna-basketball-analytics-k0cb6roig-harjot-sandhu.vercel.app ·
-live data off https://court-dna-basketball-analytics-oelrzn5rh-harjot-sandhu.vercel.app.
+Branch `court-dna-2`. Round 1: 49f7be4 (bugs A–C), 35d6183. Round 2 (Dec 7): 5c258fe, 3f76953, 9b10c16.
+Previews of the final commit: live data https://court-dna-basketball-analytics-p2xbpnlhp-harjot-sandhu.vercel.app · live data off https://court-dna-basketball-analytics-fgfd7zzwo-harjot-sandhu.vercel.app.
 Not merged, not deployed to production.
 
 ## 1. Issues: severity, cause, resolution
@@ -16,36 +15,45 @@ Not merged, not deployed to production.
 | 5 | Player Evolution: "+8.8" collided with "22.4" at 320 px | Medium | Value and change forced onto one line. | The change wraps under its value. | Geometry check at 320 + screenshot D. |
 | 6 | Larger text settings broke layouts | Medium | Several boxes sized in rem next to text that can't wrap. At 150% text: score ran onto the date in the game header; top-performer card cut off the name and points; "Closest overall match" label overflowed; standouts table and Player Map widened the page. At 200% text: radar labels collided; header overflowed on phones. At 640 px: Game DNA match picker truncated names ("Sam …"). | Score size capped by screen width; performer photo column capped in px with wrapping lines; label and long names wrap; standouts table scrolls inside its own box; match picker stacks until 1024 px; header logo and buttons fit; radar labels grow up to 150% then stop (browser zoom still scales the whole chart). | Real Chromium text-size setting (24 px and 32 px default font, which also moves breakpoints like a user setting does): 150% clean on all pages at 390, 720, 1280; 200% clean at 720 and 1280. Screenshots E, F, G. |
 | 7 | Touch targets under 44 px | Low | Shot Profile All/Made/Missed, Closest Matches checkbox, Game DNA player names. | 44 px on touch devices (pointer: coarse) / enlarged hit area. | Audit of every control on every route at 320–430. |
+| 8 | 200% text on a phone, and Safari page zoom, lost content | Medium | Tailwind's spacing scale is in rem, so with enlarged text every padding, gap, avatar and button doubled too, leaving ~150 px for content in a card on a 390 px phone; "…"-shortened names hid information; button rows ran off-screen (the career "next season" arrow could not be reached). Safari's aA page zoom narrows the page to 260 px (150%) or 195 px (200%). | One `em`-based media query (it follows the reader's text setting, so it cannot match at normal size on any phone ≥ 280 px): spacing keeps its normal pixel size while text stays enlarged; long words, shortened names and never-wrap text wrap; button rows wrap; a few grids stack (featured presets and players, Player Map panel, shot-area tiles, performer cards, Player Evolution header). Style radars keep their drawn size and scroll inside their own box (charts are exempt from WCAG reflow). Form fields grow with the setting, never under 16 px. | Chromium's real text-size setting at 150% and 200% on 320–430 px, plus 195 and 260 px at normal size for page zoom: 13 routes, no sideways scroll, nothing cut or overlapping; real taps at 200% on menu, search, all 4 presets, a game card, both career arrows, Player Map zoom and list. |
+| 9 | Compare looked blank while loading on a slow connection | Medium | A plain "Loading…" line, then ~5 s of near-invisible dark placeholders with no text. | One loading state from first paint: the page title, "Loading player data…" (announced to screen readers), visible placeholders. Load errors keep their retry panel. | Throttled (400 ms, 400 kbit/s, 4× CPU): title and message present at every 0.5 s sample until the comparison renders at ~14 s. Regression test added. |
+| 10 | Tablet Game DNA header cut real team names ("MINNES…", "OKLAHO…") | Medium | Name and score side by side from 640 px; the fixture's short "Team 26" names hid it. Found on the preview with real data. | Below 1100 px the name sits above the score and may wrap to two lines; phones and ≥ 1100 px unchanged. | Preview, real games at 640–1440 px: every name whole. Regression test with real-length names. |
+| 11 | Synthetic QA data could be served if misconfigured | Low (safeguard) | QA builds read the synthetic fixture through `LIVE_DATA_BASE_URL`; nothing stopped that variable being set on a deployment. | Deployments ignore it in Production, and on Previews unless it is a public https address. | Unit tests (`tests/liveSourceUrl.test.ts`); preview pages scanned for synthetic names: none. |
 
 ## 2. Testing
 
-All counts are from runs against the final local builds (live data on, port 3100; live data off, port 3101).
+Final local builds (live data on, port 3100; live data off, port 3101). The synthetic fixture was regenerated on Dec 7
+(same seed and IDs; games through Dec 5, Dec 6–8 scheduled) so "today" again has upcoming games.
 
 | Suite | Result |
 |---|---|
-| Unit tests (Vitest) | 588/588 · lint and tsc clean |
-| mobile_qa (new) | 240/240 |
+| Unit tests (Vitest) | 592/592 · lint and tsc clean |
+| mobile_qa | 340/340 |
 | webkit_qa (WebKitGTK 2.52) | 64/64 |
 | release_qa | 168/168 |
-| final_qa | 99/99 |
-| polish_qa | 119/119 |
+| final_qa | 98/98 |
+| polish_qa | 53/53 (today's synthetic headline game has no convincing match, so the 16 match-card checks take their "not eligible" branch; 119/119 on the previous fixture, component unchanged) |
 | lineup_ui_qa | 156/156 |
-| sim_ui_qa | 114/114 (one intermittent miss in an earlier run; passed on rerun) |
+| sim_ui_qa | 114/114 |
 | shot_ui_qa | 111/111 |
 | reliability_qa | 83/83 |
 | photo_qa | 85/85 |
-| evolution_qa | 75/75 |
+| evolution_qa | 72/72 |
 | pregame_qa | 35/35 |
 | showcase_qa (on / off) | 25/25 · 25/25 |
 | a11y_perf_qa (on / off), axe | 24/24 · 24/24, no axe violations |
 | motion_qa (reduced motion) | 19/19 |
 
+Kept regression tests: screen-position tapping (mobile_qa, webkit_qa), visual overlap and cut-off text (mobile_qa layout
+audit, featured geometry, game header), scroll restoration (mobile_qa C, webkit_qa), large text and page zoom
+(mobile_qa), WebKit-specific hit-testing (webkit_qa), slow-network Compare (mobile_qa).
+
 Coverage:
 - **Widths:** 320, 360, 375, 390, 414, 430, 768, 1024 (and 1024×768 landscape), 1280, 1440, 1920.
 - **Input:** touch (finger taps at coordinates, not element clicks), mouse, keyboard (Enter on cards, focus rings).
-- **Text and zoom:** larger text 150% and 200%; browser zoom 200% (= the 640 px layout); reduced motion.
+- **Text and zoom:** larger text 150% and 200% on phones, tablets and desktop; Safari page zoom 150%/200% (260/195 px); browser zoom 200% (= the 640 px layout); reduced motion.
 - **Slow network:** 400 ms latency, 400 kbit/s, 4× CPU. No errors; CLS 0 (Player Map 0.023); navigation opens at the top and Back restores.
-- **Preview with real photos:** all main pages at 320/390/1280, no sideways scroll, no broken images, 4 presets with 0 overlap.
+- **Final preview (9b10c16), real data and photos:** 11 pages × 320, 390, 768, 1024, 1440, all clean (55/55). Earlier preview pass: 12 pages × 320, 390, 768, 1024, 1280, 1440: no sideways scroll, no broken images, no synthetic names, 4 featured presets with 0 overlap at every width. Its only flags were text deliberately shortened with "…" (false positives) and the tablet team-name cut, fixed above.
 
 **Not available here:**
 - No physical iPhone. WebKit was tested with WebKitGTK (same engine family, Linux, minimum window about 460 px) and Chromium touch emulation.
@@ -77,33 +85,38 @@ Before/after pairs are in `docs/screenshots/court-dna-2/mobile-qa/`:
   - Its target-size flag on Compare's "Show shots" switch is a false positive: the sticky header skews its measurement, and `elementFromPoint` hits the switch itself.
 
 ## 5. Remaining limitations
-- **Untested environments:** no physical iPhone or iPad, and no Firefox.
-- **200% text on a phone:** on a 390 px phone with text at 200% (beyond iOS's normal web text sizes), the stat grids and the Player Map still overflow.
-  - WCAG reflow (a 320 px layout, i.e. 400% zoom) passes.
-  - 200% text passes from 720 px up.
-- **Radar labels** stop growing past 150% text. Browser zoom still enlarges them.
+- **No physical iPhone, iPad or Firefox here.** WebKit coverage is WebKitGTK plus Chromium touch emulation; WebKitGTK
+  can't change its default font size, so large text was tested in Chromium.
+- **Enlarged text keeps information but changes the look:** at 200% on a phone, long single words such as
+  "ANTETOKOUNMPO" break across lines, and grids stack. Charts (style radars, Player Map) keep their drawn size and
+  scroll or clip inside their own box; the same values are listed beside them.
+- **Radar labels** grow with text up to 150% on tablet/desktop, then stop (browser zoom still enlarges them).
+- **Polish match-card checks** ran in their "not eligible" branch on today's synthetic data (see Testing).
 - **Mobile Lighthouse** has to be re-measured on the production domain.
 
-### Manual iPhone checklist (Safari, before merging)
-1. **Home, featured comparison:** tap each of the 4 presets. Portraits and the score ring must not overlap, and "Compare →" must open Compare.
-2. **DNA Daily scoreboard:** swipe the strip, then tap an upcoming game. Its pregame page must open at the top. The star must toggle without opening the game.
-3. **Final game card:** tap one, and Game DNA must open at the top. Back must return to the same scroll position.
-4. **Standout performances:** tap a row, and that player's game must open. Elsewhere on the page, taps must not open a standout.
-5. **Menu and search:** open the menu and search. The page must not move, and typing "Kidd" in search must list players. Focusing the field must not zoom.
-6. **Anchors and Back:** open Methodology from the menu, follow an in-page link, then use Back.
-7. **Larger text:** repeat 1–3 with Settings → Accessibility → Display & Text Size → Larger Text one step up, and with Safari's page zoom (aA) at 125% and 150%.
-8. **Landscape:** rotate on the home page and on Game DNA.
+### iPhone checklist (Safari, on the final preview)
+1. **Featured comparison (home):** tap all 4 presets. Portraits and the score ring never overlap; "Compare →" opens Compare.
+2. **Upcoming game:** on DNA Daily tap an upcoming game card anywhere. The pregame page opens at the top. The star toggles without opening the game.
+3. **Final game + Back:** scroll down DNA Daily, tap a finished game: Game DNA opens at the top; Back returns to where you were.
+4. **Standouts:** tap a Standout performances row: that player's game opens. Taps elsewhere never open a standout.
+5. **Menu and search:** opening either doesn't move the page; search "Kidd" lists players; the field doesn't zoom on focus.
+6. **Compare:** open Compare from the menu. A title and "Loading…" message show until the comparison appears; never a blank page.
+7. **Page zoom 200%:** Safari aA → 200% on home, a game, a player's season page, Career, Player Map. Nothing runs off the right edge; every button reachable; both career arrows work.
+8. **Larger Text:** Settings → Accessibility → Display & Text Size → Larger Text (a few steps). Repeat 1–3.
+9. **Landscape:** rotate on home and Game DNA.
 
 ## 6. Release assessment
 | Acceptance item | Status |
 |---|---|
-| A, B, C fixed and reproduced on mobile | Fixed. Reproduced and verified in WebKitGTK and Chromium touch emulation; physical iPhone pending (checklist above) |
-| Every main page visually inspected on phone and desktop | Done (local + preview) |
+| A, B, C fixed and reproduced on mobile | Fixed; verified in WebKitGTK and Chromium touch emulation. Physical iPhone pending (checklist) |
+| Every main page visually inspected on phone, tablet and desktop | Done, local and preview (real data) |
 | Touch, mouse and keyboard work | Done |
-| All four featured comparisons correct on mobile | Done (0 overlap at all phone widths, real photos) |
-| Upcoming, live and final states correct | Done (scheduled, live, delayed/awaiting, postponed, final) |
+| All four featured comparisons correct on mobile | Done: 0 overlap at every width, real photos |
+| Upcoming, live and final states correct | Done, including a real overdue game ("awaiting result") on the preview |
+| Text enlarged to 200% keeps content and function | Done on phones (text setting and Safari page zoom), tablets and desktop |
+| Synthetic data confined to QA | Done: config guard + tests; none on the preview |
 | No critical accessibility, rendering or runtime errors | None found (axe clean, no page errors) |
-| Performance results and limitations documented | This report |
-| Before/after screenshots and final report | This report + screenshots |
+| Regression tests kept | Yes (see Testing) |
 
-**Verdict:** release candidate. It's ready for your approval after the iPhone checklist above passes on a real device; that's the one thing this environment couldn't verify directly.
+**Verdict:** release candidate. Every issue found in this pass is fixed and covered by a test. What's left is the
+iPhone checklist on a real device, then your approval to merge PR #1.
