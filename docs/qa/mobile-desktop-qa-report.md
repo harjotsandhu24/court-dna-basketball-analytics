@@ -156,3 +156,17 @@ Before/after screenshots:
 
 Limitations:
 - WebKitGTK can't simulate touch swipes or a software keyboard. Swipes were tested with real touch events in Chromium, and the keyboard as a shorter visual viewport. Both need the iPhone check.
+
+## 8. Pass 4 (Dec 7, evening): logos, every search box, every shot chart, portraits
+
+Tracked in `docs/qa/ISSUES.md` (rows 18–24, acceptance criteria and status). Final commit 97e328a.
+Preview: https://court-dna-basketball-analytics-mt52zucq5-harjot-sandhu.vercel.app.
+
+**Before/after with real photos:** these can't be exported as image files from this environment; the browser tool can't save
+captures to disk here. Compare the two previews directly:
+- before: https://court-dna-basketball-analytics-b1k1ftwgn-harjot-sandhu.vercel.app
+- after: https://court-dna-basketball-analytics-mt52zucq5-harjot-sandhu.vercel.app
+
+Inspected on the "after" preview:
+- **Phone (390):** home, Compare, profile, Player Map, Player Evolution, Career, Game DNA.
+- **Desktop (1280):** the featured pair, the story and the profile.
