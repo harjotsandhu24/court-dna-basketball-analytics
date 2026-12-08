@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { espnTransform, logoBesideHead, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { espnTransform, logoBehindSide, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -143,8 +143,8 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The team logo (lib/portraitLogo.ts), era-correct only. Wider screens: soft and faint in the open space beside the
-  // head, on the side away from the text, so the player never covers it. Phones (CSS .portrait-logo) and small avatars:
+  // The team logo (lib/portraitLogo.ts), era-correct only. Wider screens: a larger, recognizable logo behind the
+  // portrait on the side away from the text, showing around the head and shoulders (owner, Dec 8 2026). Phones (CSS .portrait-logo) and small avatars:
   // none here -- the team badge sits beside the team/season line instead (owner's decision, Dec 7 2026).
   // The featured story column has its own watermark (TeamWatermark).
   const logoRaw = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
@@ -152,7 +152,7 @@ export default function PlayerPhoto({
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
   const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
-  const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
+  const frameAspect = framed ? 2 / 3 : fill ? (shape === "wide" ? 1040 / 760 : 0.9) : shape === "wide" ? 1040 / 760 : 1;
   // Same face size and height as the NBA cut-outs (NBA_FACE); a game-action photo a touch tighter to trim arms and ball.
   const place = masked
     ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.26 : NBA_FACE.height * (candidate!.action ? 1.08 : 1), framed ? 0.2 : NBA_FACE.top)
@@ -161,7 +161,7 @@ export default function PlayerPhoto({
         ? portraitPlacement(candidate!.face!, candidate!.aspect!, 2 / 3, 0.26, 0.2)
         : portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, NBA_FACE.height, NBA_FACE.top)
       : null;
-  const logoBox = logo ? logoBesideHead(frameAspect, framed ? 0.26 : NBA_FACE.height, framed ? 0.2 : NBA_FACE.top, logoSide) : null;
+  const logoBox = logo ? logoBehindSide(frameAspect, framed ? 0.26 : NBA_FACE.height, framed ? 0.2 : NBA_FACE.top, logoSide) : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"} data-photo-team={season != null && team ? team.toUpperCase() : undefined}>
@@ -198,7 +198,7 @@ export default function PlayerPhoto({
               if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc);
             }}
             className="portrait-logo pointer-events-none absolute select-none"
-            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: Math.min(0.4, logo.opacity * 1.6) }}
+            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: Math.min(0.5, logo.opacity * 2.2) }}
             data-portrait-logo={logo.tier}
             data-portrait-logo-side={logoSide}
             data-portrait-logo-team={logo.team}

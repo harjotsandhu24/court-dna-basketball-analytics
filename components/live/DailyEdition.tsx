@@ -94,9 +94,12 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
                     band above the head whatever the headline's length; the team logo sits faint beside the head (wider screens). */}
                 <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
-                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[8%] aspect-square w-[24%]" />
-                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high; the faint team logo sits beside the head on wider screens (phones: badge in the stat line). */}
-                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[26/25] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
+                                    {/* The headshot's own 1040x760 proportions, so its shoulders are never trimmed (a taller frame cut them off at the
+                      sides, Dec 2026). Phones fade its lower edge into the card; wider screens show the team logo behind it, left. */}
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none">
+                    {/* Same placement as PlayerPhoto's own logo (lib/portraitLogo.ts logoBehindSide for this frame): left, behind the player. */}
+                    <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[2%] top-[10.4%] aspect-square w-[43.8%]" />
+                    <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
