@@ -223,6 +223,20 @@ async def main():
                    {"overlap": overlap, "clipped": a["clipped"], "offscreen": a["offscreen"], "cut": a["cut"], "scrollWidth": sw})
             await ctx.close()
 
+        # ---------- Game header with real-length team names (the fixture's "Team 26" hid this on tablets) ----------
+        LONG = """() => { const names = ['Minnesota Timberwolves', 'Oklahoma City Thunder'];
+          [...document.querySelectorAll('main p.font-display span.hidden')].slice(0, 2).forEach((s, i) => { s.textContent = names[i] });
+          return [...document.querySelectorAll('main p.font-display span.hidden')].slice(0, 2).map(s => { const p = s.parentElement, r = p.getBoundingClientRect();
+            return { name: s.textContent, shown: getComputedStyle(s).display !== 'none', cut: p.scrollWidth > p.clientWidth + 1, right: r.right, left: r.left } }) }"""
+        for w in (640, 768, 900, 1024, 1180, 1280, 1440):
+            ctx, pg, errs = await page(b, w, touch=False, h=900)
+            await pg.goto(B + "/game/0022600254", wait_until="networkidle"); await pg.wait_for_timeout(500)
+            n = await pg.evaluate(LONG); await pg.wait_for_timeout(100)
+            a = await pg.evaluate(AUDIT)
+            head = [x for x in a["overlap"] if any(k in x for k in ("TIMBERWOLVES", "THUNDER", "Timberwolves", "Thunder"))]
+            ok(f"[game header {w}] full team names shown whole, not cut or overlapping", all(x["shown"] and not x["cut"] for x in n) and not head, {"names": n, "overlap": head})
+            await ctx.close()
+
         # ---------- Slow network: Compare never looks blank while it loads, and then renders ----------
         ctx, pg, errs = await page(b, 390)
         cdp = await ctx.new_cdp_session(pg)
