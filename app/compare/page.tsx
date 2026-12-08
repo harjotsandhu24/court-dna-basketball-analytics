@@ -220,20 +220,30 @@ function SlotView({
   );
 }
 
-function CompareSkeleton() {
+// Shown while the page script or the two player-seasons load (several seconds on a slow phone connection).
+// It keeps the real page title and says in words what is happening, so the page never looks empty.
+function CompareSkeleton({ message = "Loading player data…", testId = "compare-loading" }: { message?: string; testId?: string }) {
+  const pulse = "animate-pulse border border-line-strong bg-arena-panel";
+  const block = `rounded-lg ${pulse}`;
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8" data-testid="compare-loading" role="status" aria-label="Loading comparison">
-      <div className="mb-8 h-10 w-64 animate-pulse rounded bg-arena-panel" />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-        <div className="h-28 animate-pulse rounded-lg bg-arena-panel" />
-        <div className="mx-auto h-28 w-28 animate-pulse rounded-full bg-arena-panel" />
-        <div className="h-28 animate-pulse rounded-lg bg-arena-panel" />
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9" data-testid={testId}>
+      <PageHeader title="Compare Players" sub="How two players’ styles, roles and production stack up." />
+      <p role="status" aria-live="polite" className="mb-6 flex items-center gap-2 text-sm text-ink-light">
+        <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-court-orange" />
+        {message}
+      </p>
+      <div aria-hidden="true">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+          <div className={`h-28 ${block}`} />
+          <div className={`mx-auto h-28 w-28 rounded-full ${pulse}`} />
+          <div className={`h-28 ${block}`} />
+        </div>
+        <div className="mt-10 grid grid-cols-1 gap-6 border-t border-line pt-10 lg:grid-cols-2">
+          <div className={`mx-auto h-[300px] w-full max-w-[300px] ${block}`} />
+          <div className={`mx-auto h-[300px] w-full max-w-[300px] ${block}`} />
+        </div>
+        <div className={`mt-10 h-72 ${block}`} />
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-6 border-t border-line pt-10 lg:grid-cols-2">
-        <div className="mx-auto h-[300px] w-full max-w-[300px] animate-pulse rounded-lg bg-arena-panel" />
-        <div className="mx-auto h-[300px] w-full max-w-[300px] animate-pulse rounded-lg bg-arena-panel" />
-      </div>
-      <div className="mt-10 h-72 animate-pulse rounded-lg bg-arena-panel" />
     </div>
   );
 }
@@ -567,7 +577,7 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
 
 export default function ComparePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-[1400px] px-5 py-20 md:px-8 text-stone">Loading…</div>}>
+    <Suspense fallback={<CompareSkeleton message="Loading Compare…" testId="compare-loading-page" />}>
       <ComparePageInner />
     </Suspense>
   );

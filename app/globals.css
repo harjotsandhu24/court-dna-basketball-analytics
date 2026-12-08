@@ -375,7 +375,8 @@ li a.inline-text-link {
   input,
   select,
   textarea {
-    font-size: 16px !important;
+    /* Never under 16px, but still grows with the reader's text-size setting. */
+    font-size: max(16px, 1rem) !important;
   }
 }
 
@@ -580,3 +581,18 @@ li a.inline-text-link {
 
 /* A box-score row the page scrolls to stops below the sticky header. */
 .data-table tr.box-focus { scroll-margin-top: 7rem; }
+
+/* Very large text on a narrow screen (200% text on a phone, or 150% on the narrowest phones).
+   `em` in a media query follows the reader's text-size setting, not the page, so this never matches at
+   normal text size (15em = 240px at 16px). Text keeps its enlarged size; spacing, avatars and buttons
+   go back to their normal pixel sizes, long words may wrap, and button rows wrap instead of running off. */
+@media (max-width: 15em) {
+  :root { --spacing: 4px; }
+  body { overflow-wrap: anywhere; }
+  :where(div, nav, p):has(> .seg) { flex-wrap: wrap; }
+  .seg { white-space: normal; text-align: center; }
+  :where(div, p):has(> .btn) { flex-wrap: wrap; }
+  /* Names and labels shortened with "…" would hide information at this size: let them wrap instead. */
+  .truncate { overflow: visible; text-overflow: clip; white-space: normal; }
+  .whitespace-nowrap { white-space: normal; }
+}
