@@ -120,3 +120,39 @@ Before/after pairs are in `docs/screenshots/court-dna-2/mobile-qa/`:
 
 **Verdict:** release candidate. Every issue found in this pass is fixed and covered by a test. What's left is the
 iPhone checklist on a real device, then your approval to merge PR #1.
+
+## 7. Round 3 (Dec 7): findings from independent QA and iPhone testing
+
+Commit c9caf74. Previews: live data https://court-dna-basketball-analytics-ddub7d3rs-harjot-sandhu.vercel.app ·
+live data off https://court-dna-basketball-analytics-p8yy9rh82-harjot-sandhu.vercel.app.
+
+| # | Issue | Root cause | Fix | Verified by |
+|---|---|---|---|---|
+| 12 | Search: "Damian" hid Lillard; scrolling pushed the input under the header | The results list was a floating dropdown inside the header's search panel; the panel clipped it and scrolled as a whole. | The results list now sits under the input and is the only part that scrolls. The panel is sized to the visible screen (it shrinks when the keyboard opens). Up to 50 matches are listed, with a count of the rest. Queries like "dam lil" now match. | Damian Jones and Lillard both visible and tappable at 320/390 (Chromium touch) and 470/1024 (WebKit), and on the preview with real data. A keyboard-height viewport fits every "Johnson". |
+| 13 | Search: a swipe could open a player | A result was chosen on `pointerdown`, the moment a finger touched it. | A result is chosen on `click`, which a browser fires for a tap or press but never at the end of a scroll gesture. | A real touch swipe that starts on "Damian Jones" opens his page on the old build and does nothing on the new one. A finger tap opens Lillard. |
+| 14 | Search: closing could lose your place | No scroll handling on close; the input could also scroll the page when it took focus. | The page position is saved when search opens and restored on close, unless a pick has navigated away (the new page opens at the top). Focus returns to the search button. | Escape and the close button both keep 900 px; focus is on the button (Chromium and WebKit). |
+| 15 | Shot Profile: Deep threes highlighted, Rim statistics shown | The preview zone was `hover ?? focus`, so a resting mouse always outranked the keyboard. | The most recent input wins. Keyboard focus or Enter drops the pointer preview until the mouse moves into a zone again. Touch never creates a hover preview. Highlight, tooltip and `aria-describedby` follow one zone. | Work's exact sequence (keyboard focus, mouse resting over Rim, Tab, Enter) shows Rim on the old build and Deep threes everywhere on the new one, in Chromium and WebKit. Also tested: other zone pairs, mouse after keyboard, click, Shift+Tab/Space, and taps. |
+| 16 | Current-season shots: 102 season shots shown under the Dec 6 game's label | While the new data loaded, the section kept drawing the previous data under the new label and key. | A new game or window shows "Loading shots for <game>…" until its own data arrives. Older or aborted responses are ignored. After 20 s the request fails over to "Try again". Your filter, pinned zone and open list carry over. | Rapid switching with delayed, out-of-order responses: 13 mismatched samples on the old build, 0 on the new. A failed request shows "Try again", and Retry loads the right game. Preview, Ingram Dec 6: season (102) → loading → 21 plotted of 21 FGA. |
+| 17 | Mobile story portrait ended on a hard line | The NBA headshot is cut at the chest, and on phones its bottom edge sat right above the headline. | Below 640 px the portrait fades into the card. The portrait-selection system is unchanged, and so is desktop. | Real Ingram photo on the preview at 320/375/390/430; mask present in Chromium and WebKit; none on desktop. |
+
+Tests added (each new browser check fails on the previous commit):
+- **mobile_qa:** search (swipe, tap, keyboard height, Escape, close, query forms, common names); Shot Profile precedence by mouse, keyboard and touch; out-of-order shot responses; the portrait mask.
+- **webkit_qa:** search, Shot Profile precedence, portrait mask.
+- **Unit tests:** search matching.
+
+Results:
+- mobile_qa 377/377
+- webkit_qa 72/72
+- release 168/168, final 98/98, polish 53/53, pregame 35/35, evolution 72/72
+- reliability 83/83, shot_ui 111/111, sim_ui 114/114, lineup_ui 156/156
+- photo 85/85, showcase 25/25 (off 25/25), motion 19/19, a11y_perf 24/24 (off 24/24)
+- Vitest 592/592 (search tests 18/18); lint clean
+
+Before/after screenshots:
+- H-search-damian-390
+- I-shot-tooltip-keyboard-vs-hover
+- J-live-shots-switch-to-game
+- K-story-portrait-phone: a solid stand-in image in the headshot slot. The sandbox can't load NBA photos; the real photo was checked on the preview.
+
+Limitations:
+- WebKitGTK can't simulate touch swipes or a software keyboard. Swipes were tested with real touch events in Chromium, and the keyboard as a shorter visual viewport. Both need the iPhone check.
