@@ -130,7 +130,7 @@ export default function LiveShotCourt({ data, label, updating = false }: { data:
           {/* Phone summary: the zones he shot from most (FG% only with enough attempts) */}
           <div className="lg:hidden" data-zone-summary>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light">Shooting by area</p>
-            <ul className="mt-2 grid grid-cols-3 gap-2 [@media(max-width:15em)]:grid-cols-1">
+            <ul className="mt-2 grid grid-cols-3 gap-2 [@media(max-width:17.5em)]:grid-cols-1">
               {highlights.map((z) => (
                 <li key={z.zone} className="min-w-0">
                   <button
