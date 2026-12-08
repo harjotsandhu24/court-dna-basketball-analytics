@@ -269,6 +269,29 @@ export default function PlayerAutocomplete({
     }
   }
 
+  // A floating list never runs under the phone keyboard: its height is the visible space below the input (the visual
+  // viewport shrinks when the keyboard opens), at most 18rem, refitted when the keyboard or the page moves.
+  const listShown = !disabled && open && status !== "idle";
+  useEffect(() => {
+    if (!listShown || listMode !== "dropdown") return;
+    const vv = window.visualViewport;
+    const fit = () => {
+      const list = listRef.current, input = inputRef.current;
+      if (!list || !input) return;
+      const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      list.style.maxHeight = `${Math.round(Math.max(132, Math.min(288, bottom - input.getBoundingClientRect().bottom - 12)))}px`;
+    };
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      window.removeEventListener("scroll", fit);
+    };
+  }, [listShown, listMode, results.length]);
+
   // Focus on mount without scrolling the page (the autoFocus attribute may scroll it, notably on iOS).
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus({ preventScroll: true });

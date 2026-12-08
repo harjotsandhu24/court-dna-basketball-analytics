@@ -1,3 +1,4 @@
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import PlayerPhoto from "./PlayerPhoto";
 import CourtPrint from "./CourtPrint";
@@ -24,7 +25,7 @@ export default function PlayerCard({ record, similarity, reasons, showCourtPrint
             {record.player}
           </p>
           <p className="text-xs text-stone">
-            {record.season_label} · {teamLabel(record.team)} · {record.pos}
+            <TeamLogo abbrev={record.team} season={record.season} size={14} className="mr-1 align-[-2px]" />{record.season_label} · {teamLabel(record.team)} · {record.pos}
           </p>
         </div>
         {similarity != null && (

@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -99,8 +100,12 @@ export default function PlayerDnaPage({
         <div>
           <p className="mb-1 text-eyebrow text-court-orange-bright">Player DNA</p>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-eyebrow">
-              {record.team_stints.length > 1 ? record.team_stints.join(" · ") : record.team} · {record.pos}
+            {/* Team badge(s) beside the team line: the logo isn't drawn behind the photo on phones. */}
+            <p className="text-eyebrow flex flex-wrap items-center gap-x-1.5" data-profile-team>
+              {(record.team_stints.length > 1 ? record.team_stints : [record.team]).map((t, i) => (
+                <span key={t + i} className="inline-flex items-center gap-1">{i > 0 && <span aria-hidden="true">·</span>}<TeamLogo abbrev={t} season={record.season} size={16} />{t}</span>
+              ))}
+              <span>· {record.pos}</span>
             </p>
             {record.small_sample && (
               <span className="rounded-full border border-court-orange/50 bg-court-orange/10 px-2 py-0.5 text-[11px] font-medium text-court-orange-bright">

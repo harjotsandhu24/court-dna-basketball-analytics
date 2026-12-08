@@ -1,5 +1,6 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
@@ -76,6 +77,8 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
           <h1 className="masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl">{active.player}</h1>
           <p className="mt-2 text-sm text-ink-light tabular">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}</p>
+          {/* The photo shows the selected season: its team badge sits beside that season (no logo behind the photo on phones). */}
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-stone tabular" data-career-active-team><TeamLogo abbrev={active.team} season={active.season} size={16} />{active.season_label} · {active.team}</p>
         </div>
         <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
           {seasons[seasons.length - 1].season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (

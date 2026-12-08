@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { espnTransform, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { espnTransform, logoBesideHead, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -41,6 +41,8 @@ interface PlayerPhotoProps {
   season?: number | "current" | null;
   /** The NBA team id, when a current-season view has it (the logo then never depends on an abbreviation). */
   teamId?: string | null;
+  /** Which side of the head the faint logo sits on (wider screens): the side away from the card's text. Default left. */
+  logoSide?: "left" | "right";
 }
 
 function initials(name: string): string {
@@ -78,6 +80,7 @@ export default function PlayerPhoto({
   onKind,
   season,
   teamId = null,
+  logoSide = "left",
 }: PlayerPhotoProps) {
   const height = shape === "wide" ? Math.round(size * 0.73) : size;
   const ctxTeam = (team ? team.toUpperCase() : "") + (preferCutout ? "|cut" : "");
@@ -140,9 +143,12 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The team logo: one treatment behind every headshot (lib/portraitLogo.ts) -- large, soft and low-opacity, centred
-  // behind the player on the team field. Era-correct only. The featured story column has its own (same-style) watermark.
-  const logo = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
+  // The team logo (lib/portraitLogo.ts), era-correct only. Wider screens: soft and faint in the open space beside the
+  // head, on the side away from the text, so the player never covers it. Phones (CSS .portrait-logo) and small avatars:
+  // none here -- the team badge sits beside the team/season line instead (owner's decision, Dec 7 2026).
+  // The featured story column has its own watermark (TeamWatermark).
+  const logoRaw = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
+  const logo = logoRaw && logoRaw.tier !== "compact" ? logoRaw : null;
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
   const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
@@ -155,9 +161,10 @@ export default function PlayerPhoto({
         ? portraitPlacement(candidate!.face!, candidate!.aspect!, 2 / 3, 0.26, 0.2)
         : portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, NBA_FACE.height, NBA_FACE.top)
       : null;
+  const logoBox = logo ? logoBesideHead(frameAspect, framed ? 0.26 : NBA_FACE.height, framed ? 0.2 : NBA_FACE.top, logoSide) : null;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
-    <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"}>
+    <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"} data-photo-team={season != null && team ? team.toUpperCase() : undefined}>
       <div
         className={`${radiusClass} relative flex items-center justify-center overflow-hidden font-display select-none`}
         style={{
@@ -190,9 +197,10 @@ export default function PlayerPhoto({
             ref={(el) => {
               if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc);
             }}
-            className="pointer-events-none absolute select-none"
-            style={{ width: `${logo.scale}%`, height: `${logo.scale}%`, left: `${(100 - logo.scale) / 2}%`, top: `${logo.top}%`, objectFit: "contain", opacity: logo.opacity }}
+            className="portrait-logo pointer-events-none absolute select-none"
+            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: Math.min(0.4, logo.opacity * 1.6) }}
             data-portrait-logo={logo.tier}
+            data-portrait-logo-side={logoSide}
             data-portrait-logo-team={logo.team}
             data-portrait-logo-src={logo.src}
           />

@@ -104,7 +104,7 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
         <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
           {/* Phones: the portrait fills its half of the card (never wider), so the pair never overlaps. */}
           <div className="photo-resp wide fluid" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
-            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} />
+            <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} logoSide={right ? "right" : "left"} />
           </div>
         </div>
       </div>
