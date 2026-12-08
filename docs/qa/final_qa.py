@@ -150,10 +150,11 @@ async def main():
         ok("clicking a season bar opens that exact season", "season=2006" in pg.url)
         await pg.go_back(); await scroll_all(pg)
         ok("lineup court cards carry the season's team identity", await pg.locator("[data-showcase=lineup] [data-court-logo]").count() == 5)
-        logos = await pg.evaluate("""[...document.querySelectorAll('[data-portrait-logo]')].map(l => { const f = l.closest('[data-photo-player]').getBoundingClientRect(); const r = l.getBoundingClientRect(); return { team: l.dataset.portraitLogoTeam, share: r.width / f.width, opacity: +getComputedStyle(l).opacity, behind: !l.compareDocumentPosition(l.closest('[data-photo-player]').querySelector('[data-photo-fit]') || l) || !!(l.compareDocumentPosition(l.closest('[data-photo-player]').querySelector('[data-photo-fit]') || l) & 4) } })""")
-        # Opacity is per-logo since the release audit (lib/logoWeight.ts): low-contrast marks go up to 0.36 so every logo
-        # shows about the same visible weight; tests/teamLogos.test.ts checks that weight directly.
-        ok("every portrait's team logo is large, faded and behind the player", logos and all(x["share"] >= 0.8 and 0.08 <= x["opacity"] <= 0.36 and x["behind"] for x in logos), [x for x in logos if not (x["share"] >= 0.8 and 0.08 <= x["opacity"] <= 0.36 and x["behind"])][:4])
+        # Owner's decision, Dec 7 2026: on wider screens the faint logo sits in the open strip beside the head (never behind
+        # it), sized to that strip; phones show a badge beside the team/season line instead (mobile_qa [logos *]).
+        logos = await pg.evaluate("""[...document.querySelectorAll('[data-portrait-logo]')].filter(l => getComputedStyle(l).display !== 'none' && l.getBoundingClientRect().width).map(l => { const f = l.closest('[data-photo-player]').getBoundingClientRect(); const r = l.getBoundingClientRect(); const right = l.dataset.portraitLogoSide === 'right';
+          return { team: l.dataset.portraitLogoTeam, share: r.width / f.width, opacity: +getComputedStyle(l).opacity, beside: right ? r.left >= f.left + f.width * 0.62 : r.right <= f.left + f.width * 0.38 } })""")
+        ok("every visible portrait logo is faint and sits in the open strip beside the head", logos and all(0.15 <= x["share"] <= 0.4 and 0.08 <= x["opacity"] <= 0.4 and x["beside"] for x in logos), [x for x in logos if not (0.15 <= x["share"] <= 0.4 and 0.08 <= x["opacity"] <= 0.4 and x["beside"])][:4])
         lineup_marks = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-showcase=lineup] [data-court-logo]')].map(e => [e.dataset.courtLogo, (e.querySelector('[data-portrait-logo]') || {dataset: {}}).dataset.portraitLogoSrc || null]))")
         ok("homepage five: real logos for Bulls, Lakers, Thunder, Timberwolves", all(lineup_marks.get(t) and i in (lineup_marks.get(t) or "") for t, i in [("CHI", "1610612741"), ("LAL", "1610612747"), ("OKC", "1610612760"), ("MIN", "1610612750")]), lineup_marks)
         shot = pg.locator("[data-showcase=shots]")
