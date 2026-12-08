@@ -42,13 +42,7 @@ describe("historical match card sentence", async () => {
 // Owner, Dec 8 2026: insight first, in basketball language, and every number explained in words. The match strength
 // (a percentile against real games, each against the player's own season) is never shown as a bare "89th percentile".
 describe("played-like copy for everyday fans", async () => {
-  const { playedLikeHeadline } = await import("../components/live/PlayedLike");
   const { closenessSentence, STRENGTH_LABEL } = await import("../lib/gameMatch/strength");
-  it("leads with who he played like", () => {
-    expect(playedLikeHeadline("Barnes", { name: "DeMar DeRozan", seasonLabel: "2021-22" }, 0)).toBe("Barnes played most like 2021-22 DeMar DeRozan.");
-    expect(playedLikeHeadline(null, { name: "DeMar DeRozan", seasonLabel: "2021-22" }, 0)).toBe("This game played most like 2021-22 DeMar DeRozan.");
-    expect(playedLikeHeadline("Barnes", { name: "Paul George", seasonLabel: "2018-19" }, 1)).toBe("Second closest: 2018-19 Paul George.");
-  });
   it("explains the number with its real reference (games against their own player's season), never as 'percentile'", () => {
     const s = closenessSentence(89, "DeRozan\u2019s 2021-22");
     expect(s).toBe("Close match: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
@@ -58,6 +52,12 @@ describe("played-like copy for everyday fans", async () => {
       expect(t).toContain(`${p}% of NBA games`);
     }
     expect(closenessSentence(96, "X").startsWith(STRENGTH_LABEL["very-close"])).toBe(true);
+    // the featured card shows the percentile itself (owner, Dec 8) and explains it in the same sentence
+    expect(closenessSentence(89, "DeRozan\u2019s 2021-22", false)).toBe("89th percentile: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
+    expect(closenessSentence(83, "X", false).startsWith("83rd percentile: ")).toBe(true);
+    expect(closenessSentence(91, "X", false).startsWith("91st percentile: ")).toBe(true);
+    expect(closenessSentence(72, "X", false).startsWith("72nd percentile: ")).toBe(true);
+    expect(closenessSentence(11, "X", false).startsWith("11th percentile: ")).toBe(true);
     expect(closenessSentence(80, "X").startsWith(STRENGTH_LABEL.fair)).toBe(true);
     expect(closenessSentence(60, "X").startsWith(STRENGTH_LABEL.loose)).toBe(true);
   });

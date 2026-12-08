@@ -15,7 +15,7 @@ export default function TeamLogo({ abbrev, teamId, season = null, size = 20, lab
   const [failed, setFailed] = useState<string | null>(null);
   const ab = (abbrev ?? "").toUpperCase();
   const a11y = label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true as const };
-  // Badges beside a team/season line (20px and under) draw ~22% larger on phones (owner, Dec 8 2026; globals.css
+  // Badges beside a team/season line (20px and under) draw at 1.44x on phones (owner, Dec 8 2026; globals.css
   // .team-badge). Opt out where the space is fixed (the lineup court's spots).
   const badge = phoneGrow && size <= 20 ? " team-badge" : "";
   const sizeVar = { ["--logo-size" as string]: `${size}px` };
