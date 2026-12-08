@@ -8,7 +8,7 @@ import { WINDOWS, defaultWindow, isWindowKey, rollingSeries, windowAt, type Wind
 import { formatLeagueDate } from "@/lib/live/dates";
 import { currentSummary, whatChanged } from "@/lib/live/whatChanged";
 import { useTweenedValues } from "@/lib/useTween";
-import LiveShotCourt, { type LiveShotPayload } from "./LiveShotCourt";
+import LiveShotCourt, { LIVE_SHOT_UI, type LiveShotPayload, type LiveShotUi } from "./LiveShotCourt";
 import { formatMinutes } from "./BoxScoreTable";
 import type { PlayerGameLine } from "@/lib/live/types";
 
@@ -481,23 +481,34 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
   const key = scope === "game" ? `g${sel.gameId}` : isLatest ? win : `${win}-${sel.gameId}`;
   const [state, setState] = useState<{ key: string; status: "loading" | "ok" | "error" | "empty"; data?: LiveShotPayload } | null>(null);
   const [retry, setRetry] = useState(0);
+  const [shotUi, setShotUi] = useState<LiveShotUi>(LIVE_SHOT_UI);
 
+  // The chart, its label and its description always belong to one request key. A new selection shows a loading state
+  // (never the previous game's shots under the new label); an older response is cancelled and, should one still
+  // arrive, ignored; a request that takes too long ends in the "Try again" message.
   useEffect(() => {
     if (!available) return;
     const ctl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, 20000);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading state for a request this effect starts
-    setState((s) => (s?.key === key && s.status === "ok" ? s : { key, status: "loading", data: s?.data }));
+    setState((s) => (s?.key === key && s.status === "ok" ? s : { key, status: "loading" }));
+    const settle = (next: NonNullable<typeof state>) => { if (!ctl.signal.aborted) setState(next); };
     fetch(`/api/live/shots/${playerId}/${key}`, { signal: ctl.signal })
       .then(async (r) => {
-        if (r.status === 404) return setState({ key, status: "empty" });
+        if (r.status === 404) return settle({ key, status: "empty" });
         if (!r.ok) throw new Error(String(r.status));
-        setState({ key, status: "ok", data: (await r.json()) as LiveShotPayload });
+        const data = (await r.json()) as LiveShotPayload;
+        settle({ key, status: "ok", data });
       })
       .catch((e) => {
-        if ((e as Error).name !== "AbortError") setState({ key, status: "error" });
-      });
-    return () => ctl.abort(); // a newer selection cancels the older request
+        if (timedOut) setState({ key, status: "error" });
+        else if ((e as Error).name !== "AbortError") settle({ key, status: "error" });
+      })
+      .finally(() => clearTimeout(timer));
+    return () => { clearTimeout(timer); ctl.abort(); }; // a newer selection cancels the older request
   }, [available, key, playerId, retry]);
+  const current = state?.key === key ? state : null;
 
   const day = formatLeagueDate(sel.date, { weekday: false });
   const gameName = `${day} ${sel.home ? "vs" : "at"} ${sel.oppAbbrev}`;
@@ -525,16 +536,16 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
               </Link>
             )}
           </div>
-        ) : state?.status === "ok" || (state?.status === "loading" && state.data) ? (
-          <div className={state.status === "loading" ? "opacity-60 transition-opacity" : ""} aria-busy={state.status === "loading"} data-shot-key={state.key}>
-            <LiveShotCourt data={state.data!} label={label} updating={state.status === "loading"} />
+        ) : current?.status === "ok" && current.data ? (
+          <div data-shot-key={current.key}>
+            <LiveShotCourt data={current.data} label={label} ui={shotUi} onUi={setShotUi} />
           </div>
-        ) : state?.status === "empty" ? (
+        ) : current?.status === "empty" ? (
           <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-stone" data-shots-empty>No plotted shots for {scope === "game" ? "this game" : "these games"}.</p>
-        ) : state?.status === "error" ? (
+        ) : current?.status === "error" ? (
           <p className="text-sm text-stone" role="alert">The shot chart couldn&rsquo;t load. <button type="button" className="link-accent min-h-11" onClick={() => setRetry((r) => r + 1)}>Try again</button></p>
         ) : (
-          <div className="flex aspect-[5/4] w-full items-center justify-center rounded-md border border-line bg-[#111820] text-sm text-stone">Loading shots…</div>
+          <div role="status" aria-busy="true" data-shots-loading={key} className="flex aspect-[5/4] w-full items-center justify-center rounded-md border border-line bg-[#111820] px-4 text-center text-sm text-stone">Loading shots for {label}…</div>
         )}
       </div>
       {available && historicalHref && (

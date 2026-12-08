@@ -216,10 +216,25 @@ export default function ShotDna({
     const el = (t as Element | null)?.closest?.("[data-zone]");
     return (el?.getAttribute("data-zone") as ShotZoneKey | null) ?? null;
   };
+  // One active zone at a time, and the most recent input wins: moving the mouse into a zone replaces a keyboard preview,
+  // and focusing or activating a zone with the keyboard drops the pointer preview (a mouse resting over Rim must not
+  // keep showing Rim after the keyboard picks Deep threes). Highlight, tooltip and aria-describedby all follow `preview`.
   const setHover = (k: ShotZoneKey | null) =>
-    setUi((u) => (u.data !== data ? u : u.hover === k ? u : { ...u, hover: k, dismissed: k != null ? false : u.dismissed }));
+    setUi((u) => (u.data !== data ? u : u.hover === k ? u : { ...u, hover: k, focus: k != null ? null : u.focus, dismissed: k != null ? false : u.dismissed }));
   const setFocus = (k: ShotZoneKey | null) =>
-    setUi((u) => (u.data !== data ? u : u.focus === k ? u : { ...u, focus: k, dismissed: k != null ? false : u.dismissed }));
+    setUi((u) => (u.data !== data ? u : u.focus === k && u.hover == null ? u : { ...u, focus: k, hover: k != null ? null : u.hover, dismissed: k != null ? false : u.dismissed }));
+  /** Anchor the tooltip at a zone's label point (keyboard has no pointer position). */
+  const anchorAt = (k: ShotZoneKey) => {
+    const svg = svgRef.current;
+    const m = svg?.getScreenCTM();
+    if (svg && m) {
+      const p = svg.createSVGPoint();
+      p.x = ANCHOR[k].x;
+      p.y = ANCHOR[k].y;
+      const c = p.matrixTransform(m);
+      pointer.current = { x: c.x, y: c.y };
+    }
+  };
 
   const targetProps = (k: ShotZoneKey) => {
     const v = views[k];
@@ -234,19 +249,11 @@ export default function ShotDna({
       "data-zone": k,
       onClick: () => choose(k),
       onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(k); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); anchorAt(k); setFocus(k); choose(k); }
       },
       onFocus: (e: React.FocusEvent<SVGPathElement>) => {
         if (!e.currentTarget.matches(":focus-visible")) return;
-        const svg = svgRef.current;
-        const m = svg?.getScreenCTM();
-        if (svg && m) {
-          const p = svg.createSVGPoint();
-          p.x = ANCHOR[k].x;
-          p.y = ANCHOR[k].y;
-          const c = p.matrixTransform(m);
-          pointer.current = { x: c.x, y: c.y };
-        }
+        anchorAt(k);
         setFocus(k);
       },
       onBlur: () => setUi((u) => (u.focus === k ? { ...u, focus: null } : u)),
