@@ -155,8 +155,15 @@ async def main():
         await pg.go_back(); await pg.wait_for_url(re.compile(r"^" + re.escape(B.rstrip("/")) + r"/?$"), timeout=15000)
         ok("[A] Back retraces season -> Game DNA -> Daily", pg.url.rstrip("/") == B.rstrip("/"), pg.url)
         await settle(pg)
+        # The detail link appears only when the headline game has a convincing historical match (the section is left out
+        # otherwise), so step back to the nearest day that has one.
+        for _ in range(10):
+            if await pg.locator("[data-match-detail-link]").count(): break
+            back = pg.get_by_role("link", name=re.compile(r"^Previous"))
+            if not await back.count(): break
+            await back.first.click(); await pg.wait_for_url(re.compile(r"/daily/"), timeout=15000); await settle(pg)
         d = pg.locator("[data-match-detail-link]").first
-        dh = await d.get_attribute("href"); await d.scroll_into_view_if_needed(); await d.click()
+        dh = await d.get_attribute("href"); await d.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200); await d.click()
         await pg.wait_for_url(re.compile(r"/game/\d+\?player=\d+&match="), timeout=15000); await settle(pg)
         mid = re.search(r"match=([^#&]+)", dh).group(1).split("_")[0]
         shown = await pg.locator("[data-played-like] [data-match-season-link]").first.get_attribute("href")
