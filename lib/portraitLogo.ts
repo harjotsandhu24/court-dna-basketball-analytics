@@ -129,3 +129,14 @@ export function logoVisibleShare(frameAspect: number, faceHeight: number, box: {
   const from = box.left ?? box.right ?? 0;
   return Math.max(0, Math.min(1, (edge - from) / box.width));
 }
+
+/**
+ * Drawn opacity of the large desktop logo behind a portrait: about 65% (owner, Dec 8 2026), so the team is recognizable
+ * without overpowering the player. The per-logo weight from portraitLogo() (a heavy solid mark gets a little less, a thin
+ * wordmark a little more) is kept, inside 0.58-0.7.
+ */
+export const DESKTOP_LOGO_OPACITY = 0.65;
+export function desktopLogoOpacity(weighted: number): number {
+  const scaled = weighted * (DESKTOP_LOGO_OPACITY / LOGO_STYLE.hero.opacity);
+  return Math.round(Math.max(0.58, Math.min(0.7, scaled)) * 100) / 100;
+}

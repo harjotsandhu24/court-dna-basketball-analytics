@@ -47,7 +47,17 @@ with sync_playwright() as p:
             why = pg.locator("[data-match-why-selected]")
             if why.count():
                 wt = why.inner_text()
-                ok(f"{w}px {u}: ranking (of N seasons) and strength stay distinct", re.search(r"Out of [\d,]+ NBA player seasons since 1996-97, .+ was the (closest|#\d closest) to this game\.", wt) is not None and "% of NBA games" in wt, wt)
+                # Owner, Dec 8: the comparison leads with the takeaway and the ranking; the strength stays on the card above
+                # (not repeated); a short heading, a clear legend and one sentence, the rest behind "How to read this chart".
+                det = pg.locator("[data-match-detail]")
+                ok(f"{w}px {u}: comparison is headed 'How their numbers compare' and leads with the ranking", "How their numbers compare" in det.locator("h3").inner_text() and re.search(r"^Of [\d,]+ NBA player seasons since 1996-97, .+ is the (closest|#\d closest) to .+\u2019s game\.$", wt.strip()) is not None, wt)
+                ok(f"{w}px {u}: ranking and strength stay separate (strength on the card, not repeated below)", "% of NBA games" not in det.inner_text() and pl.locator("[data-match-closeness]").count() >= 1)
+                leg = det.locator("[data-match-legend]").inner_text()
+                ok(f"{w}px {u}: legend names both markers", "orange dot" in leg and "blue ring" in leg, leg)
+                note = det.locator("[data-match-chart-note]").inner_text()
+                ok(f"{w}px {u}: one short explanation, scoped to each stat", len(note.split()) <= 25 and "on that stat" in note, note)
+                hlp = det.locator("[data-match-chart-help]")
+                ok(f"{w}px {u}: era, band, weighting and method are behind 'How to read this chart' (closed by default)", hlp.count() == 1 and hlp.evaluate("d => !d.open") and all(k in hlp.inner_text() for k in ("How to read this chart",)) and all(k in hlp.evaluate("d => d.textContent") for k in ("league average", "Shaded band", "reliably", "Full method")))
         pg.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")

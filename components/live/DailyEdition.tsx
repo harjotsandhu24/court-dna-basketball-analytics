@@ -37,7 +37,6 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
   const name = (id: string) => s.players.get(id)?.name ?? `Player ${id}`;
   const abbrev = (id: string | null) => teamView(s.teams, id).abbrev;
   const fresh = freshnessView(s.freshness);
-  const storyFromEarlier = storyDate && storyDate !== date;
 
   const sp = story?.performance;
   const spName = sp ? name(sp.line.playerId) : "";
@@ -88,7 +87,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div className="order-1 flex min-w-0 flex-col">
               <div
-                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
+                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
                 {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
@@ -102,11 +101,8 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                     <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
-                    {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
-                    {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
-                  </p>
-                  <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
+                  {/* No label above the headline (owner, Dec 8: redundant); the game's date sits quietly in the matchup line. */}
+                  <h2 id="story-h" className="masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
                     <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
                     <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                   </h2>
@@ -117,7 +113,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                       {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
                       {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
                     </span>
-                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}</span>
+                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}<span aria-hidden="true" className="text-stone">·</span><span className="font-normal text-stone" data-story-date>{formatLeagueDate(storyDate!, { weekday: true })}</span></span>
                   </p>
                   <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
                     {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.

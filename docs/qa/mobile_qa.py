@@ -467,17 +467,34 @@ async def main():
                 if w < 640:
                     ok(f"[logos {w}] {r}: every portrait with a team has its badge beside the team/season line", all(x["badge"] for x in res) and res, [x for x in res if not x["badge"]][:4])
                     ok(f"[logos {w}] {r}: no logo behind any portrait on a phone", not any(x["behind"] for x in res), [x for x in res if x["behind"]][:4])
+                    # Owner, Dec 8 2026: phone badges ~20-25% larger (a size-N badge draws at 1.22 N), none clipped or overflowing.
+                    bs = await pg.evaluate("""() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => { const n = parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')); const r = e.getBoundingClientRect(); return { n, w: r.width, h: r.height, out: r.right > innerWidth + 0.5 || r.left < -0.5 } })""")
+                    ok(f"[logos {w}] {r}: phone badges are 20-25% larger than their desktop size", bs and all(1.19 <= x["w"] / x["n"] <= 1.26 and abs(x["w"] - x["h"]) < 0.6 for x in bs), [x for x in bs if not 1.19 <= x["w"] / x["n"] <= 1.26][:4])
+                    ok(f"[logos {w}] {r}: no badge runs off the screen", not any(x["out"] for x in bs), [x for x in bs if x["out"]][:4])
                 else:
                     ok(f"[logos {w}] {r}: every logo sits behind the portrait, anchored to its side", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
+                    ops = await pg.evaluate("() => [...document.querySelectorAll('[data-portrait-logo], .story-watermark')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width).map(e => +getComputedStyle(e).opacity)")
+                    ok(f"[logos {w}] {r}: desktop logos are about 65% opaque (0.58-0.70)", all(0.58 <= o <= 0.7 for o in ops), ops[:6])
+                    bs = await pg.evaluate("() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => [parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')), e.getBoundingClientRect().width])")
+                    ok(f"[logos {w}] {r}: badges keep their own size on wider screens", all(abs(n - wd) < 0.6 for n, wd in bs), bs[:4])
                     ok(f"[logos {w}] {r}: small avatars (< 96px) carry no logo behind them", not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if x["behind"] and x["size"] < 96][:4])
             await ctx.close()
 
         # ---------- DNA Daily portrait: fades into the card on phones, untouched on desktop ----------
-        for w in (320, 375, 390, 430, 1280):
+        for w in (320, 375, 390, 430, 1280, 1440):
             ctx, pg, errs = await page(b, w, touch=w < 700)
             await pg.goto(B + "/daily/2026-12-01", wait_until="networkidle"); await pg.wait_for_timeout(600)
             m = await pg.locator(".story-photo [data-photo-player]").first.evaluate("e => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage")
             ok(f"[portrait {w}] the story portrait {'fades into the card' if w < 640 else 'is unmasked on desktop'}", ("gradient" in m) == (w < 640), m)
+            # Owner, Dec 8 2026: no label above "X SCORES N"; the date sits in the matchup line; on desktop a slightly smaller
+            # portrait (photo column 22rem) in the headshot's own 1040:760 frame (no side crop), without a tall empty band above.
+            g = await pg.evaluate("""() => { const a = document.querySelector('[data-story]'); const col = a.querySelector('.story-photo').getBoundingClientRect(); const ph = a.querySelector('.story-photo [data-photo-player]').getBoundingClientRect(); const h = a.querySelector('#story-h');
+              return { kicker: /above his average|top scorer/i.test(a.innerText), date: !!a.querySelector('[data-story-date]') && a.querySelector('[data-story-date]').getBoundingClientRect().width > 0, first: h.parentElement.firstElementChild === h,
+                aspect: ph.width / ph.height, w: ph.width, empty: (ph.top - col.top) / col.height, bottom: Math.abs(ph.bottom - col.bottom) } }""")
+            ok(f"[story {w}] no label above the headline; the date is shown in the matchup line", not g["kicker"] and g["date"] and g["first"], g)
+            ok(f"[story {w}] portrait keeps the photo's own 1040:760 frame and stands on the card edge", abs(g["aspect"] - 1040 / 760) < 0.02 and g["bottom"] < 1.5, g)
+            if w >= 1280:
+                ok(f"[story {w}] desktop portrait is no wider than 22rem and the space above it is under 45% of the column", g["w"] <= 352.5 and g["empty"] < 0.45, g)
             await ctx.close()
 
         # ---------- Game header with real-length team names (the fixture's "Team 26" hid this on tablets) ----------

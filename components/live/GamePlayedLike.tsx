@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import PlayedLike from "./PlayedLike";
-import { closenessSentence } from "@/lib/gameMatch/strength";
 import type { MatchView } from "@/lib/gameMatch/live";
 
 export interface GameMatchEntry {
@@ -81,16 +80,28 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
-        <p className="text-sm font-semibold text-ink">{cur.name}&rsquo;s game vs. {m.name}&rsquo;s {m.seasonLabel} season averages</p>
+        {/* Owner, Dec 8 2026: takeaway first, a short heading, a clear legend, one sentence; the rest is one tap away.
+            The match strength is on the card above, so it isn't repeated here; the ranking is. */}
+        <h3 className="text-base font-semibold text-ink">How their numbers compare</h3>
         <p className="mt-1 text-sm text-ink-light" data-match-why-selected>
-          Out of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} was the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to this game.{" "}
-          {m.resemblance != null ? closenessSentence(m.resemblance, `${seasonShort.split(" ")[0]}’s ${m.seasonLabel}`) : null}
+          Of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} is the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to {cur.name.split(" ").slice(-1)[0]}&rsquo;s game.
         </p>
-        <p className="mt-1 text-xs text-stone">Each row: this game (dot) and his season average (ring), both measured against the league average of their own era (the middle line). The shaded band shows how much one game can swing; stats one game measures reliably count more in the match.</p>
-        <div className="mt-3 flex gap-4 text-xs">
-          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />This game</span>
-          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{m.name.split(" ").slice(-1)[0]} {m.seasonLabel}</span>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-match-legend>
+          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />{cur.name.split(" ").slice(-1)[0]}&rsquo;s game (orange dot)</span>
+          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{seasonShort.split(" ")[0]}&rsquo;s {m.seasonLabel} season (blue ring)</span>
         </div>
+        <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. Each stat is compared with the league average of its own era.</p>
+        <details className="mt-1.5 text-xs text-stone" data-match-chart-help>
+          <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How to read this chart</summary>
+          <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
+            <li><strong className="font-semibold text-ink-light">Middle line:</strong> the league average. The game is measured against the 2025-26 league and the season against its own year, so different eras compare fairly.</li>
+            <li><strong className="font-semibold text-ink-light">Shaded band:</strong> how much one game&rsquo;s number can swing by chance. If the ring sits inside the band, the gap is within normal one-game variation.</li>
+            <li><strong className="font-semibold text-ink-light">Match and Differ tags:</strong> the stats that were most alike and those that differed most.</li>
+            <li><strong className="font-semibold text-ink-light">The overall match</strong> isn&rsquo;t the simple sum of these gaps. Each stat counts by how reliably one game measures it (twenty shots say more than four free throws), and points never decide it alone.</li>
+            <li><strong className="font-semibold text-ink-light">Ranking vs. strength:</strong> the ranking above says where this season placed among all {view.pool.toLocaleString("en-US")}; the strength on the card says how close that is compared with a normal night.</li>
+            <li>This compares one game with a full season&rsquo;s averages. Compare Players matches two whole seasons, a different measure. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></li>
+          </ul>
+        </details>
         <ul className="mt-3 divide-y divide-white/5">
           {m.rows.map((r) => {
             const L = LABEL[r.feature];
@@ -122,7 +133,6 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-stone">One game against a full season&rsquo;s averages: a different comparison from Compare Players, which matches two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How the match works</a></p>
       </div>
     </div>
   );

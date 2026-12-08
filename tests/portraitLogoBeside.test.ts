@@ -33,3 +33,30 @@ describe("DNA Daily story portrait", () => {
     expect(src).toContain(`left-[${b.left}%] top-[${b.top}%] aspect-square w-[${b.width}%]`);
   });
 });
+
+// Owner, Dec 8 2026: desktop logos about 65% opaque; phone badges ~20-25% larger; DNA Daily story without the label.
+import { desktopLogoOpacity, DESKTOP_LOGO_OPACITY, portraitLogo } from "@/lib/portraitLogo";
+describe("logo strength and phone badges", () => {
+  it("desktop logos draw at about 65% for every team and era, weighted per logo inside 0.58-0.70", () => {
+    expect(DESKTOP_LOGO_OPACITY).toBe(0.65);
+    const teams: Array<[string, number]> = [["MIA", 2013], ["OKC", 2014], ["TOR", 2026], ["CHI", 2022], ["SAS", 2009], ["LAC", 2015], ["SEA", 2005], ["NJN", 2002], ["WSB", 1997], ["HOU", 2020], ["MIN", 2020]];
+    for (const [t, s] of teams) {
+      const l = portraitLogo({ team: t, season: s, size: 400 });
+      if (!l) continue;
+      const o = desktopLogoOpacity(l.opacity);
+      expect(o).toBeGreaterThanOrEqual(0.58);
+      expect(o).toBeLessThanOrEqual(0.7);
+    }
+    expect(desktopLogoOpacity(0.2)).toBe(0.65);
+  });
+  const css = readFileSync("app/globals.css", "utf8");
+  it("story watermark matches", () => expect(css).toMatch(/\.story-watermark \{[^}]*opacity: 0\.65/));
+  it("phone badges are 22% larger, wider screens unchanged", () => {
+    expect(css).toMatch(/@media \(max-width: 639\.98px\) \{ \.team-badge \{ width: calc\(var\(--logo-size\) \* 1\.22\) !important; height: calc\(var\(--logo-size\) \* 1\.22\) !important; \} \}/);
+  });
+  it("the story has no label above the headline and shows the game date in the matchup line", () => {
+    const src = readFileSync("components/live/DailyEdition.tsx", "utf8");
+    expect(src).not.toMatch(/Biggest night above his average/);
+    expect(src).toContain("data-story-date");
+  });
+});

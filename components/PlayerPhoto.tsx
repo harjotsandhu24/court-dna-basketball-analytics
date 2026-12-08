@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { espnTransform, logoBehindSide, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { desktopLogoOpacity, espnTransform, logoBehindSide, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -198,7 +198,7 @@ export default function PlayerPhoto({
               if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc);
             }}
             className="portrait-logo pointer-events-none absolute select-none"
-            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: Math.min(0.5, logo.opacity * 2.2) }}
+            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: desktopLogoOpacity(logo.opacity) }}
             data-portrait-logo={logo.tier}
             data-portrait-logo-side={logoSide}
             data-portrait-logo-team={logo.team}
