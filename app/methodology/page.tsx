@@ -44,7 +44,7 @@ export default function MethodologyPage() {
           <li><a href="#similarity" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Similarity formula</a></li>
           <li><a href="#explain" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Explain the match</a></li>
           <li><a href="#traits" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Traits and archetypes</a></li>
-          <li><a href="#court-print" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Court Print</a></li>
+          <li><a href="#playing-style" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Playing Style bars</a></li>
           <li><a href="#shooting-profile" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Shooting Profile</a></li>
           <li><a href="#player-map" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Player Map and PCA</a></li>
           <li><a href="#simulate" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Simulate and season honors</a></li>
@@ -162,11 +162,16 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section id="court-print" title="Court Print">
+      <Section id="playing-style" title="Playing Style bars">
         <p>
-          The signature graphic is a direct visualization of the seven trait percentiles above: seven spokes at fixed
-          angles, each spoke&rsquo;s length equal to that dimension&rsquo;s percentile, connected by a smooth curve.
-          Nothing about its shape is random or decorative.
+          Each of the seven trait values is a percentile rank within one season: the share of that season&rsquo;s
+          qualified players (500+ minutes and 20+ games) whose score for that trait is at or below the player&rsquo;s. The
+          bars show it on a 0&ndash;100 scale with a dashed line at 50, the middle player of that season (a median, not
+          an average). Players under 500 minutes are placed on the same scale but aren&rsquo;t part of the group. The
+          bands beside each value (&ldquo;Top 10%&rdquo;, &ldquo;Near middle&rdquo;&hellip;) are fixed cut-offs of the
+          same number. Higher means more of that trait, not better: a low Three-Point Style is a player who rarely shoots
+          from deep. These replaced the earlier radar &ldquo;Court Print&rdquo;, which drew the same seven numbers as a
+          shape.
         </p>
       </Section>
 

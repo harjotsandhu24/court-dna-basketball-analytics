@@ -6,10 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import PlayerPhoto from "@/components/PlayerPhoto";
-import CourtPrint from "@/components/CourtPrint";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
-import TraitBars from "@/components/TraitBars";
+import PlayingStyleBars from "@/components/PlayingStyleBars";
 import ClosestMatches from "@/components/ClosestMatches";
 import SeasonHonors from "@/components/SeasonHonors";
 import StatusPanel from "@/components/StatusPanel";
@@ -94,11 +93,13 @@ export default function PlayerDnaPage({
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
       {/* HERO */}
-      <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-        {/* On phones the name and stats come first and the photo follows, so the first screen is the player's numbers. */}
-        <div className="order-last lg:order-none"><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} rounded="lg" size={160} showAttribution priority /></div>
-
-        <div>
+      {/* Phase 2: the portrait, name, season and team sit together with the Playing Style bars beside them (desktop) or
+          right after them (phones), instead of a radar alone with the portrait far below it. */}
+      <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-y-6 xl:gap-x-12">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1" data-profile-header>
+          <div className="flex items-end gap-4">
+            <div className="w-24 shrink-0 sm:w-36 lg:w-40" data-profile-photo><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} rounded="lg" size={160} showAttribution priority fluid /></div>
+            <div className="min-w-0 pb-1">
           <p className="mb-1 text-eyebrow text-court-orange-bright">Player DNA</p>
           <div className="flex flex-wrap items-center gap-2">
             {/* Team badge(s) beside the team line: the logo isn't drawn behind the photo on phones. */}
@@ -114,7 +115,9 @@ export default function PlayerDnaPage({
               </span>
             )}
           </div>
-          <h1 className="name-fit-box font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
+            </div>
+          </div>
+          <h1 className="name-fit-box mt-3 font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
           {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
@@ -128,6 +131,15 @@ export default function PlayerDnaPage({
             <Stat label="3P%" value={record.basic.x3p_percent != null ? `${(record.basic.x3p_percent * 100).toFixed(1)}%` : "—"} />
           </div>
 
+        </div>
+
+        <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
+          <h2 id="style-h" className="masthead font-display text-2xl leading-none text-ink">Playing style <span className="text-stone-light">· {record.season_label}</span></h2>
+          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" /></div>
+        </motion.section>
+
+        {/* Phones: the bars come straight after the compact header; the honors, tags and controls follow them. */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2" data-profile-more>
           <SeasonHonors key={`${record.player_id}-${record.season}`} playerId={record.player_id} season={record.season} />
 
           <p className="mt-4 inline-block rounded-full border border-line-strong px-3 py-1 text-sm font-medium text-ink-light">
@@ -169,26 +181,17 @@ export default function PlayerDnaPage({
           </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-          <CourtPrint traits={record.traits} posGroup={record.pos_group} archetype={record.archetype} size={260} showLegend />
-        </motion.div>
       </div>
 
-      {/* TRAITS + SHOT DNA */}
+      {/* SHOT DNA */}
       <div className="grid grid-cols-1 gap-10 border-b border-line py-10 lg:grid-cols-2">
-        <div>
-          <h2 className="font-display text-2xl text-ink mb-4">How he ranks in his season</h2>
-          <p className="mb-4 text-xs text-stone-light">0 to 100 against players from the same season: 50 is average, 90 means better than 90% of them.</p>
-          <TraitBars traits={record.traits} />
-        </div>
         <div>
           <ShotDna data={record.shot_dna} season={record.season} playerId={record.player_id} />
           <Link href={`/shots?player=${record.player_id}&season=${record.season}`} className="link-accent mt-3 inline-flex min-h-11 items-center text-sm" data-shots-link>Open his full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
-      </div>
-
-      <div className="border-b border-line py-6">
-        <LimitationsNote />
+        <div className="lg:pt-2">
+          <LimitationsNote />
+        </div>
       </div>
 
       {/* CLOSEST MATCHES */}
