@@ -152,7 +152,7 @@ async def main():
         ok("unsupported lineup: the computed record is shown by default (and totals 82)", m and int(m.group(1)) + int(m.group(2)) == 82, v[:300])
         ok("unsupported lineup: asterisk, the rough-simulation note and 'This lineup is unlike the teams used to test the model.'", ROUGH in v and UNLIKE in v and await results(pg).locator('[data-testid="headline-asterisk"]').count() == 1, v[:400])
         ok("unsupported lineup: the old 'too different' wording and the reveal button are gone", "too different from the teams" not in t and await pg.get_by_role("button", name=re.compile("Show the numbers", re.I)).count() == 0)
-        ok("unsupported lineup: no prediction range anywhere", await results(pg).locator('[data-testid="sim-range"]').count() == 0 and "Likely range" not in t and "80% range if" not in t and "typical error" not in t, t[:300])
+        ok("unsupported lineup: no prediction range anywhere", await results(pg).locator('[data-testid="sim-range"]').count() == 0 and "Likely range" not in t and "80% range if" not in t and "Eight seasons in ten land" not in t and "typical error" not in t, t[:300])
         ok("unsupported lineup: the support check still ran and is in the details", "Support check: Unsupported" in t and "Assumptions" in t)
         ok("unsupported lineup: strengths/concerns still limited", await results(pg).locator('[data-testid="takeaways"] h3:has-text("Strengths") + ul > li').count() <= 3)
         await pg.screenshot(path=f"{SHOTS}/after-season-unsupported-desktop.png", full_page=True)

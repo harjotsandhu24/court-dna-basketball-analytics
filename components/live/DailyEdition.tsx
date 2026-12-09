@@ -1,15 +1,18 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
+import FitName from "@/components/FitName";
 import PlayedLike from "./PlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
+import { matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
 import Scoreboard from "./Scoreboard";
 import PageHeader from "@/components/PageHeader";
 import PointsSeries from "./PointsSeries";
-import { FreshnessNote, HistoricalDiscovery, RuleNote, SectionHeading } from "./parts";
+import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
+import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
 import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, standoutsOn, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
@@ -24,7 +27,7 @@ import type { LiveGame } from "@/lib/live/types";
  */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export default async function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
+export default async function DailyEdition({ s, date, today, home = false }: { s: AssembledSeason; date: string; today: string; home?: boolean }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
@@ -37,7 +40,6 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
   const name = (id: string) => s.players.get(id)?.name ?? `Player ${id}`;
   const abbrev = (id: string | null) => teamView(s.teams, id).abbrev;
   const fresh = freshnessView(s.freshness);
-  const storyFromEarlier = storyDate && storyDate !== date;
 
   const sp = story?.performance;
   const spName = sp ? name(sp.line.playerId) : "";
@@ -59,7 +61,9 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
             <p className="mr-2 font-display text-2xl leading-none text-ink tabular sm:text-3xl">{formatLeagueDate(date, { year: true })}</p>
             <nav aria-label="Edition date" className="flex flex-wrap items-center gap-1">
               <DateLink date={prev} label="Previous" dir="prev" />
-              {isToday ? (
+              {/* "Today" is the current page only on / itself. Dated pages are cached (ISR) and may have been rendered
+                  before midnight ET, so a date comparison there could leave no way back to the new day (Dec 2026). */}
+              {home ? (
                 <span className="seg seg-on" aria-current="date">Today</span>
               ) : (
                 <Link href="/" className="seg">Today</Link>
@@ -88,24 +92,29 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
             <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div className="order-1 flex min-w-0 flex-col">
               <div
-                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]"
+                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
-                {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
-                    band above the head whatever the headline's length; the team logo sits faint beside the head (wider screens). */}
-                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5">
-                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[8%] aspect-square w-[24%]" />
-                  {/* Slightly taller than the headshot's own 1040x760 frame: the head sits high; the faint team logo sits beside the head on wider screens (phones: badge in the stat line). */}
-                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[26/25] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:max-w-none"><PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
+                {/* Phones (approved framing): the headshot at the column's width, its lower edge faded into the card, badge in
+                    the stat line. Wider screens (owner, Dec 8 2026, approved ESPN-style mockups): the column is a stage -- a
+                    team-colour wash and diagonal stripe, a large clear logo in the upper left, and the headshot drawn 1.32x the
+                    column's width (head higher, never taller than the column), standing on the card's edge and shifted 16% of the
+                    column toward the text so the logo stays in open space. 16% is the most that keeps even very wide hair (half
+                    the photo's width) inside the column; only the outer shoulder passes its edge. */}
+                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5 sm:[container-type:size] sm:[mask-image:linear-gradient(to_right,#000_90%,transparent)]">
+                  <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${teamColors(spTeam.abbrev)[0]} 55%, transparent) 0%, transparent 70%)` }} data-portrait-stage="" />
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[3%] top-[5%] aspect-square w-[50%]" />
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none sm:translate-x-[calc(-50%+16cqi)]" data-story-scale="1.32">
+                    <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
-                    {story.kind === "above_average" ? "Biggest night above his average" : "Top scorer"}
-                    {storyFromEarlier ? <span className="font-normal normal-case tracking-normal text-stone"> · {formatLeagueDate(storyDate!, { weekday: true })}</span> : null}
-                  </p>
-                  <h2 id="story-h" className="masthead font-display mt-2 text-[2.8rem] leading-[0.9] text-ink sm:text-6xl xl:text-7xl">
-                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-                    <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                  {/* No label above the headline (owner, Dec 8: redundant); the game's date sits quietly in the matchup line. */}
+                  <h2 id="story-h" className="name-fit-box masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
+                    {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
+                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
+                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                    </FitName>
                   </h2>
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
                     {/* One unbreakable group, and the matchup on its own line on phones: the line count can't change when the display font arrives. */}
@@ -114,7 +123,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                       {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
                       {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
                     </span>
-                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}</span>
+                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}<span aria-hidden="true" className="text-stone">·</span><span className="font-normal text-stone" data-story-date>{formatLeagueDate(storyDate!, { weekday: true })}</span></span>
                   </p>
                   <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
                     {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
@@ -145,7 +154,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                   <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
                 </div>
                 <RuleNote>
-                  Among final games that day, the most points above the player&rsquo;s own average from earlier games (at least {MIN_BASELINE_GAMES}). Ties go to more points, then the player id.
+                  The night&rsquo;s biggest scoring breakout: the player who scored the most points above his own average from earlier games (at least {MIN_BASELINE_GAMES} of them). It isn&rsquo;t always the best all-around game; Standout performances below lists the night&rsquo;s top lines. Ties go to more points.
                 </RuleNote>
               </div>
             </div>
@@ -201,13 +210,16 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="tabular">{top.seasonLabel}</span></span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · {ordinal(top.resemblance)} percentile</span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
                           <span className="flex min-w-0 items-center gap-2" data-standout-match>
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
-                            <span className="min-w-0 truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
+                              {top.resemblance != null && <span className="block text-xs tabular text-stone" data-standout-pct={top.resemblance}>{ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                            </span>
                           </span>
                         ) : (
                           <span className="text-stone">{none}</span>
@@ -224,7 +236,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
               </tbody>
             </table>
           </div>
-          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the closest qualified season (1996-97 to 2025-26) to that one game, by the same Daily DNA Match as the featured story; it needs 20 minutes and 8 shots.</RuleNote>
+          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 
@@ -243,7 +255,10 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
         </section>
       )}
 
-      {after ?? <HistoricalDiscovery />}
+      {/* The same feature previews on every edition, however it was reached (/, Previous/Next, Back/Forward, a dated link,
+          reload). They show fixed historical examples, so nothing about them depends on the edition's date. Home used to
+          pass them in while /daily/<date> fell back to plain link cards, so they seemed to vanish and return (Dec 2026). */}
+      <HistoricalShowcases />
     </div>
   );
 }

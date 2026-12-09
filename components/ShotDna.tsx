@@ -299,7 +299,10 @@ export default function ShotDna({
 
       {dotsOn && (
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2" data-testid="dot-controls">
-          <div role="group" aria-label="Which shots to show" className="inline-flex overflow-hidden rounded-full border border-line text-xs">
+          {/* Phase 2: this only changes which marks are drawn; the zone numbers always count every attempt, and say so. */}
+          <span className="inline-flex items-center gap-2">
+          <span className="text-[11px] text-stone" aria-hidden="true" data-testid="filter-draw-label">Draw</span>
+          <div role="group" aria-label="Which shots to draw on the court (zone numbers always count every attempt)" className="inline-flex overflow-hidden rounded-full border border-line text-xs">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
@@ -313,6 +316,7 @@ export default function ShotDna({
               </button>
             ))}
           </div>
+          </span>
           <span className="inline-flex items-center gap-3 text-[11px] text-stone-light" aria-label="Legend: made and missed shots" data-testid="dot-legend">
             <span className="inline-flex items-center gap-1">
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made
@@ -412,6 +416,7 @@ export default function ShotDna({
             <div className="font-semibold text-ink">{tip.title}</div>
             <div className="tabular">{tip.counts}</div>
             {tip.shooting && <div className="tabular">{tip.shooting}</div>}
+            {dotsOn && filter !== "all" && <div className="mt-0.5 text-[11px] text-stone" data-testid="tooltip-scope">Zone totals: made and missed (only {filter} shots are drawn)</div>}
           </div>,
           document.body,
         )}

@@ -9,10 +9,12 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotDna from "@/components/ShotDna";
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
-import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
+import { seasonLabel } from "@/lib/config";
+import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { teamLabel } from "@/lib/format";
 import { SHOT_FEATURE } from "@/lib/showcase";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
+import FitName from "@/components/FitName";
 
 const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
 
@@ -26,7 +28,7 @@ function ShotsInner() {
   const params = useSearchParams();
   const router = useRouter();
   const qp = params.get("player");
-  const qs = Number(params.get("season"));
+  const qs = seasonParam(params.get("season"));
   const linked = !!(qp && ID_RE.test(qp));
   const playerId = linked ? qp! : SHOT_FEATURE.id;
   const [index, setIndex] = useState<PlayersIndex | null>(null);
@@ -34,8 +36,13 @@ function ShotsInner() {
     loadPlayersIndex().then(setIndex).catch(() => setIndex({}));
   }, []);
   const entry = index ? index[playerId] ?? null : null;
-  const seasons = useMemo(() => (entry ? [...entry.seasons].filter((s) => s >= SEASON_MIN && s <= SEASON_MAX).sort((a, b) => b - a) : []), [entry]);
-  const season = linked ? (Number.isInteger(qs) && seasons.includes(qs) ? qs : seasons[0] ?? null) : SHOT_FEATURE.season;
+  // Only the player's own seasons (each has a shot file); a linked season he didn't play opens his latest, and the
+  // address is corrected so Back/Forward and sharing agree with what's on screen.
+  const seasons = useMemo(() => [...playerSeasonOptions(entry, "shots")].reverse(), [entry]);
+  const season = linked ? resolvePlayerSeason(seasons, qs).season : SHOT_FEATURE.season;
+  useEffect(() => {
+    if (linked && entry && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}`, { scroll: false });
+  }, [linked, entry, season, qs, playerId, router]);
 
   const key = season ? `${playerId}_${season}` : null;
   const [state, setState] = useState<{ key: string; rec: PlayerSeasonRecord | null; error?: boolean } | null>(null);
@@ -100,7 +107,7 @@ function ShotsInner() {
             <div className="flex items-center gap-3">
               <div className="w-20 shrink-0"><PlayerPhoto playerId={playerId} name={rec?.player ?? entry?.name ?? ""} team={rec?.team} season={rec?.season ?? null} size={80} rounded="lg" decorative fluid /></div>
               <div className="min-w-0">
-                <p className="masthead font-display text-3xl leading-none text-ink [overflow-wrap:anywhere]" data-shots-name>{rec?.player ?? entry?.name ?? " "}</p>
+                <p className="name-fit-box masthead font-display text-3xl leading-none text-ink" data-shots-name><FitName name={rec?.player ?? entry?.name ?? " "} /></p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-stone">{rec ? <><TeamLogo abbrev={rec.team} season={rec.season} size={18} /><span className="tabular">{rec.season_label}</span> · {teamLabel(rec.team)}</> : " "}</p>
               </div>
             </div>

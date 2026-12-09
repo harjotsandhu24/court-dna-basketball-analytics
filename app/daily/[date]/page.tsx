@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DailyEdition from "@/components/live/DailyEdition";
-import { HistoricalDiscovery, LiveUnavailable } from "@/components/live/parts";
+import { LiveUnavailable } from "@/components/live/parts";
+import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, leagueDateOf, parseLeagueDate, seasonForDate } from "@/lib/live/dates";
 import { scheduleDates } from "@/lib/live/derive";
 import { loadLive } from "@/lib/live/page";
@@ -40,7 +41,7 @@ export default async function DailyPage({ params }: { params: Params }) {
       <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-6 md:px-8">
         <h1 className="font-display text-4xl text-ink">{formatLeagueDate(date, { year: true })}</h1>
         <div className="mt-6"><LiveUnavailable reason={live.reason} /></div>
-        <HistoricalDiscovery />
+        <HistoricalShowcases />
       </div>
     );
   }

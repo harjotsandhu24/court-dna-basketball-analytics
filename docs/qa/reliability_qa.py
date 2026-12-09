@@ -260,8 +260,8 @@ async def main():
         pg = await page(ctx, routes=[("**/data/career/nashst01.json", career_gap)])
         await pg.goto(B + "/career/nashst01"); await pg.locator("table").first.wait_for(timeout=15000)
         call = (await pg.locator("body").inner_text())
-        ok("Career: callouts say 'percentile points' and explain they are not raw improvement", "percentile points" in call.lower() and "isn't the same as improving a raw stat" in call, call[:200])
-        ok("Career: no callout invents a fall to zero from a missing value", not re.search(r"Rebounding fell \d+ percentile points from 20(03|04|05)", call), call[:300])
+        ok("Career: callouts give plain league shares at both ends and explain they are not raw improvement", re.search(r"(rose|fell): ahead of \d+% of players in \d{4}-\d\d, \d+% in", call) is not None and "isn't the same as improving a raw stat" in call, call[:200])
+        ok("Career: no callout invents a fall to zero from a missing value", not re.search(r"Rebounding fell: ahead of \d+% of players in 20(03|04|05)-\d\d, 0%", call), call[:300])
         ok("Career: the wide table is a keyboard-focusable, labelled scroll region", await pg.locator("[role=region][tabindex='0'][aria-labelledby], [role=region][tabindex='0'][aria-label]").count() >= 1)
         tally(pg); await pg.close()
 

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
+import { usePairSelection, type Pair } from "@/lib/usePairSelection";
 import { METRIC_BY_KEY, formatMetric, metricOver, type MetricKey } from "@/lib/live/metrics";
 import { WINDOWS, type WindowKey } from "@/lib/live/derive";
 import { formatLeagueDate } from "@/lib/live/dates";
@@ -33,12 +34,16 @@ const ROWS: MetricKey[] = ["pts", "reb", "ast", "tov", "min", "ts_pct", "efg_pct
 export default function CurrentCompare({ options, a, b }: { options: Option[]; a: ComparePlayer | null; b: ComparePlayer | null }) {
   const router = useRouter();
   const [win, setWin] = useState<WindowKey>("season");
-  const go = (na: string | null, nb: string | null) => {
+  // Each pick builds on the latest requested pair, not the last rendered one (rapid A-then-B picks kept both; Dec 8 2026).
+  const navigate = useCallback((p: Pair) => {
     const q = new URLSearchParams();
-    if (na) q.set("a", na);
-    if (nb) q.set("b", nb);
+    if (p.a) q.set("a", p.a);
+    if (p.b) q.set("b", p.b);
     router.push(`/compare/current${q.size ? `?${q}` : ""}`, { scroll: false });
-  };
+  }, [router]);
+  const { pair, set } = usePairSelection({ a: a?.id ?? null, b: b?.id ?? null }, navigate);
+  // A side picked but not loaded yet shows its name straight away (from the options list).
+  const shown = (id: string | null, loaded: ComparePlayer | null) => (id && loaded?.id === id ? loaded : id ? options.find((o) => o.id === id) ?? null : null);
   const n = WINDOWS.find((w) => w.key === win)!.n;
   const slice = (p: ComparePlayer | null) => (p ? (n == null ? p.lines : p.lines.slice(-n)) : []);
   const la = slice(a);
@@ -47,11 +52,11 @@ export default function CurrentCompare({ options, a, b }: { options: Option[]; a
   return (
     <div>
       <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-        <PlayerPicker label="Player A" options={options} value={a} onPick={(id) => go(id, b?.id ?? null)} tone="a" />
-        <button type="button" onClick={() => go(b?.id ?? null, a?.id ?? null)} disabled={!a && !b} className="seg justify-self-center disabled:opacity-40" aria-label="Swap players">
+        <PlayerPicker label="Player A" options={options} value={shown(pair.a, a)} onPick={(id) => set({ a: id })} tone="a" />
+        <button type="button" onClick={() => set((p) => ({ a: p.b, b: p.a }))} disabled={!pair.a && !pair.b} className="seg justify-self-center disabled:opacity-40" aria-label="Swap players">
           <span aria-hidden="true">⇄</span><span className="ml-1">Swap</span>
         </button>
-        <PlayerPicker label="Player B" options={options} value={b} onPick={(id) => go(a?.id ?? null, id)} tone="b" />
+        <PlayerPicker label="Player B" options={options} value={shown(pair.b, b)} onPick={(id) => set({ b: id })} tone="b" />
       </div>
 
       {!a || !b ? (
@@ -132,7 +137,7 @@ function Bar({ value, pct, tone, label }: { value: string; pct: number; tone: "a
   );
 }
 
-function PlayerPicker({ label, options, value, onPick, tone }: { label: string; options: Option[]; value: ComparePlayer | null; onPick: (id: string) => void; tone: "a" | "b" }) {
+function PlayerPicker({ label, options, value, onPick, tone }: { label: string; options: Option[]; value: { name: string; team: string } | null; onPick: (id: string) => void; tone: "a" | "b" }) {
   const id = useId();
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -152,7 +157,7 @@ function PlayerPicker({ label, options, value, onPick, tone }: { label: string; 
   return (
     <div>
       <label htmlFor={id} className={`block text-sm font-medium ${tone === "a" ? "text-court-orange-bright" : "text-[var(--series-b)]"}`}>{label}</label>
-      <p className="truncate text-lg text-ink">{value ? `${value.name} · ${value.team}` : "Not selected"}</p>
+      <p className="truncate text-lg text-ink" data-picked={tone}>{value ? `${value.name} · ${value.team}` : "Not selected"}</p>
       <div className="mt-1 flex gap-2">
         <input
           id={id}

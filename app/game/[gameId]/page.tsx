@@ -22,6 +22,7 @@ import { periodLabel } from "@/lib/live/pbp";
 import { freshnessView, gameRow, seasonText, teamView, tipOffPassed } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame, PeriodScore, TeamGameLine } from "@/lib/live/types";
+import FitName from "@/components/FitName";
 
 export const revalidate = 900;
 
@@ -200,7 +201,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     <>
                       <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={208} shape="wide" rounded="lg" decorative fluid /></div>
                       <div className="min-w-0 p-4 sm:p-5">
-                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 masthead block font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] hover:text-court-orange-bright sm:text-3xl">{r.name}</Link>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="name-fit-box tap-target-44 masthead block font-display text-2xl leading-[0.95] text-ink hover:text-court-orange-bright sm:text-3xl"><FitName name={r.name} /></Link>
                         <p className="mt-2 flex flex-wrap items-baseline gap-x-2"><span className="font-display text-6xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-sm text-stone">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={16} className="mr-1 align-[-3px]" />{team}</span></p>
                         <p className="mt-2 text-sm text-stone tabular">{r.reb ?? "—"} reb · {r.ast ?? "—"} ast · {r.min != null ? `${Math.round(r.min)} min` : "—"}</p>
                       </div>
@@ -235,7 +236,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
       {!incomplete && (
         <section aria-labelledby="played-like" className="mt-12 max-w-5xl">
           <SectionHeading id="played-like">Who did they play like?</SectionHeading>
-          <p className="mt-1 text-sm text-stone">Each player&rsquo;s game against every qualified season from 1996-97 to 2025-26. Based on one game only.</p>
+          <p className="mt-1 text-sm text-stone">Which past NBA season each player&rsquo;s game looked most like, since 1996-97. Based on this one game.</p>
           <GamePlayedLike gameId={g.id} entries={matchEntries} />
         </section>
       )}

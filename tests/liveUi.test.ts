@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseFavorites } from "@/lib/favorites";
 import { parseGameId, parsePlayerKey } from "@/lib/live/ids";
 import { defaultHighlight, teamLabel } from "@/lib/format";
-import { statusLabel } from "@/lib/live/view";
+import { statusLabel, statusParts } from "@/lib/live/view";
 import type { LiveGame } from "@/lib/live/types";
 
 describe("current-season route params", () => {
@@ -76,5 +76,21 @@ describe("deployment switch for current-season data", () => {
   it("can turn shot charts off on their own", () => {
     expect(liveConfig({ LIVE_SHOTS: "off" }).shots).toBe(false);
     expect(liveConfig({}).shots).toBe(true);
+  });
+});
+
+// ChatGPT Work, Dec 2026: an in-progress status ("In progress (9:41 PM ET)") broke into several short lines on the card.
+describe("scoreboard status: short primary, details on a second line", () => {
+  const base = { id: "1", date: "2026-11-28", status: "scheduled", startTime: "2026-11-29T00:30:00Z", homeTeamId: "1", awayTeamId: "2", homeScore: null, awayScore: null, overtimes: 0 } as unknown as LiveGame;
+  const g = (o: Partial<LiveGame>) => ({ ...base, ...o }) as LiveGame;
+  it("splits every status that carries a second fact", () => {
+    expect(statusParts(g({ status: "in_progress" }), "2026-11-29T02:53:00Z")).toEqual({ primary: "In progress", detail: "as of 9:53 PM ET" });
+    expect(statusParts(g({}), "2026-11-29T02:54:00Z")).toEqual({ primary: "7:30 PM ET", detail: "awaiting result" });
+    expect(statusParts(g({ status: "final" }), "x")).toEqual({ primary: "Final", detail: "box score pending" });
+  });
+  it("leaves short statuses whole", () => {
+    expect(statusParts(g({ status: "final", homeScore: 100, awayScore: 99, overtimes: 2 }), "x")).toEqual({ primary: "Final/2OT", detail: null });
+    expect(statusParts(g({}), "2026-11-28T20:00:00Z")).toEqual({ primary: "7:30 PM ET", detail: null });
+    expect(statusParts(g({ status: "postponed" }), "x")).toEqual({ primary: "Postponed", detail: null });
   });
 });

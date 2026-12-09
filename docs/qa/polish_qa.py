@@ -152,7 +152,7 @@ async def main():
                 vals = [int(v) for v in res]
                 ok(f"{w}px: every match shows a Style Resemblance between 0 and 99", len(vals) == n_opts + 1 and all(0 <= v <= 99 for v in vals), res)
                 ok(f"{w}px: resemblance never increases down the list", vals == sorted(vals, reverse=True), vals)
-                ok(f"{w}px: the number is explained (not a probability)", "isn\u2019t a probability" in (await pl.locator("[data-resemblance-help]").text_content() or "").replace("'", "\u2019"))
+                ok(f"{w}px: the number is explained (not a probability)", "or a probability" in (await pl.locator("[data-resemblance-help]").text_content() or ""))
                 sent = pl.locator("[data-match-primary] [data-match-sentence]")
                 nd = await pl.locator("[data-match-different]").count()
                 ok(f"{w}px: the closest match has one short sentence and at most one difference", await sent.count() == 1 and len(((await sent.text_content()) or "").split()) <= 20 and nd <= 1, (await sent.count(), nd))
@@ -161,7 +161,7 @@ async def main():
                 ok(f"{w}px: no repeated explanation paragraphs on the card", await pl.locator("[data-match-alt-note], [data-match-closest], [data-resemblance-meaning], [data-match-similar] li").count() == 0)
                 strengths = await pl.locator("[data-match-strength]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.dataset.matchStrength, e.textContent])")
                 band = lambda v: "very-close" if v >= 95 else "close" if v >= 85 else "fair" if v >= 77 else "loose"
-                ok(f"{w}px: each alternative carries an honest strength label that fits its percentile", len(strengths) == len(vals) - 1 and all(st[0] == band(v) for st, v in zip(strengths, vals[1:])), (strengths, vals))
+                ok(f"{w}px: every match carries an honest strength label that fits its number", len(strengths) == len(vals) and all(st[0] == band(v) for st, v in zip(strengths, vals)), (strengths, vals))
                 ok(f"{w}px: three distinct historical players when available", n_opts == 2 and len(set(await pl.locator("[data-match-name], a[data-match-option] .ix-title").all_text_contents())) == 3, n_opts)
                 cta = pl.locator("a[data-match-detail-link]")
                 cb = await cta.bounding_box()

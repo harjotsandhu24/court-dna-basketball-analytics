@@ -459,9 +459,19 @@ li a.inline-text-link {
 /* Featured story: the portrait stands on the card's bottom edge. */
 .story-photo [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; }
 /* Phones: no logo behind portraits (the head covered it); the team badge sits beside the team/season line instead. */
-@media (max-width: 639.98px) { .portrait-logo, .story-watermark { display: none; } }
-/* A portrait drawn smaller than 96px (fluid avatars) is too small for a logo beside the head: badge only. */
-@container (max-width: 95.98px) { .portrait-logo { display: none; } }
+@media (max-width: 639.98px) { .story-watermark { display: none; } }
+/* The approved desktop hero composition (lib/portraitLogo.ts espnLogoBox, Dec 8 2026): a large logo in the upper corner,
+   a team-colour stage behind, the player shifted toward the text. Screens 640px+ and portrait frames 200px+ only; phones
+   and smaller cards show the team badge beside the team/season line instead. */
+.portrait-logo, .portrait-stage { display: none; }
+@media (min-width: 640px) {
+  @container (min-width: 200px) {
+    .portrait-logo, .portrait-stage { display: block; }
+    .portrait-shift { transform: translateX(var(--portrait-shift, 0)); -webkit-mask-image: var(--portrait-fade, none); mask-image: var(--portrait-fade, none); }
+  }
+}
+/* Phones: team badges beside a team/season line draw at 1.44x (owner, Dec 8 2026: +22%, then +18% more) so the logo is easy to recognize. */
+@media (max-width: 639.98px) { .team-badge { width: calc(var(--logo-size) * 1.44) !important; height: calc(var(--logo-size) * 1.44) !important; } }
 /* Phones: the headshot ends mid-chest; fade its lower part into the card so it doesn't stop on a hard line above the
    headline. Desktop (where the photo sits beside the text, bottom-aligned) is unchanged. */
 @media (max-width: 639.98px) {
@@ -528,7 +538,7 @@ li a.inline-text-link {
   .ix-arrow { transition: none; }
 }
 /* Featured story: the team's logo, large and faint, behind the portrait. */
-.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.2; filter: saturate(0.85); }
+.story-watermark { position: absolute; pointer-events: none; z-index: 0; opacity: 0.85; }
 .story-watermark img { width: 100%; height: 100%; object-fit: contain; }
 .ix-row:has(.ix-hit:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Touch screens: every link and button answers a press at once (no hover on these devices). */
@@ -609,3 +619,9 @@ li a.inline-text-link {
   .truncate { overflow: visible; text-overflow: clip; white-space: normal; }
   .whitespace-nowrap { white-space: normal; }
 }
+/* Display names that fit their line (components/FitName.tsx, lib/nameFit.ts): the designed size unless the longest word
+   wouldn't fit, then just small enough; never broken inside a word (Dec 8 2026). The box must take its parent's width. */
+.name-fit-box { container-type: inline-size; }
+.name-fit { display: block; font-size: min(1em, calc(100cqi / var(--name-em, 1))); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* Anton draws these marks 0.31em below the baseline; at a ~0.92 line height the line box ends ~0.04em below it. */
+.name-fit[data-mark-below] { padding-bottom: 0.28em; }

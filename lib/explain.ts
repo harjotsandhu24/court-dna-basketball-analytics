@@ -18,22 +18,22 @@ interface Templates {
 
 const FEATURE_TEMPLATES: Record<string, Templates> = {
   pts_per_100_poss: {
-    similar: "Similar scoring load per 100 possessions",
+    similar: "Similar scoring rate (points per 100 possessions)",
     aHigher: (a, b) => `${a} scores at a notably higher rate per 100 possessions than ${b}`,
     bHigher: (a, b) => `${b} scores at a notably higher rate per 100 possessions than ${a}`,
   },
   usg_percent: {
-    similar: "Similar offensive usage",
+    similar: "Similar share of the team’s plays",
     aHigher: (a, b) => `${a} carries a considerably larger share of the offense than ${b}`,
     bHigher: (a, b) => `${b} carries a considerably larger share of the offense than ${a}`,
   },
   ts_percent: {
-    similar: "Similar scoring efficiency (true shooting %)",
+    similar: "Similar shooting efficiency (true shooting %)",
     aHigher: (a, b) => `${a} scores considerably more efficiently (true shooting %) than ${b}`,
     bHigher: (a, b) => `${b} scores considerably more efficiently (true shooting %) than ${a}`,
   },
   f_tr: {
-    similar: "Similar free-throw drawing rate",
+    similar: "Similar trips to the free-throw line",
     aHigher: (a, b) => `${a} draws free throws at a considerably higher rate than ${b}`,
     bHigher: (a, b) => `${b} draws free throws at a considerably higher rate than ${a}`,
   },
@@ -43,17 +43,17 @@ const FEATURE_TEMPLATES: Record<string, Templates> = {
     bHigher: (a, b) => `${b} shoots from considerably farther out, on average, than ${a}`,
   },
   percent_fga_from_x0_3_range: {
-    similar: "Similar rim-attempt frequency",
+    similar: "Similar number of shots at the rim",
     aHigher: (a, b) => `${a} attacks the rim considerably more often than ${b}`,
     bHigher: (a, b) => `${b} attacks the rim considerably more often than ${a}`,
   },
   percent_fga_from_x3p_range: {
-    similar: "Similar three-point shot frequency",
+    similar: "Similar share of shots from three",
     aHigher: (a, b) => `${a} takes considerably more of their shots from three-point range than ${b}`,
     bHigher: (a, b) => `${b} takes considerably more of their shots from three-point range than ${a}`,
   },
   ast_percent: {
-    similar: "Similar playmaking involvement",
+    similar: "Similar playmaking",
     aHigher: (a, b) => `${a} creates considerably more for teammates than ${b}`,
     bHigher: (a, b) => `${b} creates considerably more for teammates than ${a}`,
   },
@@ -63,7 +63,7 @@ const FEATURE_TEMPLATES: Record<string, Templates> = {
     bHigher: (a, b) => `${b} turns the ball over considerably more often than ${a}`,
   },
   trb_percent: {
-    similar: "Similar rebounding rate",
+    similar: "Similar rebounding",
     aHigher: (a, b) => `${a} rebounds at a considerably higher rate than ${b}`,
     bHigher: (a, b) => `${b} rebounds at a considerably higher rate than ${a}`,
   },
@@ -73,7 +73,7 @@ const FEATURE_TEMPLATES: Record<string, Templates> = {
     bHigher: (a, b) => `${b} generates considerably more steals than ${a}`,
   },
   blk_percent: {
-    similar: "Similar shot-blocking rate",
+    similar: "Similar shot blocking",
     aHigher: (a, b) => `${a} blocks considerably more shots than ${b}`,
     bHigher: (a, b) => `${b} blocks considerably more shots than ${a}`,
   },

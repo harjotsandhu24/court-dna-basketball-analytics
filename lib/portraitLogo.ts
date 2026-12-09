@@ -101,21 +101,33 @@ export function portraitPlacement(face: [number, number, number, number], imageA
 }
 
 /**
- * Where the faint team logo goes on wider screens: in the open space beside the head, on the side away from the text,
- * so the player never covers it (owner's decision, Dec 7 2026). Phones show a badge beside the team/season line instead.
+ * The approved desktop hero composition (owner, Dec 8 2026; mockups of Cunningham, White and Hendricks, after ESPN's
+ * player headers): a large, clear team logo in the frame's upper corner on the side away from the text, the player
+ * shifted toward the text so the logo sits in open space, and a team-colour wash with one diagonal stripe behind both.
  *
- * The head is centred; its width in frame-width units is faceHeight x (frame height / width) x 0.78 (face box w/h)
- * x 1.3 (hair and ears). The logo is a square in the strip beside it, with a margin, near the top (the shoulders
- * widen lower down). Returns percentages of the frame. Pure; exported for tests.
+ * Reusable across portrait shapes: the logo is half the frame's width, capped so it never reaches below about two
+ * thirds of the frame; the player moves ESPN_SHIFT of the frame's width. An NBA headshot's head (with ordinary hair)
+ * is about 30% of the frame wide and big hair about 50%, so after the shift the head's inner edge sits at 0.49-0.41 of
+ * the width: the logo (0.03-0.53) stays 70-100% visible, the hair overlapping only its inner edge, and the player's
+ * whole head and hair stay in the frame (only the outer shoulder passes its edge). Shown on screens 640px and wider,
+ * in frames at least ESPN_MIN_FRAME px wide (CSS .portrait-shift / .portrait-logo); smaller cards keep their badges.
  */
-export function logoBesideHead(frameAspect: number, faceHeight: number, faceTop: number, side: "left" | "right") {
-  const head = Math.min(0.8, (faceHeight * 0.78 * 1.3) / frameAspect);
-  const strip = (1 - head) / 2;                            // free width on one side, in frame widths
-  const w = Math.max(0, Math.min(0.36, strip - 0.04));     // logo width (frame widths), 4% clear of the head
-  const h = Math.min(w * frameAspect, faceTop + faceHeight * 0.85 - 0.04); // same box in frame heights, above the shoulders
-  const size = Math.min(w, h / frameAspect);               // keep it square
-  const x = 0.025 + (strip - 0.04 - size) / 2;             // centred in the strip
-  const top = Math.max(0.03, faceTop + faceHeight * 0.1 - (size * frameAspect) / 2 + 0.02);
+export const ESPN_SHIFT = 0.14;
+export const ESPN_MIN_FRAME = 200;
+export const ESPN_LOGO_OPACITY = 0.85;
+export function espnLogoBox(frameAspect: number, side: "left" | "right") {
+  const size = Math.min(0.5, 0.66 / frameAspect); // frame widths
   const pct = (v: number) => Math.round(v * 1000) / 10;
-  return { [side]: pct(Math.max(0.02, x)), top: pct(top), width: pct(size), height: pct(size * frameAspect) } as { left?: number; right?: number; top: number; width: number; height: number };
+  return { [side]: 3, top: 5, width: pct(size), height: pct(size * frameAspect) } as { left?: number; right?: number; top: number; width: number; height: number };
+}
+/** Share of the logo's width left clear by a head of `headWidth` (frame widths) after the shift. Pure; for tests. */
+export function espnLogoClear(frameAspect: number, headWidth: number): number {
+  const b = espnLogoBox(frameAspect, "left");
+  const headLeft = 0.5 + ESPN_SHIFT - headWidth / 2;
+  return Math.max(0, Math.min(1, (headLeft * 100 - b.left!) / b.width));
+}
+/** The per-logo weight from portraitLogo() kept (heavy marks a touch lighter), around ESPN_LOGO_OPACITY. */
+export function espnLogoOpacity(weighted: number): number {
+  const scaled = weighted * (ESPN_LOGO_OPACITY / LOGO_STYLE.hero.opacity);
+  return Math.round(Math.max(0.78, Math.min(0.9, scaled)) * 100) / 100;
 }

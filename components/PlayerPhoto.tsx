@@ -4,7 +4,7 @@ import { teamColors } from "@/lib/teamColors";
 import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
-import { espnTransform, logoBesideHead, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { ESPN_SHIFT, espnLogoBox, espnLogoOpacity, espnTransform, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -143,16 +143,17 @@ export default function PlayerPhoto({
   void hueForPosGroup;
   void posGroup;
   const [tc1, tc2] = teamColors(team);
-  // The team logo (lib/portraitLogo.ts), era-correct only. Wider screens: soft and faint in the open space beside the
-  // head, on the side away from the text, so the player never covers it. Phones (CSS .portrait-logo) and small avatars:
-  // none here -- the team badge sits beside the team/season line instead (owner's decision, Dec 7 2026).
+  // The team logo (lib/portraitLogo.ts), era-correct only. Wider screens, frames 200px+: the approved ESPN-style
+  // composition (owner, Dec 8 2026) -- a large, clear logo in the upper corner away from the text, the player shifted
+  // toward the text, a team-colour wash and stripe behind (espnLogoBox; CSS .portrait-logo/.portrait-stage/.portrait-shift).
+  // Phones and smaller cards: none here -- the team badge sits beside the team/season line (owner's decision, Dec 7 2026).
   // The featured story column has its own watermark (TeamWatermark).
   const logoRaw = bare && fill ? null : portraitLogo({ team, teamId, season, size: fill ? 400 : size });
   const logo = logoRaw && logoRaw.tier !== "compact" ? logoRaw : null;
   const [logoFailed, setLogoFailed] = useState<string | null>(null);
   const logoSrc = logo && logoFailed !== logo.src ? logo.src : null;
   // A masked photo is placed like an NBA headshot: face centred, chest to the bottom edge, same face size everywhere.
-  const frameAspect = framed ? 2 / 3 : fill ? 0.9 : shape === "wide" ? 1040 / 760 : 1;
+  const frameAspect = framed ? 2 / 3 : fill ? (shape === "wide" ? 1040 / 760 : 0.9) : shape === "wide" ? 1040 / 760 : 1;
   // Same face size and height as the NBA cut-outs (NBA_FACE); a game-action photo a touch tighter to trim arms and ball.
   const place = masked
     ? portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, framed ? 0.26 : NBA_FACE.height * (candidate!.action ? 1.08 : 1), framed ? 0.2 : NBA_FACE.top)
@@ -161,7 +162,16 @@ export default function PlayerPhoto({
         ? portraitPlacement(candidate!.face!, candidate!.aspect!, 2 / 3, 0.26, 0.2)
         : portraitPlacement(candidate!.face!, candidate!.aspect!, frameAspect, NBA_FACE.height, NBA_FACE.top)
       : null;
-  const logoBox = logo ? logoBesideHead(frameAspect, framed ? 0.26 : NBA_FACE.height, framed ? 0.2 : NBA_FACE.top, logoSide) : null;
+  const logoBox = logo ? espnLogoBox(frameAspect, logoSide) : null;
+  // The player moves toward the text (away from the logo) on wider screens, only when the composition is drawn.
+  // The shoulder that passes the frame's edge fades out there instead of ending on a hard line.
+  const edge = ESPN_SHIFT * 100;
+  const shiftVar = logo && logoSrc
+    ? {
+        ["--portrait-shift" as string]: `${(logoSide === "left" ? 1 : -1) * edge}cqi`,
+        ["--portrait-fade" as string]: logoSide === "left" ? `linear-gradient(to right, #000 ${100 - edge - 8}%, transparent ${100 - edge}%)` : `linear-gradient(to right, transparent ${edge}%, #000 ${edge + 8}%)`,
+      }
+    : undefined;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"} data-photo-team={season != null && team ? team.toUpperCase() : undefined}>
@@ -185,6 +195,15 @@ export default function PlayerPhoto({
           <rect x="0" y="0" width="100" height="5" fill={tc2} fillOpacity="0.8" />
         </svg>}
         {logo && logoSrc && (
+          // Team-colour wash from the logo's side and one diagonal stripe (the mockups' geometric layer), behind everything.
+          <span
+            aria-hidden="true"
+            className="portrait-stage pointer-events-none absolute inset-0"
+            style={{ background: `linear-gradient(${logoSide === "left" ? 115 : 245}deg, transparent 54%, color-mix(in srgb, ${tc2} 22%, transparent) 54%, color-mix(in srgb, ${tc2} 22%, transparent) 61%, transparent 61%), linear-gradient(${logoSide === "left" ? 90 : 270}deg, color-mix(in srgb, ${tc1} 55%, transparent) 0%, transparent 70%)` }}
+            data-portrait-stage=""
+          />
+        )}
+        {logo && logoSrc && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={logoSrc}
@@ -198,7 +217,7 @@ export default function PlayerPhoto({
               if (el && el.complete && el.naturalWidth === 0) setLogoFailed(logoSrc);
             }}
             className="portrait-logo pointer-events-none absolute select-none"
-            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", opacity: Math.min(0.4, logo.opacity * 1.6) }}
+            style={{ width: `${logoBox!.width}%`, height: `${logoBox!.height}%`, ...(logoSide === "left" ? { left: `${logoBox!.left}%` } : { right: `${logoBox!.right}%` }), top: `${logoBox!.top}%`, objectFit: "contain", objectPosition: logoSide === "left" ? "0% 0%" : "100% 0%", opacity: espnLogoOpacity(logo.opacity) }}
             data-portrait-logo={logo.tier}
             data-portrait-logo-side={logoSide}
             data-portrait-logo-team={logo.team}
@@ -213,8 +232,8 @@ export default function PlayerPhoto({
           // wide or large frame: it stands as a portrait card at the bottom of the frame, at most ~1.7x its own size, so
           // faces keep their head-and-shoulders framing instead of becoming an oversized, blurry crop.
           <span
-            className={portrait ? "absolute bottom-0 left-1/2 block -translate-x-1/2 overflow-hidden" : "absolute inset-0 block"}
-            style={portrait ? { height: "100%", maxHeight: 300, aspectRatio: "2 / 3", borderRadius: shape === "wide" ? "10px 10px 0 0" : undefined, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.08)", background: framed ? `linear-gradient(170deg, color-mix(in srgb, ${tc1} 70%, #0d0f13), color-mix(in srgb, ${tc1} 30%, #0d0f13))` : undefined } : undefined}
+            className={`portrait-shift ${portrait ? "absolute bottom-0 left-1/2 block -translate-x-1/2 overflow-hidden" : "absolute inset-0 block"}`}
+            style={{ ...(portrait ? { height: "100%", maxHeight: 300, aspectRatio: "2 / 3", borderRadius: shape === "wide" ? "10px 10px 0 0" : undefined, boxShadow: "0 0 0 1px rgb(255 255 255 / 0.08)", background: framed ? `linear-gradient(170deg, color-mix(in srgb, ${tc1} 70%, #0d0f13), color-mix(in srgb, ${tc1} 30%, #0d0f13))` : undefined } : {}), ...shiftVar }}
             data-photo-fit={portrait ? "portrait" : "fill"}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

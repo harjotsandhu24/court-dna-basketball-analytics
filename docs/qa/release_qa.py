@@ -161,8 +161,14 @@ async def main():
             if await pg.locator("[data-match-detail-link]").count(): break
             back = pg.get_by_role("link", name=re.compile(r"^Previous"))
             if not await back.count(): break
-            await back.first.click(); await pg.wait_for_url(re.compile(r"/daily/"), timeout=15000); await settle(pg)
+            # Wait for the earlier edition itself, not just the address: on a client-side navigation the URL changes
+            # before the new edition replaces the old one, and counting then saw the previous day's page (flaky).
+            prev_href = await back.first.get_attribute("href")
+            await back.first.click(); await pg.wait_for_url(re.compile(re.escape(prev_href) + r"$"), timeout=15000)
+            await pg.wait_for_function("(h) => { const a = [...document.querySelectorAll('a')].find(x => /^Previous/.test(x.getAttribute('aria-label') || x.textContent.trim())); return !a || a.getAttribute('href') !== h }", arg=prev_href, timeout=15000)
+            await settle(pg)
         d = pg.locator("[data-match-detail-link]").first
+        if not await d.count(): ok("[A] a recent Daily edition has an 'Explore full comparison' link", False, pg.url)
         dh = await d.get_attribute("href"); await d.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200); await d.click()
         await pg.wait_for_url(re.compile(r"/game/\d+\?player=\d+&match="), timeout=15000); await settle(pg)
         mid = re.search(r"match=([^#&]+)", dh).group(1).split("_")[0]

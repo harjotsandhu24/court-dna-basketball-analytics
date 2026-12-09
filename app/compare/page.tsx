@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { usePairSelection, type Pair } from "@/lib/usePairSelection";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import TeamLogo from "@/components/TeamLogo";
@@ -9,13 +10,13 @@ import ResponsivePhoto from "@/components/ResponsivePhoto";
 import FeaturedMatchup from "@/components/FeaturedMatchup";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { pairColors, seriesVars } from "@/lib/teamChartColors";
-import CourtPrint from "@/components/CourtPrint";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SMALL_SAMPLE_LABEL } from "@/lib/lineup";
 import { isSamePlayerSeason, parsePlayerSeasonKey, playerSeasonKey, similarityIndex } from "@/lib/similarity";
+import { playerSeasonOptions, resolvePlayerSeason } from "@/lib/playerSeasons";
 import { styleMatchBand, styleMatchContext } from "@/lib/styleMatchScale";
 import { explainMatch, shortNames } from "@/lib/explain";
 import PageHeader from "@/components/PageHeader";
@@ -27,6 +28,7 @@ import { fmt1, teamLabel } from "@/lib/format";
 import StatusPanel from "@/components/StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
+import FitName from "@/components/FitName";
 
 const SELECT_CLASS =
   "rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -64,7 +66,8 @@ function SlotPicker({
   function handleSelect(sel: PlayerAutocompleteSelection) {
     loadPlayersIndex()
       .then((idx) => {
-        const seasons = idx[sel.id]?.seasons ?? [sel.season];
+        const own = playerSeasonOptions(idx[sel.id], "compare");
+        const seasons = own.length ? own : [sel.season];
         if (seasons.length <= 1) {
           commit(sel.id, sel.season);
           return;
@@ -174,7 +177,7 @@ function SlotView({
         <div className="flex flex-1 items-center gap-4 rounded-2xl bg-arena-bg/50 p-3 pr-4">
           <div className="w-32 shrink-0 sm:w-40"><PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={160} shape="wide" rounded="lg" decorative fluid /></div>
           <div className="min-w-0 flex-1">
-            <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] sm:text-3xl">{r.player}</p>
+            <p className="name-fit-box masthead font-display text-2xl leading-[0.95] text-ink sm:text-3xl"><FitName name={r.player} /></p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>
             <div className="mt-2 flex gap-3">
               <button type="button" onClick={onClear} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Change ${label}`}>Change</button>
@@ -265,6 +268,52 @@ function ComparePageInner() {
   const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
   const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
   const framedPair = kinds.a === "portrait" || kinds.b === "portrait";
+  // Every pick builds on the latest requested pair, not the last rendered URL, so a second pick made before the first
+  // navigation lands can't drop the first player (owner / ChatGPT Work, Dec 8 2026). Back/Forward and links still win.
+  const navigate = useCallback((p: Pair) => {
+    const q = [p.a ? `a=${p.a}` : null, p.b ? `b=${p.b}` : null].filter(Boolean).join("&");
+    router.push(q ? `/compare?${q}` : "/compare");
+  }, [router]);
+  const { set: setPair } = usePairSelection({ a: aSlug, b: bSlug }, navigate);
+
+  // A link naming a real player with a season he never played (or one outside 1996-97 to 2025-26) opens his latest
+  // season instead of an empty slot, and says so once; the address is corrected in place, so Back skips the bad link.
+  const [repair, setRepair] = useState<{ text: string; pair: string } | null>(null);
+  // Primitive inputs only: the parsed sides are new objects on every render, which would cancel the lookup each time.
+  const okA = !!pa, okB = !!pb, statusA = sideA.state.status, statusB = sideB.state.status;
+  useEffect(() => {
+    const loose = (raw: string | null) => (raw ? /^([a-z0-9]+)_(\d{1,4})$/.exec(raw) : null);
+    const la = loose(aSlug), lb = loose(bSlug);
+    const badA = la && (!okA || statusA === "notfound");
+    const badB = lb && (!okB || statusB === "notfound");
+    if (!badA && !badB) return;
+    let off = false;
+    loadPlayersIndex().then((idx) => {
+      if (off) return;
+      const notes: string[] = [];
+      const fix = (m: RegExpExecArray, avoid: string | null) => {
+        const entry = idx[m[1]];
+        const options = playerSeasonOptions(entry, "compare").filter((y) => playerSeasonKey(m[1], y) !== avoid);
+        const { season } = resolvePlayerSeason(options, Number(m[2]));
+        if (!entry || season == null) return null;
+        notes.push(`COURT DNA has no ${/^\d{4}$/.test(m[2]) ? seasonLabel(Number(m[2])) : "such"} season for ${entry.name}, so this shows ${seasonLabel(season)}, his latest.`);
+        return playerSeasonKey(m[1], season);
+      };
+      const nextA = badA ? fix(la!, bSlug) : aSlug;
+      const nextB = badB ? fix(lb!, nextA) : bSlug;
+      if (nextA === aSlug && nextB === bSlug) return;
+      setRepair({ text: notes.join(" "), pair: `${nextA}|${nextB}` });
+      const q = [nextA ? `a=${nextA}` : null, nextB ? `b=${nextB}` : null].filter(Boolean).join("&");
+      router.replace(q ? `/compare?${q}` : "/compare");
+    }).catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [aSlug, bSlug, okA, okB, statusA, statusB, router]);
+  // Shown only on the corrected pair itself: another pick, Back or Forward leaves it behind.
+  const repairNote = repair && repair.pair === `${aSlug}|${bSlug}` ? (
+    <p role="status" className="mb-4 text-sm text-court-orange-bright" data-compare-repair>{repair.text}</p>
+  ) : null;
 
   if (!a || !b || duplicate) {
     const bothLoading = !duplicate && pa && pb && [sideA.state.status, sideB.state.status].every((x) => x === "loading" || x === "ready");
@@ -273,15 +322,15 @@ function ComparePageInner() {
     // The valid side is kept in the link whichever side is replaced.
     const keepA = pa && sideA.state.status === "ready" ? aSlug : null;
     const keepB = pb && sideB.state.status === "ready" && !duplicate ? bSlug : null;
-    const go = (na: string | null, nb: string | null) => {
-      const q = [na ? `a=${na}` : null, nb ? `b=${nb}` : null].filter(Boolean).join("&");
-      router.push(q ? `/compare?${q}` : "/compare");
-    };
+    // A side still as rendered keeps the page's rule (an invalid or duplicate side isn't carried over); a side picked
+    // since then (its navigation still on the way) is kept as picked.
+    const keepOr = (p: Pair, side: "a" | "b") => (p[side] === (side === "a" ? aSlug : bSlug) ? (side === "a" ? keepA : keepB) : p[side]);
     const effB: Side = duplicate ? { ...sideB, parsed: null } : sideB;
 
     return (
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
-        <PageHeader title="Compare Players" sub="Pick two player-seasons from 1996-97 to 2025-26 to see how alike they played." />
+        <PageHeader title="Compare Players" sub="Pick any two players’ seasons from 1996-97 to 2025-26 and see how alike they played." />
+        {repairNote}
 
         {duplicate && (
           <p role="status" className="mb-5 rounded-md border border-line-strong bg-arena-panel px-4 py-3 text-sm text-ink-light">
@@ -300,8 +349,8 @@ function ComparePageInner() {
               blockedKey={keepB ?? undefined}
               placeholder="Search for the first player…"
               confirmLabel={keepB ? "Compare" : "Select"}
-              onPick={(id, season) => go(playerSeasonKey(id, season), keepB)}
-              onClear={() => go(null, keepB)}
+              onPick={(id, season) => setPair((p) => ({ a: playerSeasonKey(id, season), b: keepOr(p, "b") }))}
+              onClear={() => setPair((p) => ({ a: null, b: keepOr(p, "b") }))}
             />
           </div>
           <div className="flex items-center justify-center" aria-hidden="true">
@@ -316,8 +365,8 @@ function ComparePageInner() {
               blockedKey={keepA ?? undefined}
               placeholder="Search for the second player…"
               confirmLabel="Compare"
-              onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
-              onClear={() => go(keepA, null)}
+              onPick={(id, season) => setPair((p) => ({ a: p.a === aSlug ? keepA ?? aSlug : p.a, b: playerSeasonKey(id, season) }))}
+              onClear={() => setPair((p) => ({ a: keepOr(p, "a"), b: null }))}
               autoFocus={!!keepA}
             />
           </div>
@@ -340,7 +389,7 @@ function ComparePageInner() {
   const { similarities, differences } = explainMatch(shortA, a.vector, shortB, b.vector);
 
   function swap() {
-    router.push(`/compare?a=${bSlug}&b=${aSlug}`);
+    setPair((p) => ({ a: p.b, b: p.a }));
   }
 
   return (
@@ -350,6 +399,7 @@ function ComparePageInner() {
         sub="How two players’ styles, roles and production stack up."
         aside={<button onClick={swap} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Swap sides ⇄</button>}
       />
+      {repairNote}
 
       {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width.
           On phones the score sits in its own row above the two players, so each player gets half the width for a
@@ -372,16 +422,17 @@ function ComparePageInner() {
       </section>
       {/* Change either side without starting over: its season, or a different player (the other side is kept). */}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-6" data-compare-controls>
-        <SideControls record={a} other={b} side="a" onSeason={(s) => router.push(`/compare?a=${playerSeasonKey(a.player_id, s)}&b=${bSlug}`)} changeHref={`/compare?b=${bSlug}`} />
-        <SideControls record={b} other={a} side="b" onSeason={(s) => router.push(`/compare?a=${aSlug}&b=${playerSeasonKey(b.player_id, s)}`)} changeHref={`/compare?a=${aSlug}`} />
+        <SideControls record={a} other={b} side="a" onSeason={(s) => setPair((p) => ({ ...p, a: playerSeasonKey(a.player_id, s) }))} changeHref={`/compare?b=${bSlug}`} />
+        <SideControls record={b} other={a} side="b" onSeason={(s) => setPair((p) => ({ ...p, b: playerSeasonKey(b.player_id, s) }))} changeHref={`/compare?a=${aSlug}`} />
       </div>
       <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
-        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">What is Style Match?</summary>
+        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">How Style Match works</summary>
         <p className="mt-1 max-w-[46rem] leading-relaxed">
-          Style Match compares two whole seasons on 12 statistical style measures (scoring, efficiency, playmaking, rebounding, defense, shot diet), each
-          measured against the league in that player&rsquo;s own season. 100 would be identical styles. Most pairs of players land between about 60 and 85, so the score is
-          described by how it ranks among all pairs of player-seasons since 1996-97. It is a different measure from DNA Daily&rsquo;s percentile match, which
-          compares a single game with past seasons, and from the 0&ndash;100 bars below, which place each player within his own season (50 is average).
+          A score out of 100 for how alike two players&rsquo; seasons look in the stats: scoring, efficiency, playmaking, rebounding, steals and blocks,
+          and where their shots came from. Each player is measured against the league in his own season, so different eras compare fairly. 100 would mean
+          identical. Most pairs land between about 60 and 85, so we also say how a score ranks against every pair of players since 1996-97. It compares
+          two whole seasons; DNA Daily&rsquo;s match compares one game with a season. It&rsquo;s a similarity score, not a percentage or a
+          probability. The Playing Style bars below are different again: percentiles showing where each player ranks in his own season (50 is the middle player).
         </p>
       </details>
 
@@ -413,15 +464,20 @@ function ComparePageInner() {
       <section aria-labelledby="traits-h" className="mt-8 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-8 sm:py-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="traits-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Key style comparison <span className="text-stone-light">(0–100)</span></h2>
-            <p className="mt-1 text-sm text-stone">How each player compares with players from his own season. 50 is average.</p>
+            <h2 id="traits-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Playing style <span className="text-stone-light">(percentile, 0–100)</span></h2>
+            <p className="mt-1 text-sm text-stone">Each player ranked among his own season&rsquo;s rotation players (500+ minutes). 50 is the middle player; higher means more of it, not better.</p>
           </div>
           <p className="flex gap-4 text-sm">
             <span className="text-ink-light"><span aria-hidden="true" className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-[var(--series-a)] align-middle" />{a.player}</span>
             <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" />{b.player}</span>
           </p>
         </div>
-        <ul className="mt-5 flex flex-col gap-3.5">
+        {/* The scale, aligned with the bars: the dashed line through every row is the 50th percentile (the middle player). */}
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_2.5rem] gap-x-3 text-[11px] text-stone sm:grid-cols-[11rem_minmax(0,1fr)_3rem]" aria-hidden="true" data-compare-scale>
+          <span className="hidden sm:block" />
+          <span className="relative flex justify-between tabular"><span>0</span><span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-ink-light">50 · middle</span><span>100</span></span>
+        </div>
+        <ul className="mt-2 flex flex-col gap-3.5">
           {TRAIT_DIMENSIONS.map((dim) => {
             const aRaw = a.traits[dim];
             const bRaw = b.traits[dim];
@@ -429,9 +485,9 @@ function ComparePageInner() {
             const bv = bRaw == null ? 0 : Math.max(0, Math.min(100, bRaw));
             return (
               <li key={dim} className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 sm:grid-cols-[11rem_minmax(0,1fr)_3rem]">
-                <span className="col-span-2 text-sm text-ink-light sm:col-span-1">{DIMENSION_DISPLAY_LABEL[dim]}</span>
+                <span className="col-span-2 text-sm text-ink-light sm:col-span-1">{DIMENSION_DISPLAY_LABEL[dim]}{(aRaw == null || bRaw == null) && <span className="ml-1.5 text-xs text-stone">· Unavailable for {aRaw == null && bRaw == null ? "both" : (aRaw == null ? a : b).player}</span>}</span>
                 <div className="relative flex flex-col gap-1" aria-hidden="true">
-                  <span className="absolute inset-y-[-2px] left-1/2 w-px bg-white/15" />
+                  <span className="absolute inset-y-[-3px] left-1/2 w-0 border-l border-dashed border-white/40" />
                   <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
                     <motion.div className="h-full rounded-full bg-[var(--series-a)]" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
@@ -449,12 +505,7 @@ function ComparePageInner() {
         </ul>
       </section>
 
-      {/* Court Prints: the same ranks as a shape, kept as a secondary view */}
-      <h2 className="section-label mt-12"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Style shapes</h2>
-      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex justify-center"><CourtPrint traits={a.traits} posGroup={a.pos_group} archetype={a.archetype} size={200} showLegend /></div>
-        <div className="flex justify-center"><CourtPrint traits={b.traits} posGroup={b.pos_group} archetype={b.archetype} size={200} showLegend /></div>
-      </div>
+      {/* Phase 2: the two radar "Style shapes" repeated the bars above in a harder-to-read form, so they're gone. */}
 
       {/* Shot DNA comparison: two courts side by side on desktop, one court with an A/B switch on smaller screens */}
       <CourtPair a={a} b={b} />
@@ -513,7 +564,7 @@ function SideControls({ record, other, side, onSeason, changeHref }: { record: P
   useEffect(() => {
     let off = false;
     loadPlayersIndex()
-      .then((idx) => !off && setSeasons(idx[record.player_id]?.seasons ?? [record.season]))
+      .then((idx) => { const own = playerSeasonOptions(idx[record.player_id], "compare"); if (!off) setSeasons(own.length ? own : [record.season]); })
       .catch(() => !off && setSeasons([record.season]));
     return () => {
       off = true;
@@ -550,14 +601,16 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
   const right = side === "b";
   return (
     <div
-      className="group/side relative flex min-w-0 flex-col justify-end transition-[filter] duration-150 [@media(hover:hover)]:hover:brightness-110"
+      className="group/side relative flex min-w-0 flex-col justify-start transition-[filter] xl:justify-end duration-150 [@media(hover:hover)]:hover:brightness-110"
       data-compare-side={side}
       // One continuous team-color field per side; the cut-out portrait stands on it rather than in a box of its own.
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 xl:flex-row xl:items-end xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
-        <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <h2 className={`masthead font-display text-[1.45rem] leading-[0.95] [overflow-wrap:anywhere] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{record.player}</h2>
+        {/* Painted above the photo with room for accents (Č, Ć sit above the capitals; the photo hid them, Dec 2026); taps
+            still go through to the card's link (pointer-events), except on links of its own. */}
+        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          <h2 className={`name-fit-box masthead font-display text-[1.45rem] leading-[0.95] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}><FitName name={record.player} /></h2>
           <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-light sm:mt-3 sm:text-base ${right ? "justify-end" : ""}`}>
             <span className="whitespace-nowrap tabular">{record.season_label}</span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={record.team} season={record.season} size={20} />{teamLabel(record.team)}</span>
@@ -565,8 +618,11 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
           <p className="mt-0.5 text-xs leading-snug text-stone sm:text-sm"><span className="whitespace-nowrap">{record.pos}</span><span className="hidden sm:inline"> · </span><br className="sm:hidden" />{record.archetype}</p>
           <span className={`ix-arrow mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light group-hover/side:text-court-orange-bright sm:min-h-8 sm:text-xs`} aria-hidden="true">Season profile →</span>
         </div>
-        <div className="stand order-1 xl:order-none">
-          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} logoSide={side === "b" ? "right" : "left"} />
+        {/* Phones (owner's iPhone, Dec 8 2026: White vs Hendricks sat at different heights and Hendricks was cut off at
+            320px): both sides start at the top, so a two-line name can't push one portrait up, and the portrait fills its
+            half of the card (never wider), as on the home page's featured matchup. Desktop is unchanged. */}
+        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} logoSide={side === "b" ? "right" : "left"} fluid />
         </div>
       </div>
       {/* The whole side opens that player-season's profile. */}

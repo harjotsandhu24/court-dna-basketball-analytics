@@ -623,18 +623,23 @@ export default function BuildAFivePage() {
               {(() => {
                 const top = DIMENSIONS.map((d) => ({ d, v: dimensionScores[d.key] })).filter((x): x is { d: (typeof DIMENSIONS)[number]; v: number } => x.v != null).sort((a, b) => b.v - a.v).slice(0, 3);
                 if (!top.length) return null;
+                // Phase 2: the takeaway leads (an observation from the scores, else the scores' own top two), then the numbers.
+                const takeaway = observations[0] ? `${observations[0]}.` : `This group leans most on ${top[0].d.label.toLowerCase()}${top[1] ? ` and ${top[1].d.label.toLowerCase()}` : ""}.`;
                 return (
                   <div className={`transition-opacity ${staleNote ? "opacity-60" : ""}`}>
+                    <p className="mb-3 text-base font-medium leading-snug text-ink" data-lineup-takeaway>{takeaway}</p>
                     <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">What this group does most</p>
                     <dl className="mt-2 grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-2 xl:grid-cols-3 xl:gap-3">
                       {top.map(({ d, v }) => (
                         <div key={d.key} className="rounded-2xl bg-arena-bg/60 px-3 py-3 lg:flex lg:items-center lg:gap-3 lg:py-2 xl:block xl:py-3">
-                          <dd className="font-display text-4xl leading-none text-court-orange-bright tabular">{Math.round(Math.max(0, Math.min(100, v)))}</dd>
+                          <dd className="font-display text-4xl leading-none text-court-orange-bright tabular">{Math.round(Math.max(0, Math.min(100, v)))}<span className="ml-1 align-baseline font-[family-name:var(--font-body)] text-[10px] font-semibold uppercase tracking-[0.06em] text-stone">avg pctl</span></dd>
                           <dt className="mt-1.5 text-xs leading-tight text-ink-light lg:mt-0 xl:mt-1.5">{d.label}</dt>
                         </div>
                       ))}
                     </dl>
-                    {observations[0] && <p className="mt-3 text-sm text-ink-light">{observations[0]}</p>}
+                    <p className="mt-3 text-xs leading-snug text-stone-light" data-lineup-scale>
+                      Each score is the five players&rsquo; average percentile in their own seasons: 50 is what five middle-of-the-league players would average, and 65 or more is a clear lean. It describes style, not fit or projected results.
+                    </p>
                   </div>
                 );
               })()}
@@ -656,13 +661,15 @@ export default function BuildAFivePage() {
                             <span className="tabular font-semibold text-ink-light">{v == null ? "Unavailable" : Math.round(v)}</span>
                           </div>
                           {dim.note && <p className="mb-1 text-[11px] text-stone-light">{dim.note}</p>}
-                          <div className="h-2.5 w-full overflow-hidden rounded-full bg-arena-panel-strong">
+                          <div className="relative h-2.5 w-full rounded-full bg-arena-panel-strong">
                             {v != null && (
                               <div
                                 className="h-full rounded-full bg-court-orange-bright transition-[width] duration-200 ease-out"
                                 style={{ width: `${v}%` }}
                               />
                             )}
+                            {/* 50: five middle-of-the-league players */}
+                            <span aria-hidden="true" className="absolute -inset-y-1 left-1/2 w-0 border-l border-dashed border-white/45" data-lineup-median />
                           </div>
                         </div>
                       );
