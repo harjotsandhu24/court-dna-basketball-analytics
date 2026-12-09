@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { usePairSelection, type Pair } from "@/lib/usePairSelection";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import TeamLogo from "@/components/TeamLogo";
@@ -265,6 +266,13 @@ function ComparePageInner() {
   const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
   const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
   const framedPair = kinds.a === "portrait" || kinds.b === "portrait";
+  // Every pick builds on the latest requested pair, not the last rendered URL, so a second pick made before the first
+  // navigation lands can't drop the first player (owner / ChatGPT Work, Dec 8 2026). Back/Forward and links still win.
+  const navigate = useCallback((p: Pair) => {
+    const q = [p.a ? `a=${p.a}` : null, p.b ? `b=${p.b}` : null].filter(Boolean).join("&");
+    router.push(q ? `/compare?${q}` : "/compare");
+  }, [router]);
+  const { set: setPair } = usePairSelection({ a: aSlug, b: bSlug }, navigate);
 
   if (!a || !b || duplicate) {
     const bothLoading = !duplicate && pa && pb && [sideA.state.status, sideB.state.status].every((x) => x === "loading" || x === "ready");
@@ -273,10 +281,9 @@ function ComparePageInner() {
     // The valid side is kept in the link whichever side is replaced.
     const keepA = pa && sideA.state.status === "ready" ? aSlug : null;
     const keepB = pb && sideB.state.status === "ready" && !duplicate ? bSlug : null;
-    const go = (na: string | null, nb: string | null) => {
-      const q = [na ? `a=${na}` : null, nb ? `b=${nb}` : null].filter(Boolean).join("&");
-      router.push(q ? `/compare?${q}` : "/compare");
-    };
+    // A side still as rendered keeps the page's rule (an invalid or duplicate side isn't carried over); a side picked
+    // since then (its navigation still on the way) is kept as picked.
+    const keepOr = (p: Pair, side: "a" | "b") => (p[side] === (side === "a" ? aSlug : bSlug) ? (side === "a" ? keepA : keepB) : p[side]);
     const effB: Side = duplicate ? { ...sideB, parsed: null } : sideB;
 
     return (
@@ -300,8 +307,8 @@ function ComparePageInner() {
               blockedKey={keepB ?? undefined}
               placeholder="Search for the first player…"
               confirmLabel={keepB ? "Compare" : "Select"}
-              onPick={(id, season) => go(playerSeasonKey(id, season), keepB)}
-              onClear={() => go(null, keepB)}
+              onPick={(id, season) => setPair((p) => ({ a: playerSeasonKey(id, season), b: keepOr(p, "b") }))}
+              onClear={() => setPair((p) => ({ a: null, b: keepOr(p, "b") }))}
             />
           </div>
           <div className="flex items-center justify-center" aria-hidden="true">
@@ -316,8 +323,8 @@ function ComparePageInner() {
               blockedKey={keepA ?? undefined}
               placeholder="Search for the second player…"
               confirmLabel="Compare"
-              onPick={(id, season) => go(keepA ?? aSlug, playerSeasonKey(id, season))}
-              onClear={() => go(keepA, null)}
+              onPick={(id, season) => setPair((p) => ({ a: p.a === aSlug ? keepA ?? aSlug : p.a, b: playerSeasonKey(id, season) }))}
+              onClear={() => setPair((p) => ({ a: keepOr(p, "a"), b: null }))}
               autoFocus={!!keepA}
             />
           </div>
@@ -340,7 +347,7 @@ function ComparePageInner() {
   const { similarities, differences } = explainMatch(shortA, a.vector, shortB, b.vector);
 
   function swap() {
-    router.push(`/compare?a=${bSlug}&b=${aSlug}`);
+    setPair((p) => ({ a: p.b, b: p.a }));
   }
 
   return (
@@ -372,8 +379,8 @@ function ComparePageInner() {
       </section>
       {/* Change either side without starting over: its season, or a different player (the other side is kept). */}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-6" data-compare-controls>
-        <SideControls record={a} other={b} side="a" onSeason={(s) => router.push(`/compare?a=${playerSeasonKey(a.player_id, s)}&b=${bSlug}`)} changeHref={`/compare?b=${bSlug}`} />
-        <SideControls record={b} other={a} side="b" onSeason={(s) => router.push(`/compare?a=${aSlug}&b=${playerSeasonKey(b.player_id, s)}`)} changeHref={`/compare?a=${aSlug}`} />
+        <SideControls record={a} other={b} side="a" onSeason={(s) => setPair((p) => ({ ...p, a: playerSeasonKey(a.player_id, s) }))} changeHref={`/compare?b=${bSlug}`} />
+        <SideControls record={b} other={a} side="b" onSeason={(s) => setPair((p) => ({ ...p, b: playerSeasonKey(b.player_id, s) }))} changeHref={`/compare?a=${aSlug}`} />
       </div>
       <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
         <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">How Style Match works</summary>

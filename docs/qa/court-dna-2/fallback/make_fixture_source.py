@@ -18,6 +18,12 @@ for d in range(DAYS + 3):
         st = dt.datetime.combine(day, dt.time(23, 30), tzinfo=dt.timezone.utc)
         sched.append(dict(season=S, game_id=g, game_date=day, start_time=st, game_type="regular_season", home_team_id=h[0], away_team_id=a[0], neutral_site=False,
                           status="final" if played else "scheduled", status_text="Final" if played else "7:30 pm ET", label=None, sub_label=None, arena_name="Arena", arena_city="City", arena_state="ST"))
+        # Event metadata and overtime, deterministic and without extra random draws (the rest of the data is unchanged): a Cup
+        # game in every day's first slot, an international neutral-site game every third day, overtime finals (owner, Dec 8 2026:
+        # the scoreboard's event label overlapped the second team's score).
+        if k == 0: sched[-1].update(label="Emirates NBA Cup", sub_label="East Group C")
+        if k == 2 and d % 3 == 0: sched[-1].update(label="NBA Mexico City Game 2026", sub_label="Arena CDMX, Mexico City", neutral_site=True)
+        if k == 4 and played and d % 2 == 0: sched[-1].update(status_text="Final/OT" if d % 4 else "Final/2OT")
         if not played: continue
         games.append(dict(season=S, game_id=g, game_date=day, game_type="regular_season", home_team_id=h[0], away_team_id=a[0], neutral_site=False))
         tot = {}; tsum = {}
