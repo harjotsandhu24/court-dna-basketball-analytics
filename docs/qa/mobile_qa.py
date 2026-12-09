@@ -448,7 +448,8 @@ async def main():
             const scope = ph.closest('[data-pregame-team]') || (ph.closest('[data-court-logo]') && ph.closest('section')) || card;   // team-section heading / roster list beside a court
             const ok = !!scope && [...scope.querySelectorAll('[data-team-logo]')].some(b => b.getBoundingClientRect().width && b.getAttribute('data-team-logo') === team);
             const behind = ph.querySelector('[data-portrait-logo]'); const lr = behind && getComputedStyle(behind).display !== 'none' ? behind.getBoundingClientRect() : null;
-            const inStrip = !lr || (behind.dataset.portraitLogoSide === 'right' ? r.right - lr.right <= r.width * 0.05 : lr.left - r.left <= r.width * 0.05);
+            // approved composition (Dec 8 2026): the logo sits in the frame's upper corner on its side, only in frames 200px+
+            const inStrip = !lr || ((behind.dataset.portraitLogoSide === 'right' ? r.right - lr.right <= r.width * 0.05 : lr.left - r.left <= r.width * 0.05) && lr.top - r.top <= r.height * 0.08 && r.width >= 199.5);
             out.push({ id: ph.getAttribute('data-photo-player'), team, size: Math.round(r.width), badge: ok, behind: !!lr, inStrip }) }
           return out }"""
         LOGO_ROUTES = ["/", "/daily/2026-12-01", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008",
@@ -474,9 +475,9 @@ async def main():
                     ok(f"[logos {w}] {r}: phone badges draw at 1.44x their desktop size", bs and all(1.41 <= x["w"] / x["n"] <= 1.47 and abs(x["w"] - x["h"]) < 0.6 for x in bs), [x for x in bs if not 1.41 <= x["w"] / x["n"] <= 1.47][:4])
                     ok(f"[logos {w}] {r}: no badge runs off the screen or is cut off by its card (sideways rows scroll)", not any(x["out"] or x["clipped"] for x in bs), [x for x in bs if x["out"] or x["clipped"]][:4])
                 else:
-                    ok(f"[logos {w}] {r}: every logo sits behind the portrait, anchored to its side", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
+                    ok(f"[logos {w}] {r}: every logo sits in its frame's upper corner on its side, and only in frames 200px+", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
                     ops = await pg.evaluate("() => [...document.querySelectorAll('[data-portrait-logo], .story-watermark')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width).map(e => +getComputedStyle(e).opacity)")
-                    ok(f"[logos {w}] {r}: desktop logos are about 65% opaque (0.58-0.70)", all(0.58 <= o <= 0.7 for o in ops), ops[:6])
+                    ok(f"[logos {w}] {r}: desktop logos are clear, about 85% (0.78-0.90)", all(0.78 <= o <= 0.9 for o in ops), ops[:6])
                     bs = await pg.evaluate("() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => [parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')), e.getBoundingClientRect().width])")
                     ok(f"[logos {w}] {r}: badges keep their own size on wider screens", all(abs(n - wd) < 0.6 for n, wd in bs), bs[:4])
                     ok(f"[logos {w}] {r}: small avatars (< 96px) carry no logo behind them", not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if x["behind"] and x["size"] < 96][:4])
