@@ -10,6 +10,7 @@ import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import StatusPanel from "./StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { ERA_WINDOW_SEASONS } from "@/lib/config";
+import { styleMatchContext } from "@/lib/styleMatchScale";
 
 interface Props {
   query: SimilarityPoolEntry;
@@ -95,7 +96,10 @@ export default function ClosestMatches({ query, queryName }: Props) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="ix-title truncate text-sm font-semibold text-ink-light">{m.player}</p>
-                    <span className="font-display shrink-0 text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
+                    <span className="shrink-0 text-right leading-none" title={styleMatchContext(m.similarity)} data-style-match-score>
+                      <span className="block font-display text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
+                      <span className="block text-[9.5px] font-semibold uppercase tracking-[0.06em] text-stone">Style Match</span>
+                    </span>
                   </div>
                   <p className="flex min-w-0 items-center gap-1 text-xs text-stone-light"><SeasonTeamBadge playerId={m.player_id} season={m.season} size={14} /><span className="truncate">{m.season_label} · {m.archetype}</span></p>
                   <ul className="mt-1 text-[11px] text-stone">

@@ -31,16 +31,17 @@ function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg"
   if (value == null)
     return <span className="shrink-0 text-right text-[11px] leading-tight text-stone" data-match-resemblance="na" aria-label="Match strength not available for this match">No percentile</span>;
   const s = matchStrength(value)!;
-  const label = `${ordinal(value)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}`;
+  const label = `Match strength: ${ordinal(value)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}`;
   if (size === "inline")
     return (
       <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
-        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular">{ordinal(value)} percentile</span>
+        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular"><span className="font-normal text-stone-light" data-match-strength-label>Match strength </span>{ordinal(value)} percentile</span>
         <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.06em] text-court-orange-bright">{STRENGTH_LABEL[s]}</span>
       </span>
     );
   return size === "lg" ? (
     <span className="flex w-[6.75rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-2 py-2 text-center" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
+      <span className="mb-1 text-[9.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-stone" data-match-strength-label>Match strength</span>
       <span className="font-display text-3xl leading-none text-ink tabular">{ordinal(value)}</span>
       <span className="mt-0.5 text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-stone-light">percentile</span>
       <span className="mt-1 text-[10px] font-semibold uppercase leading-tight tracking-[0.06em] text-court-orange-bright">{STRENGTH_LABEL[s]}</span>
@@ -194,7 +195,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         <div className="min-w-0" data-match-alternatives>
           {view.matches.length > 1 && (
             <>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Next closest</p>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Next closest <span className="font-normal normal-case tracking-normal">· match strength percentile</span></p>
               <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 {view.matches.slice(1).map((x, i) => (
                   <li key={`${x.id}_${x.season}`} className="min-w-0">

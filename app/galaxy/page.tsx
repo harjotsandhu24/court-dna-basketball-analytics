@@ -24,6 +24,7 @@ import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
 import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
+import { styleMatchContext } from "@/lib/styleMatchScale";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
@@ -937,7 +938,7 @@ function GalaxyPageInner() {
           <Link href={`/career/${selectedEntry.player_id}`} className="mt-2 inline-flex min-h-9 items-center text-sm text-stone hover:text-court-orange-bright">Career explorer →</Link>
 
           <h2 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-light">Closest playing styles</h2>
-          <p className="text-xs text-stone-light">Across {rangeLabel} · select one to compare</p>
+          <p className="text-xs text-stone-light">Across {rangeLabel} · Style Match out of 100 (similarity, not a %) · select one to compare</p>
           {neighbors.length === 0 ? (
             <p className="mt-2 text-sm text-stone-light">No other players to compare in this range.</p>
           ) : (
@@ -946,7 +947,7 @@ function GalaxyPageInner() {
                 <li key={playerSeasonKey(n.player_id, n.season)}>
                   <Link
                     href={`/compare?a=${playerSeasonKey(selectedEntry.player_id, selectedEntry.season)}&b=${playerSeasonKey(n.player_id, n.season)}`}
-                    aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}`}
+                    aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}: Style Match ${Math.round(n.similarity)} out of 100, ${styleMatchContext(n.similarity).toLowerCase()}`}
                     className="ix-row group -mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 text-sm text-ink-light"
                   >
                     <SeasonPlayerPhoto playerId={n.player_id} name={n.player} posGroup={n.pos_group} season={n.season} size={36} rounded="lg" decorative />

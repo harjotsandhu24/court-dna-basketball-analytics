@@ -89,12 +89,13 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-match-legend>
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />{cur.name.split(" ").slice(-1)[0]}&rsquo;s game (orange dot)</span>
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{seasonShort.split(" ")[0]}&rsquo;s {m.seasonLabel} season (blue ring)</span>
+          <span className="text-ink-light" data-match-legend-average><span aria-hidden="true" className="mr-1 inline-block h-3 w-0 border-l border-dashed border-stone align-middle" />Era average (middle line)</span>
         </div>
-        <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. Each stat is compared with the league average of its own era.</p>
+        <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. The middle line is the average rotation player of each one&rsquo;s own season; left is lower, right is higher.</p>
         <details className="mt-1.5 text-xs text-stone" data-match-chart-help>
           <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How to read this chart</summary>
           <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
-            <li><strong className="font-semibold text-ink-light">Middle line:</strong> the league average. The game is measured against the 2025-26 league and the season against its own year, so different eras compare fairly.</li>
+            <li><strong className="font-semibold text-ink-light">Middle line:</strong> the era average: the average of that season&rsquo;s rotation players (500+ minutes and 20+ games). The game is measured against the 2025-26 group and the historical season against its own year, so different eras compare fairly. Each end is about three typical spreads (standard deviations) away; anything further sits at the edge.</li>
             <li><strong className="font-semibold text-ink-light">Shaded band:</strong> how much one game&rsquo;s number can swing by chance. If the ring sits inside the band, the gap is within normal one-game variation.</li>
             <li><strong className="font-semibold text-ink-light">Match and Differ tags:</strong> the stats that were most alike and those that differed most.</li>
             <li><strong className="font-semibold text-ink-light">The overall match</strong> isn&rsquo;t the simple sum of these gaps. Each stat counts by how reliably one game measures it (twenty shots say more than four free throws), and points never decide it alone.</li>
@@ -102,7 +103,12 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
             <li>This compares one game with a full season&rsquo;s averages. Compare Players matches two whole seasons, a different measure. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></li>
           </ul>
         </details>
-        <ul className="mt-3 divide-y divide-white/5">
+        {/* The scale, aligned with the marker column: lower than the era average, the average, higher. */}
+        <div className="mt-3 grid grid-cols-1 text-[11px] text-stone sm:grid-cols-[13rem_minmax(0,1fr)_13rem] sm:gap-x-3" aria-hidden="true" data-match-scale>
+          <span className="hidden sm:block" />
+          <span className="relative flex justify-between"><span>← Lower</span><span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-ink-light">Era average</span><span>Higher →</span></span>
+        </div>
+        <ul className="mt-1 divide-y divide-white/5">
           {m.rows.map((r) => {
             const L = LABEL[r.feature];
             const d = r.gameRaw - r.seasonRaw;
@@ -121,9 +127,9 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
                     {same ? "Same" : `${d > 0 ? "This game" : seasonShort} higher by ${L.diff(d)}`}
                   </span>
                 </span>
-                <span className="relative col-span-2 h-5 sm:col-span-1" role="img" aria-label={`${L.name}: this game ${L.fmt(r.gameRaw)}, ${m.name} ${L.fmt(r.seasonRaw)}`}>
+                <span className="relative col-span-2 h-5 sm:col-span-1" role="img" aria-label={`${L.name}: this game ${L.fmt(r.gameRaw)} (${r.gameZ >= 0 ? "above" : "below"} the 2025-26 average), ${m.name} ${L.fmt(r.seasonRaw)} (${r.seasonZ >= 0 ? "above" : "below"} his season's average)`}>
                   <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
-                  <span className="absolute top-0 h-full w-px bg-stone/50" style={{ left: "50%" }} />
+                  <span className="absolute top-0 h-full w-0 border-l border-dashed border-stone/70" style={{ left: "50%" }} data-match-average />
                   {/* the game's uncertainty band (one total standard deviation) */}
                   <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-court-orange/25" style={{ left: pos(r.gameZ - r.sd), right: `calc(100% - ${pos(r.gameZ + r.sd)})` }} />
                   <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--series-b)] bg-arena-bg" style={{ left: pos(r.seasonZ) }} />
