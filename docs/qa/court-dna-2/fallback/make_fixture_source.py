@@ -25,9 +25,12 @@ for d in range(DAYS + 3):
         if k == 2 and d % 3 == 0: sched[-1].update(label="NBA Mexico City Game 2026", sub_label="Arena CDMX, Mexico City", neutral_site=True)
         if k == 4 and played and d % 2 == 0: sched[-1].update(status_text="Final/OT" if d % 4 else "Final/2OT")
         # The first unplayed day also has an in-progress game and a postponed one (Dec 2026: an in-progress status broke
-        # into several short lines on the scoreboard card); its other games are past tip-off, i.e. awaiting a result.
+        # into several short lines on the scoreboard card); its other games tip off in the evening.
         if d == DAYS and k == 2: sched[-1].update(status="in_progress", status_text="Q3 4:21")
         if d == DAYS and k == 6: sched[-1].update(status_text="PPD")
+        # One game that day tips off at midnight ET, so whenever the suite runs on that (ET) day at least one game is past
+        # tip-off and still awaiting a result, whatever the time of day (the scoreboard suite checks that state too).
+        if d == DAYS and k == 8: sched[-1].update(start_time=dt.datetime.combine(day, dt.time(5, 0), tzinfo=dt.timezone.utc), status_text="12:00 am ET")
         if not played: continue
         games.append(dict(season=S, game_id=g, game_date=day, game_type="regular_season", home_team_id=h[0], away_team_id=a[0], neutral_site=False))
         tot = {}; tsum = {}
