@@ -14,7 +14,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 B = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
-IDX = json.loads((Path(__file__).resolve().parents[2] / "public/data/players_index.json").read_text())
+ROOT = Path(__file__).resolve().parents[2]
+IDX = json.loads((ROOT / "public/data/players_index.json").read_text())
 PLAYERS = ["onealsh01", "jordami01", "curryst01", "jamesle01", "rosede01", "livinsh01", "wembavi01"]
 fails, n = [], 0
 def ok(name, cond, info=""):
@@ -58,7 +59,11 @@ with sync_playwright() as p:
                 ok(f"{T} {name}: the map's player panel lists the same seasons", opts(pg, 'select[aria-label^="Season for"]') == mapped)
             pg.goto(f"{B}/career/{pid}", wait_until="load"); pg.wait_for_timeout(1500)
             strip = [re.search(r"\d{4}-\d{2}", t).group(0) for t in chips(pg, "[aria-label^='Choose a season'] button") if re.search(r"\d{4}-\d{2}", t)]
-            ok(f"{T} {name}: Career Explorer's timeline has exactly his seasons", strip == list(reversed(own)), (strip, own))
+            # Phase 2 review: Career Explorer also shows seasons he played under the 250-minute analytics floor
+            # (box score only, public/data/career_basic); every other control keeps the analytics seasons.
+            bp = ROOT / f"public/data/career_basic/{pid}.json"
+            played = sorted(set(e["seasons"]) | ({x["season"] for x in json.loads(bp.read_text())} if bp.exists() else set()))
+            ok(f"{T} {name}: Career Explorer's timeline has exactly the seasons he played", strip == [lab(y) for y in played], (strip, played))
             latest = max(e["seasons"])
             pg.goto(f"{B}/player/{pid}/{latest}", wait_until="load"); pg.wait_for_timeout(1500)
             prof = opts(pg, "[data-testid=season-picker] select")

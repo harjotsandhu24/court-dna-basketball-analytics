@@ -1,0 +1,182 @@
+{
+ "1997": {
+  "median_ppg": 8.8,
+  "mean_ppg": 10.2,
+  "n": 312,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "1998": {
+  "median_ppg": 9.2,
+  "mean_ppg": 10.0,
+  "n": 309,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "1999": {
+  "median_ppg": 9.1,
+  "mean_ppg": 10.2,
+  "n": 265,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2000": {
+  "median_ppg": 8.4,
+  "mean_ppg": 10.1,
+  "n": 312,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2001": {
+  "median_ppg": 8.1,
+  "mean_ppg": 9.7,
+  "n": 318,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2002": {
+  "median_ppg": 8.5,
+  "mean_ppg": 9.9,
+  "n": 316,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2003": {
+  "median_ppg": 8.3,
+  "mean_ppg": 9.8,
+  "n": 313,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2004": {
+  "median_ppg": 8.2,
+  "mean_ppg": 9.6,
+  "n": 324,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2005": {
+  "median_ppg": 8.4,
+  "mean_ppg": 10.0,
+  "n": 336,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2006": {
+  "median_ppg": 9.1,
+  "mean_ppg": 10.2,
+  "n": 323,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2007": {
+  "median_ppg": 9.1,
+  "mean_ppg": 10.5,
+  "n": 328,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2008": {
+  "median_ppg": 8.8,
+  "mean_ppg": 10.3,
+  "n": 324,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2009": {
+  "median_ppg": 9.4,
+  "mean_ppg": 10.4,
+  "n": 329,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2010": {
+  "median_ppg": 9.1,
+  "mean_ppg": 10.4,
+  "n": 331,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2011": {
+  "median_ppg": 9.1,
+  "mean_ppg": 10.1,
+  "n": 338,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2012": {
+  "median_ppg": 9.2,
+  "mean_ppg": 9.9,
+  "n": 331,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2013": {
+  "median_ppg": 8.9,
+  "mean_ppg": 9.8,
+  "n": 343,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2014": {
+  "median_ppg": 9.4,
+  "mean_ppg": 10.3,
+  "n": 336,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2015": {
+  "median_ppg": 8.8,
+  "mean_ppg": 10.0,
+  "n": 365,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2016": {
+  "median_ppg": 8.8,
+  "mean_ppg": 10.2,
+  "n": 350,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2017": {
+  "median_ppg": 8.9,
+  "mean_ppg": 10.4,
+  "n": 354,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2018": {
+  "median_ppg": 9.3,
+  "mean_ppg": 10.6,
+  "n": 353,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2019": {
+  "median_ppg": 9.4,
+  "mean_ppg": 10.9,
+  "n": 361,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2020": {
+  "median_ppg": 10.0,
+  "mean_ppg": 11.5,
+  "n": 337,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2021": {
+  "median_ppg": 9.8,
+  "mean_ppg": 11.6,
+  "n": 362,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2022": {
+  "median_ppg": 9.3,
+  "mean_ppg": 11.2,
+  "n": 375,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2023": {
+  "median_ppg": 9.5,
+  "mean_ppg": 11.6,
+  "n": 367,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2024": {
+  "median_ppg": 10.0,
+  "mean_ppg": 11.5,
+  "n": 359,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2025": {
+  "median_ppg": 9.9,
+  "mean_ppg": 11.5,
+  "n": 373,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2026": {
+  "median_ppg": 10.1,
+  "mean_ppg": 11.6,
+  "n": 377,
+  "rule": "Median points per game of players with 500+ minutes and 20+ games that season"
+ }
+}
