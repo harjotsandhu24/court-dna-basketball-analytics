@@ -154,8 +154,9 @@ async def main():
         # side away from the text so it shows around the head and shoulders; phones show a badge instead (mobile_qa [logos *]).
         logos = await pg.evaluate("""[...document.querySelectorAll('[data-portrait-logo]')].filter(l => getComputedStyle(l).display !== 'none' && l.getBoundingClientRect().width).map(l => { const f = l.closest('[data-photo-player]').getBoundingClientRect(); const r = l.getBoundingClientRect(); const right = l.dataset.portraitLogoSide === 'right';
           return { team: l.dataset.portraitLogoTeam, share: r.width / f.width, opacity: +getComputedStyle(l).opacity, beside: right ? f.right - r.right <= f.width * 0.05 : r.left - f.left <= f.width * 0.05, low: (r.bottom - f.top) / f.height } })""")
-        good = lambda x: 0.3 <= x["share"] <= 0.62 and 0.55 <= x["opacity"] <= 0.72 and x["beside"] and x["low"] <= 0.75
-        ok("every visible portrait logo is large and recognizable, behind the portrait on its side, above the waist", logos and all(good(x) for x in logos), [x for x in logos if not good(x)][:4])
+        # Approved composition (Dec 8 2026): large and clear (about half the frame, ~85%), upper corner on its side.
+        good = lambda x: 0.4 <= x["share"] <= 0.55 and 0.75 <= x["opacity"] <= 0.92 and x["beside"] and x["low"] <= 0.75
+        ok("every visible portrait logo is large and clear, in the frame's upper corner on its side, above the waist", logos and all(good(x) for x in logos), [x for x in logos if not good(x)][:4])
         lineup_marks = await pg.evaluate("Object.fromEntries([...document.querySelectorAll('[data-showcase=lineup] [data-court-logo]')].map(e => [e.dataset.courtLogo, (e.querySelector('[data-portrait-logo]') || {dataset: {}}).dataset.portraitLogoSrc || null]))")
         ok("homepage five: real logos for Bulls, Lakers, Thunder, Timberwolves", all(lineup_marks.get(t) and i in (lineup_marks.get(t) or "") for t, i in [("CHI", "1610612741"), ("LAL", "1610612747"), ("OKC", "1610612760"), ("MIN", "1610612750")]), lineup_marks)
         shot = pg.locator("[data-showcase=shots]")

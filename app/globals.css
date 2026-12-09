@@ -467,7 +467,7 @@ li a.inline-text-link {
 @media (min-width: 640px) {
   @container (min-width: 200px) {
     .portrait-logo, .portrait-stage { display: block; }
-    .portrait-shift { transform: translateX(var(--portrait-shift, 0)); }
+    .portrait-shift { transform: translateX(var(--portrait-shift, 0)); -webkit-mask-image: var(--portrait-fade, none); mask-image: var(--portrait-fade, none); }
   }
 }
 /* Phones: team badges beside a team/season line draw at 1.44x (owner, Dec 8 2026: +22%, then +18% more) so the logo is easy to recognize. */

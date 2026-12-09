@@ -164,7 +164,14 @@ export default function PlayerPhoto({
       : null;
   const logoBox = logo ? espnLogoBox(frameAspect, logoSide) : null;
   // The player moves toward the text (away from the logo) on wider screens, only when the composition is drawn.
-  const shiftVar = logo && logoSrc ? { ["--portrait-shift" as string]: `${(logoSide === "left" ? 1 : -1) * ESPN_SHIFT * 100}cqi` } : undefined;
+  // The shoulder that passes the frame's edge fades out there instead of ending on a hard line.
+  const edge = ESPN_SHIFT * 100;
+  const shiftVar = logo && logoSrc
+    ? {
+        ["--portrait-shift" as string]: `${(logoSide === "left" ? 1 : -1) * edge}cqi`,
+        ["--portrait-fade" as string]: logoSide === "left" ? `linear-gradient(to right, #000 ${100 - edge - 8}%, transparent ${100 - edge}%)` : `linear-gradient(to right, transparent ${edge}%, #000 ${edge + 8}%)`,
+      }
+    : undefined;
   // Photos are shown in their own color. The season and team on screen come from the data, never from the photo.
   return (
     <div ref={rootRef} className={fluid || fill ? "relative block" : "relative inline-block align-top"} style={fill ? { width: "100%", height: "100%" } : fluid ? { width: "100%", aspectRatio: shape === "wide" ? "1040 / 760" : "1 / 1" } : { width: size, height }} data-photo-player={playerId} data-photo-source={shown ? candidate!.source : "tile"} data-photo-team={season != null && team ? team.toUpperCase() : undefined}>
