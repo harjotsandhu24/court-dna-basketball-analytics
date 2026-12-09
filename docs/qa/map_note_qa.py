@@ -52,6 +52,8 @@ with sync_playwright() as p:
         # the map's own Season control
         search(pg, "Shaquille O'Neal"); pg.locator("select[aria-label=Season]").select_option(label="2000-01"); s = state(pg)
         ok(f"{w}px: the map's Season control clears a notice about another season", "2010-11" not in s["note"], s); agree(s, f"{w}px map Season control")
+        pg.locator("select[aria-label=Season]").select_option(label="2010-11"); s = state(pg)
+        ok(f"{w}px: returning to 2010-11 by hand doesn't bring back the old search notice", s["note"] == "", s)
         # another player
         search(pg, "Shaquille O'Neal"); search(pg, "Tim Duncan"); s = state(pg)
         ok(f"{w}px: picking another player never keeps O'Neal's notice", "O'Neal" not in s["note"], s); agree(s, f"{w}px another player")

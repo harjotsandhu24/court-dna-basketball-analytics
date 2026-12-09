@@ -640,7 +640,12 @@ function GalaxyPageInner() {
   const seasons = Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
   const filtersActive = view.archetype != null || view.pos != null;
   const [lo, hi] = windowBounds(view.window, view.season, SEASON_MIN, SEASON_MAX);
-  const searchNote = searchNoteFor && view.player === searchNoteFor.player && view.season === searchNoteFor.season && view.window === "season" ? searchNoteFor.text : "";
+  const noteMatches = !!searchNoteFor && view.player === searchNoteFor.player && view.season === searchNoteFor.season && view.window === "season";
+  const searchNote = noteMatches ? searchNoteFor!.text : "";
+  // One-shot: once the map leaves that player/season, the notice is discarded, so coming back to the same season by hand
+  // doesn't bring back an explanation of a move the user didn't just make.
+  // (React's "adjust state while rendering" pattern: guarded, so it settles in one extra render.)
+  if (searchNoteFor && !noteMatches) setSearchNote(null);
   const rangeLabel =
     view.window === "season"
       ? `${seasonLabel(view.season)} only`
