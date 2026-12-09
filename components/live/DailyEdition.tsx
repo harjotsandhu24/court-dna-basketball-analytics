@@ -151,7 +151,7 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                   <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
                 </div>
                 <RuleNote>
-                  Among final games that day, the most points above the player&rsquo;s own average from earlier games (at least {MIN_BASELINE_GAMES}). Ties go to more points, then the player id.
+                  The night&rsquo;s biggest scoring breakout: the player who scored the most points above his own average from earlier games (at least {MIN_BASELINE_GAMES} of them). It isn&rsquo;t always the best all-around game; Standout performances below lists the night&rsquo;s top lines. Ties go to more points.
                 </RuleNote>
               </div>
             </div>
