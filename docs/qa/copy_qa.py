@@ -47,7 +47,7 @@ with sync_playwright() as p:
             clo = pl.locator("[data-match-closeness]").first
             ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of NBA games look like the player.s own season", clo.inner_text()) is not None)
             vis = pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.getAttribute('data-match-resemblance'), e.innerText.replace(/\\s+/g, ' ')])")
-            ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx) for v, tx in vis), vis)
+            ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx, re.I) for v, tx in vis), vis)
             why = pg.locator("[data-match-why-selected]")
             if why.count():
                 wt = why.inner_text()
