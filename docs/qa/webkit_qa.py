@@ -172,6 +172,27 @@ for w in (470, 1280):
             ok(f"[webkit {w}] {path}: every logo in its frame's upper corner on its side, none in frames under 200px", all(x["inStrip"] for x in lres) and not any(x["behind"] and x["size"] < 199.5 for x in lres), [x for x in lres if not x["inStrip"] or (x["behind"] and x["size"] < 96)][:3])
 d.set_window_size(1440, 900)
 
+# ---- Phase 2 in WebKit: shared PPG axis, Playing Style bars, player-specific season lists ----
+CAREER = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "public", "data", "career", "curryst01.json")))
+for w in (470, 1024, 1440):
+    d.set_window_size(w, 900)
+    d.get(B + "/career/curryst01"); time.sleep(3)
+    s = d.execute_script("""const max = Number(document.querySelector('[data-ppg-chart]').dataset.ppgMax); const ph = document.querySelector('[data-ppg-bar] > span').getBoundingClientRect().height;
+      return { max, ticks: [...document.querySelectorAll('[data-ppg-tick]')].map(t => Number(t.dataset.ppgTick)), bars: [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const f = b.querySelector('[data-ppg-fill]'); return { v: Number(b.dataset.ppgValue), h: f.getBoundingClientRect().height, ph } }), sw: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth }""")
+    ok(f"[webkit {w}] Career: 0-40 PPG axis, each bar its season's PPG on that shared scale", s["ticks"] == [0, 10, 20, 30, 40] and [x["v"] for x in s["bars"]] == [r["basic"]["pts"] for r in CAREER] and all(abs(x["h"] - x["v"] / s["max"] * x["ph"]) <= 1.01 for x in s["bars"]), s["bars"][:2])
+    rows = d.execute_script("""return [...document.querySelectorAll('[data-testid=career-style] [data-style-row]')].map(r => { const t = r.querySelector('[data-style-track]').getBoundingClientRect(); const f = r.querySelector('[data-style-fill]'); const m = r.querySelector('[data-style-median]').getBoundingClientRect();
+      return { v: Number(r.dataset.styleValue), fw: f ? f.getBoundingClientRect().width : 0, w: t.width, mid: (m.left - t.left) / t.width } })""")
+    ok(f"[webkit {w}] Career: seven Playing Style bars, fills on the 0-100 track, middle line at 50", len(rows) == 7 and all(abs(x["fw"] - x["v"] / 100 * x["w"]) <= 1.01 and abs(x["mid"] - 0.5) < 0.01 for x in rows), rows[:2])
+    ok(f"[webkit {w}] Career: no sideways page scroll", s["sw"] <= s["vw"] + 1, s["sw"])
+    d.get(B + "/player/gilgesh01/2026"); time.sleep(3)
+    g = d.execute_script("""const h = document.querySelector('[data-profile-header]').getBoundingClientRect(); const st = document.querySelector('[data-profile-style]').getBoundingClientRect(); const n = document.querySelector('h1');
+      return { gap: st.top - h.bottom, side: st.left >= h.right - 1, rows: document.querySelectorAll('[data-testid=profile-style] [data-style-row]').length, fit: n.scrollWidth <= n.clientWidth + 1, sw: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth }""")
+    ok(f"[webkit {w}] Profile (Gilgeous-Alexander): bars beside or right under the header, name fits, no sideways scroll", g["rows"] == 7 and (g["side"] or 0 <= g["gap"] <= 48) and g["fit"] and g["sw"] <= g["vw"] + 1, g)
+    d.get(B + "/galaxy?player=onealsh01"); time.sleep(4)
+    opts = d.execute_script("const s = document.querySelector('select[aria-label=Season]'); return s ? [...s.options].map(o => o.value) : null")
+    ok(f"[webkit {w}] Player Map: O'Neal's Season list is 1996-97 to 2010-11 only", opts == [str(y) for y in range(2011, 1996, -1)], opts)
+d.set_window_size(1440, 900)
+
 d.quit()
 bad = res.count(False)
 print(f"\n{len(res) - bad}/{len(res)} checks passed  (engine: WebKitGTK {os.popen("dpkg-query -W -f='${Version}' libwebkit2gtk-4.1-0 libwebkitgtk-6.0-4 2>/dev/null").read()})")

@@ -72,7 +72,10 @@ with sync_playwright() as p:
                 note = det.locator("[data-match-chart-note]").inner_text()
                 ok(f"{w}px {u}: one short explanation, scoped to each stat", len(note.split()) <= 25 and "on that stat" in note, note)
                 hlp = det.locator("[data-match-chart-help]")
-                ok(f"{w}px {u}: era, band, weighting and method are behind 'How to read this chart' (closed by default)", hlp.count() == 1 and hlp.evaluate("d => !d.open") and all(k in hlp.inner_text() for k in ("How to read this chart",)) and all(k in hlp.evaluate("d => d.textContent") for k in ("league average", "Shaded band", "reliably", "Full method")))
+                ok(f"{w}px {u}: era, band, weighting and method are behind 'How to read this chart' (closed by default)", hlp.count() == 1 and hlp.evaluate("d => !d.open") and all(k in hlp.inner_text() for k in ("How to read this chart",)) and all(k in hlp.evaluate("d => d.textContent") for k in ("era average", "rotation players", "Shaded band", "reliably", "Full method")))
+                # Phase 2: the middle line was called "the league average"; it is the average of that season's rotation
+                # players (500+ minutes, 20+ games; lib/gameMatch, scripts/game_match/build_pool.py), so the help now says
+                # "era average" and names the group. Same coverage: the line's meaning must still be explained there.
         pg.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")

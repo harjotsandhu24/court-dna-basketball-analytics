@@ -35,7 +35,8 @@ function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg"
   if (size === "inline")
     return (
       <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
-        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular"><span className="font-normal text-stone-light" data-match-strength-label>Match strength </span>{ordinal(value)} percentile</span>
+        <span className="whitespace-nowrap text-sm font-normal text-stone-light" data-match-strength-label>Match strength</span>
+        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular">{ordinal(value)} percentile</span>
         <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.06em] text-court-orange-bright">{STRENGTH_LABEL[s]}</span>
       </span>
     );
