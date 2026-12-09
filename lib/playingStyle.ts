@@ -28,6 +28,17 @@ export const STYLE_MEANS: Record<TraitDimension, string> = {
   "Perimeter Profile": "How much of his game is threes and long shots. Volume, not accuracy.",
 };
 
+/** A few words under each name, so the seven rows can be scanned without opening the definitions. */
+export const STYLE_SHORT: Record<TraitDimension, string> = {
+  Scoring: "Scoring volume and usage",
+  Efficiency: "Points per shot",
+  Playmaking: "Setting up teammates",
+  Rebounding: "Share of rebounds",
+  "Defensive Activity": "Steal and block rate",
+  "Rim Pressure": "Rim shots and free throws",
+  "Perimeter Profile": "How often he shoots threes",
+};
+
 /** The group every value is ranked against. */
 export const STYLE_REFERENCE = "that season’s rotation players (500+ minutes, 20+ games)";
 
@@ -51,6 +62,7 @@ export function styleBand(v: number): StyleBand {
 export interface StyleRow {
   dim: TraitDimension;
   label: string;
+  short: string;
   means: string;
   /** The stored percentile, unrounded (null when the stat is unavailable). */
   value: number | null;
@@ -63,7 +75,7 @@ export function styleRows(traits: Record<string, number | null | undefined>): St
   return STYLE_ORDER.map((dim) => {
     const raw = traits[dim];
     const value = raw == null || !Number.isFinite(raw) ? null : Math.max(0, Math.min(100, raw));
-    return { dim, label: DIMENSION_DISPLAY_LABEL[dim], means: STYLE_MEANS[dim], value, shown: value == null ? null : Math.round(value), band: value == null ? null : styleBand(Math.round(value)) };
+    return { dim, label: DIMENSION_DISPLAY_LABEL[dim], short: STYLE_SHORT[dim], means: STYLE_MEANS[dim], value, shown: value == null ? null : Math.round(value), band: value == null ? null : styleBand(Math.round(value)) };
   });
 }
 
