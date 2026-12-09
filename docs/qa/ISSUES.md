@@ -242,3 +242,64 @@ Acceptance criteria were written before any change:
 | 34 | Fixed and verified |
 | 35 | Fixed and verified · **owner's visual approval requested** |
 | 36 | Fixed and verified (iPhone look is the owner's call) |
+
+## Pass 8 (Dec 8, evening): release fixes, typography, approved portrait design
+Two bugs came from ChatGPT Work's independent testing. The owner raised the typography issue, and the portrait design follows the owner's approved mockups (Cunningham, White, Hendricks).
+
+Acceptance criteria were written before any change:
+- **Scoreboard:** no two pieces of text in a game card overlap. Event labels (NBA Cup, international games) show in full on their own row, and the card grows.
+  - Teams and scores keep their width beside any status ("Final/2OT", "awaiting result").
+  - The follow stars line up with their team rows.
+- **Compare:** picking B right after A (0–150 ms) keeps both, on screen and in the URL, on current-season and historical Compare.
+  - Replacing one side keeps the other; swap, Back/Forward and reload show the URL's pair.
+- **Typography:** every name set in the display face is drawn entirely in Anton (checked through the browser's own record of which font drew each letter), whatever its accents.
+  - Names are never clipped, covered, broken inside a word or overflowing.
+  - Marks above and below the letters have room, at 320–1440 and at 200% text.
+- **Portraits (desktop, frames 200px+):**
+  - A large, clear logo (about 85%) sits in the upper corner on the side away from the text, with a team-colour wash and stripe behind it.
+  - The player is shifted 14% toward the text (16% on the DNA Daily story), keeping his whole head and hair.
+  - Big hair leaves at least 70% of the logo clear (by the composition rule); the shifted shoulder fades at the frame edge.
+  - Phones, and frames under 200px, keep their badges only. The team is always the season's own team; a two-team season shows none.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 37 | NBA Cup / event label overlapped the second team's score and was cut off (Nov 6 WAS–ATL, PHI–CLE; Nov 7 DEN–IND Mexico City) | The label shared the status column (max 6.5rem). A long label widened that column; the team column had no minimum, so the score slid under the label, which was also truncated | `components/live/Scoreboard.tsx` | Label on its own full-width row (wraps, no ellipsis); the teams/scores grid keeps its full width and the status wraps in its own column; stars anchored to the team rows | new `docs/qa/scoreboard_qa.py` (8 widths × 7 days; fails 96 checks on the old code); fixture v5 adds Cup, international and overtime games (schedule only, everything else byte-identical) | see Status |
+| 38 | Same overlap with long statuses ("Final/OT", "6:30 PM ET · awaiting result") | Same missing minimum width (found by #37's test) | same | same | same | see Status |
+| 39 | Compare dropped Player A when B was picked right after (Coby White then Taylor Hendricks, 3/3 on the preview) | Each pick built the next URL from the pair the page was last rendered with; a pick made before the first navigation landed wrote the stale (empty) side back | `components/live/CurrentCompare.tsx`, `app/compare/page.tsx`, new `lib/usePairSelection.ts` | Picks build on the latest requested pair; the URL is adopted again once it catches up, or on Back/Forward/reload/link; names show instantly | new `docs/qa/compare_race_qa.py` (0/50/150 ms × 3, keyboard, swap, replace, Back/Forward/reload, historical, WebKit; fails 12 on the old code) | see Status |
+| 40 | "DONČIĆ" drew Č and Ć from a fallback font | Only Anton's Basic Latin subset was self-hosted: 27 letters across 108 player names fell back | `app/layout.tsx`, `app/fonts/anton-latin-and-ext-400-normal.woff2`, `scripts/build-display-font.py` | Basic Latin + Latin Extended merged into one file (36 KB); accented capitals have their base letter's width, so nothing shifts | new `docs/qa/typography_qa.py` (fails 56 on the old code) | see Status |
+| 41 | Long names broke inside words ("KRISTAP / S", "ALEXAN / DER-") | Fixed display sizes in narrow columns, with `overflow-wrap:anywhere` | new `components/FitName.tsx`, `lib/nameFit.ts`, `.name-fit` CSS; Compare hero and slots, featured matchup, Career, Player Evolution, season profile, Shot Profiles, Player Map, Game DNA performers, DNA Daily headline and match card | A name keeps its designed size unless its longest word wouldn't fit, then shrinks just enough (Anton's own widths); breaks only between words or after a hyphen | typography_qa; `tests/nameFit.test.ts` | see Status |
+| 42 | Carons hidden under the photo on Compare (WebKit at 1265px, Chromium at 1200px); cedillas of "PORZIŅĢIS" on the line below (Career) | The name sat directly under the photo, which painted over the accents; marks below the line reach 0.31em under the baseline, past a 0.92 line box | `app/compare/page.tsx`, `FeaturedMatchup.tsx`, `FitName` | Name block above the photo with room for accents (taps still reach the card's link); names with marks below get 0.28em under them | typography_qa samples each accent: nothing painted over it (fails 16 on the old code) | see Status |
+| 43 | Approved ESPN-style portrait composition | Owner direction (supersedes the faint logo beside the head) | `lib/portraitLogo.ts` (`espnLogoBox`, `espnLogoClear`, `espnLogoOpacity`, `ESPN_SHIFT`), `PlayerPhoto.tsx`, `globals.css`, DNA Daily story | as above | `tests/portraitLogoBeside.test.ts`; mobile_qa/webkit_qa/final_qa logo checks rewritten | see Status |
+| 44 | DNA Daily "How this is chosen" read like an algorithm | — | `DailyEdition.tsx` | "The night's biggest scoring breakout … It isn't always the best all-around game; Standout performances below lists the night's top lines." Calculation unchanged | — | see Status |
+| 45 | Build a Five range/defense notes method-first | — | `SimResults.tsx` | "Eight seasons in ten land between X and Y wins …" and "No defensive rating: …"; numbers unchanged | sim_ui_qa | see Status |
+| 46 | Corey Maggette portrait | Source is Basketball-Reference's own 120×180 headshot, tightly cropped; it is already drawn at 106×160 | — | **No change** (a CSS crop can't add what the source doesn't have) | — | Not a code issue |
+| 47 | "Egor Dёmin" | The historical bridge stores a Cyrillic "ё" (U+0451) instead of the Latin "ë"; it renders from the fallback font, and search for "Demin" can't match | `lib/live/data/historical-bridge.json` (source data) | **Not changed** (player data); reported for a decision | — | Needs owner decision |
+| 27 | Deep Threes | — | — | none | shot_touch_qa (43 checks) | The owner reported it passed on a physical iPhone (Dec 8, 2:45 PM); the 4:48 PM brief lists it as still open. Not claimed fixed: **Needs owner verification** |
+
+### Status (pass 8)
+App code 6a59724. All suites ran in full against it (local build: live data on with fixture v5; live data off for the `_off` runs):
+- **New suites:** scoreboard 232/232, compare_race 55/55 (including WebKit), typography 584/584.
+- **Existing suites:**
+  - mobile 527/527, webkit 78/78, shot_touch 43/43, copy 58/58;
+  - release 168, final 98, polish 53, photo 85, showcase 25 (live data off: 25), evolution 72, pregame 35, motion 19, a11y_perf 24 (live data off: 24);
+  - lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111;
+  - Vitest 616; typecheck and lint clean.
+- **Mobile story check:** it encoded the old "centred" rule (2 failures in the first run), was corrected to the approved shift, and mobile was rerun in full (527/527).
+- **Old code** (separate builds of f3b4f5b and df60ca6): scoreboard_qa failed 96 checks, compare_race_qa 12, typography_qa 56 (wrong font) and 16 (accents covered).
+- **Preview with real data** (https://court-dna-basketball-analytics-j2fondikc-harjot-sandhu.vercel.app):
+  - Nov 6 (9 Cup games) and Nov 7 (DEN–IND, Mexico City) cards: no overlap or truncation at 390 and 1280.
+  - Coby White then Taylor Hendricks, 6 of 6 kept, at 0/50/150 ms (1280) and 390.
+  - "DONČIĆ SCORES 41" fully in Anton; Compare "LUKA DONČIĆ" carons visible at 1200.
+  - Portraits: Cunningham (Pistons), White (Bulls 2024-25, Hornets current), Hendricks (Grizzlies), Barnes (Raptors) and Dončić (Lakers), at 1280/1353/1440. Two-team seasons show no logo.
+  - WebKit: glyphs verified by eye (local WebKitGTK); its font use can't be read programmatically.
+
+| # | Status |
+|---|---|
+| 37, 38 | Fixed and verified |
+| 39 | Fixed and verified |
+| 40, 41, 42 | Fixed and verified |
+| 43 | Fixed and verified · **owner's visual approval requested** |
+| 44, 45 | Fixed and verified (wording) |
+| 46 | Not a code issue (source asset) |
+| 47 | **Needs owner decision** |
+| 27 | **Needs owner verification** (see row above) |
