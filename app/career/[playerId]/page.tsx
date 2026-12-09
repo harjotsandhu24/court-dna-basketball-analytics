@@ -4,7 +4,8 @@ import TeamLogo from "@/components/TeamLogo";
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
-import CourtPrint from "@/components/CourtPrint";
+import PlayingStyleBars from "@/components/PlayingStyleBars";
+import { ppgScale, seasonChange, seasonSummary, signed, type SeasonChange } from "@/lib/playingStyle";
 import StatusPanel from "@/components/StatusPanel";
 import { loadCareer } from "@/lib/dataLoader";
 import { careerCallouts, CALLOUT_NOTE, plainCareerNote } from "@/lib/careerCallouts";
@@ -13,7 +14,7 @@ import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
-import { SEASON_MAX, seasonLabel } from "@/lib/config";
+import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
 import FitName from "@/components/FitName";
 
@@ -69,7 +70,9 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const active = seasons[activeIdx];
   const callouts = careerCallouts(seasons);
   const plainNote = seasons.length ? plainCareerNote(seasons, seasons[0].player.split(" ")[0]) : null;
-  const maxPts = Math.max(1, ...seasons.map((x) => x.basic.pts ?? 0));
+  const scale = ppgScale(seasons.map((x) => x.basic.pts));
+  const change = seasonChange(seasons, activeIdx);
+  const firstName = seasons[0].player.split(" ")[0];
   const pick = (i: number) => {
     setChoice({ id: playerId!, season: seasons[i].season });
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?season=${seasons[i].season}`);
@@ -87,7 +90,11 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
           <h1 className="name-fit-box masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl"><FitName name={active.player} /></h1>
-          <p className="mt-2 text-sm text-ink-light tabular">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}</p>
+          <p className="mt-2 text-sm text-ink-light tabular" data-career-span>
+            {seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}
+            {/* A career that started before the data did: say where the data starts rather than imply a debut. */}
+            {seasons[0].season === SEASON_MIN && <span className="text-stone"> · COURT DNA&rsquo;s data starts in {seasonLabel(SEASON_MIN)}</span>}
+          </p>
           {/* The photo shows the selected season: its team badge sits beside that season (no logo behind the photo on phones). */}
           <p className="mt-1 flex items-center gap-1.5 text-sm text-stone tabular" data-career-active-team><TeamLogo abbrev={active.team} season={active.season} size={16} />{active.season_label} · {active.team}</p>
         </div>
@@ -101,12 +108,13 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         </div>
       </header>
 
-      {/* One season timeline: each season's label and style print in a single row; click, tap, or arrow keys */}
-      <div className="mb-8 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6">
+      {/* Scoring timeline: points per game on one shared, zero-based scale with labelled gridlines (Phase 2: the bars
+          had exact values but no scale, so a fan couldn't tell how high 26.6 is). Click, tap or arrow keys pick a season. */}
+      <section aria-labelledby="ppg-h" className="mb-6 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6" data-ppg-chart data-ppg-max={scale.max}>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Career timeline</h2>
-            <p className="text-xs text-stone-light">Bar height is points per game; color is that season&rsquo;s team.</p>
+          <div className="min-w-0">
+            <h2 id="ppg-h" className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Scoring timeline <span className="text-stone-light">· points per game</span></h2>
+            <p className="text-xs text-stone-light">{firstName}&rsquo;s points per game each season. Pick a season to see how he played.</p>
           </div>
           {/* Season stepper: always shows which season is open and steps through all of them, so a long career never needs the scrollbar. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
@@ -118,58 +126,118 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
             <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx < seasons.length - 1 && pick(activeIdx + 1)} disabled={activeIdx === seasons.length - 1} aria-label="Next season">›</button>
           </div>
         </div>
-        <div
-          ref={trackEdges}
-          onScroll={(e) => trackEdges(e.currentTarget)}
-          className={`relative mt-3 overflow-x-auto pb-3 ${edges.start && edges.end ? "edge-fade-both" : edges.start ? "edge-fade-start" : edges.end ? "edge-fade" : ""}`}
-          role="group"
-          aria-label="Choose a season (left and right arrow keys move between seasons)"
-          onKeyDown={(e) => {
-            const next = e.key === "ArrowRight" ? activeIdx + 1 : e.key === "ArrowLeft" ? activeIdx - 1 : e.key === "Home" ? 0 : e.key === "End" ? seasons.length - 1 : null;
-            if (next == null || next < 0 || next >= seasons.length) return;
-            e.preventDefault();
-            pick(next);
-            (e.currentTarget.querySelectorAll("button")[next] as HTMLButtonElement | undefined)?.focus();
-          }}
-        >
-          <div className="flex min-w-max gap-1">
-            {seasons.map((s, i) => (
-              <button
-                key={s.season}
-                type="button"
-                onClick={() => pick(i)}
-                aria-pressed={i === activeIdx}
-                tabIndex={i === activeIdx ? 0 : -1}
-                // Keep the chosen season in view on narrow screens (horizontal scroll only, never the page).
-                ref={i === activeIdx ? (el) => { const sc = el?.closest(".overflow-x-auto") as HTMLElement | null; if (el && sc) sc.scrollLeft = el.offsetLeft - sc.clientWidth / 2 + el.clientWidth / 2; } : undefined}
-                aria-label={`${s.season_label}, ${teamLabel(s.team)}: ${s.archetype}, ${s.basic.pts != null ? fmt1(s.basic.pts) : "unknown"} points per game${s.small_sample ? " (small sample)" : ""}`}
-                className={`flex min-h-11 w-[76px] shrink-0 flex-col items-center gap-1 border-b-2 px-1 pb-2 pt-1 transition-colors ${
-                  i === activeIdx ? "border-court-orange-bright" : "border-transparent hover:border-line-strong"
-                }`}
-              >
-                <span aria-hidden="true" className="flex h-24 w-10 items-end sm:h-32">
-                  <span
-                    className="block w-full rounded-t-sm transition-[height] duration-200"
-                    style={{ height: `${Math.max(4, ((s.basic.pts ?? 0) / maxPts) * 100)}%`, background: `color-mix(in srgb, ${teamColors(s.team)[0]} 65%, #e8ecf4)`, opacity: i === activeIdx ? 1 : 0.6, outline: i === activeIdx ? "2px solid var(--color-court-orange-bright)" : undefined, outlineOffset: 1 }}
-                  />
-                </span>
-                <span aria-hidden="true" className="font-display text-sm leading-none tabular text-ink-light">{s.basic.pts != null ? fmt1(s.basic.pts) : "—"}</span>
-                <CourtPrint traits={s.traits} posGroup={s.pos_group} archetype={s.archetype} size={56} animate={false} />
-                <span aria-hidden="true" className={`text-xs tabular ${i === activeIdx ? "font-semibold text-ink" : "text-stone"}`}>
-                  {s.season_label}
-                  {s.small_sample ? <span className="ml-0.5 text-[10px] opacity-70">·s</span> : null}
-                </span>
-                <span aria-hidden="true" className="text-[10px] uppercase tracking-wide text-stone">{s.team ?? ""}</span>
-              </button>
-            ))}
+        <div className="mt-4 flex">
+          {/* The axis stays put while a long career scrolls sideways. */}
+          <div className="flex shrink-0 items-start" aria-hidden="true">
+            <span className="hidden self-center pr-2 text-[11px] font-medium text-stone [writing-mode:vertical-rl] rotate-180 sm:block" style={{ marginBottom: "2.75rem" }}>Points per game (PPG)</span>
+            <div className="relative w-7 pt-6" data-ppg-axis>
+              <div className="relative h-36 sm:h-44">
+                {scale.ticks.map((t) => (
+                  <span key={t} className="absolute right-1.5 translate-y-1/2 text-[11px] leading-none text-stone tabular" style={{ bottom: `${(t / scale.max) * 100}%` }} data-ppg-tick={t}>{t}</span>
+                ))}
+              </div>
+              <span className="absolute left-0 top-0 text-[10px] font-semibold uppercase tracking-wide text-stone sm:hidden">PPG</span>
+            </div>
+          </div>
+          <div
+            ref={trackEdges}
+            onScroll={(e) => trackEdges(e.currentTarget)}
+            className={`relative min-w-0 flex-1 overflow-x-auto pb-2 ${edges.start && edges.end ? "edge-fade-both" : edges.start ? "edge-fade-start" : edges.end ? "edge-fade" : ""}`}
+            role="group"
+            aria-label="Choose a season (left and right arrow keys move between seasons)"
+            onKeyDown={(e) => {
+              const next = e.key === "ArrowRight" ? activeIdx + 1 : e.key === "ArrowLeft" ? activeIdx - 1 : e.key === "Home" ? 0 : e.key === "End" ? seasons.length - 1 : null;
+              if (next == null || next < 0 || next >= seasons.length) return;
+              e.preventDefault();
+              pick(next);
+              (e.currentTarget.querySelectorAll("button")[next] as HTMLButtonElement | undefined)?.focus();
+            }}
+          >
+            <div className="relative flex min-w-full gap-1 pt-6" style={{ width: "max-content" }}>
+              {/* Gridlines on the same scale as the axis. */}
+              <div className="pointer-events-none absolute inset-x-0 top-6 h-36 sm:h-44" aria-hidden="true">
+                {scale.ticks.map((t) => (
+                  <span key={t} className={`absolute inset-x-0 border-t ${t === 0 ? "border-white/25" : "border-white/[0.07]"}`} style={{ bottom: `${(t / scale.max) * 100}%` }} />
+                ))}
+              </div>
+              {seasons.map((s, i) => {
+                const pts = s.basic.pts;
+                const h = pts != null ? (pts / scale.max) * 100 : 0;
+                const on = i === activeIdx;
+                return (
+                  <button
+                    key={s.season}
+                    type="button"
+                    onClick={() => pick(i)}
+                    aria-pressed={on}
+                    tabIndex={on ? 0 : -1}
+                    // Keep the chosen season in view on narrow screens (horizontal scroll only, never the page).
+                    ref={on ? (el) => { const sc = el?.closest(".overflow-x-auto") as HTMLElement | null; if (el && sc) sc.scrollLeft = el.offsetLeft - sc.clientWidth / 2 + el.clientWidth / 2; } : undefined}
+                    aria-label={`${s.season_label}, ${teamLabel(s.team)}: ${pts != null ? fmt1(pts) : "unknown"} points per game${s.small_sample ? " (small sample)" : ""}`}
+                    className={`group flex w-[3.5rem] flex-1 flex-col items-center border-b-2 pb-1.5 sm:min-w-[3.25rem] sm:w-auto ${on ? "border-court-orange-bright" : "border-transparent"}`}
+                    data-ppg-bar={s.season}
+                    data-ppg-value={pts ?? ""}
+                  >
+                    <span aria-hidden="true" className="relative block h-36 w-full sm:h-44">
+                      {pts != null && (
+                        <>
+                          <span
+                            className={`absolute bottom-0 left-1/2 w-[70%] max-w-11 -translate-x-1/2 rounded-t-[3px] transition-[height,background-color] duration-200 ${on ? "bg-court-orange-bright" : "bg-[#55658f] group-hover:bg-[#6a7aa6]"} ${s.small_sample ? "opacity-60" : ""}`}
+                            style={{ height: `${h}%` }}
+                            data-ppg-fill
+                          />
+                          <span className={`absolute left-1/2 -translate-x-1/2 font-display text-[13px] leading-none tabular sm:text-sm ${on ? "text-court-orange-bright" : "text-ink-light"}`} style={{ bottom: `calc(${h}% + 5px)` }}>{fmt1(pts)}</span>
+                        </>
+                      )}
+                      {pts == null && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs text-stone">—</span>}
+                    </span>
+                    <span aria-hidden="true" className={`mt-1.5 whitespace-nowrap text-[11px] tabular sm:text-xs ${on ? "font-semibold text-ink" : "text-stone"}`}>
+                      {s.season_label}
+                      {s.small_sample ? <span className="ml-0.5 text-[10px] opacity-70">·s</span> : null}
+                    </span>
+                    <span aria-hidden="true" className="text-[10px] uppercase tracking-wide text-stone">{s.team ?? ""}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-        <p className="mt-1 text-xs text-stone-light">Pick a season to see his style that year. &ldquo;·s&rdquo; means fewer than 500 minutes.</p>
-      </div>
+        {seasons.some((s) => s.small_sample) && <p className="mt-1 text-xs text-stone-light">&ldquo;·s&rdquo; and a lighter bar mean fewer than 500 minutes that season.</p>}
+      </section>
+
+      {/* The selected season: its numbers, a summary, what changed from his previous season, and how he played (the
+          Playing Style bars). Replaces the row of small radar shapes and the separate large one. */}
+      <section aria-labelledby="season-h" className="mb-10 grid gap-6 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8" data-career-season={active.season}>
+        <div className="min-w-0 lg:border-r lg:border-white/5 lg:pr-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Selected season</p>
+          <h2 id="season-h" className="mt-1 font-display text-4xl leading-none text-ink tabular">{active.season_label}</h2>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={active.team} season={active.season} size={16} />{teamLabel(active.team)} · {active.pos}{active.age != null ? ` · Age ${active.age}` : ""}</p>
+          <div className="mt-4 flex items-end gap-5">
+            <div>
+              <p className="text-eyebrow text-court-orange-bright">Points per game</p>
+              <p className="font-display text-5xl leading-none text-ink tabular" data-career-ppg>{fmt1(active.basic.pts)}</p>
+            </div>
+          </div>
+          <dl className="mt-4 grid grid-cols-5 gap-2 text-center lg:grid-cols-3 lg:text-left xl:grid-cols-5 xl:text-center">
+            <Stat label="RPG" value={fmt1(active.basic.trb)} />
+            <Stat label="APG" value={fmt1(active.basic.ast)} />
+            <Stat label="SPG" value={fmt1(active.basic.stl)} />
+            <Stat label="BPG" value={fmt1(active.basic.blk)} />
+            <Stat label="Min" value={active.mp != null ? String(active.mp) : "—"} />
+          </dl>
+          <p className="mt-4 text-sm text-ink-light" data-career-summary>{seasonSummary(active)}</p>
+          <SeasonChangeNote change={change} first={activeIdx === 0} dataStart={active.season === SEASON_MIN} />
+        </div>
+        <div className="min-w-0">
+          <h3 className="masthead font-display text-2xl leading-none text-ink">Playing style that season</h3>
+          <div className="mt-2"><PlayingStyleBars traits={active.traits} seasonLabel={active.season_label} smallSample={active.small_sample} inlineMeans={false} testId="career-style" /></div>
+          <Link href={`/player/${playerId}/${active.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm">Open his {active.season_label} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+        </div>
+      </section>
 
       {(callouts.length > 0 || plainNote) && (
         <div className="mb-10 border-y border-line py-5">
-          <h2 className="section-label mb-3"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>What changed</h2>
+          <h2 className="section-label mb-3"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Across his career</h2>
           {plainNote && <p className="mb-3 max-w-2xl text-[15px] text-ink" data-career-note>{plainNote}</p>}
           {callouts.length > 0 && <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">Style ranks, first to last season</p>}
           <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
@@ -178,23 +246,6 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           <p className="mt-3 text-xs text-stone-light">{CALLOUT_NOTE}</p>
         </div>
       )}
-
-      {/* Active season detail */}
-      <div className="grid grid-cols-1 gap-8 border-t border-line pt-10 lg:grid-cols-[340px_1fr]">
-        <div className="flex min-w-0 justify-center px-10"><CourtPrint traits={active.traits} posGroup={active.pos_group} archetype={active.archetype} size={200} showLegend /></div>
-        <div>
-          <p className="font-display text-2xl text-ink">{active.season_label}: {active.archetype}</p>
-          <p className="mt-1 text-sm text-stone">{teamLabel(active.team)} · {active.pos}{active.age != null ? ` · Age ${active.age}` : ""}</p>
-          <div className="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-6">
-            <Stat label="PPG" value={fmt1(active.basic.pts)} />
-            <Stat label="RPG" value={fmt1(active.basic.trb)} />
-            <Stat label="APG" value={fmt1(active.basic.ast)} />
-            <Stat label="SPG" value={fmt1(active.basic.stl)} />
-            <Stat label="BPG" value={fmt1(active.basic.blk)} />
-            <Stat label="Min" value={active.mp != null ? String(active.mp) : "—"} />
-          </div>
-        </div>
-      </div>
 
       {/* Season-by-season table */}
       <div className="mt-10 border-t border-line pt-10">
@@ -242,8 +293,26 @@ function Num({ v }: { v: number | null }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-eyebrow">{label}</p>
-      <p className="tabular font-display text-xl text-ink-light">{value === "—" ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : value}</p>
+      <dt className="text-eyebrow">{label}</dt>
+      <dd className="tabular font-display text-xl text-ink-light">{value === "—" ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : value}</dd>
+    </div>
+  );
+}
+
+/** What changed from his previous season on record: only differences in the stored numbers. */
+function SeasonChangeNote({ change, first, dataStart }: { change: SeasonChange | null; first: boolean; dataStart: boolean }) {
+  if (first || !change) {
+    return <p className="mt-4 border-t border-white/5 pt-3 text-xs text-stone-light" data-career-change="first">{dataStart ? "His first season in COURT DNA\u2019s data, which begins in 1996-97." : "His first season in COURT DNA\u2019s data."}</p>;
+  }
+  return (
+    <div className="mt-4 border-t border-white/5 pt-3" data-career-change>
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">Since {change.fromLabel}{change.gap ? " (his previous season on record)" : ""}</p>
+      <ul className="mt-1.5 space-y-1 text-sm text-ink-light">
+        {change.ppg && <li>Points per game {fmt1(change.ppg.from)} → {fmt1(change.ppg.to)} <span className="text-stone">({signed(change.ppg.to - change.ppg.from)})</span></li>}
+        {change.team && <li>Team {change.team.from} → {change.team.to}</li>}
+        {change.moves.map((m) => <li key={m.label}>{m.label} {m.from} → {m.to} <span className="text-stone">percentile</span></li>)}
+        {!change.moves.length && <li className="text-stone">No Playing Style value moved 15 or more points.</li>}
+      </ul>
     </div>
   );
 }

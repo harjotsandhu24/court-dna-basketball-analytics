@@ -10,7 +10,6 @@ import ResponsivePhoto from "@/components/ResponsivePhoto";
 import FeaturedMatchup from "@/components/FeaturedMatchup";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { pairColors, seriesVars } from "@/lib/teamChartColors";
-import CourtPrint from "@/components/CourtPrint";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
@@ -465,15 +464,20 @@ function ComparePageInner() {
       <section aria-labelledby="traits-h" className="mt-8 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-8 sm:py-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="traits-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Key style comparison <span className="text-stone-light">(0–100)</span></h2>
-            <p className="mt-1 text-sm text-stone">How each player compares with players from his own season. 50 is average.</p>
+            <h2 id="traits-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Playing style <span className="text-stone-light">(percentile, 0–100)</span></h2>
+            <p className="mt-1 text-sm text-stone">Each player ranked among his own season&rsquo;s rotation players (500+ minutes). 50 is the middle player; higher means more of it, not better.</p>
           </div>
           <p className="flex gap-4 text-sm">
             <span className="text-ink-light"><span aria-hidden="true" className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-[var(--series-a)] align-middle" />{a.player}</span>
             <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" />{b.player}</span>
           </p>
         </div>
-        <ul className="mt-5 flex flex-col gap-3.5">
+        {/* The scale, aligned with the bars: the dashed line through every row is the 50th percentile (the middle player). */}
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_2.5rem] gap-x-3 text-[11px] text-stone sm:grid-cols-[11rem_minmax(0,1fr)_3rem]" aria-hidden="true" data-compare-scale>
+          <span className="hidden sm:block" />
+          <span className="relative flex justify-between tabular"><span>0</span><span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-ink-light">50 · middle</span><span>100</span></span>
+        </div>
+        <ul className="mt-2 flex flex-col gap-3.5">
           {TRAIT_DIMENSIONS.map((dim) => {
             const aRaw = a.traits[dim];
             const bRaw = b.traits[dim];
@@ -481,9 +485,9 @@ function ComparePageInner() {
             const bv = bRaw == null ? 0 : Math.max(0, Math.min(100, bRaw));
             return (
               <li key={dim} className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 sm:grid-cols-[11rem_minmax(0,1fr)_3rem]">
-                <span className="col-span-2 text-sm text-ink-light sm:col-span-1">{DIMENSION_DISPLAY_LABEL[dim]}</span>
+                <span className="col-span-2 text-sm text-ink-light sm:col-span-1">{DIMENSION_DISPLAY_LABEL[dim]}{(aRaw == null || bRaw == null) && <span className="ml-1.5 text-xs text-stone">· Unavailable for {aRaw == null && bRaw == null ? "both" : (aRaw == null ? a : b).player}</span>}</span>
                 <div className="relative flex flex-col gap-1" aria-hidden="true">
-                  <span className="absolute inset-y-[-2px] left-1/2 w-px bg-white/15" />
+                  <span className="absolute inset-y-[-3px] left-1/2 w-0 border-l border-dashed border-white/40" />
                   <div className="h-2.5 overflow-hidden rounded-full bg-arena-panel-strong">
                     <motion.div className="h-full rounded-full bg-[var(--series-a)]" initial={false} animate={{ width: `${av}%` }} transition={{ duration: 0.22, ease: [0.45, 0, 0.2, 1] }} />
                   </div>
@@ -501,12 +505,7 @@ function ComparePageInner() {
         </ul>
       </section>
 
-      {/* Court Prints: the same ranks as a shape, kept as a secondary view */}
-      <h2 className="section-label mt-12"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Style shapes</h2>
-      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex justify-center"><CourtPrint traits={a.traits} posGroup={a.pos_group} archetype={a.archetype} size={200} showLegend /></div>
-        <div className="flex justify-center"><CourtPrint traits={b.traits} posGroup={b.pos_group} archetype={b.archetype} size={200} showLegend /></div>
-      </div>
+      {/* Phase 2: the two radar "Style shapes" repeated the bars above in a harder-to-read form, so they're gone. */}
 
       {/* Shot DNA comparison: two courts side by side on desktop, one court with an A/B switch on smaller screens */}
       <CourtPair a={a} b={b} />
