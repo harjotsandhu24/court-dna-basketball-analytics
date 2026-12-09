@@ -218,3 +218,27 @@ Acceptance criteria were written before any change:
 | 34 | Match card repeats its takeaway | Three ways of saying "played most like" (section label, "Closest match" eyebrow, headline sentence) | `PlayedLike.tsx` | Eyebrow → "#1 of N seasons" (hidden in Game DNA's compact view, where the picker shows the rank); headline sentence removed; "In common" label | copy_qa (said once, no "Closest match"); vitest | see Status |
 | 35 | #2/#3 show only "Fair match" | The small badge showed the strength word only (pass 5 rule) | `PlayedLike.tsx` `Resemblance` (lg/sm/inline), `DailyEdition.tsx` standouts, `lib/gameMatch/strength.ts` `ordinal` | Every badge: "83rd percentile · Fair match"; standouts: "· 98th percentile"; no value → "No percentile" | copy_qa (each badge shows its own value), polish_qa (order, labels fit values), evolution_qa, vitest | see Status |
 | 36 | Phone badges still hard to recognize | — | `globals.css` `.team-badge` | 1.22× → 1.44× | mobile_qa `[logos *]` (1.41–1.47×, none off-screen or clipped); vitest CSS rule | see Status |
+
+### Status (pass 7)
+- **App code:** f3b4f5b. **Full run:**
+  - release 168, final 98, pregame 35, evolution 72, polish 53, photo 85;
+  - showcase 25 (live data off: 25), motion 19, a11y_perf 24 (live data off: 24);
+  - lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111;
+  - shot_touch 43 (including WebKitGTK), webkit 78; Vitest 609; typecheck and lint clean.
+- **Two checks still encoded the earlier rules and were corrected; both suites were rerun in full on the same build:**
+  - mobile: the "≤22rem wide" story rule became the 1.32× rule. Rerun: 527/527.
+  - copy: a percentile match was case-sensitive, but the display font draws "94TH" in caps. Rerun: 58/58.
+- **Preview with real data and photos** (https://court-dna-basketball-analytics-pn0l1bwrw-harjot-sandhu.vercel.app):
+  - **Barnes:** at 1280 the head starts at 26% of the column (was 41%); at 1440, 22% (was 38%). The Raptors logo keeps its size and 0.65 opacity.
+  - **Other featured players, same framing:** Ingram, Walsh and Henderson at 1440/1280; Gafford at 1024 (13%).
+  - **Phones:** unchanged.
+  - **Percentiles:** DeRozan 89th · Close, Parker 83rd · Fair, Griffin 81st · Fair. Game DNA: James 99th, McGrady 99th, Bryant 97th. Standouts: Thomas 98th, James 99th, Malone 99th / 97th.
+  - **Phone badges:** 1.44× everywhere checked (320–430), none off-screen or clipped. Era teams are correct (2001-02 NJN for Kidd).
+
+| # | Status |
+|---|---|
+| 27 | **Resolved** (owner's iPhone) |
+| 33 | Fixed and verified · **owner's visual approval requested** (portrait balance) |
+| 34 | Fixed and verified |
+| 35 | Fixed and verified · **owner's visual approval requested** |
+| 36 | Fixed and verified (iPhone look is the owner's call) |

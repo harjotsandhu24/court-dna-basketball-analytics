@@ -492,11 +492,14 @@ async def main():
             # portrait (photo column 22rem) in the headshot's own 1040:760 frame (no side crop), without a tall empty band above.
             g = await pg.evaluate("""() => { const a = document.querySelector('[data-story]'); const col = a.querySelector('.story-photo').getBoundingClientRect(); const ph = a.querySelector('.story-photo [data-photo-player]').getBoundingClientRect(); const h = a.querySelector('#story-h');
               return { kicker: /above his average|top scorer/i.test(a.innerText), date: !!a.querySelector('[data-story-date]') && a.querySelector('[data-story-date]').getBoundingClientRect().width > 0, first: h.parentElement.firstElementChild === h,
-                aspect: ph.width / ph.height, w: ph.width, empty: (ph.top - col.top) / col.height, bottom: Math.abs(ph.bottom - col.bottom) } }""")
+                aspect: ph.width / ph.height, w: ph.width, colW: col.width, colH: col.height, empty: (ph.top - col.top) / col.height, bottom: Math.abs(ph.bottom - col.bottom),
+                centred: Math.abs((ph.left + ph.right) / 2 - (col.left + col.right) / 2) } }""")
             ok(f"[story {w}] no label above the headline; the date is shown in the matchup line", not g["kicker"] and g["date"] and g["first"], g)
             ok(f"[story {w}] portrait keeps the photo's own 1040:760 frame and stands on the card edge", abs(g["aspect"] - 1040 / 760) < 0.02 and g["bottom"] < 1.5, g)
             if w >= 1280:
-                ok(f"[story {w}] desktop portrait is no wider than 22rem and the space above it is under 45% of the column", g["w"] <= 352.5 and g["empty"] < 0.45, g)
+                # Owner, Dec 8 (ESPN header as reference): head higher. Drawn 1.32x the column's width (only the outer shoulder
+                # tips pass its sides), centred, never taller than the column; space above under 30% (was 41% at 1280).
+                ok(f"[story {w}] desktop portrait is 1.32x the column, centred, head higher (space above < 30%), never above the column", abs(g["w"] / g["colW"] - 1.32) < 0.02 and g["centred"] < 1 and 0 <= g["empty"] < 0.30, g)
             await ctx.close()
 
         # ---------- Game header with real-length team names (the fixture's "Team 26" hid this on tablets) ----------
