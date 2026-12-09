@@ -29,6 +29,7 @@ MARK = """() => { let i = 0; const out = [];
     const nonAscii = /[^\\x00-\\x7F]/.test(own.replace(/[\\u2018\\u2019\\u201C\\u201D\\u2013\\u2014\\u2026\\u00B7\\u2192\\u2190\\u00A0\\u2011]/g, ''));
     const named = __NAMES__.some(n => own.includes(n) || own.toUpperCase().includes(n.toUpperCase()));
     if (!nonAscii && !named) continue;
+    if (e.closest('[data-photo-player]')) continue;  // a photo's initials placeholder (only when the photo can't load)
     e.setAttribute('data-typo-i', String(i));
     // text box (font ascent..descent) vs every clipping ancestor
     const r = document.createRange(); r.selectNodeContents(e); const tb = r.getBoundingClientRect();
@@ -37,7 +38,25 @@ MARK = """() => { let i = 0; const out = [];
     // a hyphenated or long name broken inside a word (a line break between two letters)
     const lines = r.getClientRects(); let midWord = false;
     if (lines.length > 1) { const t = own; for (const n of __NAMES__) { const idx = t.toUpperCase().indexOf(n.toUpperCase()); if (idx < 0) continue; const rr = document.createRange(); const tn = [...e.childNodes].find(x => x.nodeType === 3 && x.textContent.toUpperCase().includes(n.toUpperCase())); if (!tn) continue; const j = tn.textContent.toUpperCase().indexOf(n.toUpperCase()); const parts = n.split(/[ -]/); let off = j; for (const p of parts) { rr.setStart(tn, off); rr.setEnd(tn, off + p.length); if (rr.getClientRects().length > 1) midWord = true; off += p.length + 1 } } }
-    out.push({ i: i++, text: own.trim().slice(0, 50), clip, overflow, midWord, size: cs.fontSize, transform: cs.textTransform, style: cs.fontStyle });
+    // covered: another element (a photo, a card) painted on top of any part of the text box, accents included
+    e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    let covered = null;
+    // sample where each accented letter's accent is drawn (Anton: 0.08-0.3em below the text box's top; cedillas below)
+    const pts = []; const fs = parseFloat(cs.fontSize);
+    for (const tn of [...e.childNodes].filter(n => n.nodeType === 3)) for (let k = 0; k < tn.textContent.length; k++) {
+      const ch = tn.textContent[k]; if (!/[^\x00-\x7F]/.test(ch) || /[\u2018\u2019\u00B7\u00A0\u2011]/.test(ch)) continue;
+      const cr = document.createRange(); cr.setStart(tn, k); cr.setEnd(tn, k + 1); const q = cr.getBoundingClientRect(); if (!q.width) continue;
+      const below = /[ŅņĢģŞşȘșŢţĻļĶķ]/.test(ch); pts.push([q.left + q.width / 2, below ? q.bottom - 0.12 * fs : q.top + 0.15 * fs]) }
+    for (const [x, y] of pts) { if (y < 0 || y > innerHeight || covered) continue;
+      const prev = []; document.querySelectorAll('*').forEach(el => { if (getComputedStyle(el).pointerEvents === 'none') { prev.push(el); el.style.setProperty('pointer-events', 'auto', 'important') } });
+      const stack = document.elementsFromPoint(x, y); prev.forEach(el => el.style.removeProperty('pointer-events'));
+      for (const top of stack) { if (top === e || e.contains(top)) break; if (top.contains(e)) continue;
+        const ts = getComputedStyle(top);
+        // another element's text paints only where its letters are (the middle of its line, not the line box's leading)
+        const textHere = [...top.childNodes].some(n => { if (n.nodeType !== 3 || !n.textContent.trim()) return false; const rr = document.createRange(); rr.selectNodeContents(n); const f2 = parseFloat(ts.fontSize); return [...rr.getClientRects()].some(q => { const m = (q.top + q.bottom) / 2; return x >= q.left && x <= q.right && Math.abs(y - m) <= f2 * 0.45 }) });
+        const paints = top.tagName === 'IMG' || top.tagName === 'svg' || (ts.backgroundColor !== 'rgba(0, 0, 0, 0)' && ts.backgroundColor !== 'transparent') || ts.backgroundImage !== 'none' || textHere;
+        if (paints && +ts.opacity > 0.05 && ts.visibility !== 'hidden') { covered = top.tagName + '.' + String(top.className.baseVal ?? top.className).slice(0, 30) + ' over ' + e.textContent.trim().slice(0, 20); break } } }
+    out.push({ i: i++, text: own.trim().slice(0, 50), clip, overflow, midWord, covered, size: cs.fontSize, transform: cs.textTransform, style: cs.fontStyle });
   } return out }""".replace("__NAMES__", json.dumps(NAMES))
 
 fails, n = [], 0
@@ -48,7 +67,7 @@ def ok(name, cond, info=""):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, zoom in ((320, 1), (390, 1), (1280, 1), (1440, 1), (390, 2)):
+    for w, zoom in ((320, 1), (390, 1), (1024, 1), (1200, 1), (1280, 1), (1353, 1), (1440, 1), (390, 2)):
         ctx = b.new_context(viewport={"width": w, "height": 900}); pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg)
         cdp.send("DOM.enable"); cdp.send("CSS.enable")
         seen = 0
@@ -69,6 +88,8 @@ with sync_playwright() as p:
             ok(f"{tag}: every display-font name is drawn entirely in Anton ({len(els)} elements)", not wrong, wrong[:3])
             ok(f"{tag}: no name clipped (accents included) or overflowing its box", not [e for e in els if e["clip"] or e["overflow"]], [e for e in els if e["clip"] or e["overflow"]][:3])
             ok(f"{tag}: no hyphenated or long name broken inside a word", not [e for e in els if e["midWord"]], [e["text"] for e in els if e["midWord"]][:3])
+            cov = [(e["text"], e["covered"]) for e in els if e["covered"]]
+            ok(f"{tag}: nothing painted over any name (accents included)", not cov, cov[:3])
         ok(f"{w}px{' 200% text' if zoom != 1 else ''}: names with accents were actually checked", seen >= 10, seen)
         ctx.close()
     b.close()

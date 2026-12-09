@@ -97,7 +97,9 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
-        <div className={`order-2 w-full min-w-0 pb-4 xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+        {/* Painted above the photo with room for accents (Č, Ć sit above the capitals; the photo hid them, Dec 2026); taps
+            still go through to the card's link (pointer-events), except on links of its own. */}
+        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
           <p className={`name-fit-box masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}><FitName name={r.player} /></p>
           <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span></span><span className="whitespace-nowrap">· {teamLabel(r.team)}</span></p>
           <p className="text-[11px] text-stone sm:text-sm">{r.archetype}</p>

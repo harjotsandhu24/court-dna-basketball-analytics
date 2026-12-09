@@ -623,3 +623,5 @@ li a.inline-text-link {
    wouldn't fit, then just small enough; never broken inside a word (Dec 8 2026). The box must take its parent's width. */
 .name-fit-box { container-type: inline-size; }
 .name-fit { display: block; font-size: min(1em, calc(100cqi / var(--name-em, 1))); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* Anton draws these marks 0.31em below the baseline; at a ~0.92 line height the line box ends ~0.04em below it. */
+.name-fit[data-mark-below] { padding-bottom: 0.28em; }
