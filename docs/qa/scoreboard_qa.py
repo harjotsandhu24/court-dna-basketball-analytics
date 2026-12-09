@@ -6,7 +6,8 @@ tablet and desktop widths:
   - no two pieces of text in a card overlap (team, score, status, event label): bounding boxes of every text leaf;
   - the event label is shown in full (no ellipsis) on a row of its own, below both teams;
   - scores sit inside the card; the follow stars line up with their team rows.
-Needs the fixture with event metadata and live statuses (docs/qa/court-dna-2/fallback/make_fixture_source.py, v6+).
+Needs the fixture with event metadata and live statuses (docs/qa/court-dna-2/fallback/make_fixture_source.py, v6+), generated so
+that its last final day is yesterday (DAYS = days from Oct 20 to today).
 Usage: python3 docs/qa/scoreboard_qa.py [base]
 """
 import sys
@@ -14,7 +15,15 @@ from playwright.sync_api import sync_playwright
 
 B = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "http://localhost:3100"
 # fixture: Cup game every day, Mexico City every third day from Oct 20, OT finals on even days, last final Dec 5, Dec 6-8 upcoming
-DATES = ["2026-10-20", "2026-10-22", "2026-11-06", "2026-11-07", "2026-12-05", "2026-12-06", "2026-12-08"]
+# Fixed past days (Cup, Mexico City, overtime finals) plus the fixture's live days, taken relative to today's league date
+# (ET) so the suite doesn't drift with the calendar: today (in progress, postponed, past tip-off) and the next two days.
+import datetime as _dt
+try:
+    from zoneinfo import ZoneInfo
+    _today = _dt.datetime.now(ZoneInfo("America/New_York")).date()
+except Exception:
+    _today = _dt.date.today()
+DATES = ["2026-10-20", "2026-10-22", "2026-11-06", "2026-11-07"] + [(_today + _dt.timedelta(days=k)).isoformat() for k in (-1, 0, 1, 2)]
 WIDTHS = [320, 375, 390, 430, 768, 1280, 1353, 1440]
 
 AUDIT = """() => [...document.querySelectorAll('[data-score-card]')].map(c => {

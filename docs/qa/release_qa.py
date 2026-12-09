@@ -163,6 +163,7 @@ async def main():
             if not await back.count(): break
             await back.first.click(); await pg.wait_for_url(re.compile(r"/daily/"), timeout=15000); await settle(pg)
         d = pg.locator("[data-match-detail-link]").first
+        if not await d.count(): ok("[A] a recent Daily edition has an 'Explore full comparison' link", False, pg.url)
         dh = await d.get_attribute("href"); await d.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})"); await pg.wait_for_timeout(200); await d.click()
         await pg.wait_for_url(re.compile(r"/game/\d+\?player=\d+&match="), timeout=15000); await settle(pg)
         mid = re.search(r"match=([^#&]+)", dh).group(1).split("_")[0]
