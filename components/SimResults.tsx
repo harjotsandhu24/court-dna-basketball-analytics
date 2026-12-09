@@ -222,11 +222,11 @@ function Season({ r }: { r: SeasonOut }) {
                 </div>
               )}
             </dl>
-            <p className="mt-1 text-xs text-stone-light">An expected defensive rating isn&rsquo;t shown. In testing on later seasons, box-score stats explained defense too weakly to report it as a number.</p>
+            <p className="mt-1 text-xs text-stone-light">No defensive rating: in testing on later seasons, box-score stats predicted defense too poorly to give it as a number.</p>
             {showRange ? (
               <>
                 <p className="mt-2">
-                  80% range if the model is as accurate here as on real teams: <strong className="tabular">{r.wins.lo}–{r.wins.hi}</strong> wins. Game luck alone would give {r.wins.luck.lo}–{r.wins.luck.hi}; the rest of the width is the model&rsquo;s own error. Nothing has measured it for invented lineups, so it may be too narrow. More simulated seasons don&rsquo;t narrow it.
+                  Eight seasons in ten land between <strong className="tabular">{r.wins.lo}</strong> and <strong className="tabular">{r.wins.hi}</strong> wins (if the model is as accurate here as on real teams). Game luck alone would spread it over {r.wins.luck.lo}–{r.wins.luck.hi}; the rest is the model&rsquo;s own error. Invented lineups have never been tested, so the real range may be wider, and more simulated seasons don&rsquo;t narrow it.
                 </p>
                 <WinsChart dist={r.wins.dist} lo={r.wins.lo} hi={r.wins.hi} />
               </>
