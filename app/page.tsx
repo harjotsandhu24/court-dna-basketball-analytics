@@ -41,5 +41,5 @@ export default async function HomePage() {
       </div>
     );
   }
-  return <DailyEdition s={live.season} date={today} today={today} after={<HistoricalShowcases />} />;
+  return <DailyEdition s={live.season} date={today} today={today} home />;
 }
