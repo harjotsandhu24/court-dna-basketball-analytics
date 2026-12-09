@@ -17,6 +17,7 @@ import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/componen
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SMALL_SAMPLE_LABEL } from "@/lib/lineup";
 import { isSamePlayerSeason, parsePlayerSeasonKey, playerSeasonKey, similarityIndex } from "@/lib/similarity";
+import { playerSeasonOptions, resolvePlayerSeason } from "@/lib/playerSeasons";
 import { styleMatchBand, styleMatchContext } from "@/lib/styleMatchScale";
 import { explainMatch, shortNames } from "@/lib/explain";
 import PageHeader from "@/components/PageHeader";
@@ -66,7 +67,8 @@ function SlotPicker({
   function handleSelect(sel: PlayerAutocompleteSelection) {
     loadPlayersIndex()
       .then((idx) => {
-        const seasons = idx[sel.id]?.seasons ?? [sel.season];
+        const own = playerSeasonOptions(idx[sel.id], "compare");
+        const seasons = own.length ? own : [sel.season];
         if (seasons.length <= 1) {
           commit(sel.id, sel.season);
           return;
@@ -275,6 +277,45 @@ function ComparePageInner() {
   }, [router]);
   const { set: setPair } = usePairSelection({ a: aSlug, b: bSlug }, navigate);
 
+  // A link naming a real player with a season he never played (or one outside 1996-97 to 2025-26) opens his latest
+  // season instead of an empty slot, and says so once; the address is corrected in place, so Back skips the bad link.
+  const [repair, setRepair] = useState<{ text: string; pair: string } | null>(null);
+  // Primitive inputs only: the parsed sides are new objects on every render, which would cancel the lookup each time.
+  const okA = !!pa, okB = !!pb, statusA = sideA.state.status, statusB = sideB.state.status;
+  useEffect(() => {
+    const loose = (raw: string | null) => (raw ? /^([a-z0-9]+)_(\d{1,4})$/.exec(raw) : null);
+    const la = loose(aSlug), lb = loose(bSlug);
+    const badA = la && (!okA || statusA === "notfound");
+    const badB = lb && (!okB || statusB === "notfound");
+    if (!badA && !badB) return;
+    let off = false;
+    loadPlayersIndex().then((idx) => {
+      if (off) return;
+      const notes: string[] = [];
+      const fix = (m: RegExpExecArray, avoid: string | null) => {
+        const entry = idx[m[1]];
+        const options = playerSeasonOptions(entry, "compare").filter((y) => playerSeasonKey(m[1], y) !== avoid);
+        const { season } = resolvePlayerSeason(options, Number(m[2]));
+        if (!entry || season == null) return null;
+        notes.push(`COURT DNA has no ${/^\d{4}$/.test(m[2]) ? seasonLabel(Number(m[2])) : "such"} season for ${entry.name}, so this shows ${seasonLabel(season)}, his latest.`);
+        return playerSeasonKey(m[1], season);
+      };
+      const nextA = badA ? fix(la!, bSlug) : aSlug;
+      const nextB = badB ? fix(lb!, nextA) : bSlug;
+      if (nextA === aSlug && nextB === bSlug) return;
+      setRepair({ text: notes.join(" "), pair: `${nextA}|${nextB}` });
+      const q = [nextA ? `a=${nextA}` : null, nextB ? `b=${nextB}` : null].filter(Boolean).join("&");
+      router.replace(q ? `/compare?${q}` : "/compare");
+    }).catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [aSlug, bSlug, okA, okB, statusA, statusB, router]);
+  // Shown only on the corrected pair itself: another pick, Back or Forward leaves it behind.
+  const repairNote = repair && repair.pair === `${aSlug}|${bSlug}` ? (
+    <p role="status" className="mb-4 text-sm text-court-orange-bright" data-compare-repair>{repair.text}</p>
+  ) : null;
+
   if (!a || !b || duplicate) {
     const bothLoading = !duplicate && pa && pb && [sideA.state.status, sideB.state.status].every((x) => x === "loading" || x === "ready");
     if (bothLoading) return <CompareSkeleton />;
@@ -290,6 +331,7 @@ function ComparePageInner() {
     return (
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
         <PageHeader title="Compare Players" sub="Pick any two players’ seasons from 1996-97 to 2025-26 and see how alike they played." />
+        {repairNote}
 
         {duplicate && (
           <p role="status" className="mb-5 rounded-md border border-line-strong bg-arena-panel px-4 py-3 text-sm text-ink-light">
@@ -358,6 +400,7 @@ function ComparePageInner() {
         sub="How two players’ styles, roles and production stack up."
         aside={<button onClick={swap} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Swap sides ⇄</button>}
       />
+      {repairNote}
 
       {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width.
           On phones the score sits in its own row above the two players, so each player gets half the width for a
@@ -522,7 +565,7 @@ function SideControls({ record, other, side, onSeason, changeHref }: { record: P
   useEffect(() => {
     let off = false;
     loadPlayersIndex()
-      .then((idx) => !off && setSeasons(idx[record.player_id]?.seasons ?? [record.season]))
+      .then((idx) => { const own = playerSeasonOptions(idx[record.player_id], "compare"); if (!off) setSeasons(own.length ? own : [record.season]); })
       .catch(() => !off && setSeasons([record.season]));
     return () => {
       off = true;

@@ -9,6 +9,7 @@ import StatusPanel from "@/components/StatusPanel";
 import { loadCareer } from "@/lib/dataLoader";
 import { careerCallouts, CALLOUT_NOTE, plainCareerNote } from "@/lib/careerCallouts";
 import { parseCareerRoute } from "@/lib/routes";
+import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
@@ -27,12 +28,18 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const [state, retry] = useLoad<PlayerSeasonRecord[]>(playerId ? `career/${playerId}` : null, () => loadCareer(playerId!));
   // The chosen season belongs to one player: another player's page starts from their latest season.
   const [choice, setChoice] = useState<{ id: string; season: number } | null>(null);
-  // ?season=2011 opens that season first (a shareable starting point); ignored when the player has no such season.
+  // ?season=2011 opens that season first (a shareable starting point, kept up to date as seasons are picked, so Back
+  // from a profile returns to the same season). A season the player has no record for opens his latest and is dropped
+  // from the address.
+  const loaded = state.status === "ready" ? state.data : null;
   useEffect(() => {
-    const q = Number(new URLSearchParams(window.location.search).get("season"));
+    if (!playerId || !loaded) return;
+    const q = seasonParam(new URLSearchParams(window.location.search).get("season"));
+    const { season, how } = resolvePlayerSeason(loaded.map((r) => r.season), q);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the starting season from the URL
-    if (playerId && Number.isInteger(q) && q > 0) setChoice({ id: playerId, season: q });
-  }, [playerId]);
+    if (how === "requested" && season != null) setChoice({ id: playerId, season });
+    else if (how === "replaced") window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, [playerId, loaded]);
   // Which ends of the season strip are scrolled out of view, for the edge fades.
   const [edges, setEdges] = useState({ start: false, end: false });
   const trackEdges = (el: HTMLElement | null) => {
@@ -63,7 +70,10 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   const callouts = careerCallouts(seasons);
   const plainNote = seasons.length ? plainCareerNote(seasons, seasons[0].player.split(" ")[0]) : null;
   const maxPts = Math.max(1, ...seasons.map((x) => x.basic.pts ?? 0));
-  const pick = (i: number) => setChoice({ id: playerId!, season: seasons[i].season });
+  const pick = (i: number) => {
+    setChoice({ id: playerId!, season: seasons[i].season });
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?season=${seasons[i].season}`);
+  };
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
