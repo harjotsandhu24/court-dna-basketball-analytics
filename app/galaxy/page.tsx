@@ -23,6 +23,7 @@ import { computeSharedEmbedding } from "@/lib/embedding";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
+import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
@@ -637,7 +638,31 @@ function GalaxyPageInner() {
     [poolByKey, update, view.season],
   );
 
-  const seasons = Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
+  // A followed player with a season he has no map record for (a hand-edited or old link, ?player= with no season, or a
+  // season like "abc"): open his latest season on the map instead, and say so when a real season was asked for. An
+  // unknown player id, or one never on the map, is dropped rather than leaving an empty panel.
+  useEffect(() => {
+    if (!index || !view.player || view.player === exampleId) return;
+    const entry = index[view.player];
+    const options = playerSeasonOptions(entry, "map");
+    if (options.includes(view.season)) return;
+    if (!options.length) {
+      update({ player: null });
+      return;
+    }
+    const asked = seasonParam(new URLSearchParams(window.location.search).get("season"));
+    const { season } = resolvePlayerSeason(options, asked);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the note describes the correction made just here
+    setSearchNote(asked != null ? { text: `${entry.name} has no Player Map season in ${seasonLabel(asked)}, so the map shows ${seasonLabel(season!)}, his latest.`, player: view.player, season: season! } : null);
+    update({ season: season! });
+  }, [index, view.player, view.season, exampleId, update]);
+
+  // The Season control lists every season while the map shows everyone (or the opening example); once a player is
+  // followed (searched, clicked or linked) it lists only his seasons on the map, so it never offers a year he didn't play
+  // (owner, Phase 2: O'Neal's list ran to 2025-26). Clearing the player brings back every season.
+  const followedEntry = view.player && view.player !== exampleId ? index?.[view.player] ?? null : null;
+  const followedSeasons = followedEntry ? playerSeasonOptions(followedEntry, "map") : null;
+  const seasons = followedSeasons && followedSeasons.length ? [...followedSeasons].reverse() : Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
   const filtersActive = view.archetype != null || view.pos != null;
   const [lo, hi] = windowBounds(view.window, view.season, SEASON_MIN, SEASON_MAX);
   const noteMatches = !!searchNoteFor && view.player === searchNoteFor.player && view.season === searchNoteFor.season && view.window === "season";
@@ -653,7 +678,7 @@ function GalaxyPageInner() {
 
   const loadFailed = poolError || galaxyFailed;
   const loading = !loadFailed && (pool.length === 0 || (needsGalaxy && !galaxyForSeason));
-  const playerSeasons = view.player && index?.[view.player]?.qualified_seasons;
+  const playerSeasons = view.player ? playerSeasonOptions(index?.[view.player], "map") : null;
 
   const selectClass =
     "min-h-11 rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -678,11 +703,15 @@ function GalaxyPageInner() {
         <div className="grid grid-cols-2 gap-2 [@media(max-width:17.5em)]:grid-cols-1 sm:flex sm:flex-wrap sm:items-center">
           <select
             aria-label="Season"
+            title={followedEntry ? `${followedEntry.name}\u2019s seasons on the map` : undefined}
+            data-map-season
             value={view.season}
             onChange={(e) => handleSeasonChange(clampSeason(parseInt(e.target.value, 10)))}
             className={selectClass}
           >
-            {seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
+            {followedEntry && followedSeasons?.length ? (
+              <optgroup label={`${followedEntry.name}\u2019s seasons`}>{seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}</optgroup>
+            ) : seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
           </select>
 
           <button
@@ -867,18 +896,22 @@ function GalaxyPageInner() {
               <p className="name-fit-box masthead font-display text-2xl leading-[0.95] text-ink"><FitName name={selectedEntry.player} /></p>
               <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-light">{selRecord ? <><TeamLogo abbrev={selRecord.team} season={selRecord.season} size={16} />{teamLabel(selRecord.team)} ·</> : null} {selectedEntry.pos_group}</p>
               <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
                   aria-label={`Season for ${selectedEntry.player}`}
                   value={view.season}
                   onChange={(e) => update({ season: clampSeason(parseInt(e.target.value, 10)) })}
-                  className={`mt-2 ${selectClass}`}
+                  className={selectClass}
                 >
                   {[...playerSeasons].reverse().map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
                 </select>
               ) : (
-                <p className="tabular mt-1 text-sm text-stone">{seasonLabel(selectedEntry.season)}</p>
+                <p className="tabular text-sm text-stone">{seasonLabel(selectedEntry.season)}</p>
               )}
+              {/* Clearing the player gives the Season control every season again. */}
+              <button type="button" onClick={() => update({ player: null })} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Clear ${selectedEntry.player} and show every season`} data-map-clear-player>Clear player</button>
+              </div>
             </div>
           </div>
           <dl className="mt-4 grid grid-cols-3 gap-2 [@media(max-width:17.5em)]:grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] border-y border-white/5 py-3 text-center" aria-label={`${selectedEntry.player}, ${seasonLabel(selectedEntry.season)} per game`}>
