@@ -1,6 +1,8 @@
 "use client";
 
 import { PAIR_SCORE_PERCENTILES } from "@/lib/styleMatchScale";
+import { ARCHETYPE_RULES } from "@/lib/archetypeRules";
+import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { useEffect, useState } from "react";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
@@ -45,6 +47,7 @@ export default function MethodologyPage() {
           <li><a href="#explain" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Explain the match</a></li>
           <li><a href="#traits" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Traits and archetypes</a></li>
           <li><a href="#playing-style" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Playing Style bars</a></li>
+          <li><a href="#career-baseline" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Career scoring baseline</a></li>
           <li><a href="#shooting-profile" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Shooting Profile</a></li>
           <li><a href="#player-map" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Player Map and PCA</a></li>
           <li><a href="#simulate" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Simulate and season honors</a></li>
@@ -159,6 +162,27 @@ export default function MethodologyPage() {
           season-relative percentile. Archetypes are assigned by an ordered set of deterministic rules against those
           percentiles plus a coarse position group (Guard/Wing/Big) — never by text generation. A &ldquo;Balanced
           [Position]&rdquo; fallback applies when no specific rule matches.
+        </p>
+        <h3 id="archetypes" className="mt-5 text-base font-semibold text-ink">The archetype rules, in order</h3>
+        <p className="mt-1 text-sm">The first rule a season meets is its archetype (high = 75th percentile or higher, middle = 55th). Career Explorer shows, for each season, the rule that applied and the values that met it.</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+          {ARCHETYPE_RULES.map((r, i) => (
+            <li key={i}>
+              <span className="font-semibold text-ink">{r.archetype}</span>{r.groups ? ` (${r.groups.join(" or ")} only)` : ""}: {r.conds.map((c) => `${DIMENSION_DISPLAY_LABEL[c.dim]} ${c.op === ">=" ? `${c.at}th or higher` : `below the ${c.at}th`}`).join(", ")}.
+            </li>
+          ))}
+          <li><span className="font-semibold text-ink">Balanced Guard / Wing / Big</span>: none of the above.</li>
+        </ol>
+      </Section>
+
+      <Section id="career-baseline" title="Career Explorer's scoring baseline">
+        <p>
+          The dashed line on each season of the scoring timeline is that season&rsquo;s typical rotation player: the
+          median points per game of players with 500+ minutes and 20+ games (individual scoring, each player once with
+          his full-season line). It&rsquo;s computed from the site&rsquo;s own player-season records by
+          scripts/build_season_benchmarks.py and ranges from about 8 to 10 PPG across 1996-97 to 2025-26. Seasons a
+          player appeared in with under 250 minutes are shown striped, with box-score numbers only (no Playing Style or
+          archetype), from the same source export (scripts/build_career_basic.py).
         </p>
       </Section>
 

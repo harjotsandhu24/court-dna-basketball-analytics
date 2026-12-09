@@ -174,10 +174,12 @@ d.set_window_size(1440, 900)
 
 # ---- Phase 2 in WebKit: shared PPG axis, Playing Style bars, player-specific season lists ----
 CAREER = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "public", "data", "career", "curryst01.json")))
+# Phase 2 review: Career Explorer also shows seasons he played under 250 minutes (Curry 2019-20, box score only).
+CAREER = sorted(CAREER + json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "public", "data", "career_basic", "curryst01.json"))), key=lambda r: r["season"])
 for w in (470, 1024, 1440):
     d.set_window_size(w, 900)
     d.get(B + "/career/curryst01"); time.sleep(3)
-    s = d.execute_script("""const max = Number(document.querySelector('[data-ppg-chart]').dataset.ppgMax); const ph = document.querySelector('[data-ppg-bar] > span').getBoundingClientRect().height;
+    s = d.execute_script("""const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax); const ph = document.querySelector('[data-ppg-bar] > span').getBoundingClientRect().height;
       return { max, ticks: [...document.querySelectorAll('[data-ppg-tick]')].map(t => Number(t.dataset.ppgTick)), bars: [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const f = b.querySelector('[data-ppg-fill]'); return { v: Number(b.dataset.ppgValue), h: f.getBoundingClientRect().height, ph } }), sw: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth }""")
     ok(f"[webkit {w}] Career: 0-40 PPG axis, each bar its season's PPG on that shared scale", s["ticks"] == [0, 10, 20, 30, 40] and [x["v"] for x in s["bars"]] == [r["basic"]["pts"] for r in CAREER] and all(abs(x["h"] - x["v"] / s["max"] * x["ph"]) <= 1.01 for x in s["bars"]), s["bars"][:2])
     rows = d.execute_script("""return [...document.querySelectorAll('[data-testid=career-style] [data-style-row]')].map(r => { const t = r.querySelector('[data-style-track]').getBoundingClientRect(); const f = r.querySelector('[data-style-fill]'); const m = r.querySelector('[data-style-median]').getBoundingClientRect();
@@ -191,6 +193,34 @@ for w in (470, 1024, 1440):
     d.get(B + "/galaxy?player=onealsh01"); time.sleep(4)
     opts = d.execute_script("const s = document.querySelector('select[aria-label=Season]'); return s ? [...s.options].map(o => o.value) : null")
     ok(f"[webkit {w}] Player Map: O'Neal's Season list is 1996-97 to 2010-11 only", opts == [str(y) for y in range(2011, 1996, -1)], opts)
+d.set_window_size(1440, 900)
+
+# ---- Phase 2 review in WebKit: the timeline scrolls and holds, baseline and archetype explanation ----
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.actions.wheel_input import ScrollOrigin
+BMK = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "public", "data", "season_benchmarks.json")))
+for w in (470, 1024):
+    d.set_window_size(w, 900)
+    for pid in ("curryst01", "jamesle01"):
+        d.get(B + f"/career/{pid}"); time.sleep(3)
+        d.execute_script("document.querySelector('[data-ppg-scroller]').scrollIntoView({block:'center'}); const s = document.querySelector('[data-ppg-scroller]'); window.__log = []; s.addEventListener('scroll', () => window.__log.push(s.scrollLeft));"); time.sleep(0.4)
+        el = d.find_element(By.CSS_SELECTOR, "[data-ppg-scroller]")
+        start, mx = d.execute_script("return [arguments[0].scrollLeft, arguments[0].scrollWidth - arguments[0].clientWidth]", el)
+        if mx <= 0:
+            ok(f"[webkit {w}] {pid}: the whole timeline fits", True); continue
+        # reset_actions: WebKitGTK's driver only delivers the first wheel gesture of a session otherwise.
+        ac = ActionChains(d); ac.scroll_from_origin(ScrollOrigin.from_element(el), -250, 0).perform(); ac.reset_actions(); time.sleep(1.2)
+        after, log = d.execute_script("return [arguments[0].scrollLeft, window.__log]", el)
+        ok(f"[webkit {w}] {pid}: scrolling the timeline moves it and it stays (no snap-back)", start - after >= min(200, start - 1) and all(c <= a + 0.5 for a, c in zip(log, log[1:])), (start, after, log[:12]))
+        marks = d.execute_script("""const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax);
+          return [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const pr = b.querySelector('span').getBoundingClientRect(); const m = b.querySelector('[data-ppg-baseline-mark]').getBoundingClientRect();
+            return { s: b.dataset.ppgBar, h: pr.bottom - (m.top + m.height / 2), ph: pr.height, max } })""")
+        ok(f"[webkit {w}] {pid}: each season's baseline line sits at its median rotation-player PPG", all(abs(x["h"] - BMK[x["s"]]["median_ppg"] / x["max"] * x["ph"]) <= 1.5 for x in marks), marks[:2])
+    d.get(B + "/career/jamesle01?season=2013"); time.sleep(3)
+    t = d.execute_script("const c = document.querySelector('[data-career-archetype]'); return c ? [c.dataset.careerArchetype, c.innerText] : null")
+    ok(f"[webkit {w}] LeBron 2012-13: Interior Scorer, with the rule, evidence and the change from 2011-12", t and t[0] == "Interior Scorer" and "Why:" in t[1] and "Listed as a big" in t[1], t)
+    d.get(B + "/career/curryst01?season=2020"); time.sleep(3)
+    ok(f"[webkit {w}] Curry 2019-20: in the timeline (5 games), box score only", d.execute_script("return !!document.querySelector('[data-career-archetype=none]') && document.querySelector('[data-career-ppg]').textContent === '20.8'"))
 d.set_window_size(1440, 900)
 
 d.quit()

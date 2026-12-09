@@ -18,6 +18,8 @@ import type {
   PlayersIndex,
   GalaxySeasonData,
   DatasetMeta,
+  BasicSeason,
+  SeasonBenchmarks,
 } from "./types";
 import type { SimilarityPoolEntry } from "./similarity";
 import type { SeasonBaseline } from "./shotZones";
@@ -96,6 +98,37 @@ export function loadSeason(season: number): Promise<PlayerSeasonRecord[]> {
 
 export function loadCareer(playerId: string): Promise<PlayerSeasonRecord[]> {
   return cachedFetch(careerCache, playerId, `/data/career/${playerId}.json`);
+}
+
+/** Seasons he played that are under the analytics' 250-minute floor: box-score lines only (scripts/build_career_basic.py). */
+let careerBasicIndexPromise: Promise<string[]> | null = null;
+const careerBasicCache = new Map<string, Promise<BasicSeason[]>>();
+export async function loadCareerBasic(playerId: string): Promise<BasicSeason[]> {
+  const ids = await cachedSingleton(() => careerBasicIndexPromise, (p) => { careerBasicIndexPromise = p; }, "/data/career_basic/index.json");
+  if (!ids.includes(playerId)) return [];
+  return cachedFetch(careerBasicCache, playerId, `/data/career_basic/${playerId}.json`);
+}
+
+/** The season scoring baseline (scripts/build_season_benchmarks.py). */
+let benchmarksPromise: Promise<SeasonBenchmarks> | null = null;
+export function loadSeasonBenchmarks(): Promise<SeasonBenchmarks> {
+  return cachedSingleton(() => benchmarksPromise, (p) => { benchmarksPromise = p; }, "/data/season_benchmarks.json");
+}
+
+export interface CareerView {
+  records: PlayerSeasonRecord[];
+  basic: BasicSeason[];
+  /** null when the baseline file can't be loaded: the timeline then simply has no reference line. */
+  benchmarks: SeasonBenchmarks | null;
+}
+/** Everything Career Explorer shows. Only the career file is required; the extras degrade to "not shown". */
+export async function loadCareerView(playerId: string): Promise<CareerView> {
+  const [records, basic, benchmarks] = await Promise.all([
+    loadCareer(playerId),
+    loadCareerBasic(playerId).catch(() => [] as BasicSeason[]),
+    loadSeasonBenchmarks().catch(() => null),
+  ]);
+  return { records, basic, benchmarks };
 }
 
 export function loadGalaxy(season: number): Promise<GalaxySeasonData> {

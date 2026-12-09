@@ -119,3 +119,18 @@ export interface DatasetMeta {
   };
   source_checksums: Record<string, string>;
 }
+
+/** A season he played under the analytics' 250-minute floor: per-game box score only (no percentiles or archetype). */
+export interface BasicSeason {
+  season: number;
+  season_label: string;
+  team: string;
+  teams: string[];
+  g: number;
+  mpg: number | null;
+  basic: { pts: number | null; trb: number | null; ast: number | null; stl: number | null; blk: number | null; fg_percent: number | null; x3p_percent: number | null; ft_percent: number | null };
+  coverage: "basic";
+}
+
+/** Season scoring baseline: median PPG of that season's rotation players (500+ min, 20+ games). */
+export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string }>;

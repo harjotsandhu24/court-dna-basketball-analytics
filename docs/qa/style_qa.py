@@ -20,6 +20,11 @@ from playwright.sync_api import sync_playwright
 B = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
 ROOT = Path(__file__).resolve().parents[2]
 def career(pid): return json.loads((ROOT / f"public/data/career/{pid}.json").read_text())
+def timeline(pid):
+    """Analytics seasons plus seasons played under 250 minutes (box score only), as Career Explorer shows them."""
+    bp = ROOT / f"public/data/career_basic/{pid}.json"
+    extra = json.loads(bp.read_text()) if bp.exists() else []
+    return sorted(career(pid) + extra, key=lambda r: r["season"])
 fails, n = [], 0
 def ok(name, cond, info=""):
     global n; n += 1
@@ -31,7 +36,7 @@ PROFILES = [("curryst01", 2016), ("hendrta01", 2026), ("antetgi01", 2026), ("gil
 WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1353, 1440]
 
 BARS = """() => { const plot = document.querySelector('[data-ppg-bar] > span'); const ph = plot.getBoundingClientRect().height;
-  const max = Number(document.querySelector('[data-ppg-chart]').dataset.ppgMax);
+  const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax);
   const bars = [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const f = b.querySelector('[data-ppg-fill]');
     return { season: Number(b.dataset.ppgBar), v: b.dataset.ppgValue === '' ? null : Number(b.dataset.ppgValue), h: f ? f.getBoundingClientRect().height : 0,
              on: b.getAttribute('aria-pressed') === 'true', orange: f ? getComputedStyle(f).backgroundColor : '' } });
@@ -50,7 +55,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"); pg = ctx.new_page()
     # ---------------- Career Explorer ----------------
     for pid in CAREERS:
-        c = career(pid); name = c[0]["player"]
+        c = timeline(pid); name = career(pid)[0]["player"]
         pg.goto(f"{B}/career/{pid}", wait_until="load"); pg.wait_for_selector("[data-ppg-bar]"); pg.wait_for_timeout(600)
         s = pg.evaluate(BARS)
         ok(f"{name}: one bar per season on record, each showing that season's PPG", [x["season"] for x in s["bars"]] == [r["season"] for r in c] and all(x["v"] == r["basic"]["pts"] for x, r in zip(s["bars"], c)), s["bars"][:3])
@@ -77,7 +82,10 @@ with sync_playwright() as p:
     ok("keyboard: Arrow Right moves to 2016-17", panel.get_attribute("data-career-season") == "2017")
     for _ in range(3): pg.keyboard.press("ArrowRight")
     pg.wait_for_timeout(300)
-    ok("keyboard: 2018-19 → 2020-21 skips 2019-20 (not in his records) and says 'previous season on record'", panel.get_attribute("data-career-season") == "2021" and "previous season on record" in panel.inner_text().lower(), panel.inner_text()[-400:])
+    # Phase 2 review: 2019-20 (5 games) is a season he played, so it's in the timeline, box score only.
+    ok("keyboard: three more steps reach 2019-20, shown as 5 games with no archetype (under 250 minutes)", panel.get_attribute("data-career-season") == "2020" and pg.locator("[data-career-archetype=none]").count() == 1 and "5 games" in panel.inner_text() and pg.locator("[data-career-ppg]").inner_text() == "20.8", panel.inner_text()[:300])
+    pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(300)
+    ok("keyboard: 2020-21 compares with 2018-19 and says 2019-20 had too few minutes", panel.get_attribute("data-career-season") == "2021" and "2019-20 had too few minutes" in panel.inner_text().lower().replace("2019-20 had", "2019-20 had"), panel.inner_text()[-400:])
     pg.goto(f"{B}/career/onealsh01", wait_until="load"); pg.wait_for_selector("[data-ppg-bar]")
     ok("O'Neal: the header says the data starts in 1996-97 (his career began earlier)", "data starts in 1996-97" in pg.locator("[data-career-span]").inner_text())
     pg.locator("[data-ppg-bar='1997']").click(); pg.wait_for_timeout(300)

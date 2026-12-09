@@ -625,3 +625,14 @@ li a.inline-text-link {
 .name-fit { display: block; font-size: min(1em, calc(100cqi / var(--name-em, 1))); overflow-wrap: normal; word-break: normal; hyphens: manual; }
 /* Anton draws these marks 0.31em below the baseline; at a ~0.92 line height the line box ends ~0.04em below it. */
 .name-fit[data-mark-below] { padding-bottom: 0.28em; }
+
+/* Career Explorer timeline (Phase 2 review). Edge fades are overlays toggled by data-fade on the wrapper, so the
+   scrolling element itself never changes while a finger is on it. The fade colour is the panel over the page. */
+.ppg-fade { position: absolute; top: 0; bottom: 0.5rem; width: 2rem; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.ppg-fade-l { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--arena-panel) 60%, var(--arena-bg)), transparent); }
+.ppg-fade-r { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--arena-panel) 60%, var(--arena-bg)), transparent); }
+.ppg-scroll-wrap[data-fade="start"] .ppg-fade-l, .ppg-scroll-wrap[data-fade="both"] .ppg-fade-l,
+.ppg-scroll-wrap[data-fade="end"] .ppg-fade-r, .ppg-scroll-wrap[data-fade="both"] .ppg-fade-r { opacity: 1; }
+/* A season played under 250 minutes: box score only, drawn striped. */
+.ppg-basic { background: repeating-linear-gradient(135deg, rgb(85 101 143 / 0.9) 0 3px, rgb(85 101 143 / 0.35) 3px 6px); }
+.ppg-basic-on { background: repeating-linear-gradient(135deg, var(--court-orange-bright) 0 3px, color-mix(in srgb, var(--court-orange-bright) 40%, transparent) 3px 6px); }
