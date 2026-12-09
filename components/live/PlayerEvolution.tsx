@@ -201,10 +201,13 @@ const AVG_KEYS: MetricKey[] = ["pts", "reb", "ast", "ts_pct", "min"];
 function WindowAverages({ current, previous, season, n, windowName }: { current: EvolutionLine[]; previous: EvolutionLine[] | null; season: EvolutionLine[]; n: number | null; windowName: string }) {
   const base = previous ?? (n != null && season.length > current.length ? season : null);
   const baseName = previous ? `vs the ${previous.length} games before` : base ? "vs his season average" : null;
+  // Phase 2: the benchmark sits beside each change it qualifies, and a window with fewer games than asked says so.
+  const shortBy = n != null && current.length < n ? current.length : null;
+  const vsShort = previous ? `vs prev ${previous.length}` : "vs season";
   return (
     <div className="mt-5" aria-live="polite" aria-atomic="true" data-window-averages>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-stone">
-        <span className="font-semibold uppercase tracking-[0.08em] text-stone-light">{windowName}</span>
+        <span className="font-semibold uppercase tracking-[0.08em] text-stone-light">{windowName}{shortBy != null && <span className="ml-1.5 font-normal normal-case tracking-normal text-stone" data-window-short>(Last {n} chosen; {shortBy} played so far)</span>}</span>
         {baseName && <span data-averages-base={previous ? "previous" : "season"}>{baseName}</span>}
       </p>
       <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-5">
@@ -221,7 +224,7 @@ function WindowAverages({ current, previous, season, n, windowName }: { current:
                 <span className="font-display text-2xl leading-none tabular text-ink sm:text-3xl">{formatMetric(k, c)}</span>
                 {d != null && (
                   <span className={`whitespace-nowrap text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
-                    {formatDelta(k, d).replace(" pts", "")}
+                    {formatDelta(k, d).replace(" pts", "")} <span className="text-stone" data-average-vs>{vsShort}</span>
                   </span>
                 )}
               </dd>

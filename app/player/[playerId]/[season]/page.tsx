@@ -198,8 +198,8 @@ export default function PlayerDnaPage({
       <div className="border-b border-line py-10">
         <h2 className="font-display text-2xl text-ink mb-1">Players with a similar style</h2>
         <p className="mb-5 text-sm text-stone-light">
-          These players had the most similar overall playing styles. Scored by Style Match — not a
-          probability. See{" "}
+          The seasons whose numbers look most like his. Each is scored by Style Match: a similarity score out of 100
+          (100 = identical numbers), not a percentage, a probability or the percentiles above. See{" "}
           <Link href="/methodology" className="text-court-orange-bright hover:underline">how it works</Link>.
         </p>
         <ClosestMatches

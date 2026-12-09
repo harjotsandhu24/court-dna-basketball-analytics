@@ -431,8 +431,8 @@ function ComparePageInner() {
           A score out of 100 for how alike two players&rsquo; seasons look in the stats: scoring, efficiency, playmaking, rebounding, steals and blocks,
           and where their shots came from. Each player is measured against the league in his own season, so different eras compare fairly. 100 would mean
           identical. Most pairs land between about 60 and 85, so we also say how a score ranks against every pair of players since 1996-97. It compares
-          two whole seasons; DNA Daily&rsquo;s match compares one game with a season. The 0&ndash;100 bars below are different again: they show where each
-          player ranks in his own season (50 is average).
+          two whole seasons; DNA Daily&rsquo;s match compares one game with a season. It&rsquo;s a similarity score, not a percentage or a
+          probability. The Playing Style bars below are different again: percentiles showing where each player ranks in his own season (50 is the middle player).
         </p>
       </details>
 

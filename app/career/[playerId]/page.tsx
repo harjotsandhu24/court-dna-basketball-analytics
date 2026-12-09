@@ -81,7 +81,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <header
-        className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-end overflow-hidden rounded-3xl lg:grid-cols-[auto_minmax(0,1fr)_auto]"
+        className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-end overflow-hidden rounded-3xl [@media(max-width:17.5em)]:grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)_auto]"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(active.team)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 60%)` }}
       >
         <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
@@ -98,7 +98,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
           {/* The photo shows the selected season: its team badge sits beside that season (no logo behind the photo on phones). */}
           <p className="mt-1 flex items-center gap-1.5 text-sm text-stone tabular" data-career-active-team><TeamLogo abbrev={active.team} season={active.season} size={16} />{active.season_label} · {active.team}</p>
         </div>
-        <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
+        <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 [@media(max-width:17.5em)]:col-span-1 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
           {seasons[seasons.length - 1].season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${playerId}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">{seasonLabel(SEASON_MAX + 1)} so far →</a>
           )}
