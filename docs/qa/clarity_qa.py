@@ -61,7 +61,7 @@ with sync_playwright() as p:
             ok(f"{T} Game DNA: a Lower / Era average / Higher scale sits over the chart", re.search(r"Lower.*Era average.*Higher", det.locator("[data-match-scale]").inner_text().replace("\n", " ")) is not None)
             mid = pg.evaluate("""() => [...document.querySelectorAll('[data-detail-row]')].map(r => { const m = r.querySelector('[data-match-average]'); const t = m.parentElement.getBoundingClientRect(); return (m.getBoundingClientRect().left - t.left) / t.width })""")
             ok(f"{T} Game DNA: the average line is at the middle of every row", mid and all(abs(x - 0.5) < 0.01 for x in mid), mid)
-            ok(f"{T} Game DNA: the note says what the middle line is and which side is higher", "average rotation player" in det.locator("[data-match-chart-note]").inner_text() and "right is higher" in det.locator("[data-match-chart-note]").inner_text())
+            ok(f"{T} Game DNA: the note says what the middle line is and which side is higher", "era average" in det.locator("[data-match-chart-note]").inner_text() and "rotation players (500+ minutes" in det.locator("[data-match-chart-help]").evaluate("d => d.textContent") and "right is higher" in det.locator("[data-match-chart-note]").inner_text())
             ok(f"{T} Game DNA: the percentile badge is named 'Match strength'", pg.locator("[data-played-like] [data-match-strength-label]").count() >= 1)
             ok(f"{T} Game DNA: 'In common' and 'Biggest difference' are kept", "In common" in pg.locator("[data-played-like]").inner_text() or "IN COMMON" in pg.locator("[data-played-like]").inner_text().upper())
 

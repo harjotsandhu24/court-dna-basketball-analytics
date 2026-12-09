@@ -91,7 +91,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{seasonShort.split(" ")[0]}&rsquo;s {m.seasonLabel} season (blue ring)</span>
           <span className="text-ink-light" data-match-legend-average><span aria-hidden="true" className="mr-1 inline-block h-3 w-0 border-l border-dashed border-stone align-middle" />Era average (middle line)</span>
         </div>
-        <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. The middle line is the average rotation player of each one&rsquo;s own season; left is lower, right is higher.</p>
+        <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. The middle line is the era average; left is lower, right is higher.</p>
         <details className="mt-1.5 text-xs text-stone" data-match-chart-help>
           <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How to read this chart</summary>
           <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">

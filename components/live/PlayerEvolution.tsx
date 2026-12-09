@@ -223,8 +223,8 @@ function WindowAverages({ current, previous, season, n, windowName }: { current:
               <dd className="flex flex-wrap items-baseline gap-x-1.5">
                 <span className="font-display text-2xl leading-none tabular text-ink sm:text-3xl">{formatMetric(k, c)}</span>
                 {d != null && (
-                  <span className={`whitespace-nowrap text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
-                    {formatDelta(k, d).replace(" pts", "")} <span className="text-stone" data-average-vs>{vsShort}</span>
+                  <span className={`min-w-0 text-xs tabular ${flat ? "text-stone" : "text-stone-light"}`}>
+                    <span className="whitespace-nowrap">{formatDelta(k, d).replace(" pts", "")}</span> <span className="whitespace-nowrap text-stone" data-average-vs>{vsShort}</span>
                   </span>
                 )}
               </dd>
