@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { STYLE_REFERENCE, ordinal, styleRows } from "@/lib/playingStyle";
+import { ordinal, styleRows } from "@/lib/playingStyle";
 
 /**
  * Playing Style as seven horizontal bars (Phase 2: replaces the radar "Court Print", which fans found hard to read).
@@ -25,13 +25,15 @@ export default function PlayingStyleBars({
   const reduce = useReducedMotion();
   const rows = styleRows(traits);
   const grid = inlineMeans
-    ? "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[9.5rem_minmax(0,1fr)_3.25rem_6.5rem] xl:grid-cols-[10.5rem_minmax(8rem,1fr)_3.25rem_6.5rem_minmax(0,1.1fr)]"
-    : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[9.5rem_minmax(0,1fr)_3.25rem_6.5rem]";
+    ? "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[11rem_minmax(0,1fr)_3.25rem_6.5rem] xl:grid-cols-[11.5rem_minmax(8rem,1fr)_3.25rem_6.5rem_minmax(0,1.1fr)]"
+    : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[11rem_minmax(0,1fr)_3.25rem_6.5rem]";
   return (
     <div data-testid={testId}>
-      <p className="text-xs leading-snug text-stone-light" data-style-reference>
-        Percentile among {seasonLabel} {STYLE_REFERENCE.replace("that season’s ", "")}. 50 is the middle player; higher means more of it, not better.
-      </p>
+      {/* A compact key instead of a paragraph: what the number is, what 50 means, and that it's a tendency, not quality. */}
+      <div className="text-xs leading-snug" data-style-reference>
+        <p className="text-stone-light">Percentile vs. {seasonLabel} rotation players <span className="text-stone">(500+ min, 20+ games)</span>. 50 is the middle player.</p>
+        <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Tendencies, not quality: higher means more of it, not better.</p>
+      </div>
       {/* The scale, aligned with the bars: 0, the middle player, 100. */}
       <div className={`mt-3 hidden items-end gap-x-3 text-[11px] text-stone sm:grid ${grid}`} aria-hidden="true">
         <span />
@@ -50,18 +52,21 @@ export default function PlayingStyleBars({
         {rows.map((r, i) => (
           <li
             key={r.dim}
-            className={`grid items-center gap-x-3 gap-y-1 border-b border-white/5 py-2 last:border-b-0 ${grid}`}
+            className={`grid items-center gap-x-3 gap-y-1.5 border-b border-white/5 py-2.5 last:border-b-0 ${grid}`}
             data-style-row={r.dim}
             data-style-value={r.value ?? ""}
           >
             <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} of ${seasonLabel} rotation players.`}</span>
-            <span className="min-w-0 text-sm font-medium text-ink-light" aria-hidden="true">{r.label}</span>
+            <span className="min-w-0 leading-tight" aria-hidden="true">
+              <span className="block text-sm font-semibold text-ink">{r.label}</span>
+              <span className="block text-[11px] text-stone" data-style-short>{r.short}</span>
+            </span>
             {/* Phones: value and band share the label's line; the bar runs full width below. */}
             <span className="flex items-center gap-2 justify-self-end sm:hidden" aria-hidden="true">
               {r.shown == null ? <span className="text-xs text-stone">Unavailable</span> : <span className="font-display text-lg leading-none text-ink tabular"><Ord n={r.shown} /></span>}
               {r.band && <span className="rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span>}
             </span>
-            <span className="relative col-span-2 h-2.5 sm:col-span-1" aria-hidden="true" data-style-track data-testid={r.value == null ? "trait-bar-missing" : undefined}>
+            <span className="relative col-span-2 h-3 sm:col-span-1" aria-hidden="true" data-style-track data-testid={r.value == null ? "trait-bar-missing" : undefined}>
               <span className={`absolute inset-0 rounded-full bg-arena-panel-strong ${r.value == null ? "border border-dashed border-line-strong bg-transparent" : ""}`} />
               {r.value != null && (
                 <motion.span
@@ -73,7 +78,7 @@ export default function PlayingStyleBars({
                 />
               )}
               {/* The middle player of the season: the 50th percentile. */}
-              <span className="absolute -inset-y-1.5 left-1/2 w-0 border-l border-dashed border-white/45" data-style-median />
+              <span className="absolute -inset-y-1.5 left-1/2 w-0 border-l-[1.5px] border-dashed border-white/60" data-style-median />
             </span>
             <span className="hidden text-right font-display text-xl leading-none text-ink tabular sm:block" aria-hidden="true">{r.shown == null ? "—" : <Ord n={r.shown} />}</span>
             <span className="hidden sm:block" aria-hidden="true">
