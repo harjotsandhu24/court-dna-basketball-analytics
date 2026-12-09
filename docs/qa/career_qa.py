@@ -46,7 +46,7 @@ with sync_playwright() as p:
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(1100)
         for pid in PLAYERS:
             name = career(pid)[0]["player"]; T = f"{w}px {name}:"
-            pg.goto(f"{B}/career/{pid}", wait_until="networkidle"); pg.wait_for_selector("[data-ppg-bar]"); pg.wait_for_timeout(600)
+            pg.goto(f"{B}/career/{pid}", wait_until="load"); pg.wait_for_selector("[data-ppg-bar]"); pg.wait_for_timeout(600)
             # Bring the chart on screen first (at 320px it starts just below the fold), as a person would.
             pg.evaluate("() => document.querySelector('[data-ppg-scroller]').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(300)
             pg.evaluate("() => { const sc = document.querySelector('[data-ppg-scroller]'); window.__log = []; sc.addEventListener('scroll', () => window.__log.push(sc.scrollLeft)); }")
@@ -100,7 +100,7 @@ with sync_playwright() as p:
         pg.add_init_script("""window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true });
           window.__firstLeft = null; const mo = new MutationObserver(() => { const s = document.querySelector('[data-ppg-scroller]'); if (s && window.__firstLeft === null) { requestAnimationFrame(() => { window.__firstLeft = s.scrollLeft; }); mo.disconnect(); } });
           document.addEventListener('DOMContentLoaded', () => mo.observe(document.body, { childList: true, subtree: true }));""")
-        pg.goto(f"{B}/career/curryst01?season=2016", wait_until="networkidle"); pg.wait_for_timeout(1500)
+        pg.goto(f"{B}/career/curryst01?season=2016", wait_until="load"); pg.wait_for_selector("[data-ppg-bar][aria-pressed=true]"); pg.wait_for_timeout(1500)
         st = pg.evaluate("""() => { const s = document.querySelector('[data-ppg-scroller]'); const sc = s.getBoundingClientRect(); const b = document.querySelector('[data-ppg-bar][aria-pressed=true]').getBoundingClientRect();
           return { first: window.__firstLeft, now: s.scrollLeft, sel: document.querySelector('[data-ppg-bar][aria-pressed=true]').dataset.ppgBar, inside: b.left >= sc.left - 1 && b.right <= sc.right + 1, cls: window.__cls } }""")
         ok(f"{w}px ?season=2016 opens 2015-16 in view", st["sel"] == "2016" and st["inside"], st)
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     # ---------------- baseline and archetype explanation (1280) ----------------
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"); pg = ctx.new_page()
     for pid in ["curryst01", "jamesle01", "onealsh01"]:
-        pg.goto(f"{B}/career/{pid}", wait_until="networkidle"); pg.wait_for_selector("[data-ppg-bar]")
+        pg.goto(f"{B}/career/{pid}", wait_until="load"); pg.wait_for_selector("[data-ppg-bar]"); pg.wait_for_timeout(400)
         m = pg.evaluate("""() => { const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax);
           return [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const plot = b.querySelector('span'); const mk = b.querySelector('[data-ppg-baseline-mark]'); const pr = plot.getBoundingClientRect();
             return { s: b.dataset.ppgBar, base: Number(b.dataset.ppgBaseline), h: mk ? pr.bottom - (mk.getBoundingClientRect().top + mk.getBoundingClientRect().height / 2) : null, ph: pr.height, max } }) }""")
@@ -122,7 +122,7 @@ with sync_playwright() as p:
     CASES = [("curryst01", 2016), ("curryst01", 2011), ("curryst01", 2010), ("jamesle01", 2013), ("duncati01", 2016), ("bryanko01", 1998), ("onealsh01", 2000)]
     for pid, yr in CASES:
         c = career(pid); i = next(k for k, r in enumerate(c) if r["season"] == yr); r = c[i]
-        pg.goto(f"{B}/career/{pid}?season={yr}", wait_until="networkidle"); pg.wait_for_selector("[data-career-archetype]")
+        pg.goto(f"{B}/career/{pid}?season={yr}", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
         T = f"{r['player']} {r['season_label']}:"
         card = pg.locator("[data-career-archetype]")
         ok(f"{T} the panel shows his stored archetype ({r['archetype']})", card.get_attribute("data-career-archetype") == r["archetype"])
@@ -146,10 +146,10 @@ with sync_playwright() as p:
         ok(f"{T} PPG vs the season's typical rotation player ({BM[str(yr)]['median_ppg']}), difference {diff:+.1f}", f"{abs(diff):.1f} PPG {'above' if diff > 0 else 'below'}" in sc and f"({BM[str(yr)]['median_ppg']:.1f})" in sc, sc)
         ok(f"{T} the baseline's rule and group size are stated", f"{BM[str(yr)]['n']} rotation players (500+ minutes, 20+ games)" in pg.locator("[data-career-baseline-rule]").inner_text())
     # picking another season updates the number, context and explanation together
-    pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="networkidle"); pg.wait_for_selector("[data-career-archetype]")
+    pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
     pg.locator("[data-ppg-bar='2013']").click(); pg.wait_for_timeout(300)
     ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "Listed as a big" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
-    pg.goto(f"{B}/career/curryst01?season=2020", wait_until="networkidle"); pg.wait_for_selector("[data-career-season]")
+    pg.goto(f"{B}/career/curryst01?season=2020", wait_until="load"); pg.wait_for_selector("[data-career-season]")
     ok("Curry 2019-20 (5 games): in the timeline, box score and baseline shown, no archetype or Playing Style", pg.locator("[data-career-archetype=none]").count() == 1 and pg.locator("[data-testid=career-style]").count() == 0 and pg.locator("[data-career-ppg]").inner_text() == "20.8" and "250 minutes" in pg.locator("[data-career-archetype=none]").inner_text())
     ok("Curry's header counts 17 seasons", "17 seasons" in pg.locator("[data-career-span]").inner_text())
     ctx.close()
