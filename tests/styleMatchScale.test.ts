@@ -25,7 +25,7 @@ describe("Style Match interpretation (score distribution, Dec 2026)", () => {
     expect(styleMatchBand(90).band).toBe("very");
     expect(styleMatchBand(82).band).toBe("similar");
     expect(styleMatchBand(60).band).toBe("different");
-    expect(styleMatchContext(69)).toBe("More alike than 30% of player-season pairs");
+    expect(styleMatchContext(69)).toBe("More alike than 30% of player pairs since 1996-97");
   });
   it("does not change the score itself", () => {
     const a = rows[0].vector, b = rows[1].vector;

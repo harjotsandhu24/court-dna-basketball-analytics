@@ -6,17 +6,13 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { matchStrength, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { closenessSentence, matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import FitName from "@/components/FitName";
 
-const RANK_LABEL = ["Closest match", "#2", "#3"];
+const RANK_LABEL = ["#1", "#2", "#3"];
 const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
 
-/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
-export function ordinal(n: number): string {
-  const t = n % 100;
-  const suf = t >= 11 && t <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
-  return `${n}${suf}`;
-}
+export { ordinal } from "@/lib/gameMatch/strength";
 
 /** One plain sentence for a percentile (wording fixed by the calibration: share of reference games that were farther). */
 export function resemblanceMeaning(p: number): string {
@@ -27,28 +23,35 @@ export function resemblanceMeaning(p: number): string {
 }
 
 /**
- * Style Resemblance as what it is: a percentile against reference games (each game against its own player's
- * season), never a "% similar". Hidden when it can't be computed (never a placeholder number).
+ * Match strength: the computed percentile (owner, Dec 8: shown on every match), with its plain label ("Close match").
+ * What the number means is said once in words on the featured match and in "How the match works". A match without a
+ * computed value says so; nothing is ever filled in.
  */
 function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg" | "sm" | "inline" }) {
-  if (value == null) return null;
-  const label = `Style Resemblance: ${ordinal(value)} percentile`;
+  if (value == null)
+    return <span className="shrink-0 text-right text-[11px] leading-tight text-stone" data-match-resemblance="na" aria-label="Match strength not available for this match">No percentile</span>;
+  const s = matchStrength(value)!;
+  const label = `Match strength: ${ordinal(value)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}`;
   if (size === "inline")
     return (
-      <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} aria-label={label}>
-        <span className="font-display text-xl leading-none text-ink tabular">{ordinal(value)}</span>
-        <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.04em] text-court-orange-bright">percentile match</span>
+      <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
+        <span className="whitespace-nowrap text-sm font-normal text-stone-light" data-match-strength-label>Match strength</span>
+        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular">{ordinal(value)} percentile</span>
+        <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.06em] text-court-orange-bright">{STRENGTH_LABEL[s]}</span>
       </span>
     );
   return size === "lg" ? (
-    <span className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-2 py-1.5 text-center sm:px-3 sm:py-2" data-match-resemblance={value} aria-label={label}>
-      <span className="font-display text-3xl leading-none text-ink tabular sm:text-4xl">{ordinal(value)}</span>
-      <span className="mt-1 text-[9px] font-semibold uppercase leading-tight tracking-[0.08em] text-court-orange-bright sm:text-[10px]">Percentile<br />match</span>
+    <span className="flex w-[6.75rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-2 py-2 text-center" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
+      <span className="mb-1 text-[9.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-stone" data-match-strength-label>Match strength</span>
+      <span className="font-display text-3xl leading-none text-ink tabular">{ordinal(value)}</span>
+      <span className="mt-0.5 text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-stone-light">percentile</span>
+      <span className="mt-1 text-[10px] font-semibold uppercase leading-tight tracking-[0.06em] text-court-orange-bright">{STRENGTH_LABEL[s]}</span>
     </span>
   ) : (
-    <span className="shrink-0 text-right" data-match-resemblance={value} aria-label={label}>
-      <span className="block font-display text-xl leading-none text-ink tabular">{ordinal(value)}</span>
-      <span className="block text-[9.5px] font-semibold uppercase tracking-[0.06em] text-stone">percentile</span>
+    <span className="shrink-0 text-right" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
+      <span className="block whitespace-nowrap text-[15px] font-semibold leading-none text-ink tabular">{ordinal(value)}</span>
+      <span className="block whitespace-nowrap text-[9.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-stone">percentile</span>
+      <span className="block whitespace-nowrap text-[10px] font-semibold leading-tight text-stone-light">{STRENGTH_LABEL[s]}</span>
     </span>
   );
 }
@@ -59,22 +62,26 @@ function Resemblance({ value, size = "lg" }: { value: number | null; size?: "lg"
  */
 export function resemblanceSentence(m: Pick<MatchCard, "similarities">): string {
   const nouns = (m.similarities ?? []).slice(0, 2).map((p) => p.text.replace(/^Similar /, ""));
-  if (!nouns.length) return "Their overall statistical profiles were relatively close, but no single trait matched especially closely.";
+  if (!nouns.length) return "Close across the board, with no single stat standing out.";
   return `Similar ${nouns.join(" and ")}.`;
 }
 
 /** One sentence on the resemblance, then the single biggest difference. Values are in a tooltip / screen-reader text. */
-function WhyList({ m, gameWho }: { m: MatchCard; gameWho: string }) {
+function WhyList({ m, gameWho, rank }: { m: MatchCard; gameWho: string; rank: number }) {
   const diff = (m.differences ?? [])[0];
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
   const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
   const sims = (m.similarities ?? []).slice(0, 2);
   return (
     <div className="mt-3 space-y-3" data-match-why>
-      <p className="text-[15px] leading-snug text-ink sm:text-base" data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
-        {resemblanceSentence(m)}
-        {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
-      </p>
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">In common</p>
+        <p className="mt-1 text-[15px] leading-snug text-ink-light sm:text-base" data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
+          {resemblanceSentence(m)}
+          {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
+        </p>
+        {m.resemblance != null && rank === 0 && <p className="mt-1.5 text-[13px] leading-snug text-stone-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}’s ${m.seasonLabel}`, false)}</p>}
+      </div>
       {diff && (
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Biggest difference</p>
@@ -110,11 +117,11 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   const primary = (
     <div key={`${m.id}_${m.season}`} className="arrive min-w-0 rounded-2xl bg-arena-bg/60 p-3 sm:p-4" data-match-primary>
       {/* Photo, name, team and season: one link to that historical season */}
-      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} to this game${m.resemblance != null ? `, Style Resemblance ${ordinal(m.resemblance)} percentile` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
+      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${STRENGTH_LABEL[matchStrength(m.resemblance)!].toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
         <span className="w-16 shrink-0 min-[360px]:w-20 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light" data-match-kind={explainable ? "explainable" : "overall"}>{pick === 0 && !explainable ? "Closest overall match" : RANK_LABEL[pick] ?? `#${pick + 1}`}</span>
-          <span className="ix-title masthead block font-display text-[1.375rem] leading-none text-ink [overflow-wrap:break-word] sm:text-3xl" data-match-name>{m.name}</span>
+          <span className={`${compact ? "sr-only" : "block"} text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light`} data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={pick + 1}>{`${RANK_LABEL[pick] ?? `#${pick + 1}`} of ${view.pool.toLocaleString("en-US")} seasons${pick === 0 && !explainable ? " (overall)" : ""}`}</span>
+          <span className="name-fit-box ix-title masthead block font-display text-[1.375rem] leading-none text-ink sm:text-3xl" data-match-name><FitName name={m.name} /></span>
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
             <span className="tabular" data-match-season>{m.seasonLabel}</span>
@@ -126,7 +133,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         </span>
         <span className="hidden sm:flex"><Resemblance value={m.resemblance} /></span>
       </Link>
-      <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} />
+      <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} rank={pick} />
       {detailLink && (
         <Link href={detailHref} className="btn btn-secondary ix-cta mt-5 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto" aria-label={`Explore the full comparison: ${playerName ? `${lastOf(playerName)}\u2019s game` : "this game"} against ${m.name}\u2019s ${m.seasonLabel} season`} data-match-detail-link>
           Explore full comparison <span aria-hidden="true" className="ix-arrow ml-1.5">→</span>
@@ -138,7 +145,11 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   if (compact) {
     return (
       <div data-played-like>
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+        {/* Says "most like" only while the closest match is the one shown; #2 and #3 are named as the selected match, with
+            their rank, so the heading never implies a lower-ranked pick is the closest (ChatGPT Work, Dec 2026). */}
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright" aria-live="polite" data-match-heading={pick + 1}>
+          {pick === 0 ? "His game played most like" : `Selected historical match · #${pick + 1} closest`}
+        </p>
         <div className="mt-3 grid gap-3">
           {primary}
           {view.matches.length > 1 && (
@@ -174,26 +185,26 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
       <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,19rem)] xl:items-start xl:gap-5">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
-          <p className="mt-1 text-[11.5px] leading-snug text-stone">This one game against the season-long profiles of {view.pool.toLocaleString("en-US")} qualified seasons, 1996-97 to 2025-26.</p>
+          <p className="mt-1 text-[11.5px] leading-snug text-stone">One game against full-season averages since 1996-97.</p>
           <details className="mt-2 text-[11.5px] leading-snug text-stone" data-resemblance-help>
-            <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">What does the percentile mean?</summary>
-            <p className="mt-1">A percentile, not a percent similar. Our reference: real 2025-26 games, each measured against that same player&rsquo;s own season. A 99th percentile match means this game sat closer to the matched season than 99% of those games sat to their own player&rsquo;s season. It doesn&rsquo;t mean 99% identical or equally talented, it isn&rsquo;t a rank among the seasons, and it isn&rsquo;t a probability. The closest of about 10,000 seasons is usually in the high 90s, so close numbers don&rsquo;t make two players the same. It is a different scale from the 0&ndash;100 Style Match score on Compare, which compares two whole seasons. The next two are the next closest different players by the same model, each with its own percentile (lower means further from this game; &ldquo;looser&rdquo; is below our bar for a strong match). <a href="/methodology#daily-dna-match" className="underline underline-offset-2">How matching works</a></p>
+            <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How the match works</summary>
+            <p className="mt-1">We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>
+            <p className="mt-1.5">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; 77%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
           </details>
         </div>
         {primary}
         <div className="min-w-0" data-match-alternatives>
           {view.matches.length > 1 && (
             <>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Next closest</p>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Next closest <span className="font-normal normal-case tracking-normal">· match strength percentile</span></p>
               <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 {view.matches.slice(1).map((x, i) => (
                   <li key={`${x.id}_${x.season}`} className="min-w-0">
-                    <Link href={`/player/${x.id}/${x.season}`} className="ix-card group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl bg-arena-bg/40 px-2.5 py-2" aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} to this game${x.resemblance != null ? `, Style Resemblance ${ordinal(x.resemblance)} percentile` : ""}. Open his season.`} data-match-option={i + 1}>
+                    <Link href={`/player/${x.id}/${x.season}`} className="ix-card group flex min-h-14 min-w-0 items-center gap-2.5 rounded-xl bg-arena-bg/40 px-2.5 py-2" aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} closest to this game${x.resemblance != null ? `, ${ordinal(x.resemblance)} percentile, ${STRENGTH_LABEL[matchStrength(x.resemblance)!].toLowerCase()}` : ""}. Open his season.`} data-match-option={i + 1}>
                       <span className="w-9 shrink-0 min-[360px]:w-10"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={40} rounded="lg" decorative /></span>
                       <span className="min-w-0 flex-1">
                         <span className="ix-title block text-[13.5px] font-semibold leading-tight text-ink-light [overflow-wrap:break-word]">{x.name}</span>
                         <span className="flex flex-wrap items-center gap-x-1 text-[11px] leading-tight text-stone tabular"><span className="whitespace-nowrap">{RANK_LABEL[i + 1]} · {x.seasonLabel} ·</span><span className="inline-flex items-center gap-0.5 whitespace-nowrap"><TeamLogo abbrev={x.team} season={x.season} size={13} />{x.team}</span></span>
-                        {x.resemblance != null && <span className="block truncate text-[11px] text-stone-light" data-match-strength={matchStrength(x.resemblance) ?? undefined}>{STRENGTH_LABEL[matchStrength(x.resemblance)!]}</span>}
                       </span>
                       <Resemblance value={x.resemblance} size="sm" />
                       <span aria-hidden="true" className="ix-arrow hidden text-xs text-stone min-[360px]:inline">→</span>

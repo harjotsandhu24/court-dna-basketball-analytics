@@ -23,6 +23,7 @@ import type { SimilarityPoolEntry } from "./similarity";
 import type { SeasonBaseline } from "./shotZones";
 import type { ShotBaseline } from "./shotLocations";
 import { DataError } from "./loadState";
+import { latinHomoglyphs } from "./latinName";
 
 export interface ShotBaselines {
   source: string;
@@ -120,7 +121,7 @@ export async function findPlayerSeason(playerId: string, season: number): Promis
 
 /** Diacritic/case-insensitive normalization shared by every search below. */
 function normalize(s: string): string {
-  return s
+  return latinHomoglyphs(s)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();

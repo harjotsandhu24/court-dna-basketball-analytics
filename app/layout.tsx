@@ -7,8 +7,11 @@ import MotionProvider from "@/components/MotionProvider";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { liveEnabled } from "@/lib/live/snapshot";
 
-/* The display face, self-hosted through next/font: preloaded, with a size-matched fallback, so headlines don't reflow when it arrives (CLS). Anton is SIL Open Font License. */
-const anton = localFont({ src: "./fonts/anton-latin-400-normal.woff2", weight: "400", style: "normal", display: "swap", variable: "--font-anton" });
+/* The display face, self-hosted through next/font: preloaded, with a size-matched fallback, so headlines don't reflow when it arrives (CLS). Anton is SIL Open Font License.
+   Basic Latin + Latin Extended in one file (@fontsource/anton's two subsets merged with fontTools): with Basic Latin alone,
+   letters such as Č Ć Š Ž Ņ Ģ Ş İ in 108 player names (Dončić, Jokić, Porziņģis, Şengün …) were drawn from the fallback
+   font, so "DONČIĆ" mixed two typefaces (Dec 2026). Rebuild: scripts/build-display-font.py. */
+const anton = localFont({ src: "./fonts/anton-latin-and-ext-400-normal.woff2", weight: "400", style: "normal", display: "swap", variable: "--font-anton" });
 
 export const metadata: Metadata = {
   // Absolute URLs for share cards. Override with SITE_URL on other deployments.

@@ -41,10 +41,10 @@ export function styleMatchBand(score: number): { band: StyleMatchBand; label: st
   return { band: "different", label: "Different playing styles", percentile };
 }
 
-/** One short line, e.g. "More alike than 30% of player-season pairs". */
+/** One short line, e.g. "More alike than 30% of player pairs since 1996-97" (pairs of two players' seasons). */
 export function styleMatchContext(score: number): string {
   const p = styleMatchPercentile(score);
-  if (p >= 99) return "More alike than 99% of player-season pairs";
-  if (p <= 0) return "Less alike than almost every player-season pair";
-  return `More alike than ${p}% of player-season pairs`;
+  if (p >= 99) return "More alike than 99% of player pairs since 1996-97";
+  if (p <= 0) return "Less alike than almost any two players since 1996-97";
+  return `More alike than ${p}% of player pairs since 1996-97`;
 }

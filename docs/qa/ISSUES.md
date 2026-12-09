@@ -89,3 +89,275 @@ Lessons kept:
 - **One shared component means one fix,** but every place that uses it gets its own test (#21).
 - **An old test can encode an old design** ("logo large and behind the player"). When the owner changes a decision, the test is rewritten to the new rule, not deleted.
 - **Lazily loaded sections** (home Career showcase) need the audit to scroll them into view and wait before judging.
+
+## Pass 5 (Dec 8): final refinements
+
+Acceptance criteria were written before any change:
+- **Desktop logos (owner's new direction; replaces #19):** on screens 640px and wider, a larger, recognizable logo sits behind the portrait. It is anchored to the side away from the text (the right-hand player of a pair uses the right side).
+  - The logo is 30–62% of the frame's width, with at least half of it beside the head.
+  - It sits above the waist, at 25–50% opacity. The player stays in front.
+  - Phones keep the badge only (#18). Portraits under 96px keep the full-color badge.
+  - The team is always the season's own team, even with a modern photo.
+- **Portraits:** the DNA Daily story shows Scottie Barnes's full shoulders and upper chest at every width, with no side crop. Every story frame keeps the headshot's own 1040×760 shape.
+- **Shot charts:** a finger tap inside any drawn zone, including Deep Threes at the corners and bottom, selects that zone. Lines, dots and the tooltip are never what is hit.
+- **Copy:**
+  - No visible page uses unexplained analytics jargon (bare percentiles, "qualified", "player-season pairs", "Similarity Index", "provisional", "fitted model" and so on). The Methodology page and "How it works" panels keep the detail.
+  - The game match leads with the insight ("Barnes played most like 2021-22 DeMar DeRozan."). Its number is explained in words.
+  - The ranking ("closest of 10,116 seasons") and the strength ("closer than 89% of games…") stay distinct.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 25 | Barnes's shoulders cropped on DNA Daily (desktop) | The story frame was taller than the headshot (26:25 vs the photo's 1040:760), so `object-fit: cover` trimmed both sides; at 1280 that cut through the shoulders | `DailyEdition.tsx` story photo; `PlayerPhoto` `fill` frame aspect | Frame uses the photo's own 1040:760 shape; masked/ESPN placement uses the same aspect | `tests/portraitLogoBeside.test.ts` (fails on the old code); photo_qa/mobile_qa portrait checks | see Status |
+| 26 | Desktop logo: larger, behind the portrait on the side away from the text | New owner direction (Dec 8) | `lib/portraitLogo.ts` `logoBehindSide`, `PlayerPhoto.tsx`, story `TeamWatermark`, `globals.css` opacity | Square logo anchored 2% from its side, up to 62% of frame width / 60% of height, opacity ×2.2 (max 0.5) | `tests/portraitLogoBeside.test.ts`; final_qa, mobile_qa `[logos *]`, webkit_qa rewritten to the new rule | see Status |
+| 27 | Deep Threes tap area on iPhone | Not reproduced: in Chromium touch emulation and WebKitGTK every point of every zone hits the drawn zone (only points on a boundary line differ). Possibly iOS-specific | `ShotDna.tsx`, `LiveShotCourt.tsx` | none (no cause found) | new `docs/qa/shot_touch_qa.py`: grid hit test + real finger taps at 17 interior points, 320/375/390/430/1280, Shot Profiles, profile, Compare, Player Evolution; WebKit grid | see Status |
+| 28 | Analytics copy not understandable for everyday fans | Copy described the method ("percentile of our reference games", "qualified seasons") instead of the insight | `PlayedLike.tsx`, `GamePlayedLike.tsx`, `lib/gameMatch/strength.ts`, `lib/styleMatchScale.ts`, `lib/explain.ts`, `lib/careerCallouts.ts`, Compare/Galaxy/game pages, `StyleMatches`, `CompareHistory`, `SimResults`, `LimitationsNote`, home | Insight-first rewrites; numbers explained in words; same calculations | new `docs/qa/copy_qa.py` (fails on old code: 10 of 10 pages flagged at 390px); vitest copy tests; evolution/polish/reliability updated | see Status |
+
+### Status (pass 5)
+Runs that completed against this code. The local build used live data on with the synthetic fixture; the `_off` runs used live data off.
+- **Full set on 651ba23:**
+  - mobile 458/458, webkit 78/78;
+  - release 168/168, final 98/98, polish 53/53, photo 85/85, showcase 25/25 (off 25/25);
+  - lineup_ui 156/156, reliability 83/83, sim_ui 114/114, shot_ui 111/111, pregame 35/35, evolution 72/72;
+  - motion 19/19, a11y_perf 24/24 (off 24/24);
+  - new: copy 38/38, shot_touch 43/43 (Chromium touch at 320/375/390/430, mouse at 1280, and WebKitGTK at 470/1024).
+- **Final commit:** one display-only change on top of 651ba23 (season labels in the match headline no longer split across lines). Reran on it: copy 38/38, polish 53/53, evolution 72/72, Vitest 606/606, typecheck and lint clean.
+- **Regression tests checked against the old code:**
+  - copy_qa flagged 10 of 10 pages at 390px.
+  - tests/portraitLogoBeside.test.ts: 8 of 8 failed on the old code.
+- **Preview with real data and photos:**
+  - DNA Daily, Dec 7 (Barnes) at 320/375/390/430/1280;
+  - the Compare hero (James/Durant) at 1280;
+  - Career header;
+  - Game DNA detail;
+  - the played-like card at 320/390/1280.
+
+| # | Status | Why not more |
+|---|---|---|
+| 25 | Fixed and verified | Real photo checked at every width: full shoulders, smooth fade on phones |
+| 26 | Fixed and verified · **Needs owner verification** for taste (size/opacity) | Opacity 0.4–0.5 and size are judgment calls; checked on Barnes, James/Durant, career header |
+| 27 | **Needs owner verification** (not reproduced) | Every zone hits correctly in Chromium touch emulation and WebKitGTK; iOS Safari can't be run here. Exact steps or a screen recording would help |
+| 28 | Fixed and verified (accuracy checked against `lib/gameMatch/model.ts`, `lib/styleMatchScale.ts`, `lib/careerCallouts.ts`) | Readability for real fans is the owner's call |
+
+## Pass 6 (Dec 8, night): final visual and content polish
+
+Acceptance criteria were written before any change:
+- **DNA Daily story:**
+  - No label above "BARNES SCORES 54" at any width.
+  - The game's date sits quietly in the matchup line.
+  - Desktop: the portrait is slightly smaller, keeps the photo's own 1040:760 frame (no side crop) and stands on the card's edge. The empty space above it is under 45% of the photo column.
+  - Phones: framing and fade unchanged.
+- **Logos:**
+  - Desktop logos behind portraits draw at about 65% (0.58–0.70 after each logo's weighting), with the same size and position.
+  - Phone badges beside a team/season line are 20–25% larger (1.22×). None runs off the screen, and wider screens are unchanged.
+  - The team is still the era-correct one.
+- **Game DNA comparison:**
+  - It leads with the takeaway and the ranking.
+  - Heading "How their numbers compare", a legend naming the orange dot and the blue ring, and one sentence scoped to each stat.
+  - Era, band, weighting and method sit behind "How to read this chart". The match strength is not repeated below the card.
+- **Deep Threes:** stays open until confirmed on a real iPhone. Nothing changes without a cause.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 29 | Story: empty space above Barnes on desktop; redundant label | At 1280 the 25rem photo column left the text 276px wide, so the headline took 3 lines and the card grew to 584px; the 292px portrait stood at the bottom with 291px empty above. The label added another line | `DailyEdition.tsx` | Label removed; date in the matchup line; xl photo column 22rem (portrait 352px wide instead of 400), headline 6xl at xl. 1280: 179px above in a 437px column (was 291 of 584); 1440: 156 of 413 (was 150 of 443) | mobile_qa `[story *]` at 320–1440; vitest | see Status |
+| 30 | Desktop logo opacity ~65% | Owner direction | `lib/portraitLogo.ts` `desktopLogoOpacity`, `PlayerPhoto.tsx`, `.story-watermark` | 0.65 at the base weight, kept within 0.58–0.70 | vitest (11 teams and eras); mobile_qa `[logos 1280]`; final_qa range 0.55–0.72 | see Status |
+| 31 | Phone badges 20–25% larger | Owner direction | `TeamLogo.tsx` (`team-badge`, `--logo-size`, `phoneGrow`), `globals.css`; lineup court opts out (fixed spots, see #18 history) | 1.22× under 640px | mobile_qa `[logos 320/390]` size and on-screen checks; vitest CSS rule | see Status |
+| 32 | Game DNA comparison text too long | Chart instructions and the closeness explanation were repeated above the chart | `GamePlayedLike.tsx` | Heading, ranking line, legend, one sentence, and a closed "How to read this chart" | copy_qa (heading, ranking, legend, short note, closed help, no repeated strength) | see Status |
+| 27 | Deep Threes on iPhone | Still not reproduced | — | none | shot_touch_qa | **Needs owner verification** |
+
+Harness lesson (pass 6): requesting the fixture server's root (`/nba/`) crashes it (it reads a directory), and the app then quietly serves its cached copy. Health checks must request a real file (`/nba/stats/games/season=2027/data.parquet`). A run interrupted this way was discarded and redone from the start.
+
+### Status (pass 6)
+**Test runs:** all completed against 3b7065c. The app code is the same as 7c92c11; 3b7065c only refines one QA check.
+- **mobile 527/527:** includes `[story *]` at 320–1440 and `[logos *]`: phone badges at 1.22×, none off-screen or cut off; desktop opacity in range.
+- **webkit 78/78**
+- **release 168, final 98, polish 53, photo 85, showcase 25 (live data off: 25)**
+- **lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111, pregame 35, evolution 72**
+- **motion 19, a11y_perf 24 (live data off: 24)**
+- **copy 54/54, shot_touch 43/43** (Chromium touch and WebKitGTK)
+- **Vitest 610/610**, typecheck and lint clean
+
+A first full run (18) failed 4 mobile checks. Those were badges in the sideways-scrolling Trending row, off-screen by design. The check now ignores scrolling rows but also catches any badge cut off by its card. The rerun (19) was interrupted by an environment restart and discarded.
+
+**Preview checks with real photos and data** (https://court-dna-basketball-analytics-kgm298hnl-harjot-sandhu.vercel.app):
+- **Story card:**
+  - 1280: 180px above the portrait in a 437px column, portrait 352px wide.
+  - 1440: 156px above in a 413px column.
+  - 320/375/390/430: framing and fade unchanged (photo 288–304px wide); badge 24.4px; no overflow.
+- **Logos behind portraits:** Heat, Thunder, Spurs and the 2002-03 New Jersey Nets on Compare heroes at 1280; Raptors on the story; all at 0.58–0.70 opacity.
+- **Game DNA (Haliburton):** checked at 1280 and 390.
+- **Deep Threes:** grid hit test on the preview at 390 and 320. 0 mismatches in 7,714 interior points, 1,692 of them in Deep Threes.
+
+| # | Status |
+|---|---|
+| 29 | Fixed and verified (real photo, 320–1440) |
+| 30 | Fixed and verified · **Needs owner verification** for taste |
+| 31 | Fixed and verified · **Needs owner verification** on iPhone |
+| 32 | Fixed and verified |
+| 27 | **Needs owner verification** on a physical iPhone (not reproduced in Chromium touch or WebKitGTK) |
+
+Noted, not changed (it predates this pass and is outside the requested edits): at 390px the Game DNA row label "True shooting" wraps as "True / shooting DIFFER".
+
+## Pass 7 (Dec 8, afternoon): four finishing touches
+The owner confirmed Deep Threes (#27) on a physical iPhone, so it is **resolved**. Mobile story framing (#29) and the desktop logo treatment (#30) are approved and unchanged.
+
+Acceptance criteria were written before any change:
+- **Desktop story portrait (ESPN header as the composition reference):**
+  - On 640px and wider, the headshot keeps its 1040:760 shape, stands on the card's edge, and is drawn 1.32× the column's width. The head moves up, and only the outer shoulder tips (about 12% a side) pass the column.
+  - It is never taller than the column, and the Raptors logo keeps its on-screen size, place and 65% opacity.
+  - Phones stay identical to the pixel.
+- **Match card:** the takeaway is said once ("His game played most like"). The "Closest match" eyebrow and the "X played most like …" sentence are gone. "In common" and "Biggest difference" stay, and so does "How the match works".
+  - The ranking shows as "#1 of 10,116 seasons" and stays separate from the percentile.
+- **Percentiles:** every historical match (featured, #2, #3, Game DNA's picker, the DNA Daily standouts) shows its computed match-strength percentile, using the model's own value with nothing filled in.
+  - A match without a value says "No percentile".
+  - The featured percentile is explained once in words.
+- **Phone badges:** 1.44× the desktop size (+18% on top of the 1.22×). None off-screen, clipped or wrapping.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 33 | Empty space above Barnes on desktop; head too low | The headshot was drawn at the column's width (352px → 257px tall) in a 437px column, standing on the bottom edge: 41% of the column empty above his head | `DailyEdition.tsx` story photo (sm+ classes only), `TeamWatermark` placement | `sm:w-[min(132%, column height × 1040/760)]` via container units; logo re-expressed in the larger box (same px). Head top: 1280 41%→26%, 1440 38%→22%, 1024 →13%; phones unchanged (288×210 at 320, 304×222 at 375–430) | `tests/portraitLogoBeside.test.ts` (scale, cap, logo position); mobile_qa `[story *]` | see Status |
+| 34 | Match card repeats its takeaway | Three ways of saying "played most like" (section label, "Closest match" eyebrow, headline sentence) | `PlayedLike.tsx` | Eyebrow → "#1 of N seasons" (hidden in Game DNA's compact view, where the picker shows the rank); headline sentence removed; "In common" label | copy_qa (said once, no "Closest match"); vitest | see Status |
+| 35 | #2/#3 show only "Fair match" | The small badge showed the strength word only (pass 5 rule) | `PlayedLike.tsx` `Resemblance` (lg/sm/inline), `DailyEdition.tsx` standouts, `lib/gameMatch/strength.ts` `ordinal` | Every badge: "83rd percentile · Fair match"; standouts: "· 98th percentile"; no value → "No percentile" | copy_qa (each badge shows its own value), polish_qa (order, labels fit values), evolution_qa, vitest | see Status |
+| 36 | Phone badges still hard to recognize | — | `globals.css` `.team-badge` | 1.22× → 1.44× | mobile_qa `[logos *]` (1.41–1.47×, none off-screen or clipped); vitest CSS rule | see Status |
+
+### Status (pass 7)
+- **App code:** f3b4f5b. **Full run:**
+  - release 168, final 98, pregame 35, evolution 72, polish 53, photo 85;
+  - showcase 25 (live data off: 25), motion 19, a11y_perf 24 (live data off: 24);
+  - lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111;
+  - shot_touch 43 (including WebKitGTK), webkit 78; Vitest 609; typecheck and lint clean.
+- **Two checks still encoded the earlier rules and were corrected; both suites were rerun in full on the same build:**
+  - mobile: the "≤22rem wide" story rule became the 1.32× rule. Rerun: 527/527.
+  - copy: a percentile match was case-sensitive, but the display font draws "94TH" in caps. Rerun: 58/58.
+- **Preview with real data and photos** (https://court-dna-basketball-analytics-pn0l1bwrw-harjot-sandhu.vercel.app):
+  - **Barnes:** at 1280 the head starts at 26% of the column (was 41%); at 1440, 22% (was 38%). The Raptors logo keeps its size and 0.65 opacity.
+  - **Other featured players, same framing:** Ingram, Walsh and Henderson at 1440/1280; Gafford at 1024 (13%).
+  - **Phones:** unchanged.
+  - **Percentiles:** DeRozan 89th · Close, Parker 83rd · Fair, Griffin 81st · Fair. Game DNA: James 99th, McGrady 99th, Bryant 97th. Standouts: Thomas 98th, James 99th, Malone 99th / 97th.
+  - **Phone badges:** 1.44× everywhere checked (320–430), none off-screen or clipped. Era teams are correct (2001-02 NJN for Kidd).
+
+| # | Status |
+|---|---|
+| 27 | **Resolved** (owner's iPhone) |
+| 33 | Fixed and verified · **owner's visual approval requested** (portrait balance) |
+| 34 | Fixed and verified |
+| 35 | Fixed and verified · **owner's visual approval requested** |
+| 36 | Fixed and verified (iPhone look is the owner's call) |
+
+## Pass 8 (Dec 8, evening): release fixes, typography, approved portrait design
+Two bugs came from ChatGPT Work's independent testing. The owner raised the typography issue, and the portrait design follows the owner's approved mockups (Cunningham, White, Hendricks).
+
+Acceptance criteria were written before any change:
+- **Scoreboard:** no two pieces of text in a game card overlap. Event labels (NBA Cup, international games) show in full on their own row, and the card grows.
+  - Teams and scores keep their width beside any status ("Final/2OT", "awaiting result").
+  - The follow stars line up with their team rows.
+- **Compare:** picking B right after A (0–150 ms) keeps both, on screen and in the URL, on current-season and historical Compare.
+  - Replacing one side keeps the other; swap, Back/Forward and reload show the URL's pair.
+- **Typography:** every name set in the display face is drawn entirely in Anton (checked through the browser's own record of which font drew each letter), whatever its accents.
+  - Names are never clipped, covered, broken inside a word or overflowing.
+  - Marks above and below the letters have room, at 320–1440 and at 200% text.
+- **Portraits (desktop, frames 200px+):**
+  - A large, clear logo (about 85%) sits in the upper corner on the side away from the text, with a team-colour wash and stripe behind it.
+  - The player is shifted 14% toward the text (16% on the DNA Daily story), keeping his whole head and hair.
+  - Big hair leaves at least 70% of the logo clear (by the composition rule); the shifted shoulder fades at the frame edge.
+  - Phones, and frames under 200px, keep their badges only. The team is always the season's own team; a two-team season shows none.
+
+| # | Issue | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|
+| 37 | NBA Cup / event label overlapped the second team's score and was cut off (Nov 6 WAS–ATL, PHI–CLE; Nov 7 DEN–IND Mexico City) | The label shared the status column (max 6.5rem). A long label widened that column; the team column had no minimum, so the score slid under the label, which was also truncated | `components/live/Scoreboard.tsx` | Label on its own full-width row (wraps, no ellipsis); the teams/scores grid keeps its full width and the status wraps in its own column; stars anchored to the team rows | new `docs/qa/scoreboard_qa.py` (8 widths × 7 days; fails 96 checks on the old code); fixture v5 adds Cup, international and overtime games (schedule only, everything else byte-identical) | see Status |
+| 38 | Same overlap with long statuses ("Final/OT", "6:30 PM ET · awaiting result") | Same missing minimum width (found by #37's test) | same | same | same | see Status |
+| 39 | Compare dropped Player A when B was picked right after (Coby White then Taylor Hendricks, 3/3 on the preview) | Each pick built the next URL from the pair the page was last rendered with; a pick made before the first navigation landed wrote the stale (empty) side back | `components/live/CurrentCompare.tsx`, `app/compare/page.tsx`, new `lib/usePairSelection.ts` | Picks build on the latest requested pair; the URL is adopted again once it catches up, or on Back/Forward/reload/link; names show instantly | new `docs/qa/compare_race_qa.py` (0/50/150 ms × 3, keyboard, swap, replace, Back/Forward/reload, historical, WebKit; fails 12 on the old code) | see Status |
+| 40 | "DONČIĆ" drew Č and Ć from a fallback font | Only Anton's Basic Latin subset was self-hosted: 27 letters across 108 player names fell back | `app/layout.tsx`, `app/fonts/anton-latin-and-ext-400-normal.woff2`, `scripts/build-display-font.py` | Basic Latin + Latin Extended merged into one file (36 KB); accented capitals have their base letter's width, so nothing shifts | new `docs/qa/typography_qa.py` (fails 56 on the old code) | see Status |
+| 41 | Long names broke inside words ("KRISTAP / S", "ALEXAN / DER-") | Fixed display sizes in narrow columns, with `overflow-wrap:anywhere` | new `components/FitName.tsx`, `lib/nameFit.ts`, `.name-fit` CSS; Compare hero and slots, featured matchup, Career, Player Evolution, season profile, Shot Profiles, Player Map, Game DNA performers, DNA Daily headline and match card | A name keeps its designed size unless its longest word wouldn't fit, then shrinks just enough (Anton's own widths); breaks only between words or after a hyphen | typography_qa; `tests/nameFit.test.ts` | see Status |
+| 42 | Carons hidden under the photo on Compare (WebKit at 1265px, Chromium at 1200px); cedillas of "PORZIŅĢIS" on the line below (Career) | The name sat directly under the photo, which painted over the accents; marks below the line reach 0.31em under the baseline, past a 0.92 line box | `app/compare/page.tsx`, `FeaturedMatchup.tsx`, `FitName` | Name block above the photo with room for accents (taps still reach the card's link); names with marks below get 0.28em under them | typography_qa samples each accent: nothing painted over it (fails 16 on the old code) | see Status |
+| 43 | Approved ESPN-style portrait composition | Owner direction (supersedes the faint logo beside the head) | `lib/portraitLogo.ts` (`espnLogoBox`, `espnLogoClear`, `espnLogoOpacity`, `ESPN_SHIFT`), `PlayerPhoto.tsx`, `globals.css`, DNA Daily story | as above | `tests/portraitLogoBeside.test.ts`; mobile_qa/webkit_qa/final_qa logo checks rewritten | see Status |
+| 44 | DNA Daily "How this is chosen" read like an algorithm | — | `DailyEdition.tsx` | "The night's biggest scoring breakout … It isn't always the best all-around game; Standout performances below lists the night's top lines." Calculation unchanged | — | see Status |
+| 45 | Build a Five range/defense notes method-first | — | `SimResults.tsx` | "Eight seasons in ten land between X and Y wins …" and "No defensive rating: …"; numbers unchanged | sim_ui_qa | see Status |
+| 46 | Corey Maggette portrait | Source is Basketball-Reference's own 120×180 headshot, tightly cropped; it is already drawn at 106×160 | — | **No change** (a CSS crop can't add what the source doesn't have) | — | Not a code issue |
+| 47 | "Egor Dёmin" | The historical bridge stores a Cyrillic "ё" (U+0451) instead of the Latin "ë"; it renders from the fallback font, and search for "Demin" can't match | `lib/live/data/historical-bridge.json` (source data) | **Not changed** (player data); reported for a decision | — | Needs owner decision |
+| 27 | Deep Threes | — | — | none | shot_touch_qa (43 checks) | The owner reported it passed on a physical iPhone (Dec 8, 2:45 PM); the 4:48 PM brief lists it as still open. Not claimed fixed: **Needs owner verification** |
+
+### Status (pass 8)
+App code 6a59724. All suites ran in full against it (local build: live data on with fixture v5; live data off for the `_off` runs):
+- **New suites:** scoreboard 232/232, compare_race 55/55 (including WebKit), typography 584/584.
+- **Existing suites:**
+  - mobile 527/527, webkit 78/78, shot_touch 43/43, copy 58/58;
+  - release 168, final 98, polish 53, photo 85, showcase 25 (live data off: 25), evolution 72, pregame 35, motion 19, a11y_perf 24 (live data off: 24);
+  - lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111;
+  - Vitest 616; typecheck and lint clean.
+- **Mobile story check:** it encoded the old "centred" rule (2 failures in the first run), was corrected to the approved shift, and mobile was rerun in full (527/527).
+- **Old code** (separate builds of f3b4f5b and df60ca6): scoreboard_qa failed 96 checks, compare_race_qa 12, typography_qa 56 (wrong font) and 16 (accents covered).
+- **Preview with real data** (https://court-dna-basketball-analytics-j2fondikc-harjot-sandhu.vercel.app):
+  - Nov 6 (9 Cup games) and Nov 7 (DEN–IND, Mexico City) cards: no overlap or truncation at 390 and 1280.
+  - Coby White then Taylor Hendricks, 6 of 6 kept, at 0/50/150 ms (1280) and 390.
+  - "DONČIĆ SCORES 41" fully in Anton; Compare "LUKA DONČIĆ" carons visible at 1200.
+  - Portraits: Cunningham (Pistons), White (Bulls 2024-25, Hornets current), Hendricks (Grizzlies), Barnes (Raptors) and Dončić (Lakers), at 1280/1353/1440. Two-team seasons show no logo.
+  - WebKit: glyphs verified by eye (local WebKitGTK); its font use can't be read programmatically.
+
+| # | Status |
+|---|---|
+| 37, 38 | Fixed and verified |
+| 39 | Fixed and verified |
+| 40, 41, 42 | Fixed and verified |
+| 43 | Fixed and verified · **owner's visual approval requested** |
+| 44, 45 | Fixed and verified (wording) |
+| 46 | Not a code issue (source asset) |
+| 47 | **Needs owner decision** |
+| 27 | **Needs owner verification** (see row above) |
+
+## Phase 1 (Dec 8–9): release fixes and functional reliability
+Owner's desktop and iPhone review, with ChatGPT Work's independent findings. Phase 2 (analytics redesign) and Phase 3 (visual enhancements) are not started.
+
+| # | Issue | Reproduction (before) | Root cause | Components | Change | Regression tests | Status |
+|---|---|---|---|---|---|---|---|
+| 48 | DNA Daily feature previews disappear and reappear with date navigation | Preview n1jhoje4h: `/` showed the 4 previews; Previous → `/daily/2026-12-08` showed 0 (plain link cards instead); Today → 4 again; Previous ×2, Next ×2, Back and reload of a dated URL → 0 | Navigation path, not date: home passed `<HistoricalShowcases>` into DailyEdition, while `/daily/<date>` fell back to `<HistoricalDiscovery>` link cards, including today's own edition reached by Next/Back/reload. The previews are fixed historical examples, with nothing date-specific | `components/live/DailyEdition.tsx`, `app/page.tsx`, `app/daily/[date]/page.tsx`, `components/live/parts.tsx` (link cards removed) | Every edition renders the same previews from one code path | new `docs/qa/daily_nav_qa.py` (real clicks: / → Previous → Today, Previous ×3 → Next, Back/Forward, reload, direct archive / scheduled-only / no-games dates; 390 touch, 1280 mouse) | see Status |
+| 49 | Dated pages could leave no way back to Today | Local: `/daily/2026-12-08`, rendered before midnight ET and cached (ISR, 15 min), still marked itself "Today" after midnight, so the Today link was missing | "Today" compared the edition date with a date fixed at render time, on a cached page | `DailyEdition.tsx` | "Today" is the current page only on `/` itself; a link everywhere else | daily_nav_qa | see Status |
+| 50 | Mobile Compare: White vs Hendricks unbalanced, Hendricks cut off | Preview n1jhoje4h, 390px: White's portrait at y+38 and Hendricks's at y+16 (his two-line name pushed it up); at 320px the right portrait sat 5px outside its column | The hero sides were bottom-aligned on phones, and the portrait was a fixed 132px in a 115px column. The home page's featured matchup already had the fix (top-aligned, fluid portrait); Compare never got it | `app/compare/page.tsx` (MatchSide), `components/ResponsivePhoto.tsx` (`fluid`) | Phones: both sides top-aligned; the portrait fills its half (up to 132px). Desktop unchanged | new `docs/qa/compare_mobile_qa.py` (4 long/accented pairs × 320/375/390/430 + desktop unchanged at 1280/1440; fails 9 on the old code) | see Status |
+| 51 | Player Map keeps an outdated "moved to 2010-11" notice | ChatGPT Work's steps reproduced locally: O'Neal from 2025-26 → 2010-11 with notice; change his season to 1999-00 → panel 1999-00, notice still says 2010-11 | The notice was free text set on a search pick and never cleared | `app/galaxy/page.tsx` | The notice is tied to the player, season and window it describes: shown only while they match, and discarded once they don't (one-shot) | new `docs/qa/map_note_qa.py` (the original steps, the map's Season control, another player, All seasons, Back/Forward; fails on the old code) | see Status |
+| 52 | Game DNA heading says "most like" for #2/#3 | Code: the compact heading was fixed text | Static label | `components/live/PlayedLike.tsx` | #1: "His game played most like"; #2/#3: "Selected historical match · #N closest" (rank in the heading, percentile in the badge) | copy_qa: #2 → #3 → #1 with real clicks, heading and percentile checked each time | see Status |
+| 53 | Egor Dëmin: font, search and identity | Preview: his current page said "Historical profile link withheld: names didn't match in the identity check" (photo tile, no history links); search "Demin" can't match | Basketball-Reference spells it with a Cyrillic "ё" (U+0451) inside the Latin name, copied into 6 data files. Accent-stripping leaves Cyrillic "е", so normalization never equals Latin "demin" (search), nor the live feed's Latin "Dëmin" (identity), and Anton has no Cyrillic | `lib/latinName.ts` (new), `lib/live/nameKey.ts`, `lib/dataLoader.ts`, `analysis/utils.py` + `step2_build_canonical.py` (pipeline), 6 data files (that one name only; same byte length; ids, stats and joins unchanged) | Official NBA.com spelling "Egor Dëmin" (Latin ë). Mixed-script look-alikes are mapped to Latin in matching and in the pipeline; genuine accents and all-Cyrillic names are kept | `tests/latinName.test.ts` (search: Demin / Dëmin / stray Cyrillic; identity link; no mixed-script name left in the data), `tests/test_latin_homoglyphs.py` | see Status |
+| 54 | Live status wraps into fragments | Preview, ChatGPT Work: an in-progress SAS–MEM card's "In progress (9:41 PM ET)" broke across several lines; locally "6:30 PM ET · awaiting result" ran to 5 lines and even "Final/OT" to 2 at 320px | The status and its time/caveat were one string, in a column ~66px wide | `lib/live/view.ts` (`statusParts`), `components/live/Scoreboard.tsx` | Short primary status on one line (nowrap) + a small detail line ("as of 9:41 PM ET", "box score pending", "awaiting result"). Card 15 → 16rem (still capped by the screen); spare width trimmed from the fixed abbreviation and score boxes (widest real code "MEM" is 34px, widest score 32px). The overlap fix and the event-label row are unchanged | scoreboard_qa extended: one-line status, detail ≤ 2 lines, and coverage of in-progress, postponed and pending results (fixture v8; dates relative to today). Fails 16 on the old code | see Status |
+
+### Phase 1 status (final code)
+| # | Status | Evidence |
+|---|---|---|
+| 48 | Verified (desktop and phone widths, Chromium + WebKit); **needs physical-iPhone verification** | Preview: 4 previews on `/`, after Previous, Today, Previous ×3, Next ×2, Back, Forward, reload, direct Oct 22 and Dec 12 (old preview: 0 on every dated page). daily_nav_qa 26/26 |
+| 49 | Verified | daily_nav_qa: Today reachable from every dated page, including a cached one |
+| 50 | Verified in Chromium and WebKit at 320/375/390/430; **needs physical-iPhone verification** | Old preview: tops +38 vs +16, right portrait −5px outside its column at 320. Now: 12 pairs × 4 widths, equal tops and widths (115px at 320, 132px elsewhere), inside their columns, names inside, no sideways scroll; desktop 320px portraits and 2 logos unchanged. compare_mobile_qa 112/112 |
+| 51 | Verified | Preview: notice "2010-11" after the search; none after choosing 1999-00; panel and map agree. map_note_qa 38/38 |
+| 52 | Verified | LeBron #1 (99th) "His game played most like"; McGrady #2 (99th) and Bryant #3 (97th) "Selected historical match · #N closest"; back to #1 restores it. copy_qa 70/70 |
+| 53 | Verified | Preview: identity link restored (photo, 2 history links), Latin ë (U+00EB) in Anton; "Demin", "Dëmin", "egor demin" all find him; Dončić unchanged. Vitest + pytest |
+| 54 | Verified with fixture games; real in-progress game **not yet seen** (no live game on the preview when checked); **needs physical-iPhone verification** | Preview: real Dec 8 SAS–MEM "■ Final" on one line + "box score pending", Cup label row intact at 320. scoreboard_qa 328/328 (final, OT, upcoming, in progress, postponed, awaiting result, Cup, Mexico City; 320–1440) |
+| Preserved | Verified | Full regression run on the final code (fixture v8): mobile 527, final 98, pregame 35, evolution 72, release 168, polish 53, photo 85, showcase 25, motion 19, a11y_perf 24 (+ off 24), lineup_ui 156, reliability 83, sim_ui 114, shot_ui 111, copy 70, scoreboard 328, typography 584, daily_nav 26, compare_mobile 112, map_note 38, touch 43 and race 55 (WebKit), webkit 78, showcase_off 25 — all passing. Vitest 623, pytest pass, eslint and tsc clean |
+
+Test-environment notes: the first run on fixture v6 failed final, pregame, evolution and release because the fixture's scheduled days (Dec 6–8) had fallen behind the real date (Dec 9), leaving today's edition with no games; the fixture now runs finals to yesterday (DAYS = 50) and one game tips at midnight ET so an "awaiting result" card exists at any hour (v8). scoreboard_qa takes its live dates relative to today. release_qa now reports a missing detail link as a failure instead of a timeout. No assertion was loosened.
+
+## Phase 2 (Dec 9): analytics clarity, Career Explorer, player-specific seasons
+Owner's Phase 2 brief (after Phase 1 passed on desktop and iPhone), with the two approved Curry mockups as the visual reference. Statistics, models and datasets unchanged; Phase 3 not started.
+
+| # | Requirement | Observed problem (before) | Cause / what the numbers are | Change | Tests | Status |
+|---|---|---|---|---|---|---|
+| 55 | Player-specific season selectors | `/galaxy?player=onealsh01`: the Season list ran 2025-26 → 1996-97 and the map opened on 2025-26 with O'Neal missing; `season=2020` showed an empty panel; `/compare?a=onealsh01_2020` "isn't available"; Shot Profiles and Career kept a bad `season` in the address | The map's Season control was a global list even while following a player; links weren't checked against the player's records. The other per-player lists (profile, Career, Shot Profiles, Compare, Build a Five) already used his records | `lib/playerSeasons.ts`: one helper derives options from the players index (`seasons`; `qualified_seasons` for the map), keeps gaps, resolves a requested season (valid → kept, none → latest, invalid → latest). Map: once a player is followed the list is his seasons, "Clear player" restores every season; bad links open his latest with a one-line note (none for a malformed value); Compare/Shot Profiles/Career correct the address; Career keeps the picked season in the address for Back/Forward | `tests/playerSeasons.test.ts` (real records: O'Neal, Jordan's gap, Curry's missing 2019-20, LeBron, Livingston, Rose, Wembanyama; index = career files); `seasons_qa.py` 135 checks (7 players × 6 controls, search, keyboard, switching, clearing, deep links, Back/Forward, 390/1280). Old code: 17 failures before it stops | see Status |
+| 56 | Career Explorer PPG timeline | Bars had values but no scale; tiny radar under every season | — | Title "Scoring timeline · points per game"; Y axis "Points per game (PPG)" from 0 with round, evenly spaced gridlines (`ppgScale`: steps 1/2/5/10, at most five, top ≥ best season), fixed while the strip scrolls; slate bars, selected season orange; values, season and team labels, click/tap/keys kept | `tests/playingStyle.test.ts` (scale on 8 real careers); `style_qa.py`: every bar = career-file PPG and height = PPG/axis max (±1px), ticks at their values, latest season selected | see Status |
+| 57 | Selected-season panel | Mini radars and a separate large one | — | One panel: season, team, PPG and RPG/APG/SPG/BPG/minutes, a summary from the archetype and trait tags, "Since <previous season on record>" (PPG change, team change, Playing Style moves of 15+ points; gaps flagged; first season says the data starts in 1996-97), and the Playing Style bars | unit (summary, changes incl. Curry 2020-21 ← 2018-19, Jordan 2001-02 ← 1997-98); style_qa (panel = stored values; keyboard skips 2019-20) | see Status |
+| 58 | Playing Style radar → horizontal bars | Radar rings gave no benchmark; profile on phones: radar, a large gap, then the portrait | Each value is a **percentile rank** within the season: the share of that season's qualified players (500+ min, 20+ games) whose composite is at or below his (`analysis/step3_features_traits.py`). 50 = the middle (median) qualified player, not an "NBA average" | `components/PlayingStyleBars.tsx`: seven rows (the site's own labels), ordinal value ("97th"), bar on 0–100, dashed line at 50 labelled "50 · middle", neutral band (Top 10% … Bottom 10%, from the number shown), reference group stated, "higher means more of it, not better", definitions per metric (inline on wide screens, "What each one measures" elsewhere). Profile: portrait + name + season + team header with the bars beside it (desktop) or straight after it (phones). Compare: radar "Style shapes" removed, scale labelled. Methodology updated | style_qa: values = stored traits, fill = value% (±1px), median at 50% on every row, layout at 320–1440 (no sideways scroll, names fit, bars ≤48px after the header on phones); WebKit 470/1024/1440 | see Status |
+| 59 | Three kinds of score | Style Match, Playing Style percentiles and Game DNA percentiles all looked like 0–100 numbers | Style Match = 100 − 20 × weighted RMS distance (a similarity score; typical pair ≈74). Playing Style = percentile within the season. Game DNA match strength = percentile of how close one game is vs. how close real games are to their own season | Labels beside the numbers: "Style Match" on every score (similar players, map neighbours) and "a similarity score out of 100 … not a percentage, a probability or the percentiles above"; "Match strength" on Game DNA badges; percentiles as ordinals with their group. Values unchanged | `clarity_qa.py` | see Status |
+| 60 | Game DNA chart benchmark | Middle line described as "the league average" | The centre is z = 0: the average of that season's rotation players (500+ min, 20+ games); the game uses the 2025-26 group | Legend "Era average (middle line)", a Lower / Era average / Higher scale, dashed centre line, accurate help text. Markers, rings, "In common", "Biggest difference" unchanged | clarity_qa; copy_qa (help-text assertion updated from "league average" to "era average" + "rotation players", the accurate description) | see Status |
+| 61 | Player Evolution benchmark | The benchmark was stated once above five numbers | — | Each change reads "+1.2 vs prev 10" / "vs season"; a window shorter than chosen says "(Last 10 chosen; N played so far)". Calculations unchanged | clarity_qa; mobile_qa caught the first version overflowing at 320 (fixed) | see Status |
+| 62 | Shot Profiles filter vs tooltip | "Missed" changed the marks while the tooltip still gave all attempts | Correct counts, unlabelled scope | "Draw" label on the made/missed control (accessible name says zone numbers count every attempt); with a filter on, the tooltip adds "Zone totals: made and missed". Counts, zones, Deep Threes unchanged | clarity_qa (tooltip counts identical with All and Missed); shot_ui 111, touch 43 (WebKit) | see Status |
+| 63 | Build a Five identity | Numbers before meaning | Each score = average of the five players' percentiles (ball handling: usage converted to an approximate percentile) | Takeaway sentence first (an existing observation, else the top two scores), "avg pctl" beside the numbers, the scale stated (50 = five middle players, 65+ a clear lean, style not fit or results), 50 marked on the bars. Simulator and disclosures unchanged | clarity_qa; lineup_ui 156 | see Status |
+
+### Phase 2 status (final code)
+| # | Status |
+|---|---|
+| 55 | Verified (Chromium 390/1280, WebKit 470/1024/1440); **needs physical-iPhone verification** of the map's Season list |
+| 56–58 | Verified at 320/375/390/430/768/1024/1280/1353/1440 (Chromium) and 470/1024/1440 (WebKit); **needs physical-iPhone verification** of Career Explorer and the profile layout |
+| 59–60 | Verified |
+| 61 | Verified with fixture games |
+| 62 | Verified (desktop hover); **needs physical-iPhone verification** of the tooltip with a filter on |
+| 63 | Verified |
+
+Final regression (fixture v8, final code): seasons 135, style 299, clarity 43, mobile 527, final 98, pregame 35, evolution 72, release 168, polish 53, photo 85, showcase 25, motion 19, a11y_perf 24 (+ off 24), lineup_ui 156, reliability, sim_ui, shot_ui 111, copy 70, scoreboard 328, typography 584, daily_nav 26, compare_mobile 112, map_note 38, touch 43 and race 55 (WebKit), webkit 93, showcase_off 25 — all passing (mobile, release, copy, clarity, evolution and final re-run after the fixes below). Vitest 645, pytest, eslint, tsc clean.
+
+Found by the suites during Phase 2 and fixed: Career header at 200% zoom (195px) squeezed the text column to zero width (now one column below 280px); Evolution's "vs prev 10" overflowed at 320px; Game DNA's "Match strength" badge overflowed at 320px; the chart note exceeded the 25-word limit. release_qa's Daily step counted the detail link before a client-side navigation finished (flaky since Phase 1); it now waits for the earlier edition.
+
+Limitations: local screenshots show initials instead of portraits (the photo CDN is blocked here; the preview has real portraits). Coverage vs. career: COURT DNA starts in 1996-97, so earlier careers (O'Neal, Jordan) begin there, and the Career header says so. Curry's 2019-20 (5 games) is under the 250-minute floor, so it isn't offered anywhere.

@@ -35,6 +35,30 @@ describe("historical match card sentence", async () => {
   it("one short sentence: the two similarities, or the plain overall line", () => {
     expect(resemblanceSentence({ similarities: [pt("Similar playmaking"), pt("Similar share of team plays")] })).toBe("Similar playmaking and share of team plays.");
     expect(resemblanceSentence({ similarities: [pt("Similar rebounding")] })).toBe("Similar rebounding.");
-    expect(resemblanceSentence({ similarities: [] })).toBe("Their overall statistical profiles were relatively close, but no single trait matched especially closely.");
+    expect(resemblanceSentence({ similarities: [] })).toBe("Close across the board, with no single stat standing out.");
+  });
+});
+
+// Owner, Dec 8 2026: insight first, in basketball language, and every number explained in words. The match strength
+// (a percentile against real games, each against the player's own season) is never shown as a bare "89th percentile".
+describe("played-like copy for everyday fans", async () => {
+  const { closenessSentence, STRENGTH_LABEL } = await import("../lib/gameMatch/strength");
+  it("explains the number with its real reference (games against their own player's season), never as 'percentile'", () => {
+    const s = closenessSentence(89, "DeRozan\u2019s 2021-22");
+    expect(s).toBe("Close match: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
+    for (const p of [50, 77, 85, 95, 99]) {
+      const t = closenessSentence(p, "X");
+      expect(t).not.toMatch(/percentile|identical|probab|qualified|normali|z-score/i);
+      expect(t).toContain(`${p}% of NBA games`);
+    }
+    expect(closenessSentence(96, "X").startsWith(STRENGTH_LABEL["very-close"])).toBe(true);
+    // the featured card shows the percentile itself (owner, Dec 8) and explains it in the same sentence
+    expect(closenessSentence(89, "DeRozan\u2019s 2021-22", false)).toBe("89th percentile: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
+    expect(closenessSentence(83, "X", false).startsWith("83rd percentile: ")).toBe(true);
+    expect(closenessSentence(91, "X", false).startsWith("91st percentile: ")).toBe(true);
+    expect(closenessSentence(72, "X", false).startsWith("72nd percentile: ")).toBe(true);
+    expect(closenessSentence(11, "X", false).startsWith("11th percentile: ")).toBe(true);
+    expect(closenessSentence(80, "X").startsWith(STRENGTH_LABEL.fair)).toBe(true);
+    expect(closenessSentence(60, "X").startsWith(STRENGTH_LABEL.loose)).toBe(true);
   });
 });

@@ -12,7 +12,7 @@ export default function HistoricalHome() {
       <header className="grid gap-5 pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-end xl:gap-10">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">
-            {seasonLabel(SEASON_MIN)} to {seasonLabel(SEASON_MAX)} · every qualified player-season
+            {seasonLabel(SEASON_MIN)} to {seasonLabel(SEASON_MAX)} · every NBA season
           </p>
           <h1 className="masthead font-display mt-2 text-[2.75rem] leading-[0.9] text-ink sm:text-7xl">
             {/* Two fixed lines from 640 px, so the swap from the fallback font to Anton never changes the line count (CLS). */}

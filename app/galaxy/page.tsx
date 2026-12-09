@@ -23,10 +23,13 @@ import { computeSharedEmbedding } from "@/lib/embedding";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
+import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
+import { styleMatchContext } from "@/lib/styleMatchScale";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
+import FitName from "@/components/FitName";
 
 const ASPECT = 700 / 1000;
 const MAX_HEIGHT = 720;
@@ -608,15 +611,19 @@ function GalaxyPageInner() {
 
   // One search pick does the whole flow: switch to the player's real season,
   // select the real point, and drop only the filters that would hide them.
-  const [searchNote, setSearchNote] = useState("");
+  // The "moved to their nearest season" notice belongs to the exact player and season it describes: it shows only while
+  // the map still shows that pair, so changing the season, the player or the window (All seasons), or going Back, can't
+  // leave it naming a season that is no longer on screen (ChatGPT Work, Dec 2026: O'Neal, changed to 1999-00 by hand,
+  // still read "moved to 2010-11").
+  const [searchNoteFor, setSearchNote] = useState<{ text: string; player: string; season: number } | null>(null);
   const [moreFilters, setMoreFilters] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const handleAutocompleteSelect = useCallback(
     (picked: PlayerAutocompleteSelection) => {
       setSearchNote(
         picked.season !== view.season
-          ? `${picked.name} isn't on the map for ${seasonLabel(view.season)}, so it moved to ${seasonLabel(picked.season)}, their nearest qualified season.`
-          : "",
+          ? { text: `${picked.name} isn't on the map for ${seasonLabel(view.season)}, so it moved to ${seasonLabel(picked.season)}, their nearest qualified season.`, player: picked.id, season: picked.season }
+          : null,
       );
       const entry = poolByKey.get(playerSeasonKey(picked.id, picked.season));
       update((cur) => ({
@@ -632,9 +639,39 @@ function GalaxyPageInner() {
     [poolByKey, update, view.season],
   );
 
-  const seasons = Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
+  // A followed player with a season he has no map record for (a hand-edited or old link, ?player= with no season, or a
+  // season like "abc"): open his latest season on the map instead, and say so when a real season was asked for. An
+  // unknown player id, or one never on the map, is dropped rather than leaving an empty panel.
+  useEffect(() => {
+    if (!index || !view.player || view.player === exampleId) return;
+    const entry = index[view.player];
+    const options = playerSeasonOptions(entry, "map");
+    if (options.includes(view.season)) return;
+    if (!options.length) {
+      update({ player: null });
+      return;
+    }
+    const asked = seasonParam(new URLSearchParams(window.location.search).get("season"));
+    const { season } = resolvePlayerSeason(options, asked);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the note describes the correction made just here
+    setSearchNote(asked != null ? { text: `${entry.name} has no Player Map season in ${seasonLabel(asked)}, so the map shows ${seasonLabel(season!)}, his latest.`, player: view.player, season: season! } : null);
+    update({ season: season! });
+  }, [index, view.player, view.season, exampleId, update]);
+
+  // The Season control lists every season while the map shows everyone (or the opening example); once a player is
+  // followed (searched, clicked or linked) it lists only his seasons on the map, so it never offers a year he didn't play
+  // (owner, Phase 2: O'Neal's list ran to 2025-26). Clearing the player brings back every season.
+  const followedEntry = view.player && view.player !== exampleId ? index?.[view.player] ?? null : null;
+  const followedSeasons = followedEntry ? playerSeasonOptions(followedEntry, "map") : null;
+  const seasons = followedSeasons && followedSeasons.length ? [...followedSeasons].reverse() : Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
   const filtersActive = view.archetype != null || view.pos != null;
   const [lo, hi] = windowBounds(view.window, view.season, SEASON_MIN, SEASON_MAX);
+  const noteMatches = !!searchNoteFor && view.player === searchNoteFor.player && view.season === searchNoteFor.season && view.window === "season";
+  const searchNote = noteMatches ? searchNoteFor!.text : "";
+  // One-shot: once the map leaves that player/season, the notice is discarded, so coming back to the same season by hand
+  // doesn't bring back an explanation of a move the user didn't just make.
+  // (React's "adjust state while rendering" pattern: guarded, so it settles in one extra render.)
+  if (searchNoteFor && !noteMatches) setSearchNote(null);
   const rangeLabel =
     view.window === "season"
       ? `${seasonLabel(view.season)} only`
@@ -642,7 +679,7 @@ function GalaxyPageInner() {
 
   const loadFailed = poolError || galaxyFailed;
   const loading = !loadFailed && (pool.length === 0 || (needsGalaxy && !galaxyForSeason));
-  const playerSeasons = view.player && index?.[view.player]?.qualified_seasons;
+  const playerSeasons = view.player ? playerSeasonOptions(index?.[view.player], "map") : null;
 
   const selectClass =
     "min-h-11 rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -651,7 +688,7 @@ function GalaxyPageInner() {
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader
         title="Player Map"
-        sub={<>Each dot is a player-season{view.window === "season" ? ` from ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. Players closer together have more similar statistical playing styles. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
+        sub={<>Each dot is one player&rsquo;s season{view.window === "season" ? ` in ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. The closer two dots, the more alike those players played. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
       />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
@@ -667,11 +704,15 @@ function GalaxyPageInner() {
         <div className="grid grid-cols-2 gap-2 [@media(max-width:17.5em)]:grid-cols-1 sm:flex sm:flex-wrap sm:items-center">
           <select
             aria-label="Season"
+            title={followedEntry ? `${followedEntry.name}\u2019s seasons on the map` : undefined}
+            data-map-season
             value={view.season}
             onChange={(e) => handleSeasonChange(clampSeason(parseInt(e.target.value, 10)))}
             className={selectClass}
           >
-            {seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
+            {followedEntry && followedSeasons?.length ? (
+              <optgroup label={`${followedEntry.name}\u2019s seasons`}>{seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}</optgroup>
+            ) : seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
           </select>
 
           <button
@@ -824,7 +865,7 @@ function GalaxyPageInner() {
         )}
         {!loading && !loadFailed && visiblePoints.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-stone-light">
-            No qualified player-seasons match these filters.
+            No players match these filters.
           </div>
         )}
       </div>
@@ -853,21 +894,25 @@ function GalaxyPageInner() {
           <div className="flex items-center gap-4 [@media(max-width:17.5em)]:flex-wrap">
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} season={selRecord?.season ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
-              <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere]">{selectedEntry.player}</p>
+              <p className="name-fit-box masthead font-display text-2xl leading-[0.95] text-ink"><FitName name={selectedEntry.player} /></p>
               <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-light">{selRecord ? <><TeamLogo abbrev={selRecord.team} season={selRecord.season} size={16} />{teamLabel(selRecord.team)} ·</> : null} {selectedEntry.pos_group}</p>
               <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               {playerSeasons && playerSeasons.length > 1 ? (
                 <select
                   aria-label={`Season for ${selectedEntry.player}`}
                   value={view.season}
                   onChange={(e) => update({ season: clampSeason(parseInt(e.target.value, 10)) })}
-                  className={`mt-2 ${selectClass}`}
+                  className={selectClass}
                 >
                   {[...playerSeasons].reverse().map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
                 </select>
               ) : (
-                <p className="tabular mt-1 text-sm text-stone">{seasonLabel(selectedEntry.season)}</p>
+                <p className="tabular text-sm text-stone">{seasonLabel(selectedEntry.season)}</p>
               )}
+              {/* Clearing the player gives the Season control every season again. */}
+              <button type="button" onClick={() => update({ player: null })} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Clear ${selectedEntry.player} and show every season`} data-map-clear-player>Clear player</button>
+              </div>
             </div>
           </div>
           <dl className="mt-4 grid grid-cols-3 gap-2 [@media(max-width:17.5em)]:grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] border-y border-white/5 py-3 text-center" aria-label={`${selectedEntry.player}, ${seasonLabel(selectedEntry.season)} per game`}>
@@ -893,16 +938,16 @@ function GalaxyPageInner() {
           <Link href={`/career/${selectedEntry.player_id}`} className="mt-2 inline-flex min-h-9 items-center text-sm text-stone hover:text-court-orange-bright">Career explorer →</Link>
 
           <h2 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-light">Closest playing styles</h2>
-          <p className="text-xs text-stone-light">Across {rangeLabel} · select one to compare</p>
+          <p className="text-xs text-stone-light">Across {rangeLabel} · Style Match out of 100 (similarity, not a %) · select one to compare</p>
           {neighbors.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-light">No other qualified player-seasons to compare in this range.</p>
+            <p className="mt-2 text-sm text-stone-light">No other players to compare in this range.</p>
           ) : (
             <ol className="mt-2 divide-y divide-line">
               {neighbors.map((n) => (
                 <li key={playerSeasonKey(n.player_id, n.season)}>
                   <Link
                     href={`/compare?a=${playerSeasonKey(selectedEntry.player_id, selectedEntry.season)}&b=${playerSeasonKey(n.player_id, n.season)}`}
-                    aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}`}
+                    aria-label={`Compare ${selectedEntry.player} with ${n.player}, ${seasonLabel(n.season)}: Style Match ${Math.round(n.similarity)} out of 100, ${styleMatchContext(n.similarity).toLowerCase()}`}
                     className="ix-row group -mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 text-sm text-ink-light"
                   >
                     <SeasonPlayerPhoto playerId={n.player_id} name={n.player} posGroup={n.pos_group} season={n.season} size={36} rounded="lg" decorative />
@@ -922,8 +967,8 @@ function GalaxyPageInner() {
       </div>
 
       <p className="mt-6 text-sm text-stone-light" aria-live="polite">
-        {loading ? "Loading player-seasons…" : `${visiblePoints.length.toLocaleString()} player-seasons shown`} · players with {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes · drag to move, scroll or pinch to zoom.
-        {" "}The map is a flattened picture; the Style Match score is the exact measure.
+        {loading ? "Loading players…" : `${visiblePoints.length.toLocaleString()} player seasons shown`} (each {GALAXY_MIN_GAMES}+ games and {GALAXY_MIN_MINUTES}+ minutes) · drag to move, scroll or pinch to zoom.
+        {" "}Distances on the map are approximate; for an exact score between two players, use Compare.
       </p>
 
       {!loading && visiblePoints.length > 0 && (

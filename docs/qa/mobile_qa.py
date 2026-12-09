@@ -440,7 +440,7 @@ async def main():
         await ctx.close()
 
         # ---------- Team logos (owner's decision, Dec 7): phones = badge beside the team/season line, nothing behind the
-        # portrait; wider screens = faint logo in the open strip beside the head, never over it; small avatars = badge only ----------
+        # portrait; wider screens = larger logo behind the portrait, anchored to the side away from the text; small avatars = badge only ----------
         BADGE = """() => { const out = [];
           for (const ph of document.querySelectorAll('[data-photo-team]')) { const r = ph.getBoundingClientRect(); if (!r.width) continue;
             const team = ph.getAttribute('data-photo-team'); if (/^\\dTM$|^TOT$/.test(team)) continue;   // traded mid-season: no single logo
@@ -448,7 +448,8 @@ async def main():
             const scope = ph.closest('[data-pregame-team]') || (ph.closest('[data-court-logo]') && ph.closest('section')) || card;   // team-section heading / roster list beside a court
             const ok = !!scope && [...scope.querySelectorAll('[data-team-logo]')].some(b => b.getBoundingClientRect().width && b.getAttribute('data-team-logo') === team);
             const behind = ph.querySelector('[data-portrait-logo]'); const lr = behind && getComputedStyle(behind).display !== 'none' ? behind.getBoundingClientRect() : null;
-            const inStrip = !lr || (behind.dataset.portraitLogoSide === 'right' ? lr.left >= r.left + r.width * 0.62 : lr.right <= r.left + r.width * 0.38);
+            // approved composition (Dec 8 2026): the logo sits in the frame's upper corner on its side, only in frames 200px+
+            const inStrip = !lr || ((behind.dataset.portraitLogoSide === 'right' ? r.right - lr.right <= r.width * 0.05 : lr.left - r.left <= r.width * 0.05) && lr.top - r.top <= r.height * 0.08 && r.width >= 199.5);
             out.push({ id: ph.getAttribute('data-photo-player'), team, size: Math.round(r.width), badge: ok, behind: !!lr, inStrip }) }
           return out }"""
         LOGO_ROUTES = ["/", "/daily/2026-12-01", "/game/0022600254", "/players/1005608/current", "/compare?a=kiddja01_2002&b=duranke01_2008",
@@ -467,17 +468,41 @@ async def main():
                 if w < 640:
                     ok(f"[logos {w}] {r}: every portrait with a team has its badge beside the team/season line", all(x["badge"] for x in res) and res, [x for x in res if not x["badge"]][:4])
                     ok(f"[logos {w}] {r}: no logo behind any portrait on a phone", not any(x["behind"] for x in res), [x for x in res if x["behind"]][:4])
+                    # Owner, Dec 8 2026: phone badges 1.44x their desktop size (+22%, then +18%), none clipped or overflowing.
+                    bs = await pg.evaluate("""() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => { const n = parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')); const r = e.getBoundingClientRect(); let sc = e.parentElement; while (sc && !['auto', 'scroll'].includes(getComputedStyle(sc).overflowX)) sc = sc.parentElement;   // a sideways-scrolling row (Trending) is fine
+                      let cl = e.parentElement; while (cl && getComputedStyle(cl).overflow === 'visible') cl = cl.parentElement; const c = cl && cl !== sc ? cl.getBoundingClientRect() : null;
+                      return { n, w: r.width, h: r.height, out: !sc && (r.right > innerWidth + 0.5 || r.left < -0.5), clipped: !!c && (r.right > c.right + 0.5 || r.left < c.left - 0.5 || r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5) } })""")
+                    ok(f"[logos {w}] {r}: phone badges draw at 1.44x their desktop size", bs and all(1.41 <= x["w"] / x["n"] <= 1.47 and abs(x["w"] - x["h"]) < 0.6 for x in bs), [x for x in bs if not 1.41 <= x["w"] / x["n"] <= 1.47][:4])
+                    ok(f"[logos {w}] {r}: no badge runs off the screen or is cut off by its card (sideways rows scroll)", not any(x["out"] or x["clipped"] for x in bs), [x for x in bs if x["out"] or x["clipped"]][:4])
                 else:
-                    ok(f"[logos {w}] {r}: every faint logo sits in the strip beside the head, never over it", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
+                    ok(f"[logos {w}] {r}: every logo sits in its frame's upper corner on its side, and only in frames 200px+", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
+                    ops = await pg.evaluate("() => [...document.querySelectorAll('[data-portrait-logo], .story-watermark')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width).map(e => +getComputedStyle(e).opacity)")
+                    ok(f"[logos {w}] {r}: desktop logos are clear, about 85% (0.78-0.90)", all(0.78 <= o <= 0.9 for o in ops), ops[:6])
+                    bs = await pg.evaluate("() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => [parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')), e.getBoundingClientRect().width])")
+                    ok(f"[logos {w}] {r}: badges keep their own size on wider screens", all(abs(n - wd) < 0.6 for n, wd in bs), bs[:4])
                     ok(f"[logos {w}] {r}: small avatars (< 96px) carry no logo behind them", not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if x["behind"] and x["size"] < 96][:4])
             await ctx.close()
 
         # ---------- DNA Daily portrait: fades into the card on phones, untouched on desktop ----------
-        for w in (320, 375, 390, 430, 1280):
+        for w in (320, 375, 390, 430, 1280, 1440):
             ctx, pg, errs = await page(b, w, touch=w < 700)
             await pg.goto(B + "/daily/2026-12-01", wait_until="networkidle"); await pg.wait_for_timeout(600)
             m = await pg.locator(".story-photo [data-photo-player]").first.evaluate("e => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage")
             ok(f"[portrait {w}] the story portrait {'fades into the card' if w < 640 else 'is unmasked on desktop'}", ("gradient" in m) == (w < 640), m)
+            # Owner, Dec 8 2026: no label above "X SCORES N"; the date sits in the matchup line; on desktop a slightly smaller
+            # portrait (photo column 22rem) in the headshot's own 1040:760 frame (no side crop), without a tall empty band above.
+            g = await pg.evaluate("""() => { const a = document.querySelector('[data-story]'); const col = a.querySelector('.story-photo').getBoundingClientRect(); const ph = a.querySelector('.story-photo [data-photo-player]').getBoundingClientRect(); const h = a.querySelector('#story-h');
+              return { kicker: /above his average|top scorer/i.test(a.innerText), date: !!a.querySelector('[data-story-date]') && a.querySelector('[data-story-date]').getBoundingClientRect().width > 0, first: h.parentElement.firstElementChild === h,
+                aspect: ph.width / ph.height, w: ph.width, colW: col.width, colH: col.height, empty: (ph.top - col.top) / col.height, bottom: Math.abs(ph.bottom - col.bottom),
+                shift: ((ph.left + ph.right) / 2 - (col.left + col.right) / 2) / col.width } }""")
+            ok(f"[story {w}] no label above the headline; the date is shown in the matchup line", not g["kicker"] and g["date"] and g["first"], g)
+            ok(f"[story {w}] portrait keeps the photo's own 1040:760 frame and stands on the card edge", abs(g["aspect"] - 1040 / 760) < 0.02 and g["bottom"] < 1.5, g)
+            if w >= 1280:
+                # Owner, Dec 8 (ESPN header as reference): head higher. Drawn 1.32x the column's width (only the outer shoulder
+                # tips pass its sides), centred, never taller than the column; space above under 30% (was 41% at 1280).
+                # Approved composition (Dec 8 evening): shifted 16% of the column's content width (cqi; the column has 1.5rem left padding,
+                # so ~15% of its box) toward the text, so the logo sits in open space.
+                ok(f"[story {w}] desktop portrait is 1.32x the column, shifted 16% toward the text, head higher (space above < 30%), never above the column", abs(g["w"] / g["colW"] - 1.32) < 0.02 and 0.14 <= g["shift"] <= 0.17 and 0 <= g["empty"] < 0.30, g)
             await ctx.close()
 
         # ---------- Game header with real-length team names (the fixture's "Team 26" hid this on tablets) ----------

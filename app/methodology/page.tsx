@@ -44,7 +44,7 @@ export default function MethodologyPage() {
           <li><a href="#similarity" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Similarity formula</a></li>
           <li><a href="#explain" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Explain the match</a></li>
           <li><a href="#traits" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Traits and archetypes</a></li>
-          <li><a href="#court-print" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Court Print</a></li>
+          <li><a href="#playing-style" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Playing Style bars</a></li>
           <li><a href="#shooting-profile" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Shooting Profile</a></li>
           <li><a href="#player-map" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Player Map and PCA</a></li>
           <li><a href="#simulate" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Simulate and season honors</a></li>
@@ -139,7 +139,7 @@ export default function MethodologyPage() {
           says how it ranks among all pairs (&ldquo;more alike than 30% of player-season pairs&rdquo;) and uses those landmarks for a short description:
           top 10% &ldquo;Very similar styles&rdquo;, the next 15% &ldquo;Similar styles&rdquo;, the middle half &ldquo;Some similarities, some
           differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged. It is a different
-          measure from DNA Daily&rsquo;s percentile match (below), which ranks a single game against past seasons.
+          measure from DNA Daily&rsquo;s game match (below), which ranks a single game against past seasons.
         </p>
       </Section>
 
@@ -162,11 +162,16 @@ export default function MethodologyPage() {
         </p>
       </Section>
 
-      <Section id="court-print" title="Court Print">
+      <Section id="playing-style" title="Playing Style bars">
         <p>
-          The signature graphic is a direct visualization of the seven trait percentiles above: seven spokes at fixed
-          angles, each spoke&rsquo;s length equal to that dimension&rsquo;s percentile, connected by a smooth curve.
-          Nothing about its shape is random or decorative.
+          Each of the seven trait values is a percentile rank within one season: the share of that season&rsquo;s
+          qualified players (500+ minutes and 20+ games) whose score for that trait is at or below the player&rsquo;s. The
+          bars show it on a 0&ndash;100 scale with a dashed line at 50, the middle player of that season (a median, not
+          an average). Players under 500 minutes are placed on the same scale but aren&rsquo;t part of the group. The
+          bands beside each value (&ldquo;Top 10%&rdquo;, &ldquo;Near middle&rdquo;&hellip;) are fixed cut-offs of the
+          same number. Higher means more of that trait, not better: a low Three-Point Style is a player who rarely shoots
+          from deep. These replaced the earlier radar &ldquo;Court Print&rdquo;, which drew the same seven numbers as a
+          shape.
         </p>
       </Section>
 
@@ -293,7 +298,7 @@ export default function MethodologyPage() {
             the highest-ranked season of each player is used, so the three are different players.
           </li>
           <li>
-            <strong>Style Resemblance: a percentile, shown as &ldquo;99th percentile match&rdquo;.</strong> The reference is real
+            <strong>Match strength (Style Resemblance): a percentile, shown in words.</strong> The card shows a label (very close, close, fair, looser) and a sentence such as &ldquo;this game looked more like DeRozan&rsquo;s 2021-22 than 89% of NBA games look like the player&rsquo;s own season&rdquo;. The reference is real
             2025&ndash;26 games, each measured against that same player&rsquo;s <em>own</em> season. A 90th percentile match means this
             game sat closer to the matched season than 90% of those games sat to their own player&rsquo;s season. It is not a percent
             similar (a 99th percentile match is not &ldquo;99% identical&rdquo;), not the match&rsquo;s rank among the 10,000 seasons
