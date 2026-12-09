@@ -126,7 +126,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
           {/* Season stepper: always shows which season is open and steps through all of them. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
             <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx > 0 && pick(activeIdx - 1)} disabled={activeIdx === 0} aria-label="Previous season">‹</button>
-            <p className="min-w-[7.5rem] text-center [@media(max-width:17.5em)]:min-w-0" aria-live="polite">
+            <p className="min-w-0 text-center sm:min-w-[7.5rem]" aria-live="polite">
               <span className="block font-display text-xl leading-none text-ink tabular">{active.season_label}</span>
               <span className="text-[11px] text-stone tabular">Season {activeIdx + 1} of {seasons.length}</span>
             </p>
@@ -236,24 +236,24 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         {/* 1-2. The number and its context. */}
-        <div className="rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-career-scoring>
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-career-scoring>
           <p className="text-eyebrow text-court-orange-bright">Points per game</p>
           <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="font-display text-6xl leading-none text-ink tabular" data-career-ppg>{fmt1(pts)}</p>
             {cmp && base && (
-              <p className="pb-1 text-sm leading-snug text-ink-light" data-career-vs-baseline>
+              <p className="min-w-0 pb-1 text-sm leading-snug text-ink-light" data-career-vs-baseline>
                 <span className={`font-semibold ${cmp.diff > 0 ? "text-court-orange-bright" : "text-ink"}`}>{cmp.diff === 0 ? "Level with" : `${Math.abs(cmp.diff).toFixed(1)} PPG ${cmp.diff > 0 ? "above" : "below"}`}</span> a typical rotation player ({fmt1(base.ppg)})
               </p>
             )}
           </div>
           {base && pts != null && (
             <div className="mt-4 space-y-2" aria-hidden="true" data-career-vs-bars>
-              <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs">
+              <div className="grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
                 <span className="truncate text-ink-light">{rec ? rec.player.split(" ").slice(-1)[0] : "He"}</span>
                 <span className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-court-orange-bright" style={{ width: `${(pts / top) * 100}%` }} /></span>
                 <span className="text-right tabular text-ink">{fmt1(pts)}</span>
               </div>
-              <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs">
+              <div className="grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
                 <span className="truncate text-stone-light">Typical</span>
                 <span className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-[#f2d7a6]/80" style={{ width: `${(base.ppg / top) * 100}%` }} /></span>
                 <span className="text-right tabular text-ink-light">{fmt1(base.ppg)}</span>
@@ -261,7 +261,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
             </div>
           )}
           {base && <p className="mt-3 text-[11px] leading-snug text-stone" data-career-baseline-rule>Typical = the median PPG of {active.season_label}&rsquo;s {base.n} rotation players (500+ minutes, 20+ games).</p>}
-          <dl className="mt-4 grid grid-cols-5 gap-2 border-t border-white/5 pt-3 text-center">
+          <dl className="mt-4 grid grid-cols-5 gap-2 border-t border-white/5 pt-3 text-center [@media(max-width:24rem)]:grid-cols-3">
             <Stat label="RPG" value={fmt1(b.trb)} />
             <Stat label="APG" value={fmt1(b.ast)} />
             <Stat label="SPG" value={fmt1(b.stl)} />
@@ -272,7 +272,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
 
         {/* 3. The explanation: the archetype and the rule that produced it. */}
         {rec && ex ? (
-          <div className="rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-career-archetype={rec.archetype}>
+          <div className="min-w-0 rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-career-archetype={rec.archetype}>
             <p className="text-eyebrow text-court-orange-bright">Archetype</p>
             <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{rec.archetype}</p>
             <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why><span className="font-semibold">Why: </span>{ex.plain}</p>
