@@ -62,21 +62,30 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
   const label = `${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}, ${g.statusLabel}`;
   return (
     <div className="relative">
-      <Link href={`/game/${g.id}`} aria-label={label} className="grid min-h-[4.75rem] grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl py-2.5 pl-8 pr-3 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]" data-game-link>
-        <span className="min-w-0">
-          <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} />
-          <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} home={!g.neutralSite} />
-        </span>
-        <span className="max-w-[6.5rem] text-right text-xs">
-          <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`}>
-            <StatusMark status={g.status} />
-            {g.statusLabel}
+      <Link href={`/game/${g.id}`} aria-label={label} className="block min-h-[4.75rem] rounded-2xl py-2.5 pl-8 pr-3 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]" data-game-link>
+        {/* The teams and scores keep their full width (max-content); a long status ("Final/2OT", "6:30 PM ET · awaiting
+            result") wraps inside its own column instead of squeezing the scores under it (Dec 8 2026). Teams stay at the top
+            (where the follow stars are); the status is centred beside them. */}
+        <span className="grid min-h-[3.5rem] grid-cols-[minmax(max-content,1fr)_minmax(0,6.5rem)] items-start gap-x-2">
+          <span>
+            <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} />
+            <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} home={!g.neutralSite} />
           </span>
-          {g.note && <span className="mt-1 block truncate text-xs text-stone-light">{g.note}</span>}
+          <span className="min-w-0 self-center text-right text-xs">
+            <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`} data-score-status style={{ flexWrap: "wrap" }}>
+              <StatusMark status={g.status} />
+              {g.statusLabel}
+            </span>
+          </span>
         </span>
+        {/* Event metadata (NBA Cup, international games) on its own full-width row below both teams, wrapping rather than
+            truncating; the card grows. It used to share the status column, which a long label widened until the
+            second team's score slid under it (owner / ChatGPT Work, Dec 8 2026). */}
+        {g.note && <span className="mt-1.5 block border-t border-white/5 pt-1.5 text-xs leading-snug text-stone-light [overflow-wrap:anywhere]" data-score-note>{g.note}</span>}
       </Link>
       {/* Follow stars: their own buttons, one per team row, beside (not inside) the link. */}
-      <span className="absolute left-1 top-1/2 flex -translate-y-1/2 flex-col">
+      {/* Anchored to the team rows (top padding), not the card's middle, so a note row below doesn't misalign them. */}
+      <span className="absolute left-1 top-2.5 flex flex-col" data-score-stars>
         <FavStar team={g.away} fav={!!g.away.id && favTeams.includes(g.away.id)} />
         <FavStar team={g.home} fav={!!g.home.id && favTeams.includes(g.home.id)} />
       </span>
@@ -103,12 +112,12 @@ function TeamLine({ team, score, won, final, home }: { team: TeamView; score: nu
   return (
     <span className="flex items-baseline gap-2 py-0.5" aria-hidden="true">
       <TeamLogo abbrev={team.abbrev} teamId={team.id} size={22} className="self-center" />
-      <span className={`ix-title font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`}>{team.abbrev}</span>
+      <span className={`ix-title font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`} data-score-team>{team.abbrev}</span>
       <span className="sr-only">
         {team.name}
         {home && " (home)"}
       </span>
-      <span className={`font-display ml-auto w-12 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`}>
+      <span className={`font-display ml-auto w-10 shrink-0 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} data-score-value>
         {final ? score : "–"}
       </span>
     </span>
