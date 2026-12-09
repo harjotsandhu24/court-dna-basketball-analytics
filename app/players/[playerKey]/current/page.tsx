@@ -18,6 +18,7 @@ import { loadStyle } from "@/lib/live/style";
 import { playerStyleState } from "@/lib/style/season";
 import StyleMatches from "@/components/live/StyleMatches";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
+import FitName from "@/components/FitName";
 
 export const revalidate = 900;
 
@@ -91,7 +92,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
               {lastTeam ? <> · <TeamLogo abbrev={lastTeam.abbrev} teamId={lastTeam.id} size={16} className="mr-1 align-[-3px]" />{lastTeam.name}</> : null}
               {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
             </p>
-            <h1 className="masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl">{name}</h1>
+            <h1 className="name-fit-box masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl"><FitName name={name} /></h1>
             {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
               <FavoritePlayerButton playerId={id} name={name} />

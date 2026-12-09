@@ -7,6 +7,7 @@ import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
 import { closenessSentence, matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import FitName from "@/components/FitName";
 
 const RANK_LABEL = ["#1", "#2", "#3"];
 const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
@@ -118,7 +119,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         <span className="w-16 shrink-0 min-[360px]:w-20 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
         <span className="min-w-0 flex-1">
           <span className={`${compact ? "sr-only" : "block"} text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light`} data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={pick + 1}>{`${RANK_LABEL[pick] ?? `#${pick + 1}`} of ${view.pool.toLocaleString("en-US")} seasons${pick === 0 && !explainable ? " (overall)" : ""}`}</span>
-          <span className="ix-title masthead block font-display text-[1.375rem] leading-none text-ink [overflow-wrap:break-word] sm:text-3xl" data-match-name>{m.name}</span>
+          <span className="name-fit-box ix-title masthead block font-display text-[1.375rem] leading-none text-ink sm:text-3xl" data-match-name><FitName name={m.name} /></span>
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
             <span className="tabular" data-match-season>{m.seasonLabel}</span>

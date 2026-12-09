@@ -14,6 +14,7 @@ import type { PlayerSeasonRecord } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
 import { SEASON_MAX, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
+import FitName from "@/components/FitName";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -75,7 +76,7 @@ export default function CareerPage({ params }: { params: Promise<{ playerId: str
         </div>
         <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Career Explorer</p>
-          <h1 className="masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl">{active.player}</h1>
+          <h1 className="name-fit-box masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl"><FitName name={active.player} /></h1>
           <p className="mt-2 text-sm text-ink-light tabular">{seasons[0].season_label} – {seasons[seasons.length - 1].season_label} · {seasons.length} season{seasons.length === 1 ? "" : "s"}</p>
           {/* The photo shows the selected season: its team badge sits beside that season (no logo behind the photo on phones). */}
           <p className="mt-1 flex items-center gap-1.5 text-sm text-stone tabular" data-career-active-team><TeamLogo abbrev={active.team} season={active.season} size={16} />{active.season_label} · {active.team}</p>

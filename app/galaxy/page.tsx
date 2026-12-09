@@ -27,6 +27,7 @@ import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
+import FitName from "@/components/FitName";
 
 const ASPECT = 700 / 1000;
 const MAX_HEIGHT = 720;
@@ -853,7 +854,7 @@ function GalaxyPageInner() {
           <div className="flex items-center gap-4 [@media(max-width:17.5em)]:flex-wrap">
             <PlayerPhoto playerId={selectedEntry.player_id} name={selectedEntry.player} posGroup={selectedEntry.pos_group} team={selRecord?.team ?? null} season={selRecord?.season ?? null} size={112} shape="wide" rounded="lg" decorative />
             <div className="min-w-0">
-              <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere]">{selectedEntry.player}</p>
+              <p className="name-fit-box masthead font-display text-2xl leading-[0.95] text-ink"><FitName name={selectedEntry.player} /></p>
               <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-light">{selRecord ? <><TeamLogo abbrev={selRecord.team} season={selRecord.season} size={16} />{teamLabel(selRecord.team)} ·</> : null} {selectedEntry.pos_group}</p>
               <p className="text-xs text-stone">Playing style: <span className="text-ink-light">{selectedEntry.archetype}</span></p>
               {playerSeasons && playerSeasons.length > 1 ? (

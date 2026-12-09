@@ -21,6 +21,7 @@ import { playerSeasonKey } from "@/lib/similarity";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
+import FitName from "@/components/FitName";
 
 const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>;
 
@@ -113,7 +114,7 @@ export default function PlayerDnaPage({
               </span>
             )}
           </div>
-          <h1 className="font-display text-5xl leading-none text-ink sm:text-6xl">{record.player}</h1>
+          <h1 className="name-fit-box font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
           {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
             <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
