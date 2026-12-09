@@ -6,7 +6,7 @@ tablet and desktop widths:
   - no two pieces of text in a card overlap (team, score, status, event label): bounding boxes of every text leaf;
   - the event label is shown in full (no ellipsis) on a row of its own, below both teams;
   - scores sit inside the card; the follow stars line up with their team rows.
-Needs the fixture with event metadata (docs/qa/court-dna-2/fallback/make_fixture_source.py, v5+).
+Needs the fixture with event metadata and live statuses (docs/qa/court-dna-2/fallback/make_fixture_source.py, v6+).
 Usage: python3 docs/qa/scoreboard_qa.py [base]
 """
 import sys
@@ -31,7 +31,15 @@ AUDIT = """() => [...document.querySelectorAll('[data-score-card]')].map(c => {
   const noteBelow = !note || teams.every(t => note.getBoundingClientRect().top >= t.bottom - 0.5);
   const stars = [...c.querySelectorAll('[data-score-stars] > *')].map(e => e.getBoundingClientRect());
   const starsAligned = !stars.length || stars.every((s, k) => teams[k] && Math.abs((s.top + s.bottom) / 2 - (teams[k].top + teams[k].bottom) / 2) < 6);
-  return { text: c.innerText.replace(/\\s+/g, ' ').slice(0, 80), hasNote: !!note || /Cup|Mexico/.test(c.innerText), over, trunc, outside, noteBelow, starsAligned };
+  // status readability (Dec 2026: "In progress (9:41 PM ET)" broke into several short lines): the status itself on one
+  // line, any update time / caveat on its own line below (at most two lines)
+  // lines of text: a new line only where the text drops by more than half a line (the status mark sits a few px off)
+  const lines = (e) => { if (!e) return 0; const r = document.createRange(); r.selectNodeContents(e); const fs = parseFloat(getComputedStyle(e).fontSize);
+    const mids = [...r.getClientRects()].filter(q => q.width > 1 && q.height > 1).map(q => (q.top + q.bottom) / 2).sort((x, y) => x - y);
+    let n = mids.length ? 1 : 0; for (let i = 1; i < mids.length; i++) if (mids[i] - mids[i - 1] > fs * 0.6) n++; return n };
+  const st = c.querySelector('[data-score-status]'), det = c.querySelector('[data-score-status-detail]');
+  const statusLines = st ? lines(st) : lines(c.querySelector('.status-chip'));
+  return { text: c.innerText.replace(/\\s+/g, ' ').slice(0, 80), hasNote: !!note || /Cup|Mexico/.test(c.innerText), over, trunc, outside, noteBelow, starsAligned, statusLines, detailLines: lines(det) };
 })"""
 
 fails, n = [], 0
@@ -51,16 +59,18 @@ with sync_playwright() as p:
             if not cards: ok(f"{w}px {d}: scoreboard has cards", False); continue
             for c in cards:
                 t = c["text"]
-                kinds |= {k for k, s in (("cup", "Cup"), ("international", "Mexico"), ("overtime", "OT"), ("upcoming", " ET"), ("final", "Final")) if s in t}
+                kinds |= {k for k, s in (("cup", "Cup"), ("international", "Mexico"), ("overtime", "OT"), ("upcoming", " ET"), ("final", "Final"), ("in progress", "In progress"), ("postponed", "Postponed"), ("pending result", "awaiting result")) if s in t}
             bad = [c for c in cards if c["over"] or c["outside"]]
             ok(f"{w}px {d}: no text overlaps in any of {len(cards)} cards; scores inside the card", not bad, [(c["text"], c["over"][:2]) for c in bad][:3])
             tr = [c for c in cards if c["trunc"]]
             ok(f"{w}px {d}: nothing truncated (event labels shown in full)", not tr, [(c["text"], c["trunc"]) for c in tr][:3])
             nb = [c for c in cards if c["hasNote"] and not c["noteBelow"]]
             ok(f"{w}px {d}: event labels sit on their own row below both teams", not nb, [c["text"] for c in nb][:3])
+            sl = [c for c in cards if c["statusLines"] > 1 or c["detailLines"] > 2]
+            ok(f"{w}px {d}: every status reads on one line (update time or caveat on its own line)", not sl, [(c["text"], c["statusLines"], c["detailLines"]) for c in sl][:3])
             sa = [c for c in cards if not c["starsAligned"]]
             ok(f"{w}px {d}: follow stars line up with their team rows", not sa, [c["text"] for c in sa][:3])
-        ok(f"{w}px: covered final, overtime, upcoming, Cup and international games", {"cup", "international", "overtime", "upcoming", "final"} <= kinds, kinds)
+        ok(f"{w}px: covered final, overtime, upcoming, in-progress, postponed, pending-result, Cup and international games", {"cup", "international", "overtime", "upcoming", "final", "in progress", "postponed", "pending result"} <= kinds, kinds)
         pg.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")

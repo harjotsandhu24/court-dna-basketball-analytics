@@ -559,7 +559,7 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
   const right = side === "b";
   return (
     <div
-      className="group/side relative flex min-w-0 flex-col justify-end transition-[filter] duration-150 [@media(hover:hover)]:hover:brightness-110"
+      className="group/side relative flex min-w-0 flex-col justify-start transition-[filter] xl:justify-end duration-150 [@media(hover:hover)]:hover:brightness-110"
       data-compare-side={side}
       // One continuous team-color field per side; the cut-out portrait stands on it rather than in a box of its own.
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
@@ -576,8 +576,11 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
           <p className="mt-0.5 text-xs leading-snug text-stone sm:text-sm"><span className="whitespace-nowrap">{record.pos}</span><span className="hidden sm:inline"> · </span><br className="sm:hidden" />{record.archetype}</p>
           <span className={`ix-arrow mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light group-hover/side:text-court-orange-bright sm:min-h-8 sm:text-xs`} aria-hidden="true">Season profile →</span>
         </div>
-        <div className="stand order-1 xl:order-none">
-          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} logoSide={side === "b" ? "right" : "left"} />
+        {/* Phones (owner's iPhone, Dec 8 2026: White vs Hendricks sat at different heights and Hendricks was cut off at
+            320px): both sides start at the top, so a two-line name can't push one portrait up, and the portrait fills its
+            half of the card (never wider), as on the home page's featured matchup. Desktop is unchanged. */}
+        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
+          <ResponsivePhoto playerId={record.player_id} name={record.player} team={record.team} season={record.season} mobile={132} desktop={320} shape="wide" priority bare framed={framed} onKind={onKind} logoSide={side === "b" ? "right" : "left"} fluid />
         </div>
       </div>
       {/* The whole side opens that player-season's profile. */}

@@ -143,7 +143,11 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   if (compact) {
     return (
       <div data-played-like>
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+        {/* Says "most like" only while the closest match is the one shown; #2 and #3 are named as the selected match, with
+            their rank, so the heading never implies a lower-ranked pick is the closest (ChatGPT Work, Dec 2026). */}
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright" aria-live="polite" data-match-heading={pick + 1}>
+          {pick === 0 ? "His game played most like" : `Selected historical match · #${pick + 1} closest`}
+        </p>
         <div className="mt-3 grid gap-3">
           {primary}
           {view.matches.length > 1 && (

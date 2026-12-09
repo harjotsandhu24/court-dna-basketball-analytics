@@ -609,15 +609,19 @@ function GalaxyPageInner() {
 
   // One search pick does the whole flow: switch to the player's real season,
   // select the real point, and drop only the filters that would hide them.
-  const [searchNote, setSearchNote] = useState("");
+  // The "moved to their nearest season" notice belongs to the exact player and season it describes: it shows only while
+  // the map still shows that pair, so changing the season, the player or the window (All seasons), or going Back, can't
+  // leave it naming a season that is no longer on screen (ChatGPT Work, Dec 2026: O'Neal, changed to 1999-00 by hand,
+  // still read "moved to 2010-11").
+  const [searchNoteFor, setSearchNote] = useState<{ text: string; player: string; season: number } | null>(null);
   const [moreFilters, setMoreFilters] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const handleAutocompleteSelect = useCallback(
     (picked: PlayerAutocompleteSelection) => {
       setSearchNote(
         picked.season !== view.season
-          ? `${picked.name} isn't on the map for ${seasonLabel(view.season)}, so it moved to ${seasonLabel(picked.season)}, their nearest qualified season.`
-          : "",
+          ? { text: `${picked.name} isn't on the map for ${seasonLabel(view.season)}, so it moved to ${seasonLabel(picked.season)}, their nearest qualified season.`, player: picked.id, season: picked.season }
+          : null,
       );
       const entry = poolByKey.get(playerSeasonKey(picked.id, picked.season));
       update((cur) => ({
@@ -636,6 +640,7 @@ function GalaxyPageInner() {
   const seasons = Array.from({ length: SEASON_MAX - SEASON_MIN + 1 }, (_, i) => SEASON_MIN + i).reverse();
   const filtersActive = view.archetype != null || view.pos != null;
   const [lo, hi] = windowBounds(view.window, view.season, SEASON_MIN, SEASON_MAX);
+  const searchNote = searchNoteFor && view.player === searchNoteFor.player && view.season === searchNoteFor.season && view.window === "season" ? searchNoteFor.text : "";
   const rangeLabel =
     view.window === "season"
       ? `${seasonLabel(view.season)} only`

@@ -20,6 +20,10 @@ export interface GameRowView {
   status: LiveGame["status"];
   /** Short status label always shown in words ("Final", "Final/2OT", "7:30 PM ET", "Postponed"). */
   statusLabel: string;
+  /** The same status split for a narrow card: a short primary ("In progress", "Final", "7:30 PM ET") and an optional
+   *  secondary line ("as of 9:41 PM ET", "box score pending", "awaiting result"). */
+  statusPrimary: string;
+  statusDetail: string | null;
   winner: "home" | "away" | null;
   neutralSite: boolean;
   note: string | null;
@@ -59,6 +63,25 @@ export function statusLabel(g: LiveGame, checkedAt: string): string {
   }
 }
 
+/**
+ * statusLabel split in two for the scoreboard card (ChatGPT Work, Dec 2026: "In progress (9:41 PM ET)" broke into
+ * several short lines in the card's narrow status column). The primary part is the status itself; the update time or
+ * the caveat goes on a second, smaller line. Same words as statusLabel.
+ */
+export function statusParts(g: LiveGame, checkedAt: string): { primary: string; detail: string | null } {
+  switch (g.status) {
+    case "final":
+      if (g.homeScore == null) return { primary: "Final", detail: "box score pending" };
+      return { primary: statusLabel(g, checkedAt), detail: null };
+    case "in_progress":
+      return { primary: "In progress", detail: `as of ${formatInstantET(checkedAt).split(",")[0]}` };
+    case "scheduled":
+      return tipOffPassed(g, checkedAt) ? { primary: formatTipTime(g.startTime), detail: "awaiting result" } : { primary: formatTipTime(g.startTime), detail: null };
+    default:
+      return { primary: statusLabel(g, checkedAt), detail: null };
+  }
+}
+
 export function gameRow(s: LiveSeason, g: LiveGame): GameRowView {
   const final = g.status === "final" && g.homeScore != null && g.awayScore != null;
   return {
@@ -70,6 +93,8 @@ export function gameRow(s: LiveSeason, g: LiveGame): GameRowView {
     homeScore: final ? g.homeScore : null,
     status: g.status,
     statusLabel: statusLabel(g, s.freshness.checkedAt),
+    statusPrimary: statusParts(g, s.freshness.checkedAt).primary,
+    statusDetail: statusParts(g, s.freshness.checkedAt).detail,
     winner: final ? (g.homeScore! > g.awayScore! ? "home" : g.awayScore! > g.homeScore! ? "away" : null) : null,
     neutralSite: g.neutralSite,
     note: [g.label, g.subLabel].filter(Boolean).join(" · ") || null,

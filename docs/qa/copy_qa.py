@@ -48,6 +48,17 @@ with sync_playwright() as p:
             ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of NBA games look like the player.s own season", clo.inner_text()) is not None)
             vis = pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.getAttribute('data-match-resemblance'), e.innerText.replace(/\\s+/g, ' ')])")
             ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx, re.I) for v, tx in vis), vis)
+            # Game DNA: the heading follows the selected match (ChatGPT Work, Dec 2026: "His game played most like" stayed on #2/#3)
+            opts = pl.locator("[data-match-option]")
+            if opts.count() > 1:
+                order = list(range(1, opts.count())) + [0]
+                for k in order:
+                    opts.nth(k).click(); pg.wait_for_timeout(400)
+                    head = pl.locator("[data-match-heading]").inner_text().strip()
+                    want_pct = opts.nth(k).locator("[data-match-resemblance]").get_attribute("data-match-resemblance")
+                    shown_pct = pl.locator("[data-match-resemblance]").first.get_attribute("data-match-resemblance")
+                    right = head.lower() == "his game played most like" if k == 0 else head.lower() == f"selected historical match · #{k + 1} closest"
+                    ok(f"{w}px {u}: picking #{k + 1} updates the heading at once ('{head}') and shows that match's own percentile", right and want_pct == shown_pct, (head, want_pct, shown_pct))
             why = pg.locator("[data-match-why-selected]")
             if why.count():
                 wt = why.inner_text()

@@ -42,7 +42,7 @@ export default function Scoreboard({ games, emptyMessage, caption, emptyAction }
       ) : (
         <GameStrip count={shown.length}>
           {shown.map((g) => (
-            <li key={g.id} className="ix-card group relative w-[15rem] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start rounded-2xl bg-arena-panel/80" data-score-card>
+            <li key={g.id} className="ix-card group relative w-[16rem] max-w-[calc(100vw-4.5rem)] shrink-0 snap-start rounded-2xl bg-arena-panel/80" data-score-card>
               <ScoreRow g={g} favTeams={favs.teams} />
             </li>
           ))}
@@ -62,20 +62,22 @@ function ScoreRow({ g, favTeams }: { g: GameRowView; favTeams: string[] }) {
   const label = `${g.status === "final" ? "Game DNA" : "Preview"}: ${g.away.name} at ${g.home.name}, ${g.statusLabel}`;
   return (
     <div className="relative">
-      <Link href={`/game/${g.id}`} aria-label={label} className="block min-h-[4.75rem] rounded-2xl py-2.5 pl-8 pr-3 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]" data-game-link>
+      <Link href={`/game/${g.id}`} aria-label={label} className="block min-h-[4.75rem] rounded-2xl py-2.5 pl-8 pr-2.5 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]" data-game-link>
         {/* The teams and scores keep their full width (max-content); a long status ("Final/2OT", "6:30 PM ET · awaiting
             result") wraps inside its own column instead of squeezing the scores under it (Dec 8 2026). Teams stay at the top
             (where the follow stars are); the status is centred beside them. */}
-        <span className="grid min-h-[3.5rem] grid-cols-[minmax(max-content,1fr)_minmax(0,6.5rem)] items-start gap-x-2">
+        <span className="grid min-h-[3.5rem] grid-cols-[minmax(max-content,1fr)_minmax(0,6.5rem)] items-start gap-x-1.5">
           <span>
             <TeamLine team={g.away} score={g.awayScore} won={g.winner === "away"} final={final} />
             <TeamLine team={g.home} score={g.homeScore} won={g.winner === "home"} final={final} home={!g.neutralSite} />
           </span>
           <span className="min-w-0 self-center text-right text-xs">
-            <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`} data-score-status style={{ flexWrap: "wrap" }}>
+            <span className={`status-chip justify-end text-right ${g.status === "final" ? "status-final" : g.status === "in_progress" ? "status-live" : g.status === "postponed" || g.status === "cancelled" ? "status-off" : ""}`} data-score-status style={{ whiteSpace: "nowrap" }}>
               <StatusMark status={g.status} />
-              {g.statusLabel}
+              {g.statusPrimary}
             </span>
+            {/* The update time or caveat on its own smaller line, so the status itself never breaks into fragments. */}
+            {g.statusDetail && <span className="mt-0.5 block text-[11px] leading-tight text-stone-light" data-score-status-detail>{g.statusDetail}</span>}
           </span>
         </span>
         {/* Event metadata (NBA Cup, international games) on its own full-width row below both teams, wrapping rather than
@@ -112,12 +114,12 @@ function TeamLine({ team, score, won, final, home }: { team: TeamView; score: nu
   return (
     <span className="flex items-baseline gap-2 py-0.5" aria-hidden="true">
       <TeamLogo abbrev={team.abbrev} teamId={team.id} size={22} className="self-center" />
-      <span className={`ix-title font-display w-11 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`} data-score-team>{team.abbrev}</span>
+      <span className={`ix-title font-display w-9 shrink-0 text-lg leading-none tabular ${won ? "text-ink" : "text-ink-light"}`} data-score-team>{team.abbrev}</span>
       <span className="sr-only">
         {team.name}
         {home && " (home)"}
       </span>
-      <span className={`font-display ml-auto w-10 shrink-0 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} data-score-value>
+      <span className={`font-display ml-auto w-9 shrink-0 text-right text-2xl leading-none tabular ${final ? (won ? "font-semibold text-ink" : "text-stone") : "text-transparent"}`} data-score-value>
         {final ? score : "–"}
       </span>
     </span>

@@ -11,7 +11,8 @@ import Link from "next/link";
 import Scoreboard from "./Scoreboard";
 import PageHeader from "@/components/PageHeader";
 import PointsSeries from "./PointsSeries";
-import { FreshnessNote, HistoricalDiscovery, RuleNote, SectionHeading } from "./parts";
+import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
+import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
 import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, standoutsOn, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
@@ -26,7 +27,7 @@ import type { LiveGame } from "@/lib/live/types";
  */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export default async function DailyEdition({ s, date, today, after }: { s: AssembledSeason; date: string; today: string; after?: React.ReactNode }) {
+export default async function DailyEdition({ s, date, today, home = false }: { s: AssembledSeason; date: string; today: string; home?: boolean }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
   const story = storyDate ? featuredStory(s, storyDate) : null;
@@ -60,7 +61,9 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
             <p className="mr-2 font-display text-2xl leading-none text-ink tabular sm:text-3xl">{formatLeagueDate(date, { year: true })}</p>
             <nav aria-label="Edition date" className="flex flex-wrap items-center gap-1">
               <DateLink date={prev} label="Previous" dir="prev" />
-              {isToday ? (
+              {/* "Today" is the current page only on / itself. Dated pages are cached (ISR) and may have been rendered
+                  before midnight ET, so a date comparison there could leave no way back to the new day (Dec 2026). */}
+              {home ? (
                 <span className="seg seg-on" aria-current="date">Today</span>
               ) : (
                 <Link href="/" className="seg">Today</Link>
@@ -252,7 +255,10 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
         </section>
       )}
 
-      {after ?? <HistoricalDiscovery />}
+      {/* The same feature previews on every edition, however it was reached (/, Previous/Next, Back/Forward, a dated link,
+          reload). They show fixed historical examples, so nothing about them depends on the edition's date. Home used to
+          pass them in while /daily/<date> fell back to plain link cards, so they seemed to vanish and return (Dec 2026). */}
+      <HistoricalShowcases />
     </div>
   );
 }
