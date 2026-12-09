@@ -28,6 +28,7 @@ import { fmt1, teamLabel } from "@/lib/format";
 import StatusPanel from "@/components/StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
+import FitName from "@/components/FitName";
 
 const SELECT_CLASS =
   "rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -175,7 +176,7 @@ function SlotView({
         <div className="flex flex-1 items-center gap-4 rounded-2xl bg-arena-bg/50 p-3 pr-4">
           <div className="w-32 shrink-0 sm:w-40"><PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={160} shape="wide" rounded="lg" decorative fluid /></div>
           <div className="min-w-0 flex-1">
-            <p className="masthead font-display text-2xl leading-[0.95] text-ink [overflow-wrap:anywhere] sm:text-3xl">{r.player}</p>
+            <p className="name-fit-box masthead font-display text-2xl leading-[0.95] text-ink sm:text-3xl"><FitName name={r.player} /></p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span> · {teamLabel(r.team)}</p>
             <div className="mt-2 flex gap-3">
               <button type="button" onClick={onClear} className="tap-target-44 text-xs font-semibold text-stone-light hover:text-white" aria-label={`Change ${label}`}>Change</button>
@@ -564,8 +565,8 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
       style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
     >
       <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 sm:gap-0 xl:flex-row xl:items-end xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
-        <div className={`order-2 min-w-0 pb-4 xl:order-none xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <h2 className={`masthead font-display text-[1.45rem] leading-[0.95] [overflow-wrap:anywhere] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{record.player}</h2>
+        <div className={`order-2 w-full min-w-0 pb-4 xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          <h2 className={`name-fit-box masthead font-display text-[1.45rem] leading-[0.95] sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}><FitName name={record.player} /></h2>
           <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-light sm:mt-3 sm:text-base ${right ? "justify-end" : ""}`}>
             <span className="whitespace-nowrap tabular">{record.season_label}</span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={record.team} season={record.season} size={20} />{teamLabel(record.team)}</span>

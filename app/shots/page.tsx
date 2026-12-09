@@ -13,6 +13,7 @@ import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
 import { SHOT_FEATURE } from "@/lib/showcase";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
+import FitName from "@/components/FitName";
 
 const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
 
@@ -100,7 +101,7 @@ function ShotsInner() {
             <div className="flex items-center gap-3">
               <div className="w-20 shrink-0"><PlayerPhoto playerId={playerId} name={rec?.player ?? entry?.name ?? ""} team={rec?.team} season={rec?.season ?? null} size={80} rounded="lg" decorative fluid /></div>
               <div className="min-w-0">
-                <p className="masthead font-display text-3xl leading-none text-ink [overflow-wrap:anywhere]" data-shots-name>{rec?.player ?? entry?.name ?? " "}</p>
+                <p className="name-fit-box masthead font-display text-3xl leading-none text-ink" data-shots-name><FitName name={rec?.player ?? entry?.name ?? " "} /></p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-stone">{rec ? <><TeamLogo abbrev={rec.team} season={rec.season} size={18} /><span className="tabular">{rec.season_label}</span> · {teamLabel(rec.team)}</> : " "}</p>
               </div>
             </div>

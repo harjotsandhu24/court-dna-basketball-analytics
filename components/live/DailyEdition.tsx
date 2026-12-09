@@ -1,6 +1,7 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
+import FitName from "@/components/FitName";
 import PlayedLike from "./PlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
 import { matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
@@ -91,23 +92,26 @@ export default async function DailyEdition({ s, date, today, after }: { s: Assem
                 className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
                 style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
               >
-                {/* The portrait fills the column's full height and stands on the card's bottom edge, so there is no empty
-                    band above the head whatever the headline's length; the team logo sits faint beside the head (wider screens). */}
+                {/* Phones (approved framing): the headshot at the column's width, its lower edge faded into the card, badge in
+                    the stat line. Wider screens (owner, Dec 8 2026, approved ESPN-style mockups): the column is a stage -- a
+                    team-colour wash and diagonal stripe, a large clear logo in the upper left, and the headshot drawn 1.32x the
+                    column's width (head higher, never taller than the column), standing on the card's edge and shifted 16% of the
+                    column toward the text so the logo stays in open space. 16% is the most that keeps even very wide hair (half
+                    the photo's width) inside the column; only the outer shoulder passes its edge. */}
                 <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5 sm:[container-type:size]">
-                  {/* The headshot keeps its own 1040x760 proportions. Phones (approved framing): the column's width, lower edge faded
-                      into the card. Wider screens (owner, Dec 8, ESPN-style header): drawn 1.32x the column's width, centred and
-                      standing on the card's edge, so the head sits higher and the chest fills the column; only the outer shoulder
-                      tips pass the column's sides. Never taller than the column (a short column, e.g. 1024px, draws it smaller). The team logo keeps its size and place in the column, behind the player, left. */}
-                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none" data-story-scale="1.32">
-                    {/* logoBehindSide for this frame (left 2%, top 10.4%, width 43.8% of the column's width), re-expressed in the 1.32x box */}
-                    <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[13.6%] top-[10.4%] aspect-square w-[33.2%]" />
+                  <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${teamColors(spTeam.abbrev)[0]} 55%, transparent) 0%, transparent 70%)` }} data-portrait-stage="" />
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[3%] top-[5%] aspect-square w-[50%]" />
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none sm:translate-x-[calc(-50%+16cqi)]" data-story-scale="1.32">
                     <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
                 </div>
                 <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
                   {/* No label above the headline (owner, Dec 8: redundant); the game's date sits quietly in the matchup line. */}
-                  <h2 id="story-h" className="masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
-                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-                    <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                  <h2 id="story-h" className="name-fit-box masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
+                    {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
+                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
+                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                    </FitName>
                   </h2>
                   <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
                     {/* One unbreakable group, and the matchup on its own line on phones: the line count can't change when the display font arrives. */}
