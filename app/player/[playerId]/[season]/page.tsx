@@ -121,6 +121,18 @@ export default function PlayerDnaPage({
           </div>
           <h1 className="name-fit-box mt-3 font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
+          {/* The same player's other views, keeping this season (replaces "Compare this season" / "View career over time"). */}
+          <div className="mt-3" data-profile-views>
+            <PlayerViews
+              playerId={record.player_id}
+              name={record.player}
+              season={record.season}
+              latestSeason={indexState.status === "ready" && indexState.data[record.player_id] ? Math.max(...indexState.data[record.player_id].seasons) : record.season}
+              current="dna"
+              live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"}
+            />
+          </div>
+          <SearchContext current={{ id: record.player_id, season: record.season }} />
 
           {/* Phase 2 refinement: every number on this page is one season's. The averages say which season, and the link to
               the season in progress sits apart from them (it used to sit right above them, so they read as 2026-27's). */}
@@ -181,18 +193,6 @@ export default function PlayerDnaPage({
               <StatusPanel inline tone="error" testId="seasons-error" title="Couldn't load the other seasons." onRetry={retryCareer} />
             )}
           </div>
-          {/* The same player's other views, keeping this season (replaces "Compare this season" / "View career over time"). */}
-          <div className="mt-3" data-profile-views>
-            <PlayerViews
-              playerId={record.player_id}
-              name={record.player}
-              season={record.season}
-              latestSeason={indexState.status === "ready" && indexState.data[record.player_id] ? Math.max(...indexState.data[record.player_id].seasons) : record.season}
-              current="dna"
-              live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"}
-            />
-          </div>
-          <SearchContext current={{ id: record.player_id, season: record.season }} />
         </div>
 
       </div>
