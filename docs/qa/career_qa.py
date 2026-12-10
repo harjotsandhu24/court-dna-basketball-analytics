@@ -281,7 +281,7 @@ with sync_playwright() as p:
             ok(f"{T} no layout shift (CLS < 0.1)", g["cls"] < 0.1, g["cls"])
             lk = pg.locator("[data-evo-profile-link]")
             if lk.count():
-                ok(f"{T} the profile link names him and the season", re.match(r"^View .+’s (\d{4}-\d{2} profile|COURT DNA career)", lk.inner_text()) is not None, lk.inner_text())
+                ok(f"{T} the profile link names him and the season", re.match(r"^View .+’s? (\d{4}-\d{2} profile|COURT DNA career)", lk.inner_text()) is not None and "s’s " not in lk.inner_text(), lk.inner_text())
         ctx.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")
