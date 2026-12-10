@@ -8,7 +8,7 @@ LeBron, O'Neal and Wembanyama:
   - the PPG axis doesn't move while the strip scrolls, and its labels line up with the gridlines;
   - tapping a season after a swipe selects it without moving the strip; the stepper scrolls an off-screen season in;
   - opening a season from the address shows it centred on the first frame (no jump) and the page has no layout shift.
-Scoring baseline: every column's dashed line sits at that season's median PPG of rotation players on the same axis;
+Scoring baseline: every column's marker sits at that season's AVERAGE (arithmetic mean) PPG of eligible players on the same axis;
 the panel states PPG, baseline, difference and the qualification rule.
 Archetype: for real seasons, the panel shows the stored archetype, the rule that produced it, its conditions with the
 stored values, and what changed from the previous season, all updating together when another season is picked.
@@ -121,7 +121,7 @@ with sync_playwright() as p:
             bb = fill.bounding_box()
             img = Image.open(io.BytesIO(pg.screenshot(clip={"x": bb["x"] - 3, "y": bb["y"] - 3, "width": bb["width"] + 6, "height": bb["height"] + 6}))).convert("L")
             W, H = img.size
-            # Skip the dashed eligible-player median line where it crosses the bar, and the 3px margin around the bar.
+            # Skip the eligible-player average marker where it crosses the bar, and the 3px margin around the bar.
             mk = pg.locator("[data-ppg-basic] [data-ppg-baseline-mark]").bounding_box()
             skip = set(range(int(mk["y"] - (bb["y"] - 3)) - 2, int(mk["y"] + mk["height"] - (bb["y"] - 3)) + 3)) if mk else set()
             ys = [y for y in range(6, H - 4) if y not in skip]
@@ -157,18 +157,25 @@ with sync_playwright() as p:
         m = pg.evaluate("""() => { const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax);
           return [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const plot = b.querySelector('span'); const mk = b.querySelector('[data-ppg-baseline-mark]'); const pr = plot.getBoundingClientRect();
             return { s: b.dataset.ppgBar, base: Number(b.dataset.ppgBaseline), h: mk ? pr.bottom - (mk.getBoundingClientRect().top + mk.getBoundingClientRect().height / 2) : null, ph: pr.height, max } }) }""")
-        okv = all(x["h"] is not None and abs(x["h"] - BM[x["s"]]["median_ppg"] / x["max"] * x["ph"]) <= 1.5 and x["base"] == BM[x["s"]]["median_ppg"] for x in m)
-        ok(f"{pid}: every season's dashed baseline is that season's median rotation-player PPG, on the same axis (±1.5px)", okv, m[:3])
+        # the marker value is the season's arithmetic mean PPG, recomputed here from the season file (not the median)
+        def mean_ppg(sv):
+            pts = [o["basic"]["pts"] for o in json.loads((ROOT / f"public/data/seasons/{sv}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20 and o["basic"]["pts"] is not None]
+            return round(sum(pts) / len(pts) + 1e-9, 1)
+        okv = all(x["h"] is not None and abs(x["h"] - mean_ppg(x["s"]) / x["max"] * x["ph"]) <= 1.5 and x["base"] == BM[x["s"]]["mean_ppg"] == mean_ppg(x["s"]) for x in m)
+        ok(f"{pid}: every season's marker is that season's eligible-player AVERAGE PPG (recomputed mean), on the same axis (±1.5px)", okv, m[:3])
+        below = pg.evaluate("""() => [...document.querySelectorAll('[data-ppg-bar]')].filter(b => Number(b.dataset.ppgValue) < Number(b.dataset.ppgBaseline)).map(b => { const f = b.querySelector('[data-ppg-fill]').getBoundingClientRect(); const m = b.querySelector('[data-ppg-baseline-mark]').getBoundingClientRect(); const cs = getComputedStyle(b.querySelector('[data-ppg-baseline-mark]'));
+          return { above: m.bottom <= f.top + 1, visible: cs.visibility !== 'hidden' && cs.opacity !== '0' && m.height >= 2 } })""")
+        ok(f"{pid}: in seasons below the average, the marker shows above the bar", all(x["above"] and x["visible"] for x in below), below[:3])
         mk = pg.evaluate("""() => [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const f = b.querySelector('[data-ppg-fill]').getBoundingClientRect(); const m = b.querySelector('[data-ppg-baseline-mark]').getBoundingClientRect(); const l = b.querySelector('[data-ppg-label]').getBoundingClientRect();
           return { s: b.dataset.ppgBar, fl: f.left, fr: f.right, ml: m.left, mr: m.right, mt: m.top, mb: m.bottom, lt: l.top, lb: l.bottom } })""")
-        ok(f"{pid}: each median marker is confined to its own season's bar (same width, ±1px)", all(x["ml"] >= x["fl"] - 1 and x["mr"] <= x["fr"] + 1 and (x["mr"] - x["ml"]) >= (x["fr"] - x["fl"]) - 1 for x in mk), mk[:2])
+        ok(f"{pid}: each average marker is confined to its own season's bar (same width, ±1px)", all(x["ml"] >= x["fl"] - 1 and x["mr"] <= x["fr"] + 1 and (x["mr"] - x["ml"]) >= (x["fr"] - x["fl"]) - 1 for x in mk), mk[:2])
         ok(f"{pid}: markers are never joined across the gaps between seasons", all(b2["ml"] - a2["mr"] >= 4 for a2, b2 in zip(mk, mk[1:])), [(round(b2["ml"] - a2["mr"], 1)) for a2, b2 in zip(mk, mk[1:])][:6])
-        ok(f"{pid}: no PPG label overlaps its season's median marker", all(x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5 for x in mk), [x for x in mk if not (x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5)][:2])
-        ok(f"{pid}: the legend's median swatch is the same solid marker", "ppg-median" in (pg.locator("[data-ppg-legend-baseline] span").first.get_attribute("class") or ""))
-        ok(f"{pid}: the legend names the bars and the baseline as the median PPG of eligible NBA players", "Median PPG of eligible NBA players" in pg.locator("[data-ppg-legend]").inner_text())
+        ok(f"{pid}: no PPG label overlaps its season's average marker", all(x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5 for x in mk), [x for x in mk if not (x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5)][:2])
+        ok(f"{pid}: the legend's average swatch is the same solid marker", "ppg-avg" in (pg.locator("[data-ppg-legend-baseline] span").first.get_attribute("class") or ""))
+        ok(f"{pid}: the legend says average PPG of eligible NBA players (no 'median')", "Average PPG of eligible NBA players" in pg.locator("[data-ppg-legend]").inner_text() and "median" not in pg.locator("[data-ppg-legend]").inner_text().lower())
         ok(f"{pid}: the eligibility rule sits under the legend", pg.locator("[data-ppg-eligibility]").inner_text() == "Eligible: at least 500 minutes and 20 games in that season.")
         lab = pg.locator("[data-ppg-bar]").first.get_attribute("aria-label")
-        ok(f"{pid}: each season's accessible label names the eligible-player median", "median of eligible NBA players" in lab and "typical" not in lab.lower(), lab)
+        ok(f"{pid}: each season's accessible label names the eligible-player average", "average of eligible NBA players" in lab and "median" not in lab and "typical" not in lab.lower(), lab)
     # Fan-first archetype card (owner, Phase 2 final review): plain lead, plain reasons with real stats, and the exact
     # percentiles and rule only inside "How this was decided" (closed by default). Guards, wings and bigs.
     CASES = [("curryst01", 2016), ("curryst01", 2011), ("curryst01", 2010), ("jamesle01", 2013), ("duncati01", 2016), ("bryanko01", 1998), ("onealsh01", 2000),
@@ -188,31 +195,33 @@ with sync_playwright() as p:
         main = lead + " ".join(ev)
         ok(f"{T} 1-3 rows, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
         ok(f"{T} no intensity wording ('a lot', 'almost anyone', 'one of the', 'biggest', 'league average')", not re.search(r"\ba lot\b|almost anyone|one of the|biggest|average eligible|league average|elite|\bbest\b|far more", main, re.I), main)
-        ROWS = {"Scoring": ["usg", "pts100"], "Efficiency": ["ts"], "Playmaking": ["ast_pct"], "Rebounding": ["trb_pct"], "Defensive Activity": ["stl_pct", "blk_pct"], "Rim Pressure": ["rim", "ftr"], "Perimeter Profile": ["three", "dist"]}
+        ROWS = {"Scoring": ["usg", "pts100"], "Efficiency": ["ts"], "Playmaking": ["ast_pct", "tov_pct"], "Rebounding": ["trb_pct"], "Defensive Activity": ["stl_pct", "blk_pct"], "Rim Pressure": ["rim", "ftr"], "Perimeter Profile": ["three", "dist"]}
+        FMT = {"usg": lambda v: f"{v:.1f}%", "pts100": lambda v: f"{v:.1f}", "ts": lambda v: f"{v*100:.1f}%", "ast_pct": lambda v: f"{v:.1f}%", "tov_pct": lambda v: f"{v:.1f}%", "trb_pct": lambda v: f"{v:.1f}%", "stl_pct": lambda v: f"{v:.1f}%", "blk_pct": lambda v: f"{v:.1f}%", "rim": lambda v: f"{round(v*100+1e-9)}%", "ftr": lambda v: f"{v*10:.1f}", "three": lambda v: f"{round(v*100+1e-9)}%", "dist": lambda v: f"{v:.1f} ft"}
         elig_ids = [o["player_id"] for o in json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20]
         EXP = {pid_: json.loads((ROOT / f"public/data/career_explain/{pid_}.json").read_text()) for pid_ in elig_ids + [pid]}
         rank_ok, shown = True, []
         for rowel in pg.locator("[data-fan-reason]").all():
             dim = rowel.get_attribute("data-fan-reason")
-            keys = [m.get_attribute("data-fan-measure") for m in rowel.locator("[data-fan-measure]").all()]
+            keys = [m.get_attribute("data-stat-row") for m in rowel.locator("[data-stat-row]").all()]
             if keys != ROWS[dim]: rank_ok = False; shown.append((dim, keys))
-            for m in rowel.locator("[data-fan-measure]").all():
-                k = m.get_attribute("data-fan-measure"); v = EXP[pid][str(yr)][k][0]
+            for m in rowel.locator("[data-stat-row]").all():
+                k = m.get_attribute("data-stat-row"); v = EXP[pid][str(yr)][k][0]
                 pool = [EXP[e][str(yr)][k][0] for e in elig_ids if k in EXP[e][str(yr)]]
-                rk = 1 + sum(1 for x in pool if x > v + 1e-9); tied = sum(1 for x in pool if abs(x - v) <= 1e-9) > 1
+                lower = k == "tov_pct"
+                rk = 1 + sum(1 for x in pool if (x < v - 1e-9 if lower else x > v + 1e-9)); tied = sum(1 for x in pool if abs(x - v) <= 1e-9) > 1
                 sfx = ["th", "st", "nd", "rd"][rk % 10] if rk % 10 < 4 and rk % 100 not in (11, 12, 13) else "th"
-                want = f"{'tied ' if tied else ''}{rk}{sfx} of {len(pool)}" if pid in elig_ids else None
-                got = m.locator("[data-fan-rank]").inner_text() if m.locator("[data-fan-rank]").count() else None
+                want = (f"{'T-' if tied else ''}{rk}{sfx}" if pid in elig_ids else "—", FMT[k](v), FMT[k](sum(pool) / len(pool)))
+                got = (m.locator("[data-stat-rank]").inner_text(), m.locator("[data-stat-value]").inner_text(), m.locator("[data-stat-avg]").inner_text())
                 shown.append((k, got, want))
                 if got != want: rank_ok = False
-        ok(f"{T} every row lists its own rating's inputs, each rank matching a recount of the season's eligible players", rank_ok, shown)
+        ok(f"{T} every row shows its rating's inputs: his value, the recomputed eligible-player average and the recounted rank", rank_ok, shown)
         det = pg.locator("[data-archetype-details]")
         ok(f"{T} 'How this was decided' starts closed", det.get_attribute("open") is None)
         det.locator("summary").click(); pg.wait_for_timeout(150)
         rule = pg.locator("[data-archetype-rule] li").all_inner_texts()
         nums = [int(re.search(r"(\d+)(?:st|nd|rd|th) ·", t).group(1)) for t in rule]
         ok(f"{T} the details list the rule with his stored percentiles", det.get_attribute("open") is not None and 1 <= len(rule) <= 3 and all(any(v is not None and round(v) == x for v in r["traits"].values()) for x in nums), rule)
-        ok(f"{T} the details are short: one sentence, the rule rows and the methodology link", "not necessarily better performance" in det.inner_text() and len(det.inner_text()) < 600)
+        ok(f"{T} the details are short: one sentence, the rule rows and the methodology link", "not necessarily better overall performance" in det.inner_text() and len(det.inner_text()) < 600)
         ctxt = pg.locator("[data-career-archetype-context]")
         if i == 0:
             ok(f"{T} first season on record: no comparison", ctxt.count() == 0)
@@ -221,9 +230,11 @@ with sync_playwright() as p:
             kind = ctxt.get_attribute("data-career-archetype-context")
             ok(f"{T} context says {'same as' if prev['archetype'] == r['archetype'] else 'changed from'} {prev['season_label']} ({prev['archetype']})", (kind == "same") == (prev["archetype"] == r["archetype"]) and prev["season_label"] in ctxt.inner_text(), ctxt.inner_text())
         sc = pg.locator("[data-career-vs-baseline]").inner_text()
-        diff = round(r["basic"]["pts"] - BM[str(yr)]["median_ppg"], 1)
-        ok(f"{T} '{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)'", f"{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)" in sc and "typical" not in sc.lower(), sc)
-        ok(f"{T} the eligibility rule and group size are stated", f"the {BM[str(yr)]['n']} players with at least 500 minutes and 20 games in {r['season_label']}" in pg.locator("[data-career-baseline-rule]").inner_text())
+        avg = BM[str(yr)]["mean_ppg"]
+        diff = round(r["basic"]["pts"] - avg, 1)
+        want = f"Difference: {abs(diff):.1f} points per game {'above' if diff > 0 else 'below'} average" if diff else "Difference: level with the average"
+        ok(f"{T} player {r['basic']['pts']:.1f} | eligible-player average {avg:.1f} | '{want}'", sc.strip() == want and pg.locator("[data-career-vs-player]").inner_text() == f"{r['basic']['pts']:.1f}" and pg.locator("[data-career-vs-avg]").inner_text() == f"{avg:.1f}", sc)
+        ok(f"{T} the average is defined once: the mean PPG of the season's eligible players", f"the mean PPG of the {BM[str(yr)]['n']} players with at least 500 minutes and 20 games in {r['season_label']}" in pg.locator("[data-career-baseline-rule]").inner_text())
     for w in (320, 375, 390, 430, 1280):
         pg.set_viewport_size({"width": w, "height": 900})
         pg.goto(f"{B}/career/antetgi01?season=2026", wait_until="load"); pg.wait_for_selector("[data-archetype-details]")
@@ -239,7 +250,7 @@ with sync_playwright() as p:
     # picking another season updates the number, context and explanation together
     pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
     pg.locator("[data-ppg-bar='2013']").click(); pg.wait_for_timeout(300)
-    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "listed as a big this season" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9 PPG)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
+    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "listed as a big (a wing in 2011-12)" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and pg.locator("[data-career-vs-avg]").inner_text() == "9.8" and "17.0 points per game above average" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
     pg.goto(f"{B}/career/curryst01?season=2020", wait_until="load"); pg.wait_for_selector("[data-career-season]")
     ok("Curry 2019-20 (5 games): in the timeline, box score and baseline shown, no archetype or Playing Style", pg.locator("[data-career-archetype=none]").count() == 1 and pg.locator("[data-testid=career-style]").count() == 0 and pg.locator("[data-career-ppg]").inner_text() == "20.8" and "250 minutes" in pg.locator("[data-career-archetype=none]").inner_text())
     ok("Curry's header counts 17 seasons", "17 seasons" in pg.locator("[data-career-span]").inner_text())

@@ -9,16 +9,16 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
 import PlayingStyleBars from "@/components/PlayingStyleBars";
-import { archetypeLead } from "@/lib/archetypeFan";
+import { archetypeLead, eligibleSeason } from "@/lib/archetypeFan";
 import ClosestMatches from "@/components/ClosestMatches";
 import SeasonHonors from "@/components/SeasonHonors";
 import StatusPanel from "@/components/StatusPanel";
-import { loadCareer, findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
+import { loadCareer, loadCareerExplain, loadSeasonAverages, findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { traitTagLabel } from "@/lib/courtPrint";
 import { parsePlayerRoute } from "@/lib/routes";
 import { useLoad } from "@/lib/useLoad";
-import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
+import type { CareerExplain, PlayerSeasonRecord, PlayersIndex, SeasonAverages } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
 import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
@@ -48,6 +48,10 @@ export default function PlayerDnaPage({
     record ? `career/${record.player_id}` : null,
     () => loadCareer(record!.player_id),
   );
+  // The measured inputs behind the ratings and the season's eligible-player averages (optional: without them the
+  // Playing Style bars show alone and the archetype line restates its rule).
+  const [explainState] = useLoad<CareerExplain>(record ? `explain/${record.player_id}` : null, () => loadCareerExplain(record!.player_id));
+  const [averagesState] = useLoad<SeasonAverages>(record ? "season-averages" : null, loadSeasonAverages);
   // An unusable season on a real player offers that player's latest season.
   const [indexState] = useLoad<PlayersIndex>(
     route.kind === "invalid-season" || (recState.status === "ready" && recState.data === null) ? "index" : null,
@@ -91,6 +95,8 @@ export default function PlayerDnaPage({
   if (!record) {
     return <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8"><LoadingSkeleton /></div>;
   }
+  const stSeason = explainState.status === "ready" ? explainState.data[String(record.season)] ?? null : null;
+  const avgSeason = averagesState.status === "ready" ? averagesState.data[String(record.season)] ?? null : null;
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
@@ -127,7 +133,7 @@ export default function PlayerDnaPage({
               playerId={record.player_id}
               name={record.player}
               season={record.season}
-              latestSeason={indexState.status === "ready" && indexState.data[record.player_id] ? Math.max(...indexState.data[record.player_id].seasons) : record.season}
+              latestSeason={careerState.status === "ready" && careerState.data.length ? Math.max(...careerState.data.map((r) => r.season)) : record.season}
               current="dna"
               live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"}
             />
@@ -155,7 +161,7 @@ export default function PlayerDnaPage({
 
         <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
           <h2 id="style-h" className="masthead font-display text-2xl leading-none text-ink">Playing style <span className="text-stone-light">· {record.season_label}</span></h2>
-          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" /></div>
+          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" stats={stSeason} averages={avgSeason} eligible={eligibleSeason(record)} /></div>
         </motion.section>
 
         {/* Phones: the bars come straight after the compact header; the honors, tags and controls follow them. */}
@@ -168,7 +174,7 @@ export default function PlayerDnaPage({
           <span className="ml-2 text-sm text-stone-light">{record.trait_tags.map(traitTagLabel).join(" · ")}</span>
           {/* Phase 2 review: the archetype says why, from the rule that produced it (lib/archetypeRules.ts). */}
           <p className="mt-2 max-w-xl text-sm text-ink-light" data-profile-archetype-why>
-            {archetypeLead(record.archetype, record.pos_group, record.traits)}{" "}
+            {archetypeLead(record, stSeason, avgSeason)}{" "}
             <Link href={`/career/${record.player_id}?season=${record.season}`} className="link-accent whitespace-nowrap">Why he fits →</Link>
           </p>
 

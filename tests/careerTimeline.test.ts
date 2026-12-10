@@ -67,19 +67,23 @@ describe("archetype context: what changed from his previous season", () => {
 });
 
 describe("the season scoring baseline is recomputed from the site's own records", () => {
-  it("every season 1996-97 to 2025-26: median PPG of players with 500+ minutes and 20+ games", () => {
+  it("every season 1996-97 to 2025-26: AVERAGE (arithmetic mean) PPG of players with 500+ minutes and 20+ games, not the median", () => {
     for (let s = 1997; s <= 2026; s++) {
       const pts = read<PlayerSeasonRecord[]>(`public/data/seasons/${s}.json`).filter((r) => (r.mp ?? 0) >= 500 && (r.g ?? 0) >= 20 && r.basic.pts != null).map((r) => r.basic.pts!).sort((a, b) => a - b);
-      const m = pts.length % 2 ? pts[(pts.length - 1) / 2] : (pts[pts.length / 2 - 1] + pts[pts.length / 2]) / 2;
+      const mean = pts.reduce((x, y) => x + y, 0) / pts.length;
+      const median = pts.length % 2 ? pts[(pts.length - 1) / 2] : (pts[pts.length / 2 - 1] + pts[pts.length / 2]) / 2;
       expect(bm[String(s)].n).toBe(pts.length);
-      expect(bm[String(s)].median_ppg).toBeCloseTo(Math.round(m * 10 + 1e-9) / 10, 5);
+      expect(bm[String(s)].mean_ppg_exact).toBeCloseTo(mean, 5);
+      expect(bm[String(s)].mean_ppg).toBe(Math.round(mean * 10 + 1e-9) / 10);
+      expect(Math.abs(bm[String(s)].mean_ppg_exact - median)).toBeGreaterThan(0.05);
+      expect("median_ppg" in bm[String(s)]).toBe(false);
       expect(pts.length).toBeGreaterThanOrEqual(200);
     }
   });
-  it("Curry 2015-16: 30.1 vs 8.8 is 21.3 above", () => {
+  it("Curry 2015-16: 30.1 vs the 10.2 average is 19.9 above", () => {
     const b = baselineFor(bm, 2016)!;
-    expect(b.ppg).toBe(8.8);
-    expect(vsBaseline(30.1, b.ppg)).toEqual({ diff: 21.3, words: "21.3 above" });
+    expect(b.ppg).toBe(10.2);
+    expect(vsBaseline(30.1, b.ppg)).toEqual({ diff: 19.9, words: "19.9 above" });
     expect(vsBaseline(8.8, 8.8).words).toBe("level with");
     expect(baselineFor(null, 2016)).toBeNull();
   });

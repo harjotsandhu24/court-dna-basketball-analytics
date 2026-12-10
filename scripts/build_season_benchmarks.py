@@ -1,7 +1,8 @@
 """Season scoring baseline for Career Explorer (owner, Phase 2 review: "how does his PPG compare with a typical NBA
 player that season?").
 
-Definition: for each season 1996-97 to 2025-26, the MEDIAN points per game of that season's rotation players, i.e.
+Definition: for each season 1996-97 to 2025-26, the AVERAGE (arithmetic mean) points per game of that season's
+eligible players, i.e.
 players with 500+ minutes and 20+ games (the same group the Playing Style percentiles rank against; analysis/config.py
 QUALIFIED_MIN_MINUTES / QUALIFIED_MIN_GAMES). Individual player PPG, not team scoring. A traded player counts once,
 with his full-season line (the canonical row).
@@ -10,7 +11,12 @@ Source: public/data/seasons/<season>.json, the site's own player-season records.
 minutes, so every 500+ minute player is in them; the script checks the count against a sanity floor so a partial
 season can't pass as the league.
 
-Writes public/data/season_benchmarks.json: {"<season>": {"median_ppg", "mean_ppg", "n", "rule"}}.
+Each eligible player counts once (an unweighted mean of the players' published per-game averages), so this is the
+"eligible-player average", not a league-wide scoring rate (total points / total games would weight players by games).
+Until Dec 10 the site showed the median here; owner's review asked for the average. The median is no longer written,
+so it can't be shown under the wrong name.
+
+Writes public/data/season_benchmarks.json: {"<season>": {"mean_ppg" (1 decimal, halves up), "mean_ppg_exact", "n", "rule"}}.
 Usage: python3 scripts/build_season_benchmarks.py
 """
 import json, os, statistics
@@ -19,7 +25,7 @@ from decimal import Decimal, ROUND_HALF_UP
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "public", "data")
 MIN_MP, MIN_G = 500, 20
-RULE = "Median points per game of players with 500+ minutes and 20+ games that season"
+RULE = "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
 
 
 def half_up(v):
@@ -35,9 +41,10 @@ def main():
         # Lockout 1998-99 (50 games) and 2011-12 (66) still have 250+ such players; anything far below means missing data.
         if len(pts) < 200:
             raise SystemExit(f"{season}: only {len(pts)} qualified players; refusing to call that the league")
-        out[str(season)] = {"median_ppg": half_up(statistics.median(pts)), "mean_ppg": half_up(statistics.fmean(pts)), "n": len(pts), "rule": RULE}
+        mean = statistics.fmean(pts)
+        out[str(season)] = {"mean_ppg": half_up(mean), "mean_ppg_exact": round(mean, 6), "n": len(pts), "rule": RULE}
     json.dump(out, open(os.path.join(DATA, "season_benchmarks.json"), "w"), indent=1)
-    print({k: (v["median_ppg"], v["n"]) for k, v in list(out.items())[::5]})
+    print({k: (v["mean_ppg"], v["n"]) for k, v in list(out.items())[::5]})
 
 
 if __name__ == "__main__":

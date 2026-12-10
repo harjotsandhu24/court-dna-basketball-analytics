@@ -101,7 +101,27 @@ with sync_playwright() as p:
         ok(f"{rec['player']}: each bar's fill is its value on the 0-100 track (±1px)", not badw, badw[:2])
         ok(f"{rec['player']}: the dashed middle line is at the 50th percentile on every row", all(abs(x["mid"] - 0.5) < 0.01 for x in rows), [x["mid"] for x in rows])
         ref = pg.locator("[data-testid=profile-style] [data-style-reference]").inner_text()
-        ok(f"{rec['player']}: the reference group and the meaning of 50 are stated", "rotation players" in ref and "50 is the middle player" in ref and "not better" in ref, ref)
+        ok(f"{rec['player']}: the numbers come first (his, the eligible-player average, his rank); the bar is the rating, not 'middle'", "eligible players of" in ref and "average" in ref and "Bars are ratings" in ref and "not better" in ref and "middle" not in ref, ref)
+        # Under each bar: the rating's measured inputs, his value, the recomputed eligible-player average, the recounted rank
+        INPUTS = {"Scoring": ["usg", "pts100"], "Efficiency": ["ts"], "Playmaking": ["ast_pct", "tov_pct"], "Rebounding": ["trb_pct"], "Defensive Activity": ["stl_pct", "blk_pct"], "Rim Pressure": ["rim", "ftr"], "Perimeter Profile": ["three", "dist"]}
+        FMT = {"usg": lambda v: f"{v:.1f}%", "pts100": lambda v: f"{v:.1f}", "ts": lambda v: f"{v*100:.1f}%", "ast_pct": lambda v: f"{v:.1f}%", "tov_pct": lambda v: f"{v:.1f}%", "trb_pct": lambda v: f"{v:.1f}%", "stl_pct": lambda v: f"{v:.1f}%", "blk_pct": lambda v: f"{v:.1f}%", "rim": lambda v: f"{round(v*100+1e-9)}%", "ftr": lambda v: f"{v*10:.1f}", "three": lambda v: f"{round(v*100+1e-9)}%", "dist": lambda v: f"{v:.1f} ft"}
+        recs = json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text())
+        elig = [o["player_id"] for o in recs if o["mp"] >= 500 and o["g"] >= 20]
+        EXP = {e: json.loads((ROOT / f"public/data/career_explain/{e}.json").read_text())[str(yr)] for e in set(elig + [pid])}
+        pg.wait_for_selector("[data-testid=profile-style] [data-stat-row]")
+        bad = []
+        for row in pg.locator("[data-testid=profile-style] [data-style-row]").all():
+            dim = row.get_attribute("data-style-row")
+            keys = [m.get_attribute("data-stat-row") for m in row.locator("[data-stat-row]").all()]
+            if keys != INPUTS[dim]: bad.append((dim, keys)); continue
+            for m in row.locator("[data-stat-row]").all():
+                k = m.get_attribute("data-stat-row"); v = EXP[pid][k][0]; pool = [EXP[e][k][0] for e in elig if k in EXP[e]]
+                lower = k == "tov_pct"; rk = 1 + sum(1 for x in pool if (x < v - 1e-9 if lower else x > v + 1e-9)); tied = sum(1 for x in pool if abs(x - v) <= 1e-9) > 1
+                sfx = ["th", "st", "nd", "rd"][rk % 10] if rk % 10 < 4 and rk % 100 not in (11, 12, 13) else "th"
+                want = (FMT[k](v), FMT[k](sum(pool) / len(pool)), f"{'T-' if tied else ''}{rk}{sfx}" if pid in elig else "—")
+                got = (m.locator("[data-stat-value]").inner_text(), m.locator("[data-stat-avg]").inner_text(), m.locator("[data-stat-rank]").inner_text())
+                if got != want: bad.append((dim, k, got, want))
+        ok(f"{rec['player']} {rec['season_label']}: every rating shows its measured inputs with the recomputed average and recounted rank", not bad, bad[:3])
         ok(f"{rec['player']}: no radar shape left on the profile", pg.locator("svg[aria-label*='Court Print' i], [data-testid=court-print]").count() == 0)
     pg.goto(f"{B}/compare?a=curryst01_2016&b=nashst01_2005", wait_until="load"); pg.wait_for_selector("[data-compare-scale]")
     ok("Compare: the paired bars carry the 0 / 50 middle / 100 scale and the 'Style shapes' radars are gone", "50 · middle" in pg.locator("[data-compare-scale]").inner_text() and pg.get_by_text("Style shapes").count() == 0)

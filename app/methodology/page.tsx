@@ -175,34 +175,49 @@ export default function MethodologyPage() {
         </ol>
         <h3 id="archetype-evidence" className="mt-5 text-base font-semibold text-ink">The numbers on each archetype card</h3>
         <p className="mt-1 text-sm">
-          Each condition of the rule is shown with the measured inputs of that rating, ranked among the same season&rsquo;s
-          eligible players (500+ minutes and 20+ games), highest value first; players with the same value share a rank
-          (&ldquo;tied&rdquo;). Players outside that group are shown unranked. Per-game numbers are labelled &ldquo;Per
-          game&rdquo; and are context only: they are not what the rating measures.
+          Each condition of the rule is shown with the measured inputs of that rating, as three separate numbers: his
+          value; the <span className="font-semibold text-ink">eligible-player average</span>, the arithmetic mean of that
+          measurement over the same season&rsquo;s eligible players (500+ minutes and 20+ games, each player counted once,
+          not weighted by minutes, so it is not a league-wide total); and his <span className="font-semibold text-ink">rank</span> among
+          those players, highest first (turnover rate: fewest first), with shared values shown as ties (&ldquo;T-26th&rdquo;).
+          Players outside the group are shown unranked. Per-game numbers are labelled &ldquo;Per game&rdquo; and are context
+          only: they are not what the rating measures.
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-methodology-evidence>
-          <li><span className="font-semibold text-ink">Scoring role</span>: usage rate (the share of his team&rsquo;s plays he finishes with a shot, free throws or a turnover while on the floor) and points per 100 possessions. Not points per game.</li>
-          <li><span className="font-semibold text-ink">Shooting efficiency</span>: true shooting, which counts threes and free throws.</li>
-          <li><span className="font-semibold text-ink">Playmaking</span>: assist rate (the share of teammates&rsquo; baskets he assisted while on the floor), 75% of the rating; turnover rate, lower is better, is the other 25% and isn&rsquo;t listed on the card.</li>
+          <li><span className="font-semibold text-ink">Scoring</span>: usage rate (the share of his team&rsquo;s plays he finishes with a shot, free throws or a turnover while on the floor) and points per 100 possessions, equally weighted. Not points per game.</li>
+          <li><span className="font-semibold text-ink">Scoring Efficiency</span>: true shooting, which counts threes and free throws.</li>
+          <li><span className="font-semibold text-ink">Passing &amp; Playmaking</span>: assist rate (the share of teammates&rsquo; baskets he assisted while on the floor), 75% of the rating, and turnover rate (fewer is better), 25%.</li>
           <li><span className="font-semibold text-ink">Rebounding</span>: rebound rate, the share of available rebounds he grabbed while on the floor.</li>
-          <li><span className="font-semibold text-ink">Steals and blocks</span>: steal rate and block rate, per opponent possession and per opponent two-point attempt, combined.</li>
-          <li><span className="font-semibold text-ink">Getting to the rim and the line</span>: the share of his shots within 3 feet and his free-throw attempts per shot, two separate measures combined.</li>
-          <li><span className="font-semibold text-ink">Outside shooting</span>: the share of his shots that are threes and his average shot distance.</li>
+          <li><span className="font-semibold text-ink">Steals &amp; Blocks</span>: steal rate (per opponent possession) and block rate (per opponent two-point attempt), equally weighted.</li>
+          <li><span className="font-semibold text-ink">Attacking the Basket</span>: the share of his shots within 3 feet and his free-throw attempts per shot, equally weighted.</li>
+          <li><span className="font-semibold text-ink">Three-Point Style</span>: the share of his shots that are threes and his average shot distance, equally weighted.</li>
         </ul>
         <p className="mt-2 text-sm">
           Each rating combines its inputs after standardizing them within the season, with extreme values capped at the
           1st and 99th percentiles of eligible players. Because of that cap, a few players can share the top rating (100th):
           it means no eligible player was higher, not that he led every input. A rating&rsquo;s inputs can rank differently from
-          each other and from the rating itself.
+          each other and from the rating itself, so a high rating can include an ordinary input.
+        </p>
+        <p className="mt-2 text-sm" data-methodology-standout>
+          The sentence at the top of each card names only inputs that rank in the top quarter of that season&rsquo;s eligible
+          players (for example &ldquo;protects the rim&rdquo; needs a top-quarter block rate). An input outside the top
+          quarter is never called a strength, even when the combined rating is high; if no input stands out, the sentence
+          restates the rating without praise. &ldquo;Without being a primary scoring option&rdquo; is used only when his
+          usage rate isn&rsquo;t top-quarter. When a player&rsquo;s archetype changes, the card names the rating that crossed
+          the rule&rsquo;s line and shows its inputs last season and this season as measured; a rating can rise because
+          other players changed, so it never says a statistic rose unless the numbers show it.
         </p>
       </Section>
 
       <Section id="career-baseline" title="Career Explorer's scoring baseline">
         <p>
-          The short marker on each season&rsquo;s bar in the scoring timeline is the median PPG of eligible NBA players: eligible
-          means at least 500 minutes and 20 games in that season (individual scoring, each player once with his
-          full-season line; not team scoring or league-wide points per game). It&rsquo;s computed from the site&rsquo;s own player-season records by
-          scripts/build_season_benchmarks.py and ranges from about 8 to 10 PPG across 1996-97 to 2025-26. Seasons a
+          The short marker on each season&rsquo;s bar in the scoring timeline is the average PPG of eligible NBA players: the
+          arithmetic mean of the points per game of every player with at least 500 minutes and 20 games in that season,
+          each player counted once with his full-season line. It is not team scoring or a league-wide rate (total points
+          over total games would weight players by games played), and it is not the median (until December 2026 the
+          marker showed the median, which is lower because a few high scorers pull the mean up). It&rsquo;s computed for
+          each season separately from the site&rsquo;s own player-season records by scripts/build_season_benchmarks.py and
+          ranges from 9.6 to 11.6 PPG across 1996-97 to 2025-26. Seasons a
           player appeared in with under 250 minutes are shown striped, with box-score numbers only (no Playing Style or
           archetype), from the same source export (scripts/build_career_basic.py).
         </p>
@@ -212,8 +227,10 @@ export default function MethodologyPage() {
         <p>
           Each of the seven trait values is a percentile rank within one season: the share of that season&rsquo;s
           qualified players (500+ minutes and 20+ games) whose score for that trait is at or below the player&rsquo;s. The
-          bars show it on a 0&ndash;100 scale with a dashed line at 50, the middle player of that season (a median, not
-          an average). Players under 500 minutes are placed on the same scale but aren&rsquo;t part of the group. The
+          bars show it on a 0&ndash;100 scale with a dashed line at 50 (the 50th percentile, not the average). Under each bar
+          are the rating&rsquo;s measured inputs with the eligible-player average and his rank (see the archetype card
+          numbers above): those are raw statistics, shown beside the bar rather than drawn on the percentile scale.
+          Players under 500 minutes are placed on the same scale but aren&rsquo;t part of the group, so they are not ranked. The
           bands beside each value (&ldquo;Top 10%&rdquo;, &ldquo;Near middle&rdquo;&hellip;) are fixed cut-offs of the
           same number. Higher means more of that trait, not better: a low Three-Point Style is a player who rarely shoots
           from deep. These replaced the earlier radar &ldquo;Court Print&rdquo;, which drew the same seven numbers as a
