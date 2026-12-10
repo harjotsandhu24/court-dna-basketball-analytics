@@ -489,3 +489,15 @@ Owner's iPhone review: explanations still relied on words like "a lot", "almost 
 - A rating's inputs can rank differently from the rating itself (inputs are combined after capping); the methodology page says so.
 - On the current-season compare page (current players only), the header search opens the historical Compare.
 - Whether a player has current-season games is known only on the server: the Games view is offered when his last COURT DNA season is 2025-26, and the redirect handles players with no games yet.
+
+Found during review and fixed: on phones the Player DNA strip sat below Playing Style, where the old cross-links were; it now sits directly under the name and season line, like the other player pages.
+
+**Regression on the final code:**
+- Unit tests (Vitest): 703.
+- Browser suites: nav 72 (new), career 542, webkit 105, evolution 72, pregame 35, style 300, mobile 527, typography 584, reliability 83, release 168, a11y_perf 24, seasons 135, copy 70, clarity 43, final 98.
+- eslint and tsc clean.
+- Reliability's Compare check timed out once right after a rebuild, as in earlier passes, and passed on rerun.
+
+| # | Status |
+|---|---|
+| 84–89 | Verified in Chromium and WebKit at 320/375/390/430/1280; **needs physical-iPhone verification** |
