@@ -22,6 +22,11 @@ import FitName from "@/components/FitName";
 import { SEASON_MAX, seasonLabel } from "@/lib/config";
 import latestProfile from "@/lib/live/data/latest-profile-season.json";
 
+/** "Taylor Hendricks’", "Stephen Curry’s". */
+function possessive(name: string): string {
+  return /s$/i.test(name) ? `${name}\u2019` : `${name}\u2019s`;
+}
+
 /** Each linked player's latest season with a COURT DNA profile (scripts/build_latest_profile_seasons.py). */
 const LATEST_PROFILE = latestProfile as Record<string, number>;
 
@@ -121,9 +126,9 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         {link.status === "linked" ? (
           <>
             {LATEST_PROFILE[link.courtDnaId] ? (
-              <Link href={`/player/${link.courtDnaId}/${LATEST_PROFILE[link.courtDnaId]}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {name}&rsquo;s {seasonLabel(LATEST_PROFILE[link.courtDnaId])} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+              <Link href={`/player/${link.courtDnaId}/${LATEST_PROFILE[link.courtDnaId]}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} {seasonLabel(LATEST_PROFILE[link.courtDnaId])} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             ) : (
-              <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {name}&rsquo;s COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+              <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             )}
             {/* Phase 2 refinement: this page's numbers are this season's; Playing Style is only built for completed seasons. */}
             <span className="block text-xs text-stone" data-current-style-note>{seasonText(s.season)} stats are shown above. Playing Style and archetypes use completed seasons through {seasonLabel(SEASON_MAX)}.</span>
