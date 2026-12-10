@@ -1,42 +1,39 @@
 /**
- * Archetype explanations for ordinary fans: the basketball takeaway first, measured statistics second, percentiles
- * and rules last (behind "How this was decided"). Shared by every player-season; nothing here is per player.
+ * Archetype explanations for ordinary fans, shared by every player-season (Phase 2 statistical-accuracy review, Dec 10).
  *
- * What each kind of sentence is allowed to claim (Phase 2 factual audit, Dec 9; enforced by tests/archetypeFan.test.ts
- * over all 11,635 stored player-seasons):
- *  - The lead restates only the conditions of the rule the season met (lib/archetypeRules.ts replays
- *    analysis/step4_archetypes.py), so it is true by construction for every season with that archetype.
- *  - A reason's takeaway is a Playing Style percentile in words, from fixed bands against that season's eligible
- *    players (500+ minutes, 20+ games): "as much as almost anyone / one of the league's…" 90th+, "a lot" 75th+,
- *    "more than most" 55th+. Conditions that require being BELOW a line use wording that only claims that.
- *  - A reason's stat line is a measured statistic for that season (scripts/build_career_explain.py: box score, shot
- *    shares, and free-throw rate / true shooting from the pipeline's own Advanced.csv), and a rank only against that
- *    season's eligible players, "tied for" when shared. Players outside that group are never ranked. A missing stat
- *    is left out, never estimated, and never described from a standardized value.
- * The archetype itself and the rules are unchanged.
+ *  1. A plain description of the role. It restates only the conditions of the rule the season met
+ *     (lib/archetypeRules.ts replays analysis/step4_archetypes.py), so it holds for everyone with that archetype.
+ *  2. One row per condition of that rule. Each row names what is measured and shows the measured inputs of that
+ *     Playing Style rating -- the same numbers the rating is built from -- each with its rank among that season's
+ *     eligible players (500+ minutes, 20+ games). A rank is always the rank of the metric printed beside it.
+ *  3. Per-game box-score numbers appear only as labelled context ("Per game: …"), never as a rank or as proof.
+ *  4. Percentiles, thresholds and the rule sit in "How this was decided".
+ * No intensity words ("a lot", "almost anyone", "one of the biggest"): the ranks carry the comparison. Missing measures
+ * are left out; players outside the eligible group are never ranked. Enforced over all 11,635 player-seasons by
+ * tests/archetypeFan.test.ts. The archetype itself and the rules are unchanged.
  */
 import { ARCHETYPE_RULES, explainArchetype, type ArchetypeExplanation } from "./archetypeRules";
-import { DIMENSION_DISPLAY_LABEL } from "./courtPrint";
 import type { TraitDimension } from "./config";
 import { fmt1 } from "./format";
 import type { CareerExplain, ExplainStat, ExplainStatKey, PlayerSeasonRecord } from "./types";
 
 /** One plain sentence per archetype, restating only what its rule requires. */
 export const ARCHETYPE_LEAD: Record<string, string> = {
-  "Defensive Anchor": "A big man who rebounds and racks up blocks and steals, without a featured scoring role.",
-  "Glass-Cleaning Big": "A big man who rebounds a lot, without a featured scoring role.",
-  "Stretch Big": "A big man who takes a lot of his shots from the outside.",
-  "Interior Scorer": "A big man with a real scoring role who gets to the rim or the free-throw line a lot.",
-  "Primary Creator": "The offense runs through him: a big scoring role and a lot of playmaking.",
-  "Perimeter Shot Creator": "A scorer who takes a lot of his shots from the outside.",
-  "Two-Way Scorer": "A big scorer who also racks up steals and blocks.",
-  "3-and-D Wing": "A wing who shoots from the outside and racks up steals and blocks, without a big scoring role.",
-  Connector: "He sets up teammates and racks up steals and blocks without needing many shots.",
+  "Defensive Anchor": "A big man who rebounds and gets steals and blocks, without a leading scoring role.",
+  "Glass-Cleaning Big": "A big man whose main job is rebounding, without a leading scoring role.",
+  "Stretch Big": "A big man who shoots from the outside.",
+  "Interior Scorer": "A big man who scores and gets to the rim and the free-throw line.",
+  "Primary Creator": "The offense runs through him: he scores and sets up teammates.",
+  "Perimeter Shot Creator": "A scorer who shoots from the outside.",
+  "Two-Way Scorer": "A scorer who also gets steals and blocks.",
+  "3-and-D Wing": "A wing who shoots from the outside and gets steals and blocks, without a leading scoring role.",
+  Connector: "He sets up teammates and gets steals and blocks, without a leading scoring role.",
 };
-const INTERIOR_SECOND_RULE = "A big man with a real scoring role.";
+export const INTERIOR_SECOND_RULE = "A big man with a real scoring role.";
+export const balancedLead = (posGroup: string) => `An all-around ${posGroup.toLowerCase()}: no single part of his game fits a specialist role.`;
 
 export function archetypeLead(archetype: string, posGroup: string, traits: Record<string, number | null | undefined>): string {
-  if (archetype.startsWith("Balanced")) return `An all-around ${posGroup.toLowerCase()}: no single part of his game fits a specialist role.`;
+  if (archetype.startsWith("Balanced")) return balancedLead(posGroup);
   if (archetype === "Interior Scorer") {
     // The pipeline's second Interior Scorer rule needs only an above-middle scoring role.
     const e = explainArchetype(traits, posGroup, archetype);
@@ -45,77 +42,93 @@ export function archetypeLead(archetype: string, posGroup: string, traits: Recor
   return ARCHETYPE_LEAD[archetype] ?? `${archetype}.`;
 }
 
-export type Band = "top" | "high" | "mid";
-export const BAND_MIN: Record<Band, number> = { top: 90, high: 75, mid: 55 };
-const band = (v: number): Band | null => (v >= 90 ? "top" : v >= 75 ? "high" : v >= 55 ? "mid" : null);
-
-/** The takeaway for one Playing Style dimension at or above a band, in basketball words. */
-export const PHRASE: Record<TraitDimension, Record<Band, string>> = {
-  Scoring: { top: "One of the league’s biggest scoring roles when he’s on the floor", high: "A big scoring role when he’s on the floor", mid: "A real scoring role" },
-  Efficiency: { top: "One of the league’s most efficient scorers", high: "An efficient scorer", mid: "Scores more efficiently than most" },
-  Playmaking: { top: "Sets up teammates as much as almost anyone", high: "Sets up teammates a lot", mid: "Sets up teammates more than most" },
-  Rebounding: { top: "Grabs one of the league’s biggest shares of rebounds", high: "Grabs a big share of rebounds", mid: "Rebounds more than most" },
-  "Defensive Activity": { top: "Racks up steals and blocks at one of the league’s highest rates", high: "Racks up a lot of steals and blocks", mid: "Gets more steals and blocks than most" },
-  "Rim Pressure": { top: "Gets to the rim or the free-throw line as much as almost anyone", high: "Gets to the rim or the free-throw line a lot", mid: "Gets to the rim or the free-throw line more than most" },
-  "Perimeter Profile": { top: "Takes as many of his shots from the outside as almost anyone", high: "Takes a lot of his shots from the outside", mid: "Shoots from the outside more than most" },
+/** What each rating measures, in fan terms (row label). */
+export const ROW_LABEL: Record<TraitDimension, string> = {
+  Scoring: "Scoring role",
+  Efficiency: "Shooting efficiency",
+  Playmaking: "Playmaking",
+  Rebounding: "Rebounding",
+  "Defensive Activity": "Steals and blocks",
+  "Rim Pressure": "Getting to the rim and the line",
+  "Perimeter Profile": "Outside shooting",
 };
-/** Conditions that require being below a line (only Scoring is used that way by the rules). */
-export const BELOW_PHRASE: Record<number, string> = { 55: "Not a featured scorer", 75: "Not a high-volume scorer" };
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+/** The measured inputs of each rating (analysis/step3_features_traits.py), in display order. Turnover rate, the
+ *  minor (25%) part of Playmaking, is described in the methodology rather than on the card. */
+export const RATING_INPUTS: Record<TraitDimension, ExplainStatKey[]> = {
+  Scoring: ["usg", "pts100"],
+  Efficiency: ["ts"],
+  Playmaking: ["ast_pct"],
+  Rebounding: ["trb_pct"],
+  "Defensive Activity": ["stl_pct", "blk_pct"],
+  "Rim Pressure": ["rim", "ftr"],
+  "Perimeter Profile": ["three", "dist"],
+};
+
+/** Name and formatting of each measured input. */
+export const MEASURE: Partial<Record<ExplainStatKey, { name: string; fmt: (v: number) => string }>> = {
+  usg: { name: "Usage rate", fmt: (v) => `${v.toFixed(1)}%` },
+  pts100: { name: "Points per 100 possessions", fmt: (v) => v.toFixed(1) },
+  ts: { name: "True shooting", fmt: (v) => `${(v * 100).toFixed(1)}%` },
+  ast_pct: { name: "Assist rate", fmt: (v) => `${v.toFixed(1)}%` },
+  trb_pct: { name: "Rebound rate", fmt: (v) => `${v.toFixed(1)}%` },
+  stl_pct: { name: "Steal rate", fmt: (v) => `${v.toFixed(1)}%` },
+  blk_pct: { name: "Block rate", fmt: (v) => `${v.toFixed(1)}%` },
+  rim: { name: "Shots within 3 feet", fmt: (v) => `${Math.round(v * 100)}%` },
+  ftr: { name: "Free-throw attempts per 10 shots", fmt: (v) => (v * 10).toFixed(1) },
+  three: { name: "Shots from three", fmt: (v) => `${Math.round(v * 100)}%` },
+  dist: { name: "Average shot distance", fmt: (v) => `${v.toFixed(1)} ft` },
+};
+
 const ordinalWord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
-/** "9th of 377 eligible players" / "tied for 37th of 377 eligible players"; null when he isn't in the eligible group. */
+/** "5th of 377" / "tied 37th of 377"; null when he isn't in the eligible group. */
 export function rankWords(s: ExplainStat | undefined): string | null {
   if (!s || s[1] == null || s[2] == null) return null;
-  return `${s[3] ? "tied for " : ""}${ordinalWord(s[1])} of ${s[2]} eligible players`;
+  return `${s[3] ? "tied " : ""}${ordinalWord(s[1])} of ${s[2]}`;
 }
 
 type SeasonStats = Partial<Record<ExplainStatKey, ExplainStat>>;
 
-/** The measured statistic behind a dimension, as a fact about this season; null when it isn't measured. */
-export function fanStat(rec: PlayerSeasonRecord, dim: TraitDimension, st: SeasonStats | null): string | null {
-  if (!st) return null;
-  const v = (k: ExplainStatKey) => st[k]?.[0];
-  switch (dim) {
-    case "Scoring": {
-      const pts = v("pts");
-      if (pts == null) return null;
-      const r = rankWords(st.pts);
-      const g = rec.g ?? 0;
-      if (!r) return `${fmt1(pts)} points per game in ${g} games (too few to rank)`;
-      // Scoring is per possession, so a big scoring role with a modest PPG rank usually means limited minutes: say so
-      // rather than leave the two numbers looking contradictory.
-      const [, rank, of] = st.pts!;
-      const lags = rank! / of! > 1 - (rec.traits.Scoring ?? 0) / 100 + 0.1;
-      const mpg = g ? (rec.mp ?? 0) / g : 0;
-      return `${fmt1(pts)} points per game, ${r}${lags && mpg ? `, in ${Math.round(mpg)} minutes a night` : ""}`;
-    }
-    case "Efficiency": {
-      const ts = v("ts");
-      if (ts == null) return null;
-      const r = rankWords(st.ts);
-      return `${(ts * 100).toFixed(1)}% true shooting (counts threes and free throws)${r ? `, ${r}` : ""}`;
-    }
-    case "Playmaking": return v("ast") != null ? `${fmt1(v("ast")!)} assists per game` : null;
-    case "Rebounding": return v("trb") != null ? `${fmt1(v("trb")!)} rebounds per game` : null;
-    case "Defensive Activity": return v("stl") != null && v("blk") != null ? `${fmt1(v("stl")!)} steals and ${fmt1(v("blk")!)} blocks per game` : null;
-    case "Rim Pressure": {
-      const parts: string[] = [];
-      if (v("rim") != null) parts.push(`${pct(v("rim")!)} of his shots come within 3 feet of the rim`);
-      if (v("ftr") != null) {
-        const r = rankWords(st.ftr);
-        parts.push(`${fmt1(v("ftr")! * 10)} free-throw attempts per 10 shots${r ? `, ${r}` : ""}`);
-      }
-      return parts.length ? parts.join("; ") : null;
-    }
-    case "Perimeter Profile": return v("three") != null ? `${pct(v("three")!)} of his shots are threes` : null;
-  }
+export interface FanMeasure {
+  key: ExplainStatKey;
+  name: string;
+  value: string;
+  /** "5th of 377"; null when he isn't ranked (outside the eligible group). */
+  rank: string | null;
 }
 
 export interface FanReason {
   dim: TraitDimension;
-  takeaway: string;
-  stat: string | null;
+  label: string;
+  measures: FanMeasure[];
+  /** Labelled per-game context, never ranked. */
+  context: string | null;
+}
+
+/** Labelled per-game context for a rating (box score only; it is not the rating's measure). */
+export function perGameContext(rec: PlayerSeasonRecord, dim: TraitDimension, st: SeasonStats | null): string | null {
+  const v = (k: ExplainStatKey) => st?.[k]?.[0];
+  switch (dim) {
+    case "Scoring": {
+      const g = rec.g ?? 0;
+      return v("pts") != null && g ? `Per game: ${fmt1(v("pts")!)} points in ${Math.round((rec.mp ?? 0) / g)} minutes` : null;
+    }
+    case "Playmaking": return v("ast") != null ? `Per game: ${fmt1(v("ast")!)} assists` : null;
+    case "Rebounding": return v("trb") != null ? `Per game: ${fmt1(v("trb")!)} rebounds` : null;
+    case "Defensive Activity": return v("stl") != null && v("blk") != null ? `Per game: ${fmt1(v("stl")!)} steals, ${fmt1(v("blk")!)} blocks` : null;
+    default: return null;
+  }
+}
+
+export function fanReason(rec: PlayerSeasonRecord, dim: TraitDimension, st: SeasonStats | null): FanReason {
+  const measures: FanMeasure[] = [];
+  for (const key of RATING_INPUTS[dim]) {
+    const s = st?.[key];
+    const m = MEASURE[key];
+    if (!s || !m) continue;
+    measures.push({ key, name: m.name, value: m.fmt(s[0]), rank: rankWords(s) });
+  }
+  return { dim, label: ROW_LABEL[dim], measures, context: perGameContext(rec, dim, st) };
 }
 
 export interface FanDetail {
@@ -129,31 +142,33 @@ export interface FanArchetype {
   archetype: string;
   lead: string;
   reasons: FanReason[];
+  /** "Ranks are among the 377 eligible players of 2025-26 …" or why he isn't ranked; null without data. */
+  rankNote: string | null;
   details: FanDetail[];
   balanced: { closest: string } | null;
   explanation: ArchetypeExplanation;
 }
 
+const eligible = (r: PlayerSeasonRecord) => (r.mp ?? 0) >= 500 && (r.g ?? 0) >= 20;
+
 /** The archetype in fan terms for one season. `explain` is the player's career_explain file (null = no numbers). */
 export function fanArchetype(rec: PlayerSeasonRecord, explain: CareerExplain | null): FanArchetype {
   const st = explain?.[String(rec.season)] ?? null;
   const ex = explainArchetype(rec.traits, rec.pos_group, rec.archetype);
-  const reasons: FanReason[] = [];
-  if (ex.rule) {
-    for (const c of ex.rule.conds) {
-      const v = rec.traits[c.dim] as number;
-      const b = band(v);
-      const takeaway = c.op === "<" ? BELOW_PHRASE[c.at] : b ? PHRASE[c.dim][b] : null;
-      if (takeaway) reasons.push({ dim: c.dim, takeaway, stat: fanStat(rec, c.dim, st) });
-    }
-  } else {
-    // A balanced season: his two strongest dimensions, only if they are above the middle.
-    const top = (Object.keys(DIMENSION_DISPLAY_LABEL) as TraitDimension[])
-      .filter((d) => rec.traits[d] != null && band(rec.traits[d] as number))
+  let dims: TraitDimension[];
+  if (ex.rule) dims = ex.rule.conds.map((c) => c.dim);
+  else {
+    // A balanced season: his two highest ratings, only if they are above the middle (55th percentile).
+    dims = (Object.keys(ROW_LABEL) as TraitDimension[])
+      .filter((d) => rec.traits[d] != null && (rec.traits[d] as number) >= 55)
       .sort((a, b) => (rec.traits[b] as number) - (rec.traits[a] as number))
       .slice(0, 2);
-    for (const d of top) reasons.push({ dim: d, takeaway: PHRASE[d][band(rec.traits[d] as number)!], stat: fanStat(rec, d, st) });
   }
+  const reasons = dims.map((d) => fanReason(rec, d, st));
+  const of = Object.values(st ?? {}).find((s) => s?.[2] != null)?.[2];
+  const rankNote = !st ? null
+    : eligible(rec) && of ? `Ranks are among the ${of} eligible players of ${rec.season_label} (500+ minutes, 20+ games).`
+    : `Not ranked: he played ${rec.g} games and ${Math.round(rec.mp ?? 0)} minutes in ${rec.season_label}, under the 500 minutes and 20 games needed.`;
   const details: FanDetail[] = ex.rule
     ? ex.evidence.map((c) => ({ label: c.label, value: c.value, need: c.need, met: c.met }))
     : ex.nearMisses.map((m) => ({ label: `${m.missed.label} (for ${m.archetype})`, value: m.missed.value, need: m.missed.need, met: false }));
@@ -162,6 +177,7 @@ export function fanArchetype(rec: PlayerSeasonRecord, explain: CareerExplain | n
     archetype: rec.archetype,
     lead: archetypeLead(rec.archetype, rec.pos_group, rec.traits),
     reasons,
+    rankNote,
     details,
     balanced: near ? { closest: near.archetype } : null,
     explanation: ex,

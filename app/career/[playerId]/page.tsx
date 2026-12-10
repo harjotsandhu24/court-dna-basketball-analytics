@@ -22,6 +22,8 @@ import { fmt1, teamLabel } from "@/lib/format";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
 import FitName from "@/components/FitName";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -64,6 +66,8 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   // Every season he played: analytics seasons plus the ones under the 250-minute floor (box score only).
   const seasons = buildTimeline(records, view.basic);
   const [activeIdx, setActiveIdx] = useState(() => initialIndex(seasons));
+  // Arrived from a current-season link for a player with no games this season (app/players/from): say so once.
+  const [noCurrent] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("nocurrent"));
   // A ?season he never played: open his latest and drop it from the address (once).
   useEffect(() => {
     const q = seasonParam(new URLSearchParams(window.location.search).get("season"));
@@ -90,7 +94,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <header
-        className="mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-end overflow-hidden rounded-3xl [@media(max-width:17.5em)]:grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)_auto]"
+        className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] items-end overflow-hidden rounded-3xl [@media(max-width:17.5em)]:grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)_auto]"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(anchor.team)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 60%)` }}
       >
         <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
@@ -106,17 +110,15 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-stone tabular" data-career-active-team><TeamLogo abbrev={team} season={active.season} size={16} />{active.season_label} · {team}</p>
         </div>
-        <div className="col-span-2 flex flex-wrap gap-2 px-4 pb-4 [@media(max-width:17.5em)]:col-span-1 sm:px-6 lg:col-span-1 lg:pb-6 lg:pr-8">
-          {records[records.length - 1].season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
-            <a href={`/players/from/${playerId}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">{seasonLabel(SEASON_MAX + 1)} so far →</a>
-          )}
-          {rec && (
-            <Link href={`/player/${playerId}/${rec.season}`} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">
-              View {rec.season_label} Player Profile →
-            </Link>
-          )}
-        </div>
       </header>
+      {/* The same player's other views (replaces the header's profile / current-season buttons). */}
+      {noCurrent && (
+        <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-no-current>{anchor.player} has no {seasonLabel(SEASON_MAX + 1)} games in COURT DNA, so this is his career instead.</p>
+      )}
+      <div className="mb-6" data-career-views>
+        <PlayerViews playerId={playerId} name={anchor.player} season={rec?.season ?? records[records.length - 1].season} latestSeason={records[records.length - 1].season} current="career" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
+      </div>
+      <SearchContext current={{ id: playerId, season: rec?.season ?? records[records.length - 1].season }} />
 
       {/* Scoring timeline: PPG on a shared zero-based axis, with each season's eligible-player median as a marker on its bar. */}
       <section aria-labelledby="ppg-h" className="mb-6 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6" data-ppg-chart>
@@ -270,15 +272,24 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
             <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why>{fan!.lead}</p>
             {fan!.reasons.length > 0 && (
               <>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-stone">{fan!.balanced || !ex.rule ? "What stands out" : "Why he fits"}</p>
-                <ul className="mt-1.5 flex flex-col gap-2" data-career-archetype-evidence>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-stone">{ex.rule ? "Why he fits" : "What stands out"}</p>
+                {fan!.rankNote && <p className="mt-1 text-xs text-stone-light" data-fan-rank-note>{fan!.rankNote}</p>}
+                <ul className="mt-2 flex flex-col gap-2.5" data-career-archetype-evidence>
                   {fan!.reasons.map((r) => (
                     <li key={r.dim} className="flex gap-2 text-sm leading-snug" data-fan-reason={r.dim}>
                       <span aria-hidden="true" className="mt-px text-court-orange-bright">✓</span>
-                      <span className="min-w-0">
-                        <span className="block font-medium text-ink">{r.takeaway}</span>
-                        {r.stat && <span className="block text-[13px] text-stone-light tabular" data-fan-stat>{r.stat}</span>}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-ink" data-fan-label>{r.label}</p>
+                        <ul className="mt-0.5 space-y-0.5">
+                          {r.measures.map((m) => (
+                            <li key={m.key} className="text-[13px] text-ink-light tabular" data-fan-measure={m.key}>
+                              {m.name} <span className="font-semibold text-ink">{m.value}</span>
+                              {m.rank && <> <span aria-hidden="true" className="text-stone">·</span><span className="sr-only">, ranked</span> <span className="whitespace-nowrap text-court-orange-bright" data-fan-rank>{m.rank}</span></>}
+                            </li>
+                          ))}
+                        </ul>
+                        {r.context && <p className="mt-0.5 text-xs text-stone-light tabular" data-fan-context>{r.context}</p>}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -293,14 +304,16 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
                 <span aria-hidden="true" className="text-court-orange-bright transition-transform group-open:rotate-90">›</span>How this was decided
               </summary>
               <div className="pb-1 text-xs leading-relaxed text-stone-light">
-                <p>{rec.archetype.startsWith("Balanced") ? "No specialist rule matched this season. The closest:" : "The rule this season met, with his Playing Style percentiles:"}</p>
-                <ul className="mt-1.5 space-y-1" data-archetype-rule>
+                <p>These ratings compare him with eligible NBA players from the same season. Higher ratings mean more of that measured activity, not necessarily better performance.</p>
+                <ul className="mt-2 divide-y divide-white/5 rounded-lg border border-white/10" data-archetype-rule>
                   {fan!.details.map((d) => (
-                    <li key={d.label} className="tabular">{d.label}: <span className="font-semibold text-ink-light">{ordinal(Math.round(d.value))} percentile</span> (needs {d.need}){d.met ? " ✓" : ""}</li>
+                    <li key={d.label} className="flex flex-wrap items-baseline justify-between gap-x-3 px-2.5 py-1.5 tabular">
+                      <span className="text-ink-light">{d.label}</span>
+                      <span><span className="font-semibold text-ink">{ordinal(Math.round(d.value))}</span> <span className="text-stone">· needs {d.need.replace(" or higher", "+")}</span>{d.met ? <span className="text-court-orange-bright"> ✓</span> : null}</span>
+                    </li>
                   ))}
                 </ul>
-                <p className="mt-2">A percentile compares him with {base ? `the ${base.n}` : "the"} eligible players of {rec.season_label} (500+ minutes, 20+ games): 90th means he was at or above 90% of them. It measures how much of something he does, not how good he is. 100th means no eligible player was higher; extreme values are capped at the 99th percentile first, so a few players can share 100th. Scoring is a scoring load (points per 100 possessions and usage), not points per game.</p>
-                <p className="mt-1">Archetypes come from fixed rules checked in order (75th = high, 55th = middle). <Link href="/methodology#archetypes" className="underline decoration-dotted underline-offset-2 hover:text-ink">All rules</Link></p>
+                <p className="mt-2"><Link href="/methodology#archetypes" className="underline decoration-dotted underline-offset-2 hover:text-ink">How ratings and archetypes are calculated</Link></p>
               </div>
             </details>
           </div>
