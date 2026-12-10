@@ -51,6 +51,20 @@ describe("Compare keeps the other selection", () => {
   });
 });
 
+describe("this season's Compare stays this season's", () => {
+  const cc = { live: true, pathname: "/compare/current", currentCompare: { a: "203507", b: "1629029", players: { goberru01: "203497", antetgi01: "203507" } } };
+  it("a player with games this season replaces the second side, the first kept", () => {
+    expect(t("compare", "goberru01", 2026, cc)).toEqual({ ok: true, href: "/compare/current?a=203507&b=203497" });
+  });
+  it("an empty first side is filled first", () => {
+    expect(t("compare", "goberru01", 2026, { ...cc, currentCompare: { ...cc.currentCompare, a: null, b: null } })).toEqual({ ok: true, href: "/compare/current?a=203497" });
+  });
+  it("a player without games this season: not switched to the historical Compare, the reason given", () => {
+    const r = t("compare", "jordami01", null, cc);
+    expect(r).toEqual({ ok: false, reason: "Michael Jordan has no 2026-27 games, so he can't be added to this season's comparison." });
+  });
+});
+
 describe("current-season games", () => {
   it("a player active last season gets his current-season page", () => {
     expect(t("games", "goberru01", null)).toEqual({ ok: true, href: "/players/from/goberru01" });

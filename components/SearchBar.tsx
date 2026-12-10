@@ -26,7 +26,7 @@ export default function SearchBar({ size = "md", autoFocus = false, listMode = "
   // a new page (search reopened elsewhere) starts from that page's section again
   // eslint-disable-next-line react-hooks/set-state-in-effect -- reset tied to the route changing
   useEffect(() => setView(here), [here]);
-  const [blocked, setBlocked] = useState<{ name: string; reason: string; others: { v: PlayerView; href: string }[] } | null>(null);
+  const [blocked, setBlocked] = useState<{ name: string; reason: string; others: { label: string; href: string }[] } | null>(null);
   const views = VIEW_ORDER.filter((v) => v !== "games" || LIVE);
 
   async function handleSelect(sel: PlayerAutocompleteSelection) {
@@ -42,7 +42,13 @@ export default function SearchBar({ size = "md", autoFocus = false, listMode = "
     const others = VIEW_ORDER.filter((v) => v !== view)
       .map((v) => ({ v, t: viewTarget(v, sel.id, sel.name, entry, sel.season, ctx) }))
       .filter((x): x is { v: PlayerView; t: { ok: true; href: string } } => x.t.ok)
-      .map(({ v, t: tt }) => ({ v, href: tt.href }));
+      .map(({ v, t: tt }) => ({ label: VIEW_LABEL[v], href: tt.href }));
+    // On this season's Compare, a player without games this season can still be compared across history: offered,
+    // never switched to silently.
+    if (view === "compare" && pathname === "/compare/current") {
+      const hist = viewTarget("compare", sel.id, sel.name, entry, sel.season, { ...ctx, pathname: "/", currentCompare: null, current: null });
+      if (hist.ok) others.unshift({ label: "Historical Compare", href: hist.href });
+    }
     setBlocked({ name: sel.name, reason: t.reason, others });
   }
 
@@ -77,7 +83,7 @@ export default function SearchBar({ size = "md", autoFocus = false, listMode = "
             {blocked.others.length > 0 && (
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-stone">Open {blocked.name} in:</span>
-                {blocked.others.map((o) => <Link key={o.v} href={o.href} className="link-accent inline-flex min-h-11 items-center sm:min-h-0">{VIEW_LABEL[o.v]}</Link>)}
+                {blocked.others.map((o) => <Link key={o.label} href={o.href} className="link-accent inline-flex min-h-11 items-center sm:min-h-0">{o.label}</Link>)}
               </p>
             )}
           </div>

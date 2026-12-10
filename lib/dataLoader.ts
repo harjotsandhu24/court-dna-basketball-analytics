@@ -21,6 +21,7 @@ import type {
   BasicSeason,
   SeasonBenchmarks,
   CareerExplain,
+  SeasonAverages,
 } from "./types";
 import type { SimilarityPoolEntry } from "./similarity";
 import type { SeasonBaseline } from "./shotZones";
@@ -122,6 +123,12 @@ export function loadCareerExplain(playerId: string): Promise<CareerExplain> {
   return cachedFetch(careerExplainCache, playerId, `/data/career_explain/${playerId}.json`);
 }
 
+/** Each season's eligible-player averages (arithmetic means; scripts/build_career_explain.py). */
+let averagesPromise: Promise<SeasonAverages> | null = null;
+export function loadSeasonAverages(): Promise<SeasonAverages> {
+  return cachedSingleton(() => averagesPromise, (p) => { averagesPromise = p; }, "/data/season_averages.json");
+}
+
 export interface CareerView {
   records: PlayerSeasonRecord[];
   basic: BasicSeason[];
@@ -129,17 +136,20 @@ export interface CareerView {
   benchmarks: SeasonBenchmarks | null;
   /** null when it can't be loaded: the archetype reasons then show no numbers rather than unsupported ones. */
   explain: CareerExplain | null;
+  /** null when it can't be loaded: comparisons then show no average rather than an unsupported one. */
+  averages: SeasonAverages | null;
 }
 /** Everything Career Explorer shows. Only the career file is required; the extras degrade to "not shown". */
 export async function loadCareerView(playerId: string): Promise<CareerView> {
-  const [records, basic, benchmarks, explain] = await Promise.all([
+  const [records, basic, benchmarks, explain, averages] = await Promise.all([
     loadCareer(playerId),
     loadCareerBasic(playerId).catch(() => [] as BasicSeason[]),
     loadSeasonBenchmarks().catch(() => null),
     // Only for a player who exists (the career file loads), so an unknown id doesn't request a missing file.
     loadCareer(playerId).then(() => loadCareerExplain(playerId)).catch(() => null),
+    loadSeasonAverages().catch(() => null),
   ]);
-  return { records, basic, benchmarks, explain };
+  return { records, basic, benchmarks, explain, averages };
 }
 
 export function loadGalaxy(season: number): Promise<GalaxySeasonData> {

@@ -38,6 +38,9 @@ export interface ViewContext {
   current?: { id: string; season: number | null } | null;
   /** On a game page: that game's id and the NBA ids of the players in it, with their COURT DNA ids where linked. */
   game?: { id: string; players: Record<string, string> } | null;
+  /** On this season's Compare: the two NBA ids in it and, for every player with games this season who has a COURT
+   *  DNA history, his COURT DNA id -> NBA id. Search stays in this season's comparison (owner, Dec 10). */
+  currentCompare?: { a: string | null; b: string | null; players: Record<string, string> } | null;
 }
 
 export type ViewTarget = { ok: true; href: string } | { ok: false; reason: string };
@@ -54,8 +57,17 @@ export function viewTarget(view: PlayerView, id: string, name: string, entry: Pi
       return { ok: true, href: `/career/${id}?season=${s}` };
     case "shots":
       return { ok: true, href: `/shots?player=${id}&season=${s}` };
-    case "compare":
+    case "compare": {
+      if (ctx.pathname === "/compare/current" && ctx.currentCompare) {
+        // This season's comparison stays this season's: never silently switch to the historical Compare.
+        const nba = ctx.currentCompare.players[id];
+        if (!nba) return { ok: false, reason: `${name} has no ${seasonLabel(SEASON_MAX + 1)} games, so he can't be added to this season's comparison.` };
+        const { a, b } = ctx.currentCompare;
+        if (!a) return { ok: true, href: `/compare/current?a=${nba}${b ? `&b=${b}` : ""}` };
+        return { ok: true, href: `/compare/current?a=${a}&b=${nba}` };
+      }
       return { ok: true, href: compareHref(id, s, ctx) };
+    }
     case "games": {
       if (!ctx.live) return { ok: false, reason: `${seasonLabel(SEASON_MAX + 1)} games aren't available on this site.` };
       // In a game: the same game for this player, if he played in it.
