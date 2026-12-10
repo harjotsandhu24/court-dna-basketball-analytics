@@ -169,21 +169,31 @@ with sync_playwright() as p:
         ok(f"{pid}: the eligibility rule sits under the legend", pg.locator("[data-ppg-eligibility]").inner_text() == "Eligible: at least 500 minutes and 20 games in that season.")
         lab = pg.locator("[data-ppg-bar]").first.get_attribute("aria-label")
         ok(f"{pid}: each season's accessible label names the eligible-player median", "median of eligible NBA players" in lab and "typical" not in lab.lower(), lab)
-    CASES = [("curryst01", 2016), ("curryst01", 2011), ("curryst01", 2010), ("jamesle01", 2013), ("duncati01", 2016), ("bryanko01", 1998), ("onealsh01", 2000)]
+    # Fan-first archetype card (owner, Phase 2 final review): plain lead, plain reasons with real stats, and the exact
+    # percentiles and rule only inside "How this was decided" (closed by default). Guards, wings and bigs.
+    CASES = [("curryst01", 2016), ("curryst01", 2011), ("curryst01", 2010), ("jamesle01", 2013), ("duncati01", 2016), ("bryanko01", 1998), ("onealsh01", 2000),
+             ("antetgi01", 2026), ("goberru01", 2026), ("bridgmi01", 2026), ("edwaran01", 2026), ("lopezbr01", 2026)]
     for pid, yr in CASES:
         c = career(pid); i = next(k for k, r in enumerate(c) if r["season"] == yr); r = c[i]
         pg.goto(f"{B}/career/{pid}?season={yr}", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
         T = f"{r['player']} {r['season_label']}:"
         card = pg.locator("[data-career-archetype]")
         ok(f"{T} the panel shows his stored archetype ({r['archetype']})", card.get_attribute("data-career-archetype") == r["archetype"])
-        why = pg.locator("[data-career-archetype-why]").inner_text()
-        ok(f"{T} 'Why' gives the rule's reason", why.startswith("Why: ") and len(why) > 30, why)
+        lead = pg.locator("[data-career-archetype-why]").inner_text()
+        ok(f"{T} leads with a plain description, no percentiles", len(lead) > 20 and not re.search(r"percentile|\d+(st|nd|rd|th)\b|rule", lead), lead)
         ev = pg.locator("[data-career-archetype-evidence] li").all_inner_texts()
-        nums = [int(float(re.search(r"(\d+(?:\.\d+)?)th", t).group(1))) for t in ev]
-        if r["archetype"].startswith("Balanced"):
-            ok(f"{T} a balanced season says no specialist rule fits", "No specialist rule fits" in why)
-        else:
-            ok(f"{T} 1-3 rule conditions, each with his stored value", 1 <= len(ev) <= 3 and all(any(abs(round(v) - x) <= 0.5 or abs(v - x) < 1 for v in r["traits"].values() if v is not None) for x in nums), ev)
+        main = lead + " ".join(ev)
+        ok(f"{T} 1-3 plain reasons, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
+        if r["mp"] >= 500 and r["g"] >= 20 and any("points per game" in t for t in ev):
+            rank = 1 + sum(1 for x in BM[str(yr)]["ppg_desc"] if x > r["basic"]["pts"] + 1e-9)
+            ok(f"{T} his PPG is shown with its rank among the season's eligible players ({rank} of {BM[str(yr)]['n']})", any(f"{r['basic']['pts']:.1f} points per game, {rank}" in t and f"of {BM[str(yr)]['n']} eligible players" in t for t in ev), ev)
+        det = pg.locator("[data-archetype-details]")
+        ok(f"{T} 'How this was decided' starts closed", det.get_attribute("open") is None)
+        det.locator("summary").click(); pg.wait_for_timeout(150)
+        rule = pg.locator("[data-archetype-rule] li").all_inner_texts()
+        nums = [int(re.search(r"(\d+)(?:st|nd|rd|th) percentile", t).group(1)) for t in rule]
+        ok(f"{T} the details list the rule with his stored percentiles", det.get_attribute("open") is not None and 1 <= len(rule) <= 3 and all(any(v is not None and round(v) == x for v in r["traits"].values()) for x in nums), rule)
+        ok(f"{T} the details explain what a percentile is and that Scoring isn't PPG", "not points per game" in det.inner_text() and "not how good he is" in det.inner_text())
         ctxt = pg.locator("[data-career-archetype-context]")
         if i == 0:
             ok(f"{T} first season on record: no comparison", ctxt.count() == 0)
@@ -195,10 +205,22 @@ with sync_playwright() as p:
         diff = round(r["basic"]["pts"] - BM[str(yr)]["median_ppg"], 1)
         ok(f"{T} '{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)'", f"{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)" in sc and "typical" not in sc.lower(), sc)
         ok(f"{T} the eligibility rule and group size are stated", f"the {BM[str(yr)]['n']} players with at least 500 minutes and 20 games in {r['season_label']}" in pg.locator("[data-career-baseline-rule]").inner_text())
+    for w in (320, 375, 390, 430, 1280):
+        pg.set_viewport_size({"width": w, "height": 900})
+        pg.goto(f"{B}/career/antetgi01?season=2026", wait_until="load"); pg.wait_for_selector("[data-archetype-details]")
+        summ = pg.locator("[data-archetype-details] summary")
+        bb = summ.bounding_box(); cb = pg.locator("[data-career-archetype]").bounding_box()
+        ok(f"Giannis 2025-26 card at {w}px: fits, no horizontal scroll, 44px 'How this was decided' target", pg.evaluate("document.documentElement.scrollWidth") <= w and cb["x"] >= 0 and cb["x"] + cb["width"] <= w + 0.5 and bb["height"] >= 44, (cb, bb))
+        summ.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(100)
+        o1 = pg.locator("[data-archetype-details]").get_attribute("open") is not None
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(100)
+        o2 = pg.locator("[data-archetype-details]").get_attribute("open") is not None
+        ok(f"Giannis 2025-26 card at {w}px: the details open and close from the keyboard", o1 and not o2)
+    pg.set_viewport_size({"width": 390, "height": 844})
     # picking another season updates the number, context and explanation together
     pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
     pg.locator("[data-ppg-bar='2013']").click(); pg.wait_for_timeout(300)
-    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "Listed as a big" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9 PPG)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
+    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "listed as a big this season" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9 PPG)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
     pg.goto(f"{B}/career/curryst01?season=2020", wait_until="load"); pg.wait_for_selector("[data-career-season]")
     ok("Curry 2019-20 (5 games): in the timeline, box score and baseline shown, no archetype or Playing Style", pg.locator("[data-career-archetype=none]").count() == 1 and pg.locator("[data-testid=career-style]").count() == 0 and pg.locator("[data-career-ppg]").inner_text() == "20.8" and "250 minutes" in pg.locator("[data-career-archetype=none]").inner_text())
     ok("Curry's header counts 17 seasons", "17 seasons" in pg.locator("[data-career-span]").inner_text())

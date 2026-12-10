@@ -35,8 +35,10 @@ def main():
         # Lockout 1998-99 (50 games) and 2011-12 (66) still have 250+ such players; anything far below means missing data.
         if len(pts) < 200:
             raise SystemExit(f"{season}: only {len(pts)} qualified players; refusing to call that the league")
-        out[str(season)] = {"median_ppg": half_up(statistics.median(pts)), "mean_ppg": half_up(statistics.fmean(pts)), "n": len(pts), "rule": RULE}
-    json.dump(out, open(os.path.join(DATA, "season_benchmarks.json"), "w"), indent=1)
+        # The eligible players' PPG, highest first, so a season's PPG can be ranked against the same group
+        # ("27.6 PPG, 9th of 377 eligible players"). Added for the archetype explanations; the median is unchanged.
+        out[str(season)] = {"median_ppg": half_up(statistics.median(pts)), "mean_ppg": half_up(statistics.fmean(pts)), "n": len(pts), "rule": RULE, "ppg_desc": sorted(pts, reverse=True)}
+    json.dump(out, open(os.path.join(DATA, "season_benchmarks.json"), "w"), separators=(",", ":"))
     print({k: (v["median_ppg"], v["n"]) for k, v in list(out.items())[::5]})
 
 
