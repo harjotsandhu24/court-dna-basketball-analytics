@@ -175,7 +175,7 @@ export default function Nav({ live = true }: { live?: boolean }) {
           <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-col px-4 py-4 sm:px-6 md:px-8">
             <div className="flex min-h-0 max-w-xl flex-col">
               <SearchBar autoFocus listMode="inline" />
-              <p className="mt-2 shrink-0 text-xs text-stone-light">Searches the historical seasons, 1996-97 to 2025-26.{live ? " Current-season pages are linked from DNA Daily and each player’s profile." : ""}</p>
+              <p className="mt-2 shrink-0 text-xs text-stone-light">Searches every player from 1996-97 to 2025-26. Opens in the section you&rsquo;re in; pick another view above.</p>
             </div>
           </div>
         </div>

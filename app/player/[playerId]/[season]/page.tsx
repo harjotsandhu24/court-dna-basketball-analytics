@@ -17,11 +17,12 @@ import { loadCareer, findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { traitTagLabel } from "@/lib/courtPrint";
 import { parsePlayerRoute } from "@/lib/routes";
-import { playerSeasonKey } from "@/lib/similarity";
 import { useLoad } from "@/lib/useLoad";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
 import FitName from "@/components/FitName";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
 
 const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>;
 
@@ -180,17 +181,18 @@ export default function PlayerDnaPage({
               <StatusPanel inline tone="error" testId="seasons-error" title="Couldn't load the other seasons." onRetry={retryCareer} />
             )}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
-              href={`/compare?a=${playerSeasonKey(record.player_id, record.season)}`}
-              className="btn btn-secondary min-h-11 px-4 py-2 text-sm"
-            >
-              Compare this season
-            </Link>
-            <Link href={`/career/${record.player_id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-court-orange-bright hover:underline">
-              View career over time →
-            </Link>
+          {/* The same player's other views, keeping this season (replaces "Compare this season" / "View career over time"). */}
+          <div className="mt-3" data-profile-views>
+            <PlayerViews
+              playerId={record.player_id}
+              name={record.player}
+              season={record.season}
+              latestSeason={indexState.status === "ready" && indexState.data[record.player_id] ? Math.max(...indexState.data[record.player_id].seasons) : record.season}
+              current="dna"
+              live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"}
+            />
           </div>
+          <SearchContext current={{ id: record.player_id, season: record.season }} />
         </div>
 
       </div>

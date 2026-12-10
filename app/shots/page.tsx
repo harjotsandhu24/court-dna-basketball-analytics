@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete from "@/components/PlayerAutocomplete";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotDna from "@/components/ShotDna";
@@ -86,6 +87,13 @@ function ShotsInner() {
           )}
         </div>
       </div>
+      {/* The same player's other views, keeping this season (replaces "Open his season" / "Compare him"). */}
+      {entry && season != null && (
+        <div className="mt-3" data-shots-views>
+          <PlayerViews playerId={playerId} name={entry.name} season={season} latestSeason={Math.max(...entry.seasons)} current="shots" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
+          <SearchContext current={{ id: playerId, season }} />
+        </div>
+      )}
 
       {/* Step 3: the shots */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -123,12 +131,6 @@ function ShotsInner() {
               <li>Hover or tap a zone for its shooting. Press Escape to clear.</li>
               <li>Zones and the 30-foot deep-three line are the same everywhere on COURT DNA.</li>
             </ul>
-            {rec && (
-              <div className="mt-4 flex flex-col gap-2">
-                <Link href={`/player/${rec.player_id}/${rec.season}`} className="btn btn-secondary inline-flex min-h-11 items-center justify-center px-4 text-sm">Open his {rec.season_label} season <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-                <Link href={`/compare?a=${rec.player_id}_${rec.season}`} className="link-accent inline-flex min-h-11 items-center text-sm">Compare him with another player <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-              </div>
-            )}
           </div>
         </aside>
       </div>

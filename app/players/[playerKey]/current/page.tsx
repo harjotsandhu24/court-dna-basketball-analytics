@@ -19,6 +19,8 @@ import { playerStyleState } from "@/lib/style/season";
 import StyleMatches from "@/components/live/StyleMatches";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 import FitName from "@/components/FitName";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
 import { SEASON_MAX, seasonLabel } from "@/lib/config";
 import latestProfile from "@/lib/live/data/latest-profile-season.json";
 
@@ -124,11 +126,15 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
           )}
         </div>
       </header>
-      <p className="mt-3 text-sm">
+      <div className="mt-3 text-sm">
         {link.status === "linked" ? (
           <>
             {LATEST_PROFILE[link.courtDnaId] ? (
-              <Link href={`/player/${link.courtDnaId}/${LATEST_PROFILE[link.courtDnaId]}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} {seasonLabel(LATEST_PROFILE[link.courtDnaId])} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+              // The same player's other views (his latest COURT DNA season), replacing the single profile link.
+              <span className="block" data-evo-views>
+                <PlayerViews playerId={link.courtDnaId} name={name} season={LATEST_PROFILE[link.courtDnaId]} latestSeason={LATEST_PROFILE[link.courtDnaId]} current="games" live selfHref={`/players/${id}/current`} />
+                <SearchContext current={{ id: link.courtDnaId, season: LATEST_PROFILE[link.courtDnaId] }} />
+              </span>
             ) : (
               <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             )}
@@ -138,7 +144,7 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         ) : (
           <span className="inline-flex min-h-11 items-center text-stone-light">{link.status === "none" ? "No historical COURT DNA profile (first season, or before the map was built)." : "Historical profile link withheld: names didn't match in the identity check."}</span>
         )}
-      </p>
+      </div>
 
       <div className="mt-4">
         <PlayerEvolution playerId={id} playerName={name} lines={lines} shotsAvailable={s.capabilities.shots} historicalShotsHref={link.status === "linked" ? `/shots?player=${link.courtDnaId}` : null} />

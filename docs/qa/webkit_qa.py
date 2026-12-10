@@ -127,8 +127,8 @@ for w in (470, 1024):
     d.get(B + "/methodology"); time.sleep(2.5)
     d.execute_script("window.scrollTo({top: 900, behavior: 'instant'})"); time.sleep(0.4)
     d.find_element(By.CSS_SELECTOR, 'button[aria-controls="site-search"]').click(); time.sleep(0.5)
-    inp = d.find_element(By.CSS_SELECTOR, "#site-search input"); inp.send_keys("Damian"); time.sleep(1.2)
-    g = d.execute_script("""const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
+    inp = d.find_element(By.CSS_SELECTOR, "#site-search input[role=combobox]"); inp.send_keys("Damian"); time.sleep(1.2)
+    g = d.execute_script("""const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input[role=combobox]').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
       const opts = [...document.querySelectorAll('#site-search [role=option]')].map(o => { const r = o.getBoundingClientRect(); return [o.innerText.split(String.fromCharCode(10))[0], r.bottom <= l.bottom + 1 && document.elementFromPoint(r.left + 20, r.top + r.height / 2)?.closest('[role=option]') === o] });
       return { inputTop: i.top, headerBottom: h.bottom, listBottom: l.bottom, vh: innerHeight, opts }""")
     vis = {n for n, v in g["opts"] if v}
@@ -137,7 +137,7 @@ for w in (470, 1024):
     ok(f"[webkit {w}] Escape closes search, keeps the scroll position, focus on the search button",
        not d.find_elements(By.CSS_SELECTOR, "#site-search") and d.execute_script("return scrollY") == 900 and d.execute_script("return document.activeElement?.getAttribute('aria-controls')") == "site-search")
     d.find_element(By.CSS_SELECTOR, 'button[aria-controls="site-search"]').click(); time.sleep(0.5)
-    d.find_element(By.CSS_SELECTOR, "#site-search input").send_keys("Damian"); time.sleep(1.2)
+    d.find_element(By.CSS_SELECTOR, "#site-search input[role=combobox]").send_keys("Damian"); time.sleep(1.2)
     d.find_element(By.XPATH, "//*[@id='site-search']//*[@role='option'][contains(., 'Damian Lillard')]").click(); time.sleep(2.5)
     ok(f"[webkit {w}] clicking Damian Lillard opens his page at the top", "/player/lillada01/" in d.current_url and d.execute_script("return scrollY") < 5, d.current_url)
 # Shot Profile: keyboard focus on the zone before Deep threes, mouse resting over the rim, then Tab + Enter
@@ -218,7 +218,7 @@ for w in (470, 1024):
         ok(f"[webkit {w}] {pid}: each season's baseline line sits at its median rotation-player PPG", all(abs(x["h"] - BMK[x["s"]]["median_ppg"] / x["max"] * x["ph"]) <= 1.5 for x in marks), marks[:2])
     d.get(B + "/career/jamesle01?season=2013"); time.sleep(3)
     t = d.execute_script("const c = document.querySelector('[data-career-archetype]'); return c ? [c.dataset.careerArchetype, c.innerText] : null")
-    ok(f"[webkit {w}] LeBron 2012-13: Interior Scorer, with the plain reason, real stats and the change from 2011-12", t and t[0] == "Interior Scorer" and "gets to the rim or the free-throw line" in t[1] and "free-throw attempts per 10 shots" in t[1] and "listed as a big this season" in t[1] and "How this was decided" in t[1], t)
+    ok(f"[webkit {w}] LeBron 2012-13: Interior Scorer, with the plain reason, real stats and the change from 2011-12", t and t[0] == "Interior Scorer" and "Getting to the rim and the line" in t[1] and "Free-throw attempts per 10 shots" in t[1] and " of 343" in t[1] and "listed as a big this season" in t[1] and "How this was decided" in t[1], t)
     d.get(B + "/career/curryst01?season=2020"); time.sleep(3)
     ok(f"[webkit {w}] Curry 2019-20: in the timeline (5 games), box score only", d.execute_script("return !!document.querySelector('[data-career-archetype=none]') && document.querySelector('[data-career-ppg]').textContent === '20.8'"))
 d.set_window_size(1440, 900)
