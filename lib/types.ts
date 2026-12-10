@@ -133,4 +133,4 @@ export interface BasicSeason {
 }
 
 /** Season scoring baseline: median PPG of that season's rotation players (500+ min, 20+ games). */
-export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string }>;
+export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string; /** Eligible players' PPG, highest first. */ ppg_desc?: number[] }>;

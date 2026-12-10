@@ -9,7 +9,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
 import PlayingStyleBars from "@/components/PlayingStyleBars";
-import { explainArchetype } from "@/lib/archetypeRules";
+import { archetypeLead } from "@/lib/archetypeFan";
 import ClosestMatches from "@/components/ClosestMatches";
 import SeasonHonors from "@/components/SeasonHonors";
 import StatusPanel from "@/components/StatusPanel";
@@ -155,8 +155,8 @@ export default function PlayerDnaPage({
           <span className="ml-2 text-sm text-stone-light">{record.trait_tags.map(traitTagLabel).join(" · ")}</span>
           {/* Phase 2 review: the archetype says why, from the rule that produced it (lib/archetypeRules.ts). */}
           <p className="mt-2 max-w-xl text-sm text-ink-light" data-profile-archetype-why>
-            <span className="font-semibold text-ink">Why: </span>{explainArchetype(record.traits, record.pos_group, record.archetype).plain}{" "}
-            <Link href={`/career/${record.player_id}?season=${record.season}`} className="link-accent whitespace-nowrap">The rule and evidence →</Link>
+            {archetypeLead(record.archetype, record.pos_group, record.traits)}{" "}
+            <Link href={`/career/${record.player_id}?season=${record.season}`} className="link-accent whitespace-nowrap">Why he fits →</Link>
           </p>
 
           <div className="mt-5 min-h-11" data-testid="season-picker">

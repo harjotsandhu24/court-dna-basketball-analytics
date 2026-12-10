@@ -13,11 +13,13 @@ import { careerCallouts, CALLOUT_NOTE, plainCareerNote } from "@/lib/careerCallo
 import { parseCareerRoute } from "@/lib/routes";
 import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
-import { archetypeContext, baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/lib/careerTimeline";
+import { baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/lib/careerTimeline";
 import { explainArchetype } from "@/lib/archetypeRules";
+import { fanArchetype, fanContext } from "@/lib/archetypeFan";
+import { ordinal } from "@/lib/playingStyle";
 import type { PlayerSeasonRecord, SeasonBenchmarks } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
-import { SEASON_MAX, SEASON_MIN, seasonLabel, type TraitDimension } from "@/lib/config";
+import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
 import FitName from "@/components/FitName";
 
@@ -188,21 +190,6 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   );
 }
 
-/** A real season statistic behind each Playing Style dimension (from the stored record), shown beside the rule evidence. */
-function boxStat(rec: PlayerSeasonRecord, dim: TraitDimension): string | null {
-  const b = rec.basic;
-  const pct = (v: number | null | undefined) => (v == null ? null : `${Math.round(v * 100)}%`);
-  switch (dim) {
-    case "Scoring": return b.pts != null ? `${fmt1(b.pts)} PPG` : null;
-    case "Efficiency": return b.fg_percent != null ? `${(b.fg_percent * 100).toFixed(1)}% FG` : null;
-    case "Playmaking": return b.ast != null ? `${fmt1(b.ast)} APG` : null;
-    case "Rebounding": return b.trb != null ? `${fmt1(b.trb)} RPG` : null;
-    case "Defensive Activity": return b.stl != null && b.blk != null ? `${fmt1(b.stl)} SPG, ${fmt1(b.blk)} BPG` : null;
-    case "Rim Pressure": { const v = pct(rec.shot_dna?.percent_fga_from_x0_3_range); return v ? `${v} of shots at the rim` : null; }
-    case "Perimeter Profile": { const v = pct(rec.shot_dna?.percent_fga_from_x3p_range); return v ? `${v} of shots from three` : null; }
-  }
-}
-
 /**
  * The selected season, built around three things (owner, Phase 2 review): the number (PPG), its context (the season's
  * median PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
@@ -223,7 +210,8 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
   const cmp = pts != null && base ? vsBaseline(pts, base.ppg) : null;
   const top = Math.max(pts ?? 0, base?.ppg ?? 0) || 1;
   const ex = rec ? explainArchetype(rec.traits, rec.pos_group, rec.archetype) : null;
-  const ctx = rec ? archetypeContext(prevRec, rec) : null;
+  const fan = rec ? fanArchetype(rec, benchmarks) : null;
+  const ctx = rec ? fanContext(prevRec, rec) : null;
   return (
     <section aria-labelledby="season-h" className="mb-10 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 sm:py-6" data-career-season={active.season}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -274,33 +262,46 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
         {/* 3. The explanation: the archetype and the rule that produced it. */}
         {rec && ex ? (
           <div className="min-w-0 rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-career-archetype={rec.archetype}>
+            {/* Fan-first (owner, Phase 2 final review): the role in plain words, why he fits with real stats, and the
+                exact percentiles and rule only in "How this was decided". */}
             <p className="text-eyebrow text-court-orange-bright">Archetype</p>
             <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{rec.archetype}</p>
-            <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why><span className="font-semibold">Why: </span>{ex.plain}</p>
-            {ex.evidence.length > 0 && (
-              <ul className="mt-3 flex flex-col gap-1.5" data-career-archetype-evidence>
-                {ex.evidence.map((c) => (
-                  <li key={c.dim} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                    <span aria-hidden="true" className="text-court-orange-bright">✓</span>
-                    <span className="text-ink-light">{c.label} <span className="font-semibold text-ink tabular">{c.value}th</span></span>
-                    <span className="text-xs text-stone">(rule: {c.need})</span>
-                    {boxStat(rec, c.dim) && <span className="text-xs text-stone-light tabular">· {boxStat(rec, c.dim)}</span>}
-                  </li>
-                ))}
-              </ul>
+            <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why>{fan!.lead}</p>
+            {fan!.reasons.length > 0 && (
+              <>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-stone">{fan!.balanced || !ex.rule ? "What stands out" : "Why he fits"}</p>
+                <ul className="mt-1.5 flex flex-col gap-2" data-career-archetype-evidence>
+                  {fan!.reasons.map((r) => (
+                    <li key={r.dim} className="flex gap-2 text-sm leading-snug" data-fan-reason={r.dim}>
+                      <span aria-hidden="true" className="mt-px text-court-orange-bright">✓</span>
+                      <span className="min-w-0">
+                        <span className="block font-medium text-ink">{r.takeaway}</span>
+                        {r.stat && <span className="block text-[13px] text-stone-light tabular" data-fan-stat>{r.stat}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
-            {ex.rule == null && ex.nearMisses.length > 0 && (
-              <ul className="mt-3 flex flex-col gap-1 text-sm text-ink-light" data-career-archetype-near>
-                {ex.nearMisses.map((m) => <li key={m.archetype}>Closest role, {m.archetype}: needs {m.missed.label} {m.missed.need}; he was {m.missed.value}th.</li>)}
-              </ul>
-            )}
-            {!ex.reproduced && <p className="mt-2 text-xs text-stone-light">The stored label can&rsquo;t be traced to one rule from these numbers.</p>}
+            {fan!.balanced && <p className="mt-2 text-sm text-ink-light" data-career-archetype-near>Closest specialist role: {fan!.balanced.closest}.</p>}
             {ctx && (
-              <p className="mt-3 border-t border-white/10 pt-3 text-sm text-ink-light" data-career-archetype-context={ctx.same ? "same" : "changed"}>
-                {ctx.same ? <>Same archetype as {ctx.fromLabel}.</> : <>Changed from <span className="font-semibold text-ink">{ctx.fromArchetype}</span> in {ctx.fromLabel}{ctx.reasons.length ? <>: {ctx.reasons.join("; ")}.</> : <>. The rule inputs moved only slightly, so no single change explains it.</>}</>}
-              </p>
+              <p className="mt-3 border-t border-white/10 pt-3 text-sm text-ink-light" data-career-archetype-context={ctx.same ? "same" : "changed"}>{ctx.text}</p>
             )}
-            <p className="mt-3 text-[11px] text-stone">Archetypes come from fixed rules on the season&rsquo;s Playing Style percentiles (75th = high, 55th = middle), checked in order. <Link href="/methodology#archetypes" className="underline decoration-dotted underline-offset-2 hover:text-ink">All rules</Link></p>
+            <details className="group mt-3 border-t border-white/10 pt-2" data-archetype-details>
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink-light hover:text-white [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="text-court-orange-bright transition-transform group-open:rotate-90">›</span>How this was decided
+              </summary>
+              <div className="pb-1 text-xs leading-relaxed text-stone-light">
+                <p>{rec.archetype.startsWith("Balanced") ? "No specialist rule matched this season. The closest:" : "The rule this season met, with his Playing Style percentiles:"}</p>
+                <ul className="mt-1.5 space-y-1" data-archetype-rule>
+                  {fan!.details.map((d) => (
+                    <li key={d.label} className="tabular">{d.label}: <span className="font-semibold text-ink-light">{ordinal(Math.round(d.value))} percentile</span> (needs {d.need}){d.met ? " ✓" : ""}</li>
+                  ))}
+                </ul>
+                <p className="mt-2">A percentile compares him with {base ? `the ${base.n}` : "the"} eligible players of {rec.season_label} (500+ minutes, 20+ games): 90th means he was at or above 90% of them. It measures how much of something he does, not how good he is. 100th means no eligible player was higher; extreme values are capped at the 99th percentile first, so a few players can share 100th. Scoring is a scoring load (points per 100 possessions and usage), not points per game.</p>
+                <p className="mt-1">Archetypes come from fixed rules checked in order (75th = high, 55th = middle). <Link href="/methodology#archetypes" className="underline decoration-dotted underline-offset-2 hover:text-ink">All rules</Link></p>
+              </div>
+            </details>
           </div>
         ) : (
           <div className="rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-career-archetype="none">
