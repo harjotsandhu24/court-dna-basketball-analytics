@@ -120,17 +120,23 @@ export default function PlayerDnaPage({
           </div>
           <h1 className="name-fit-box mt-3 font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
-          {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
-            <a href={`/players/from/${record.player_id}`} className="link-accent mt-1 inline-flex min-h-11 items-center text-sm">{seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
-          )}
 
-          <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
+          {/* Phase 2 refinement: every number on this page is one season's. The averages say which season, and the link to
+              the season in progress sits apart from them (it used to sit right above them, so they read as 2026-27's). */}
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" data-profile-stats-season>{record.season_label} per game</p>
+          <div className="mt-1.5 flex flex-wrap gap-x-8 gap-y-2">
             <Stat label="PPG" value={fmt1(record.basic.pts)} />
             <Stat label="RPG" value={fmt1(record.basic.trb)} />
             <Stat label="APG" value={fmt1(record.basic.ast)} />
             <Stat label="FG%" value={record.basic.fg_percent != null ? `${(record.basic.fg_percent * 100).toFixed(1)}%` : "—"} />
             <Stat label="3P%" value={record.basic.x3p_percent != null ? `${(record.basic.x3p_percent * 100).toFixed(1)}%` : "—"} />
           </div>
+          {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
+            <p className="mt-4 rounded-xl border border-white/10 bg-arena-panel/60 px-3 py-2 text-sm text-stone-light" data-profile-current-season>
+              {seasonLabel(SEASON_MAX + 1)} is in progress and isn&rsquo;t on this page.{" "}
+              <a href={`/players/from/${record.player_id}`} className="link-accent inline-flex min-h-11 items-center whitespace-nowrap sm:min-h-0">His {seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
+            </p>
+          )}
 
         </div>
 
