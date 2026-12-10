@@ -633,6 +633,7 @@ li a.inline-text-link {
 .ppg-fade-r { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--arena-panel) 60%, var(--arena-bg)), transparent); }
 .ppg-scroll-wrap[data-fade="start"] .ppg-fade-l, .ppg-scroll-wrap[data-fade="both"] .ppg-fade-l,
 .ppg-scroll-wrap[data-fade="end"] .ppg-fade-r, .ppg-scroll-wrap[data-fade="both"] .ppg-fade-r { opacity: 1; }
-/* A season played under 250 minutes: box score only, drawn striped. */
-.ppg-basic { background: repeating-linear-gradient(135deg, rgb(85 101 143 / 0.9) 0 3px, rgb(85 101 143 / 0.35) 3px 6px); }
-.ppg-basic-on { background: repeating-linear-gradient(135deg, var(--court-orange-bright) 0 3px, color-mix(in srgb, var(--court-orange-bright) 40%, transparent) 3px 6px); }
+/* A season played under 250 minutes: box score only, drawn with even horizontal stripes (3px bar colour, 3px gap),
+   anchored to the bar's base so every bar's stripes line up. Clipped to the bar by its own box. */
+.ppg-basic { background: repeating-linear-gradient(to top, rgb(85 101 143) 0 3px, rgb(85 101 143 / 0.22) 3px 6px); }
+.ppg-basic-on { background: repeating-linear-gradient(to top, var(--court-orange-bright) 0 3px, color-mix(in srgb, var(--court-orange-bright) 22%, transparent) 3px 6px); }

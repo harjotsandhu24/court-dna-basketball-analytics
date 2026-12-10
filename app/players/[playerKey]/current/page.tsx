@@ -113,7 +113,11 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       </header>
       <p className="mt-3 text-sm">
         {link.status === "linked" ? (
-          <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+          <>
+            <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+            {/* Phase 2 refinement: this page's numbers are this season's; Playing Style is only built for completed seasons. */}
+            <span className="block text-xs text-stone" data-current-style-note>The numbers on this page are this season&rsquo;s. Playing Style and archetypes are built from completed seasons (through 2025-26), so this season has none yet.</span>
+          </>
         ) : (
           <span className="inline-flex min-h-11 items-center text-stone-light">{link.status === "none" ? "No historical COURT DNA profile (first season, or before the map was built)." : "Historical profile link withheld: names didn't match in the identity check."}</span>
         )}
