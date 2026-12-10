@@ -279,6 +279,10 @@ with sync_playwright() as p:
             ok(f"{T} the name isn't clipped", g["nameFits"])
             ok(f"{T} no sideways scroll", g["sw"] <= g["vw"] + 1, g["sw"])
             ok(f"{T} no layout shift (CLS < 0.1)", g["cls"] < 0.1, g["cls"])
+            cmp_txt = " ".join(pg.locator("[data-evo-controls] a[href^='/compare/current']").inner_text().split())
+            hidden_w = pg.evaluate("() => document.querySelector(\"[data-evo-controls] a[href^='/compare/current'] span span\").getBoundingClientRect().width")
+            ok(f"{T} the Compare link shows '{'Compare →' if w < 375 else 'Compare this season →'}' (with the space)", cmp_txt == ("Compare →" if w < 375 else "Compare this season →") and ((hidden_w == 0) if w < 375 else hidden_w > 20), (cmp_txt, hidden_w))
+            ok(f"{T} its accessible name is 'Compare this season'", pg.get_by_role("link", name=re.compile(r"^Compare this season")).count() >= 1)
             lk = pg.locator("[data-evo-profile-link]")
             if lk.count():
                 ok(f"{T} the profile link names him and the season", re.match(r"^View .+’s? (\d{4}-\d{2} profile|COURT DNA career)", lk.inner_text()) is not None and "s’s " not in lk.inner_text(), lk.inner_text())
