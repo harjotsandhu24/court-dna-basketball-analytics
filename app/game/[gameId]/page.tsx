@@ -1,7 +1,8 @@
 import TeamLogo from "@/components/TeamLogo";
 import { Fragment } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
-import { photoIdFor } from "@/lib/live/identity";
+import { historicalLink, photoIdFor } from "@/lib/live/identity";
+import SearchContext from "@/components/nav/SearchContext";
 import { teamColors } from "@/lib/teamColors";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,9 +74,16 @@ export default async function GamePage({ params }: { params: Params }) {
   const row = gameRow(s, g);
   const final = row.homeScore != null && row.awayScore != null;
   const periods = final && s.capabilities.playByPlay ? await gamePeriodScores(s.season, g.id, { home: row.homeScore!, away: row.awayScore! }) : null;
+  // For the global search: a player picked here opens his line in this same game when he played in it.
+  const gamePlayers: Record<string, string> = {};
+  for (const l of seasonIndex(s).linesByGame.get(g.id) ?? []) {
+    const h = historicalLink(l.playerId, s.players.get(l.playerId)?.name ?? null);
+    if (h.status === "linked") gamePlayers[l.playerId] = h.courtDnaId;
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-6 sm:px-6 md:px-8 md:pt-8">
+      <SearchContext game={{ id: g.id, players: gamePlayers }} />
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href={`/daily/${g.date}`} className="link-quiet inline-flex min-h-11 items-center"><span aria-hidden="true" className="mr-1">‹</span>DNA Daily, {formatLeagueDate(g.date)}</Link>
       </nav>

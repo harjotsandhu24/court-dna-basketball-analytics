@@ -182,23 +182,37 @@ with sync_playwright() as p:
         ok(f"{T} the timeline subtitle is the short, player-neutral instruction", pg.locator("[data-career-subtitle]").inner_text() == "Select a season to explore the numbers and playing style.")
         lead = pg.locator("[data-career-archetype-why]").inner_text()
         ok(f"{T} leads with a plain description, no percentiles", len(lead) > 20 and not re.search(r"percentile|\d+(st|nd|rd|th)\b|rule", lead), lead)
-        ev = pg.locator("[data-career-archetype-evidence] li").all_inner_texts()
+        # Each row: the measured inputs of its rating, each with a rank recounted here from every eligible player's value
+        # (owner, Phase 2, Dec 10: a rank must belong to the metric beside it).
+        ev = pg.locator("[data-fan-reason]").all_inner_texts()
         main = lead + " ".join(ev)
-        ok(f"{T} 1-3 plain reasons, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
-        if r["mp"] >= 500 and r["g"] >= 20 and any("points per game" in t for t in ev):
-            # recount from the season file, independently of the app's career_explain data
-            pool = [o["basic"]["pts"] for o in json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20 and o["basic"]["pts"] is not None]
-            rank = 1 + sum(1 for x in pool if x > r["basic"]["pts"] + 1e-9); tied = sum(1 for x in pool if abs(x - r["basic"]["pts"]) <= 1e-9) > 1
-            want = f"{r['basic']['pts']:.1f} points per game, {'tied for ' if tied else ''}{rank}"
-            ok(f"{T} his PPG is shown with its rank among the season's eligible players ({want} of {len(pool)})", any(want in t and f"of {len(pool)} eligible players" in t for t in ev), ev)
-        ok(f"{T} no inferred comparisons ('average', 'far more')", not re.search(r"average|far more|elite|\bbest\b", main), main)
+        ok(f"{T} 1-3 rows, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
+        ok(f"{T} no intensity wording ('a lot', 'almost anyone', 'one of the', 'biggest', 'league average')", not re.search(r"\ba lot\b|almost anyone|one of the|biggest|average eligible|league average|elite|\bbest\b|far more", main, re.I), main)
+        ROWS = {"Scoring": ["usg", "pts100"], "Efficiency": ["ts"], "Playmaking": ["ast_pct"], "Rebounding": ["trb_pct"], "Defensive Activity": ["stl_pct", "blk_pct"], "Rim Pressure": ["rim", "ftr"], "Perimeter Profile": ["three", "dist"]}
+        elig_ids = [o["player_id"] for o in json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20]
+        EXP = {pid_: json.loads((ROOT / f"public/data/career_explain/{pid_}.json").read_text()) for pid_ in elig_ids + [pid]}
+        rank_ok, shown = True, []
+        for rowel in pg.locator("[data-fan-reason]").all():
+            dim = rowel.get_attribute("data-fan-reason")
+            keys = [m.get_attribute("data-fan-measure") for m in rowel.locator("[data-fan-measure]").all()]
+            if keys != ROWS[dim]: rank_ok = False; shown.append((dim, keys))
+            for m in rowel.locator("[data-fan-measure]").all():
+                k = m.get_attribute("data-fan-measure"); v = EXP[pid][str(yr)][k][0]
+                pool = [EXP[e][str(yr)][k][0] for e in elig_ids if k in EXP[e][str(yr)]]
+                rk = 1 + sum(1 for x in pool if x > v + 1e-9); tied = sum(1 for x in pool if abs(x - v) <= 1e-9) > 1
+                sfx = ["th", "st", "nd", "rd"][rk % 10] if rk % 10 < 4 and rk % 100 not in (11, 12, 13) else "th"
+                want = f"{'tied ' if tied else ''}{rk}{sfx} of {len(pool)}" if pid in elig_ids else None
+                got = m.locator("[data-fan-rank]").inner_text() if m.locator("[data-fan-rank]").count() else None
+                shown.append((k, got, want))
+                if got != want: rank_ok = False
+        ok(f"{T} every row lists its own rating's inputs, each rank matching a recount of the season's eligible players", rank_ok, shown)
         det = pg.locator("[data-archetype-details]")
         ok(f"{T} 'How this was decided' starts closed", det.get_attribute("open") is None)
         det.locator("summary").click(); pg.wait_for_timeout(150)
         rule = pg.locator("[data-archetype-rule] li").all_inner_texts()
-        nums = [int(re.search(r"(\d+)(?:st|nd|rd|th) percentile", t).group(1)) for t in rule]
+        nums = [int(re.search(r"(\d+)(?:st|nd|rd|th) ·", t).group(1)) for t in rule]
         ok(f"{T} the details list the rule with his stored percentiles", det.get_attribute("open") is not None and 1 <= len(rule) <= 3 and all(any(v is not None and round(v) == x for v in r["traits"].values()) for x in nums), rule)
-        ok(f"{T} the details explain what a percentile is and that Scoring isn't PPG", "not points per game" in det.inner_text() and "not how good he is" in det.inner_text())
+        ok(f"{T} the details are short: one sentence, the rule rows and the methodology link", "not necessarily better performance" in det.inner_text() and len(det.inner_text()) < 600)
         ctxt = pg.locator("[data-career-archetype-context]")
         if i == 0:
             ok(f"{T} first season on record: no comparison", ctxt.count() == 0)
@@ -259,7 +273,7 @@ with sync_playwright() as p:
                 pg.goto(B + g, wait_until="load"); pg.wait_for_timeout(1200)
                 for L in [x for x in dict.fromkeys(pg.eval_on_selector_all("a[href^='/players/']", "e => e.map(a => a.getAttribute('href').split(String.fromCharCode(63))[0])")) if x.endswith("/current")][:4]:
                     pg.goto(B + L, wait_until="load"); pg.wait_for_timeout(1200)
-                    if pg.locator("[data-evo-profile-link]").count():
+                    if pg.locator("[data-evo-views], [data-evo-profile-link]").count():
                         linked += 1
                         noted += pg.locator("[data-current-style-note]").count() == 1 and "Playing Style and archetypes use completed seasons through 2025-26." in pg.locator("[data-current-style-note]").inner_text()
         print(f"   ({w}px current-season pages with a historical link checked: {linked})")
@@ -310,9 +324,9 @@ with sync_playwright() as p:
             hidden_w = pg.evaluate("() => document.querySelector(\"[data-evo-controls] a[href^='/compare/current'] span span\").getBoundingClientRect().width")
             ok(f"{T} the Compare link shows '{'Compare →' if w < 375 else 'Compare this season →'}' (with the space)", cmp_txt == ("Compare →" if w < 375 else "Compare this season →") and ((hidden_w == 0) if w < 375 else hidden_w > 20), (cmp_txt, hidden_w))
             ok(f"{T} its accessible name is 'Compare this season'", pg.get_by_role("link", name=re.compile(r"^Compare this season")).count() >= 1)
-            lk = pg.locator("[data-evo-profile-link]")
-            if lk.count():
-                ok(f"{T} the profile link names him and the season", re.match(r"^View .+’s? (\d{4}-\d{2} profile|COURT DNA career)", lk.inner_text()) is not None and "s’s " not in lk.inner_text(), lk.inner_text())
+            views = pg.locator("[data-evo-views] [data-player-view]")
+            if views.count():
+                ok(f"{T} his other views are one tap away (Player DNA first, this page marked current)", views.first.get_attribute("data-player-view") == "dna" and pg.locator("[data-evo-views] [aria-current=page]").get_attribute("data-player-view") == "games")
         ctx.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")
