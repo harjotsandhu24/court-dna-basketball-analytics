@@ -136,7 +136,8 @@ export async function loadCareerView(playerId: string): Promise<CareerView> {
     loadCareer(playerId),
     loadCareerBasic(playerId).catch(() => [] as BasicSeason[]),
     loadSeasonBenchmarks().catch(() => null),
-    loadCareerExplain(playerId).catch(() => null),
+    // Only for a player who exists (the career file loads), so an unknown id doesn't request a missing file.
+    loadCareer(playerId).then(() => loadCareerExplain(playerId)).catch(() => null),
   ]);
   return { records, basic, benchmarks, explain };
 }

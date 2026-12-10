@@ -459,6 +459,15 @@ Trigger: Giannis 2025-26's card said he "draws free throws far more often than t
   Missing data yields no number, never an estimate.
 - career_qa checks the rendered text for 12 seasons and recounts PPG ranks from the season files. webkit_qa checks the LeBron 2012-13 card.
 
+**Found during regression and fixed:** for an unknown player ID, Career Explorer requested a stats file that doesn't exist and logged a 404 (reliability_qa). The stats file is now requested only after the player's career loads.
+
+**Regression on the final code:**
+- Unit tests (Vitest): 680. Browser suites: career 540, webkit 105, style 300, mobile 527, typography 584, reliability 83, release 168, a11y_perf 24, seasons 135, copy 70, clarity 43, final 98. eslint and tsc clean.
+- Reliability's Compare checks timed out once after a rebuild; Compare is untouched by this change, and they passed on rerun.
+- Preview checked in Chrome at 320 and 1280px for Giannis, Jokić and Gobert: subtitle, reasons with measured stats, no sideways scroll.
+
+**Phase 2 status:** complete. Physical-iPhone check of rows 76–83 is outstanding.
+
 **Limitations:**
 - Steals and blocks are shown per game, while the percentile uses per-possession rates, so a high Defensive Activity can sit beside modest per-game numbers. The takeaway wording describes the rate, not the per-game total.
 - "Outside" shooting combines three-point share with average shot distance; the stat shows the three-point share only.
