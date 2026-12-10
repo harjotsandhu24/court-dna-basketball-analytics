@@ -177,9 +177,9 @@ export default function MethodologyPage() {
 
       <Section id="career-baseline" title="Career Explorer's scoring baseline">
         <p>
-          The dashed line on each season of the scoring timeline is that season&rsquo;s typical rotation player: the
-          median points per game of players with 500+ minutes and 20+ games (individual scoring, each player once with
-          his full-season line). It&rsquo;s computed from the site&rsquo;s own player-season records by
+          The dashed line on each season of the scoring timeline is the median PPG of eligible NBA players: eligible
+          means at least 500 minutes and 20 games in that season (individual scoring, each player once with his
+          full-season line; not team scoring or league-wide points per game). It&rsquo;s computed from the site&rsquo;s own player-season records by
           scripts/build_season_benchmarks.py and ranges from about 8 to 10 PPG across 1996-97 to 2025-26. Seasons a
           player appeared in with under 250 minutes are shown striped, with box-score numbers only (no Playing Style or
           archetype), from the same source export (scripts/build_career_basic.py).

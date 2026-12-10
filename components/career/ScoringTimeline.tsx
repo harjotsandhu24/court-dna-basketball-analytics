@@ -8,7 +8,7 @@ import type { SeasonBenchmarks } from "@/lib/types";
 
 /**
  * Career Explorer's scoring timeline: points per game per season on one zero-based axis, with the season's scoring
- * baseline (median PPG of that season's rotation players) as a dashed reference across every column.
+ * baseline (median PPG of eligible NBA players: 500+ minutes and 20+ games that season) as a dashed reference.
  *
  * Phase 2 review (owner's iPhone: the strip wouldn't scroll): the selected bar used an inline callback ref that
  * re-centred the strip on EVERY render, and scrolling changed the edge-fade state, which re-rendered — so each swipe
@@ -98,11 +98,12 @@ export default function ScoringTimeline({
         <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#55658f]" />{firstName}&rsquo;s PPG</span>
         {hasBaseline && (
           <span className="inline-flex items-center gap-1.5" data-ppg-legend-baseline>
-            <span aria-hidden="true" className="inline-block w-4 border-t-2 border-dashed border-[#f2d7a6]" />Typical rotation player that season
+            <span aria-hidden="true" className="inline-block w-4 border-t-2 border-dashed border-[#f2d7a6]" />Median PPG of eligible NBA players
           </span>
         )}
-        {hasBasic && <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="ppg-basic inline-block h-2.5 w-2.5 rounded-[2px]" />Played, under 250 minutes</span>}
+        {hasBasic && <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="ppg-basic inline-block h-3 w-3 rounded-[2px]" data-ppg-legend-basic />Played, under 250 minutes</span>}
       </div>
+      {hasBaseline && <p className="mt-1 text-[11px] text-stone" data-ppg-eligibility>Eligible: at least 500 minutes and 20 games in that season.</p>}
       <div className="mt-2 flex">
         {/* The axis stays put while a long career scrolls sideways; it shares the plot's exact top and height. */}
         <div className="flex shrink-0 items-start" aria-hidden="true">
@@ -154,7 +155,7 @@ export default function ScoringTimeline({
                   onClick={() => onPick(i)}
                   aria-pressed={on}
                   tabIndex={on ? 0 : -1}
-                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; typical rotation player ${fmt1(base.ppg)}` : ""}${s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
+                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; median of eligible NBA players ${fmt1(base.ppg)}` : ""}${s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
                   className={`group flex w-[3.5rem] flex-1 flex-col items-center border-b-2 pb-1.5 sm:w-auto sm:min-w-[3.25rem] ${on ? "border-court-orange-bright" : "border-transparent"}`}
                   data-ppg-bar={s.season}
                   data-ppg-value={pts ?? ""}
@@ -172,7 +173,7 @@ export default function ScoringTimeline({
                         <span className={`absolute left-1/2 -translate-x-1/2 font-display text-[13px] leading-none tabular sm:text-sm ${on ? "text-court-orange-bright" : "text-ink-light"}`} style={{ bottom: `calc(${h}% + 5px)` }}>{fmt1(pts)}</span>
                       </>
                     )}
-                    {/* The season's baseline: a dashed rule across the column, in a warm light tone distinct from the bars. */}
+                    {/* The season's eligible-player median: a dashed rule across the column, in a warm light tone distinct from the bars. */}
                     {base && <span className="pointer-events-none absolute inset-x-0 h-0 translate-y-px border-t-2 border-dashed border-[#f2d7a6]/80" style={{ bottom: `${(base.ppg / scale.max) * 100}%` }} data-ppg-baseline-mark />}
                     {pts == null && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs text-stone">—</span>}
                   </span>
@@ -191,7 +192,7 @@ export default function ScoringTimeline({
       {(hasSmall || hasBasic) && (
         <p className="mt-1 text-xs text-stone-light">
           {hasSmall && <>&ldquo;·s&rdquo; and a lighter bar: under 500 minutes. </>}
-          {hasBasic && <>Striped: seasons he played with under 250 minutes, shown with box-score numbers only.</>}
+          {hasBasic && <>Horizontal stripes: seasons he played with under 250 minutes, shown with box-score numbers only.</>}
         </p>
       )}
     </div>

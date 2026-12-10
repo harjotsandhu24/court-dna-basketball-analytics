@@ -121,7 +121,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h2 id="ppg-h" className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Scoring timeline <span className="text-stone-light">· points per game</span></h2>
-            <p className="text-xs text-stone-light">{firstName}&rsquo;s points per game each season, against a typical rotation player that season. Pick a season to see how he played.</p>
+            <p className="text-xs text-stone-light">{firstName}&rsquo;s points per game each season, against the median of eligible NBA players that season. Pick a season to see how he played.</p>
           </div>
           {/* Season stepper: always shows which season is open and steps through all of them. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
@@ -205,7 +205,7 @@ function boxStat(rec: PlayerSeasonRecord, dim: TraitDimension): string | null {
 
 /**
  * The selected season, built around three things (owner, Phase 2 review): the number (PPG), its context (the season's
- * typical rotation player) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
+ * median PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
  */
 function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween, first, playerId }: {
   active: TimelineSeason;
@@ -240,9 +240,10 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
           <p className="text-eyebrow text-court-orange-bright">Points per game</p>
           <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-2">
             <p className="font-display text-6xl leading-none text-ink tabular" data-career-ppg>{fmt1(pts)}</p>
-            {cmp && base && (
+            {cmp && base && pts != null && (
               <p className="min-w-0 pb-1 text-sm leading-snug text-ink-light" data-career-vs-baseline>
-                <span className={`font-semibold ${cmp.diff > 0 ? "text-court-orange-bright" : "text-ink"}`}>{cmp.diff === 0 ? "Level with" : `${Math.abs(cmp.diff).toFixed(1)} PPG ${cmp.diff > 0 ? "above" : "below"}`}</span> a typical rotation player ({fmt1(base.ppg)})
+                <span className="sr-only">{fmt1(pts)} PPG, </span>
+                <span className={`font-semibold ${cmp.diff > 0 ? "text-court-orange-bright" : "text-ink"}`}>{cmp.diff === 0 ? "Level with" : `${Math.abs(cmp.diff).toFixed(1)} ${cmp.diff > 0 ? "above" : "below"}`}</span> the eligible-player median ({fmt1(base.ppg)} PPG)
               </p>
             )}
           </div>
@@ -254,13 +255,13 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
                 <span className="text-right tabular text-ink">{fmt1(pts)}</span>
               </div>
               <div className="grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                <span className="truncate text-stone-light">Typical</span>
+                <span className="truncate text-stone-light">Median</span>
                 <span className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-[#f2d7a6]/80" style={{ width: `${(base.ppg / top) * 100}%` }} /></span>
                 <span className="text-right tabular text-ink-light">{fmt1(base.ppg)}</span>
               </div>
             </div>
           )}
-          {base && <p className="mt-3 text-[11px] leading-snug text-stone" data-career-baseline-rule>Typical = the median PPG of {active.season_label}&rsquo;s {base.n} rotation players (500+ minutes, 20+ games).</p>}
+          {base && <p className="mt-3 text-[11px] leading-snug text-stone" data-career-baseline-rule>Median PPG of eligible NBA players: the {base.n} players with at least 500 minutes and 20 games in {active.season_label}.</p>}
           <dl className="mt-4 grid grid-cols-5 gap-2 border-t border-white/5 pt-3 text-center [@media(max-width:24rem)]:grid-cols-3">
             <Stat label="RPG" value={fmt1(b.trb)} />
             <Stat label="APG" value={fmt1(b.ast)} />

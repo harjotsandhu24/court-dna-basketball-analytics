@@ -109,6 +109,47 @@ with sync_playwright() as p:
         ok(f"{w}px no sideways page scroll", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))
         ctx.close()
 
+    # ---------------- limited-minute bars: even horizontal stripes inside the bar ----------------
+    import io
+    from PIL import Image
+    for w in (320, 375, 390, 1280):
+        ctx = b.new_context(viewport={"width": w, "height": 900}, is_mobile=w < 700, has_touch=w < 700, device_scale_factor=1, reduced_motion="reduce"); pg = ctx.new_page()
+        for sel_season in (None, 2020):
+            pg.goto(f"{B}/career/curryst01" + (f"?season={sel_season}" if sel_season else ""), wait_until="load"); pg.wait_for_selector("[data-ppg-basic]"); pg.wait_for_timeout(500)
+            pg.evaluate("() => document.querySelector('[data-ppg-basic]').scrollIntoView({ block: 'center', inline: 'center' })"); pg.wait_for_timeout(500)
+            fill = pg.locator("[data-ppg-basic] [data-ppg-fill]")
+            bb = fill.bounding_box()
+            img = Image.open(io.BytesIO(pg.screenshot(clip={"x": bb["x"] - 3, "y": bb["y"] - 3, "width": bb["width"] + 6, "height": bb["height"] + 6}))).convert("L")
+            W, H = img.size
+            # Skip the dashed eligible-player median line where it crosses the bar, and the 3px margin around the bar.
+            mk = pg.locator("[data-ppg-basic] [data-ppg-baseline-mark]").bounding_box()
+            skip = set(range(int(mk["y"] - (bb["y"] - 3)) - 2, int(mk["y"] + mk["height"] - (bb["y"] - 3)) + 3)) if mk else set()
+            ys = [y for y in range(6, H - 4) if y not in skip]
+            col = [img.getpixel((W // 2, y)) for y in ys]
+            hi, lo = max(col), min(col)
+            mid = (hi + lo) / 2
+            runs, cur, length, prev = [], col[0] > mid, 0, ys[0] - 1
+            for y, v in zip(ys, col):
+                if y != prev + 1:  # a skipped stretch ends the current run
+                    runs.append((cur, -1)); cur, length = v > mid, 0
+                if (v > mid) == cur: length += 1
+                else: runs.append((cur, length)); cur, length = v > mid, 1
+                prev = y
+            runs.append((cur, length))
+            inner = [r for r in runs[1:-1] if r[1] > 0]
+            inner = [r for k, r in enumerate(runs[1:-1]) if r[1] > 0 and runs[k][1] != -1 and (k + 2 >= len(runs) or runs[k + 2][1] != -1)]
+            rows_same = all(abs(img.getpixel((x, y)) - img.getpixel((W // 2, y))) <= 12 for y in ys[::5] for x in range(5, W - 5))
+            # just outside the bar's left and right edges, between its top and bottom (not the zero line below it)
+            outside = [img.getpixel((x, y)) for y in ys for x in (0, W - 1)]
+            T = f"{w}px {'selected ' if sel_season else ''}2019-20 bar:"
+            ok(f"{T} horizontal stripes: each row is one tone across the bar", rows_same)
+            ok(f"{T} evenly spaced (3px stripe, 3px gap)", len(inner) >= 3 and all(2 <= n <= 4 for _, n in inner), runs[:10])
+            ok(f"{T} clear contrast between stripe and gap (luminance gap >= 25)", hi - lo >= 25, (hi, lo))
+            ok(f"{T} stripes stay inside the bar", max(outside) - min(outside) <= 30, (min(outside), max(outside)))
+        sw = pg.evaluate("() => getComputedStyle(document.querySelector('[data-ppg-legend-basic]')).backgroundImage")
+        ok(f"{w}px legend swatch uses the same horizontal stripes", "repeating-linear-gradient" in sw and ("0deg" in sw or "to top" in sw), sw)
+        ctx.close()
+
     # ---------------- baseline and archetype explanation (1280) ----------------
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"); pg = ctx.new_page()
     for pid in ["curryst01", "jamesle01", "onealsh01"]:
@@ -118,7 +159,10 @@ with sync_playwright() as p:
             return { s: b.dataset.ppgBar, base: Number(b.dataset.ppgBaseline), h: mk ? pr.bottom - (mk.getBoundingClientRect().top + mk.getBoundingClientRect().height / 2) : null, ph: pr.height, max } }) }""")
         okv = all(x["h"] is not None and abs(x["h"] - BM[x["s"]]["median_ppg"] / x["max"] * x["ph"]) <= 1.5 and x["base"] == BM[x["s"]]["median_ppg"] for x in m)
         ok(f"{pid}: every season's dashed baseline is that season's median rotation-player PPG, on the same axis (±1.5px)", okv, m[:3])
-        ok(f"{pid}: the legend names the bars and the baseline", "Typical rotation player that season" in pg.locator("[data-ppg-legend]").inner_text())
+        ok(f"{pid}: the legend names the bars and the baseline as the median PPG of eligible NBA players", "Median PPG of eligible NBA players" in pg.locator("[data-ppg-legend]").inner_text())
+        ok(f"{pid}: the eligibility rule sits under the legend", pg.locator("[data-ppg-eligibility]").inner_text() == "Eligible: at least 500 minutes and 20 games in that season.")
+        lab = pg.locator("[data-ppg-bar]").first.get_attribute("aria-label")
+        ok(f"{pid}: each season's accessible label names the eligible-player median", "median of eligible NBA players" in lab and "typical" not in lab.lower(), lab)
     CASES = [("curryst01", 2016), ("curryst01", 2011), ("curryst01", 2010), ("jamesle01", 2013), ("duncati01", 2016), ("bryanko01", 1998), ("onealsh01", 2000)]
     for pid, yr in CASES:
         c = career(pid); i = next(k for k, r in enumerate(c) if r["season"] == yr); r = c[i]
@@ -143,16 +187,51 @@ with sync_playwright() as p:
             ok(f"{T} context says {'same as' if prev['archetype'] == r['archetype'] else 'changed from'} {prev['season_label']} ({prev['archetype']})", (kind == "same") == (prev["archetype"] == r["archetype"]) and prev["season_label"] in ctxt.inner_text(), ctxt.inner_text())
         sc = pg.locator("[data-career-vs-baseline]").inner_text()
         diff = round(r["basic"]["pts"] - BM[str(yr)]["median_ppg"], 1)
-        ok(f"{T} PPG vs the season's typical rotation player ({BM[str(yr)]['median_ppg']}), difference {diff:+.1f}", f"{abs(diff):.1f} PPG {'above' if diff > 0 else 'below'}" in sc and f"({BM[str(yr)]['median_ppg']:.1f})" in sc, sc)
-        ok(f"{T} the baseline's rule and group size are stated", f"{BM[str(yr)]['n']} rotation players (500+ minutes, 20+ games)" in pg.locator("[data-career-baseline-rule]").inner_text())
+        ok(f"{T} '{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)'", f"{abs(diff):.1f} {'above' if diff > 0 else 'below'} the eligible-player median ({BM[str(yr)]['median_ppg']:.1f} PPG)" in sc and "typical" not in sc.lower(), sc)
+        ok(f"{T} the eligibility rule and group size are stated", f"the {BM[str(yr)]['n']} players with at least 500 minutes and 20 games in {r['season_label']}" in pg.locator("[data-career-baseline-rule]").inner_text())
     # picking another season updates the number, context and explanation together
     pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
     pg.locator("[data-ppg-bar='2013']").click(); pg.wait_for_timeout(300)
-    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "Listed as a big" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
+    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "Listed as a big" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and "(8.9 PPG)" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
     pg.goto(f"{B}/career/curryst01?season=2020", wait_until="load"); pg.wait_for_selector("[data-career-season]")
     ok("Curry 2019-20 (5 games): in the timeline, box score and baseline shown, no archetype or Playing Style", pg.locator("[data-career-archetype=none]").count() == 1 and pg.locator("[data-testid=career-style]").count() == 0 and pg.locator("[data-career-ppg]").inner_text() == "20.8" and "250 minutes" in pg.locator("[data-career-archetype=none]").inner_text())
     ok("Curry's header counts 17 seasons", "17 seasons" in pg.locator("[data-career-span]").inner_text())
     ctx.close()
+
+    # ---------------- which season each number is (profile and current-season page) ----------------
+    import datetime as dt
+    for w in (390, 1280):
+        ctx = b.new_context(viewport={"width": w, "height": 900}, is_mobile=w < 700, has_touch=w < 700, reduced_motion="reduce"); pg = ctx.new_page()
+        for pid, yr, active_now in (("hendrta01", 2026, True), ("curryst01", 2026, True), ("onealsh01", 2000, False), ("jordami01", 2003, False), ("curryst01", 2016, False)):
+            r = next(x for x in career(pid) if x["season"] == yr); T = f"{w}px {r['player']} {r['season_label']} profile:"
+            pg.goto(f"{B}/player/{pid}/{yr}", wait_until="load"); pg.wait_for_selector("[data-profile-stats-season]"); pg.wait_for_timeout(500)
+            lab = pg.locator("[data-profile-stats-season]").inner_text().lower()
+            ok(f"{T} the averages are labelled '{r['season_label']} per game'", lab == f"{r['season_label']} per game", lab)
+            ok(f"{T} the Playing Style heading names the same season", r["season_label"] in pg.locator("#style-h").inner_text())
+            cur = pg.locator("[data-profile-current-season]")
+            if active_now:
+                geo = pg.evaluate("() => { const s = document.querySelector('[data-profile-stats-season]').parentElement.querySelector('[data-profile-stats-season] + div').getBoundingClientRect(); const c = document.querySelector('[data-profile-current-season]').getBoundingClientRect(); return c.top >= s.bottom }")
+                ok(f"{T} 2026-27 sits apart, below the 2025-26 averages, and says it isn't on this page", cur.count() == 1 and geo and "2026-27 is in progress and isn\u2019t on this page" in cur.inner_text(), cur.all_inner_texts())
+            else:
+                ok(f"{T} no current-season note (not his latest season, or retired)", cur.count() == 0)
+            ok(f"{T} no sideways scroll", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))
+        # The current-season page: wherever it links a historical profile, it also says its numbers are this season's and
+        # Playing Style covers completed seasons. (The local fixture's players are synthetic and never linked, so this
+        # covers real pages only on the preview; the count is printed so a vacuous pass is visible.)
+        linked = noted = 0
+        for k in range(1, 4):
+            d = (dt.date.today() - dt.timedelta(days=k)).isoformat()
+            pg.goto(f"{B}/daily/{d}", wait_until="load"); pg.wait_for_timeout(1000)
+            for g in list(dict.fromkeys(pg.eval_on_selector_all("a[href^='/game/']", "e => e.map(a => a.getAttribute('href').split('#')[0].split(String.fromCharCode(63))[0])")))[:2]:
+                pg.goto(B + g, wait_until="load"); pg.wait_for_timeout(1200)
+                for L in [x for x in dict.fromkeys(pg.eval_on_selector_all("a[href^='/players/']", "e => e.map(a => a.getAttribute('href').split(String.fromCharCode(63))[0])")) if x.endswith("/current")][:4]:
+                    pg.goto(B + L, wait_until="load"); pg.wait_for_timeout(1200)
+                    if pg.get_by_text("Historical COURT DNA profile, 1996-97 to 2025-26").count():
+                        linked += 1
+                        noted += pg.locator("[data-current-style-note]").count() == 1 and "built from completed seasons (through 2025-26)" in pg.locator("[data-current-style-note]").inner_text()
+        print(f"   ({w}px current-season pages with a historical link checked: {linked})")
+        ok(f"{w}px every current-season page that links a historical profile says its numbers are this season's ({linked} checked)", noted == linked)
+        ctx.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")
 sys.exit(1 if fails else 0)
