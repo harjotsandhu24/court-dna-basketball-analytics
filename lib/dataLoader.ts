@@ -20,6 +20,7 @@ import type {
   DatasetMeta,
   BasicSeason,
   SeasonBenchmarks,
+  CareerExplain,
 } from "./types";
 import type { SimilarityPoolEntry } from "./similarity";
 import type { SeasonBaseline } from "./shotZones";
@@ -115,20 +116,29 @@ export function loadSeasonBenchmarks(): Promise<SeasonBenchmarks> {
   return cachedSingleton(() => benchmarksPromise, (p) => { benchmarksPromise = p; }, "/data/season_benchmarks.json");
 }
 
+/** Measured stats and eligible-player ranks behind the archetype explanations (scripts/build_career_explain.py). */
+const careerExplainCache = new Map<string, Promise<CareerExplain>>();
+export function loadCareerExplain(playerId: string): Promise<CareerExplain> {
+  return cachedFetch(careerExplainCache, playerId, `/data/career_explain/${playerId}.json`);
+}
+
 export interface CareerView {
   records: PlayerSeasonRecord[];
   basic: BasicSeason[];
   /** null when the baseline file can't be loaded: the timeline then simply has no reference line. */
   benchmarks: SeasonBenchmarks | null;
+  /** null when it can't be loaded: the archetype reasons then show no numbers rather than unsupported ones. */
+  explain: CareerExplain | null;
 }
 /** Everything Career Explorer shows. Only the career file is required; the extras degrade to "not shown". */
 export async function loadCareerView(playerId: string): Promise<CareerView> {
-  const [records, basic, benchmarks] = await Promise.all([
+  const [records, basic, benchmarks, explain] = await Promise.all([
     loadCareer(playerId),
     loadCareerBasic(playerId).catch(() => [] as BasicSeason[]),
     loadSeasonBenchmarks().catch(() => null),
+    loadCareerExplain(playerId).catch(() => null),
   ]);
-  return { records, basic, benchmarks };
+  return { records, basic, benchmarks, explain };
 }
 
 export function loadGalaxy(season: number): Promise<GalaxySeasonData> {

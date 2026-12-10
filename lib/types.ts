@@ -133,4 +133,10 @@ export interface BasicSeason {
 }
 
 /** Season scoring baseline: median PPG of that season's rotation players (500+ min, 20+ games). */
-export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string; /** Eligible players' PPG, highest first. */ ppg_desc?: number[] }>;
+/** One measured stat for a season: [value, rank, of, tied] — rank among that season's eligible players (500+ min,
+ *  20+ games), highest first; rank/of/tied are null when he isn't in that group (scripts/build_career_explain.py). */
+export type ExplainStat = [number, number | null, number | null, boolean | null];
+export type ExplainStatKey = "pts" | "ast" | "trb" | "stl" | "blk" | "rim" | "three" | "ftr" | "ts";
+/** Per season label (e.g. "2026"), the measured stats a player's archetype explanation may cite. */
+export type CareerExplain = Record<string, Partial<Record<ExplainStatKey, ExplainStat>>>;
+export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string }>;
