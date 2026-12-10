@@ -17,7 +17,7 @@ import { baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/l
 import { explainArchetype } from "@/lib/archetypeRules";
 import { fanArchetype, fanContext } from "@/lib/archetypeFan";
 import { ordinal } from "@/lib/playingStyle";
-import type { PlayerSeasonRecord, SeasonBenchmarks } from "@/lib/types";
+import type { CareerExplain, PlayerSeasonRecord, SeasonBenchmarks } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
@@ -123,7 +123,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h2 id="ppg-h" className="section-label mb-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Scoring timeline <span className="text-stone-light">· points per game</span></h2>
-            <p className="text-xs text-stone-light">{firstName}&rsquo;s points per game each season, against the median of eligible NBA players that season. Pick a season to see how he played.</p>
+            <p className="text-xs text-stone-light" data-career-subtitle>Select a season to explore the numbers and playing style.</p>
           </div>
           {/* Season stepper: always shows which season is open and steps through all of them. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
@@ -138,7 +138,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <ScoringTimeline seasons={seasons} activeIdx={activeIdx} onPick={pick} playerKey={playerId} benchmarks={view.benchmarks} firstName={firstName} />
       </section>
 
-      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} />
+      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} />
 
       {(callouts.length > 0 || plainNote) && (
         <div className="mb-10 border-y border-line py-5">
@@ -194,11 +194,12 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
  * The selected season, built around three things (owner, Phase 2 review): the number (PPG), its context (the season's
  * median PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
  */
-function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween, first, playerId }: {
+function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, basicBetween, first, playerId }: {
   active: TimelineSeason;
   rec: PlayerSeasonRecord | null;
   prevRec: PlayerSeasonRecord | null;
   benchmarks: SeasonBenchmarks | null;
+  explain: CareerExplain | null;
   change: SeasonChange | null;
   basicBetween: TimelineSeason[];
   first: boolean;
@@ -210,7 +211,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, change, basicBetween
   const cmp = pts != null && base ? vsBaseline(pts, base.ppg) : null;
   const top = Math.max(pts ?? 0, base?.ppg ?? 0) || 1;
   const ex = rec ? explainArchetype(rec.traits, rec.pos_group, rec.archetype) : null;
-  const fan = rec ? fanArchetype(rec, benchmarks) : null;
+  const fan = rec ? fanArchetype(rec, explain) : null;
   const ctx = rec ? fanContext(prevRec, rec) : null;
   return (
     <section aria-labelledby="season-h" className="mb-10 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 sm:py-6" data-career-season={active.season}>

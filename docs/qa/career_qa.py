@@ -179,14 +179,19 @@ with sync_playwright() as p:
         T = f"{r['player']} {r['season_label']}:"
         card = pg.locator("[data-career-archetype]")
         ok(f"{T} the panel shows his stored archetype ({r['archetype']})", card.get_attribute("data-career-archetype") == r["archetype"])
+        ok(f"{T} the timeline subtitle is the short, player-neutral instruction", pg.locator("[data-career-subtitle]").inner_text() == "Select a season to explore the numbers and playing style.")
         lead = pg.locator("[data-career-archetype-why]").inner_text()
         ok(f"{T} leads with a plain description, no percentiles", len(lead) > 20 and not re.search(r"percentile|\d+(st|nd|rd|th)\b|rule", lead), lead)
         ev = pg.locator("[data-career-archetype-evidence] li").all_inner_texts()
         main = lead + " ".join(ev)
         ok(f"{T} 1-3 plain reasons, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
         if r["mp"] >= 500 and r["g"] >= 20 and any("points per game" in t for t in ev):
-            rank = 1 + sum(1 for x in BM[str(yr)]["ppg_desc"] if x > r["basic"]["pts"] + 1e-9)
-            ok(f"{T} his PPG is shown with its rank among the season's eligible players ({rank} of {BM[str(yr)]['n']})", any(f"{r['basic']['pts']:.1f} points per game, {rank}" in t and f"of {BM[str(yr)]['n']} eligible players" in t for t in ev), ev)
+            # recount from the season file, independently of the app's career_explain data
+            pool = [o["basic"]["pts"] for o in json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20 and o["basic"]["pts"] is not None]
+            rank = 1 + sum(1 for x in pool if x > r["basic"]["pts"] + 1e-9); tied = sum(1 for x in pool if abs(x - r["basic"]["pts"]) <= 1e-9) > 1
+            want = f"{r['basic']['pts']:.1f} points per game, {'tied for ' if tied else ''}{rank}"
+            ok(f"{T} his PPG is shown with its rank among the season's eligible players ({want} of {len(pool)})", any(want in t and f"of {len(pool)} eligible players" in t for t in ev), ev)
+        ok(f"{T} no inferred comparisons ('average', 'far more')", not re.search(r"average|far more|elite|\bbest\b", main), main)
         det = pg.locator("[data-archetype-details]")
         ok(f"{T} 'How this was decided' starts closed", det.get_attribute("open") is None)
         det.locator("summary").click(); pg.wait_for_timeout(150)
