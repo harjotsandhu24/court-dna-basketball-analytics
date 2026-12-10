@@ -129,6 +129,26 @@ with sync_playwright() as p:
     ok("a retired player's strip has no current-season games", pg.locator("[data-career-views] [data-player-view=games]").count() == 0)
     ctx.close()
 
+    # ---------- Compare is not a dead end ----------
+    ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page()
+    pg.goto(B + "/compare?a=antetgi01_2026&b=goberru01_2026", wait_until="load"); pg.wait_for_selector("[data-compare-views] [data-player-view]")
+    labels = pg.locator("[data-compare-views] [data-player-views-label]").all_inner_texts()
+    ok("Compare: one strip per player, each labelled with his name", labels == ["Giannis:", "Rudy:"], labels)
+    sides = {sd: {a.get_attribute("data-player-view"): a.get_attribute("href") for a in pg.locator(f"[data-compare-views-side={sd}] [data-player-view]").all()} for sd in ("a", "b")}
+    ok("Compare: each strip opens that player's views at the compared season (Compare itself omitted)", sides["a"].get("career") == "/career/antetgi01?season=2026" and sides["b"].get("shots") == "/shots?player=goberru01&season=2026" and "compare" not in sides["a"], sides)
+    pg.locator("[data-compare-views-side=b] [data-player-view=shots]").click()
+    ok("Compare → Gobert's Shot Chart directly", wait_url(pg, r"/shots\?player=goberru01&season=2026$"), pg.url)
+    pg.go_back(); ok("Back returns to the same comparison", wait_url(pg, r"/compare\?a=antetgi01_2026&b=goberru01_2026$"), pg.url)
+    r = pg.goto(B + "/compare/current", wait_until="load")
+    if r and r.status == 200:
+        search(pg, "Michael Jord")
+        msg = pg.locator("[data-search-unavailable]"); msg.wait_for(timeout=5000)
+        ok("this season's Compare: a player without games stays out, with the reason, and the page stays", "can't be added to this season's comparison" in msg.inner_text() and "/compare/current" in pg.url, msg.inner_text())
+        ok("…and the historical Compare is offered, not switched to", "Historical Compare" in msg.locator("a").all_inner_texts(), msg.locator("a").all_inner_texts())
+    else:
+        print("   (current-season pages are off here)")
+    ctx.close()
+
     # ---------- widths: strip and search menu ----------
     for w in (320, 375, 390, 430, 1280):
         ctx = b.new_context(viewport={"width": w, "height": 860}); pg = ctx.new_page()
@@ -137,7 +157,16 @@ with sync_playwright() as p:
             sw = pg.evaluate("document.documentElement.scrollWidth")
             items = pg.locator(f"{sel} [data-player-view]").all()
             boxes = [i.bounding_box() for i in items]
-            ok(f"{w}px {url}: strip fits without sideways page scroll, every tab fully visible and ≥44px tall", sw <= w and all(bx["height"] >= 44 and bx["x"] >= 0 and bx["x"] + bx["width"] <= w + 0.5 for bx in boxes), (sw, [(round(bx["x"]), round(bx["width"]), round(bx["height"])) for bx in boxes]))
+            ok(f"{w}px {url}: one row of tabs (never wrapped), every tab ≥44px tall, no sideways page scroll", sw <= w and len({round(bx["y"]) for bx in boxes}) == 1 and all(bx["height"] >= 44 for bx in boxes), (sw, [(round(bx["x"]), round(bx["y"])) for bx in boxes]))
+            g = pg.evaluate(f"""() => {{ const s = document.querySelector('{sel} [data-player-views-scroll]'); const on = s.querySelector('[aria-current=page]').getBoundingClientRect(); const r = s.getBoundingClientRect();
+              return {{ over: s.scrollWidth > s.clientWidth + 1, more: !!document.querySelector('{sel} [data-views-more-right]'), onVisible: on.left >= r.left - 1 && on.right <= r.right + 1 }} }}""")
+            ok(f"{w}px {url}: the current tab is in view; when tabs don't fit, an edge fade/chevron shows more", g["onVisible"] and (not g["over"] or g["more"] or pg.evaluate(f"document.querySelector('{sel} [data-views-more-left]') !== null")), g)
+            if g["over"]:
+                before = pg.evaluate(f"document.querySelector('{sel} [data-player-views-scroll]').scrollLeft")
+                pg.evaluate(f"document.querySelector('{sel} [data-player-views-scroll]').scrollBy({{left: 400}})"); pg.wait_for_timeout(150)
+                after = pg.evaluate(f"document.querySelector('{sel} [data-player-views-scroll]').scrollLeft")
+                y0 = pg.evaluate("window.scrollY")
+                ok(f"{w}px {url}: the row scrolls sideways (swipe), the page doesn't move", after > before and pg.evaluate("window.scrollY") == y0, (before, after))
             names = [i.get_attribute("aria-label") for i in items]
             ok(f"{w}px {url}: each tab has a full accessible name", all(nm and (": " in nm or "(this page)" in nm) for nm in names), names)
         pg.goto(B + f"/career/{LONGEST}", wait_until="load"); pg.wait_for_timeout(500)

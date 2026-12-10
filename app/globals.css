@@ -640,4 +640,4 @@ li a.inline-text-link {
 /* Player Evolution hero: the portrait stands on the stats row only from 640px up; on phones it's fully framed. */
 @media (min-width: 640px) { .stand-sm [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; } }
 /* Career Explorer: the season's eligible-player median marker (solid cream, thin dark outline for contrast). */
-.ppg-median { background: #f2d7a6; box-shadow: 0 0 0 1px rgb(11 13 18 / 0.85); }
+.ppg-avg { background: #f2d7a6; box-shadow: 0 0 0 1px rgb(11 13 18 / 0.85); }

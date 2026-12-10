@@ -9,6 +9,10 @@ import { parsePlayerKey } from "@/lib/live/ids";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
+import LATEST_PROFILE_JSON from "@/lib/live/data/latest-profile-season.json";
+const LATEST_PROFILE = LATEST_PROFILE_JSON as Record<string, number>;
 
 export function generateMetadata(): Metadata {
   if (!liveEnabled()) return { title: "Page not found — COURT DNA" };
@@ -45,6 +49,12 @@ export default async function CompareCurrentPage({ searchParams }: { searchParam
     if (lines.length) options.push({ id, name: p.name, team: teamView(s.teams, lines[lines.length - 1].teamId).abbrev, games: lines.length });
   }
   options.sort((x, y) => x.name.localeCompare(y.name));
+  // For the header search: which players with games this season also have a COURT DNA history (id -> NBA id).
+  const searchable: Record<string, string> = {};
+  for (const o of options) {
+    const l = historicalLink(o.id, o.name);
+    if (l.status === "linked") searchable[l.courtDnaId] = o.id;
+  }
   const pick = (id: string | null): ComparePlayer | null => {
     if (!id) return null;
     const lines = playerLines(s, id);
@@ -64,6 +74,17 @@ export default async function CompareCurrentPage({ searchParams }: { searchParam
           <Link href="/compare" className="link-accent">historical Compare</Link>.
         </p>
       </header>
+      <SearchContext currentCompare={{ a: pick(a)?.id ?? null, b: pick(b)?.id ?? null, players: searchable }} />
+      {/* Each selected player's other views (players with a COURT DNA history), labelled by player; Compare omitted. */}
+      {[pick(a), pick(b)].some((p) => p?.historicalId && LATEST_PROFILE[p.historicalId]) && (
+        <div className="mt-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
+          {[pick(a), pick(b)].map((p, i) => p?.historicalId && LATEST_PROFILE[p.historicalId] ? (
+            <div key={i} className="min-w-0" data-compare-views-side={i ? "b" : "a"}>
+              <PlayerViews playerId={p.historicalId} name={p.name} season={LATEST_PROFILE[p.historicalId]} latestSeason={LATEST_PROFILE[p.historicalId]} current={null} live omit={["compare"]} label={`${p.name.split(" ").slice(-1)[0]}:`} />
+            </div>
+          ) : <div key={i} />)}
+        </div>
+      )}
       <CurrentCompare options={options} a={pick(a)} b={pick(b)} />
       <FreshnessNote f={freshnessView(s.freshness)} className="mt-10" />
     </div>

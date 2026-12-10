@@ -15,8 +15,13 @@ belongs to the metric it is printed next to. Per-game box-score numbers are kept
 For every player-season in public/data/seasons/*.json this writes public/data/career_explain/{player_id}.json:
   { "<season>": { "<stat>": [value, rank, of, tied], ... } }
   rank: among that season's eligible players (500+ minutes and 20+ games -- the Playing Style reference group), highest
-  value first, ties share a rank; rank/of/tied are null for a player outside that group (he is never ranked).
-  A stat with no measured value is omitted.
+  value first (turnover rate: lowest first, since fewer is better), ties share a rank; rank/of/tied are null for a
+  player outside that group (he is never ranked). A stat with no measured value is omitted.
+
+It also writes public/data/season_averages.json: {"<season>": {"n": eligible players, "<stat>": mean, ...}}, the
+ARITHMETIC MEAN of each stat over that season's eligible players (each player counts once, unweighted by minutes or
+attempts; a traded player's full-season row). This is the "eligible-player average" the site shows: not a median,
+not the 50th percentile, and not a league-wide aggregate (league totals would weight players by playing time).
 
 Sources are the pipeline's own CSVs (sumitrodatta/bball-reference-datasets at the commit recorded in meta.json), joined
 with the pipeline's traded-player rule (the 2TM/3TM/... aggregate row when present). Advanced.csv and Player
@@ -53,6 +58,7 @@ SOURCE = {
     "three": ("Player Shooting.csv", "percent_fga_from_x3p_range"),
     "dist": ("Player Shooting.csv", "avg_dist_fga"),
 }
+LOWER_IS_BETTER = {"tov_pct"}
 # per-game context from the exported record
 BOX = {"pts": "pts", "ast": "ast", "trb": "trb", "stl": "stl", "blk": "blk"}
 
@@ -87,6 +93,7 @@ def main(src):
         tables[f] = canonical_rows(p)
 
     per_player = defaultdict(dict)
+    averages = {}
     seasons = sorted(int(f[:-5]) for f in os.listdir(os.path.join(DATA, "seasons")) if f.endswith(".json"))
     for season in seasons:
         recs = json.load(open(os.path.join(DATA, "seasons", f"{season}.json")))
@@ -105,13 +112,14 @@ def main(src):
         elig = [r["player_id"] for r in recs if (r.get("mp") or 0) >= MIN_MP and (r.get("g") or 0) >= MIN_G]
         pools = {k: sorted((vals[e][k] for e in elig if k in vals[e]), reverse=True) for k in list(SOURCE) + list(BOX)}
         eligible = set(elig)
+        averages[str(season)] = {"n": len(elig), **{k: round(sum(v) / len(v), 6) for k, v in pools.items() if v}}
         for r in recs:
             pid = r["player_id"]
             row = {}
             for k, x in vals[pid].items():
                 if pid in eligible:
                     pool = pools[k]
-                    rank = 1 + sum(1 for y in pool if y > x + 1e-9)
+                    rank = 1 + sum(1 for y in pool if (y < x - 1e-9 if k in LOWER_IS_BETTER else y > x + 1e-9))
                     tied = sum(1 for y in pool if abs(y - x) <= 1e-9) > 1
                     row[k] = [x, rank, len(pool), tied]
                 else:
@@ -124,6 +132,7 @@ def main(src):
         os.remove(os.path.join(d, f))
     for pid, rows in per_player.items():
         json.dump(rows, open(os.path.join(d, f"{pid}.json"), "w"), separators=(",", ":"))
+    json.dump(averages, open(os.path.join(DATA, "season_averages.json"), "w"), separators=(",", ":"))
     print(f"{sum(len(v) for v in per_player.values())} player-seasons, {len(per_player)} players")
 
 

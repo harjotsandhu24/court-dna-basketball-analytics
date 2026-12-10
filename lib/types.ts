@@ -132,11 +132,16 @@ export interface BasicSeason {
   coverage: "basic";
 }
 
-/** Season scoring baseline: median PPG of that season's rotation players (500+ min, 20+ games). */
 /** One measured stat for a season: [value, rank, of, tied] — rank among that season's eligible players (500+ min,
- *  20+ games), highest first; rank/of/tied are null when he isn't in that group (scripts/build_career_explain.py). */
+ *  20+ games), highest first (turnover rate: lowest first); rank/of/tied are null when he isn't in that group
+ *  (scripts/build_career_explain.py). */
 export type ExplainStat = [number, number | null, number | null, boolean | null];
 export type ExplainStatKey = "pts" | "ast" | "trb" | "stl" | "blk" | "pts100" | "usg" | "ts" | "ast_pct" | "tov_pct" | "trb_pct" | "stl_pct" | "blk_pct" | "ftr" | "rim" | "three" | "dist";
 /** Per season label (e.g. "2026"), the measured stats a player's archetype explanation may cite. */
 export type CareerExplain = Record<string, Partial<Record<ExplainStatKey, ExplainStat>>>;
-export type SeasonBenchmarks = Record<string, { median_ppg: number; mean_ppg: number; n: number; rule: string }>;
+/** Season scoring baseline: AVERAGE (arithmetic mean) PPG of that season's eligible players (500+ min, 20+ games);
+ *  scripts/build_season_benchmarks.py. */
+export type SeasonBenchmarks = Record<string, { mean_ppg: number; mean_ppg_exact: number; n: number; rule: string }>;
+/** Per season, the arithmetic mean of each measured stat over the eligible players, plus their count
+ *  (scripts/build_career_explain.py). */
+export type SeasonAverages = Record<string, { n: number } & Partial<Record<ExplainStatKey, number>>>;

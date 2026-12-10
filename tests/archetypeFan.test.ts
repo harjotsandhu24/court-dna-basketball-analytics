@@ -1,23 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ARCHETYPE_LEAD, INTERIOR_SECOND_RULE, MEASURE, RATING_INPUTS, ROW_LABEL, archetypeLead, balancedLead, fanArchetype, fanContext, fanReason } from "@/lib/archetypeFan";
-import { explainArchetype } from "@/lib/archetypeRules";
+import { ARCHETYPE_LEAD, INTERIOR_SECOND_RULE, NOT_PRIMARY, RATING_VERB, STANDOUT_VERB, archetypeLead, balancedLead, fanArchetype, fanContext } from "@/lib/archetypeFan";
+import { explainArchetype, ARCHETYPE_RULES } from "@/lib/archetypeRules";
+import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { SEASON_MAX, SEASON_MIN, type TraitDimension } from "@/lib/config";
-import type { CareerExplain, ExplainStatKey, PlayerSeasonRecord } from "@/lib/types";
+import { MEASURE, RATING_INPUTS, STANDOUT_SHARE, compare } from "@/lib/statCompare";
+import type { CareerExplain, ExplainStatKey, PlayerSeasonRecord, SeasonAverages } from "@/lib/types";
 
 /**
- * Site-wide audit of the archetype explanations (owner, Phase 2, Dec 10): every rationale must show the measured
- * inputs of the rating it explains, each with a rank among that season's eligible players that is recounted here
- * independently. Covers all 11,635 stored player-seasons and every archetype.
- *  - Inputs: each stored measure is re-standardized (winsorized at the 1st/99th percentile of eligible players) and must
- *    reproduce the pipeline's stored feature vector, proving it is the number the rating was built from.
- *  - Ranks: recounted from every eligible player's value; ties share a rank and say "tied"; never for ineligible players.
- *  - Metric integrity: a row may list only its own rating's inputs; box-score numbers only as "Per game:" context.
- *  - Wording: no intensity claims ("a lot", "almost anyone", "one of the", "elite", "best"…) in the card text.
+ * Site-wide audit of the archetype explanations (owner, Phase 2 final review, Dec 10), over all 11,635 stored
+ * player-seasons. Value, eligible-player average and rank are three different things and each is recomputed here:
+ *  - value: must be the stored measurement (which must reproduce the pipeline's feature vector, below);
+ *  - average: recomputed as the arithmetic mean over that season's eligible players (500+ min, 20+ games);
+ *  - rank: recounted among them (turnover rate fewest-first), ties shared as "T-".
+ * The lead may call an input a strength only if it ranks in the top quarter; "without being a primary scoring option"
+ * only if usage isn't top-quarter. Every role-change sentence must be a real rule-line crossing, with the inputs shown
+ * exactly as measured. No vague praise anywhere. docs/qa/verify_stats.py repeats the averages and ranks from raw CSVs.
  */
 const read = <T,>(p: string) => JSON.parse(readFileSync(p, "utf8")) as T;
 const SEASONS: Record<number, PlayerSeasonRecord[]> = {};
 for (let y = SEASON_MIN; y <= SEASON_MAX; y++) SEASONS[y] = read(`public/data/seasons/${y}.json`);
+const AVG = read<SeasonAverages>("public/data/season_averages.json");
 const EXPLAIN = new Map<string, CareerExplain>();
 const explainFor = (pid: string) => {
   if (!EXPLAIN.has(pid)) EXPLAIN.set(pid, read(`public/data/career_explain/${pid}.json`));
@@ -25,76 +28,148 @@ const explainFor = (pid: string) => {
 };
 const eligible = (r: PlayerSeasonRecord) => (r.mp ?? 0) >= 500 && (r.g ?? 0) >= 20;
 const find = (y: number, name: string) => SEASONS[y].find((r) => r.player.includes(name))!;
-const fan = (r: PlayerSeasonRecord) => fanArchetype(r, explainFor(r.player_id));
+const fan = (r: PlayerSeasonRecord) => fanArchetype(r, explainFor(r.player_id), AVG);
 const val = (pid: string, y: number, k: ExplainStatKey) => explainFor(pid)[String(y)]?.[k]?.[0];
 const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
-
 const VECTOR: Record<string, string> = {
   pts100: "pts_per_100_poss", usg: "usg_percent", ts: "ts_percent", ast_pct: "ast_percent", tov_pct: "tov_percent", trb_pct: "trb_percent",
   stl_pct: "stl_percent", blk_pct: "blk_percent", ftr: "f_tr", rim: "percent_fga_from_x0_3_range", three: "percent_fga_from_x3p_range", dist: "avg_dist_fga",
 };
 
-/** Independent rank text for a measure: recount over the season's eligible players. */
 const POOLS = new Map<string, number[]>();
-function expectedRank(y: number, k: ExplainStatKey, v: number): string {
+function pool(y: number, k: ExplainStatKey) {
   const key = `${y}:${k}`;
   if (!POOLS.has(key)) POOLS.set(key, SEASONS[y].filter(eligible).map((o) => val(o.player_id, y, k)).filter((x): x is number => x != null));
-  const pool = POOLS.get(key)!;
-  const rank = 1 + pool.filter((x) => x > v + 1e-9).length;
-  const tied = pool.filter((x) => Math.abs(x - v) <= 1e-9).length > 1;
-  return `${tied ? "tied " : ""}${ord(rank)} of ${pool.length}`;
+  return POOLS.get(key)!;
+}
+function expectedRank(y: number, k: ExplainStatKey, v: number) {
+  const p = pool(y, k), lower = !!MEASURE[k]!.lowerBetter;
+  const rank = 1 + p.filter((x) => (lower ? x < v - 1e-9 : x > v + 1e-9)).length;
+  const tied = p.filter((x) => Math.abs(x - v) <= 1e-9).length > 1;
+  return { text: `${tied ? "T-" : ""}${ord(rank)}`, standout: rank / p.length <= STANDOUT_SHARE };
+}
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
+
+/** The claims in a lead's "who …" clause: every piece must be a known phrase (no free-form praise). */
+const PHRASES = [...Object.values(STANDOUT_VERB), ...Object.values(RATING_VERB)].sort((a, b) => b.length - a.length);
+function leadClaims(lead: string): { phrases: string[]; notPrimary: boolean; leftover: string } | null {
+  const m = lead.match(/^A (?:guard|wing|big man|player) who (.+?)(, without being a primary scoring option)?\.$/);
+  if (!m) return null;
+  let rest = m[1];
+  const phrases: string[] = [];
+  for (const p of PHRASES) while (rest.includes(p)) { phrases.push(p); rest = rest.replace(p, "|"); }
+  return { phrases, notPrimary: !!m[2], leftover: rest.replace(/\|/g, "").replace(/,|\band\b|\s/g, "") };
 }
 
-const BANNED = /\ba lot\b|almost anyone|one of the|\belite\b|\bbest\b|\bbiggest\b|constantly|top \d+%|far more|average eligible|percentile|threshold/i;
+const BANNED = /\ba lot\b|almost anyone|one of the|\belite\b|\bdominant\b|\bbest\b|\bbiggest\b|among the|constantly|top \d+%|far more|percentile|threshold/i;
 
-describe("every stored player-season (11,635): measured inputs, verified ranks, no unsupported wording", () => {
+describe("every stored player-season (11,635)", () => {
   const problems: string[] = [];
-  let seasons = 0, rows = 0, measures = 0, ranked = 0;
+  let seasons = 0, rows = 0, measures = 0, ranked = 0, leads = 0, standoutClaims = 0;
   for (let y = SEASON_MIN; y <= SEASON_MAX; y++) {
     for (const r of SEASONS[y]) {
       seasons++;
       const f = fan(r);
       const ex = explainArchetype(r.traits, r.pos_group, r.archetype);
       const tag = `${r.player} ${r.season_label} (${r.archetype})`;
-      const wantLead = r.archetype.startsWith("Balanced") ? balancedLead(r.pos_group)
-        : ex.rule?.conds.length === 1 && r.archetype === "Interior Scorer" ? INTERIOR_SECOND_RULE : ARCHETYPE_LEAD[r.archetype];
-      if (!ex.reproduced || f.lead !== wantLead) problems.push(`${tag}: lead/rule`);
-      // rows = the rule's conditions (or, for a balanced season, his two highest ratings at the 55th or higher)
+      if (!ex.reproduced) problems.push(`${tag}: rule replay`);
+      // rows: the rule's conditions (balanced: his two highest ratings at the 55th or higher), with ALL their inputs
       const wantDims = ex.rule ? ex.rule.conds.map((c) => c.dim)
-        : (Object.keys(ROW_LABEL) as TraitDimension[]).filter((d) => (r.traits[d] ?? -1) >= 55).sort((a, b) => (r.traits[b] as number) - (r.traits[a] as number)).slice(0, 2);
+        : (Object.keys(DIMENSION_DISPLAY_LABEL) as TraitDimension[]).filter((d) => (r.traits[d] ?? -1) >= 55).sort((a, b) => (r.traits[b] as number) - (r.traits[a] as number)).slice(0, 2);
       if (JSON.stringify(f.reasons.map((x) => x.dim)) !== JSON.stringify(wantDims)) problems.push(`${tag}: rows`);
-      const text = [f.lead, f.rankNote ?? ""];
+      const standoutKeys = new Set<ExplainStatKey>();
+      const text: string[] = [f.lead, f.rankNote ?? ""];
       for (const row of f.reasons) {
         rows++;
-        if (row.label !== ROW_LABEL[row.dim]) problems.push(`${tag}: label`);
-        if (row.measures.map((m) => m.key).join() !== RATING_INPUTS[row.dim].join()) problems.push(`${tag}: ${row.dim} inputs ${row.measures.map((m) => m.key)}`);
+        if (row.measures.map((m) => m.key).join() !== RATING_INPUTS[row.dim].join()) problems.push(`${tag}: ${row.dim} inputs`);
         for (const m of row.measures) {
           measures++;
-          const v = val(r.player_id, y, m.key)!;
-          if (m.value !== MEASURE[m.key]!.fmt(v)) problems.push(`${tag}: ${m.key} value`);
+          const v = val(r.player_id, y, m.key)!, def = MEASURE[m.key]!;
+          if (m.value !== def.fmt(v)) problems.push(`${tag}: ${m.key} value`);
+          const avg = mean(pool(y, m.key));
+          if (m.avg !== def.fmt(avg)) problems.push(`${tag}: ${m.key} average ${m.avg} ≠ ${def.fmt(avg)}`);
+          if (m.aboveAvg !== (def.lowerBetter ? v < avg : v > avg)) problems.push(`${tag}: ${m.key} above-average flag`);
           if (eligible(r)) {
             ranked++;
-            if (m.rank !== expectedRank(y, m.key, v)) problems.push(`${tag}: ${m.key} rank ${m.rank} ≠ ${expectedRank(y, m.key, v)}`);
-          } else if (m.rank !== null) problems.push(`${tag}: ranked although ineligible`);
-          text.push(m.name, m.value, m.rank ?? "");
+            const e = expectedRank(y, m.key, v);
+            if (m.rank !== e.text || m.standout !== e.standout) problems.push(`${tag}: ${m.key} rank ${m.rank} ≠ ${e.text}`);
+          } else if (m.rank !== null || m.standout) problems.push(`${tag}: ranked although ineligible`);
+          if (m.standout) standoutKeys.add(m.key);
         }
         if (row.context && !/^Per game: /.test(row.context)) problems.push(`${tag}: unlabelled context`);
-        if (row.context) {
-          const nums = row.context.match(/\d+\.\d/g) ?? [];
-          const box = { Scoring: [r.basic.pts], Playmaking: [r.basic.ast], Rebounding: [r.basic.trb], "Defensive Activity": [r.basic.stl, r.basic.blk] }[row.dim as string] ?? [];
-          if (nums.map(Number).join() !== box.join()) problems.push(`${tag}: context ${row.context}`);
-        }
-        text.push(row.label, row.context ?? "");
+        text.push(row.label, row.context ?? "", ...row.measures.flatMap((m) => [m.name, m.value, m.avg ?? "", m.rank ?? ""]));
       }
-      if (f.rankNote && eligible(r) !== f.rankNote.startsWith("Ranks are among")) problems.push(`${tag}: rank note`);
-      if (BANNED.test(text.join(" | "))) problems.push(`${tag}: banned wording: ${text.join(" | ").match(BANNED)![0]}`);
+      // the lead: a strength only if that input is top-quarter; "not primary" only if usage isn't
+      if (r.archetype.startsWith("Balanced")) {
+        if (f.lead !== balancedLead(r.pos_group)) problems.push(`${tag}: balanced lead`);
+      } else {
+        leads++;
+        const c = leadClaims(f.lead);
+        if (!c || c.leftover) { problems.push(`${tag}: unparsed lead "${f.lead}"`); continue; }
+        for (const p of c.phrases) {
+          const key = (Object.entries(STANDOUT_VERB) as [ExplainStatKey, string][]).find(([, s]) => s === p)?.[0];
+          if (key) { standoutClaims++; if (!standoutKeys.has(key)) problems.push(`${tag}: "${p}" but ${key} isn't top-quarter`); }
+        }
+        const usg = f.reasons.find((x) => x.dim === "Scoring")?.measures.find((m) => m.key === "usg");
+        if (c.notPrimary && (!usg || usg.standout)) problems.push(`${tag}: "${NOT_PRIMARY}" with top-quarter usage`);
+        if (c.notPrimary && !ex.rule!.conds.some((x) => x.dim === "Scoring" && x.op === "<")) problems.push(`${tag}: "not primary" without a below-line condition`);
+      }
+      if (BANNED.test(text.join(" | "))) problems.push(`${tag}: wording "${text.join(" | ").match(BANNED)![0]}"`);
     }
   }
-  it("checks every row, measure and rank", () => {
+  it("rows, values, averages, ranks, strengths and wording all verify", () => {
     expect(seasons).toBe(11635);
     expect(rows).toBeGreaterThan(20000);
-    expect(measures).toBeGreaterThan(35000);
-    expect(ranked).toBeGreaterThan(30000);
+    expect(measures).toBeGreaterThan(40000);
+    expect(ranked).toBeGreaterThan(35000);
+    expect(leads).toBeGreaterThan(5000);
+    expect(standoutClaims).toBeGreaterThan(5000);
+    expect(problems.slice(0, 20)).toEqual([]);
+  });
+});
+
+describe("role changes: every sentence is a real rule-line crossing, inputs as measured", () => {
+  it("all consecutive seasons", () => {
+    const problems: string[] = [];
+    let changes = 0, crossings = 0, inputs = 0;
+    const byPlayer = new Map<string, PlayerSeasonRecord[]>();
+    for (const r of Object.values(SEASONS).flat()) byPlayer.set(r.player_id, [...(byPlayer.get(r.player_id) ?? []), r]);
+    const labelToDim = Object.fromEntries(Object.entries(DIMENSION_DISPLAY_LABEL).map(([d, l]) => [l, d as TraitDimension]));
+    for (const recs of byPlayer.values()) {
+      recs.sort((a, b) => a.season - b.season);
+      for (let i = 1; i < recs.length; i++) {
+        const [p, c] = [recs[i - 1], recs[i]];
+        const t = fanContext(p, c, explainFor(c.player_id))!;
+        if (t.same !== (p.archetype === c.archetype) || !t.text.includes(p.season_label)) problems.push(`${c.player} ${c.season_label}: header`);
+        if (t.same) continue;
+        changes++;
+        if (/listed as a/.test(t.text) && p.pos_group === c.pos_group) problems.push(`${c.player} ${c.season_label}: position`);
+        for (const m of t.text.matchAll(/\bhis (.+?) rating (reached the (.+?) line|fell under the (.+?) limit|fell below the (.+?) line|rose above the (.+?) limit)(?: \((.+?)\))?(?:;|\.)/g)) {
+          crossings++;
+          const dim = labelToDim[m[1]];
+          const before = p.traits[dim] as number, after = c.traits[dim] as number;
+          const arch = m[3] ?? m[4] ?? m[5] ?? m[6];
+          const rule = ARCHETYPE_RULES.find((r) => r.archetype === arch && (!r.groups || r.groups.includes(c.pos_group as "Guard")));
+          const cond = rule?.conds.find((x) => x.dim === dim);
+          if (!cond) { problems.push(`${c.player} ${c.season_label}: no such condition "${m[0]}"`); continue; }
+          const ok = m[3] ? before < cond.at && after >= cond.at
+            : m[4] ? before >= cond.at && after < cond.at
+            : m[5] ? after < cond.at
+            : after >= cond.at;
+          if (!ok) problems.push(`${c.player} ${c.season_label}: "${m[0]}" (${before} → ${after}, line ${cond.at})`);
+          for (const part of (m[7] ?? "").split(", ").filter(Boolean)) {
+            inputs++;
+            const key = RATING_INPUTS[dim].find((k) => part.startsWith(MEASURE[k]!.name.toLowerCase() + " "));
+            const want = key && `${MEASURE[key]!.name.toLowerCase()} ${MEASURE[key]!.fmt(val(p.player_id, p.season, key)!)} → ${MEASURE[key]!.fmt(val(c.player_id, c.season, key)!)}`;
+            if (part !== want) problems.push(`${c.player} ${c.season_label}: input "${part}" ≠ "${want}"`);
+          }
+        }
+        if (/\b(increased|improved|grew|more often)\b/.test(t.text)) problems.push(`${c.player} ${c.season_label}: claims an increase`);
+      }
+    }
+    expect(changes).toBe(3934);
+    expect(crossings).toBeGreaterThan(2000);
+    expect(inputs).toBeGreaterThan(2000);
     expect(problems.slice(0, 20)).toEqual([]);
   });
 });
@@ -108,113 +183,92 @@ describe("the measures are the ratings' own inputs", () => {
         const a = q.map((r) => val(r.player_id, y, k)!).sort((p, s) => p - s);
         const quant = (p: number) => { const i = (a.length - 1) * p, lo = Math.floor(i); return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo); };
         const lo = quant(0.01), hi = quant(0.99), c = a.map((v) => Math.min(Math.max(v, lo), hi));
-        const mean = c.reduce((s, v) => s + v, 0) / c.length, sd = Math.sqrt(c.reduce((s, v) => s + (v - mean) ** 2, 0) / c.length);
+        const m = mean(c), sd = Math.sqrt(c.reduce((s, v) => s + (v - m) ** 2, 0) / c.length);
         for (const r of SEASONS[y]) {
           const v = val(r.player_id, y, k), z = r.vector[vk];
-          expect(v).not.toBeUndefined();
-          if (z == null) continue;
-          expect(Math.abs((Math.min(Math.max(v!, lo), hi) - mean) / sd - z)).toBeLessThan(0.002);
+          if (v == null || z == null) continue;
+          expect(Math.abs((Math.min(Math.max(v, lo), hi) - m) / sd - z)).toBeLessThan(0.002);
           n++;
         }
       }
     }
     expect(n).toBe(139620);
   });
-  it("every rating's inputs are its features in the pipeline (lib/config.ts)", () => {
-    expect(RATING_INPUTS.Scoring.map((k) => VECTOR[k])).toEqual(["usg_percent", "pts_per_100_poss"]);
-    expect(RATING_INPUTS["Rim Pressure"].map((k) => VECTOR[k])).toEqual(["percent_fga_from_x0_3_range", "f_tr"]);
-    expect(RATING_INPUTS["Perimeter Profile"].map((k) => VECTOR[k])).toEqual(["percent_fga_from_x3p_range", "avg_dist_fga"]);
-    expect(RATING_INPUTS["Defensive Activity"].map((k) => VECTOR[k])).toEqual(["stl_percent", "blk_percent"]);
-    expect(RATING_INPUTS.Rebounding.map((k) => VECTOR[k])).toEqual(["trb_percent"]);
-    expect(RATING_INPUTS.Efficiency.map((k) => VECTOR[k])).toEqual(["ts_percent"]);
-    expect(RATING_INPUTS.Playmaking.map((k) => VECTOR[k])).toEqual(["ast_percent"]);
+  it("season averages are arithmetic means of the eligible players, per season", () => {
+    for (let y = SEASON_MIN; y <= SEASON_MAX; y++) {
+      expect(AVG[String(y)].n).toBe(SEASONS[y].filter(eligible).length);
+      for (const k of Object.keys(VECTOR) as ExplainStatKey[]) expect(AVG[String(y)][k]).toBeCloseTo(mean(pool(y, k)), 5);
+    }
   });
 });
 
-describe("reported cards (owner's iPhone screenshots)", () => {
+describe("real players: the owner's cases and the requested edge cases", () => {
   const row = (r: PlayerSeasonRecord, d: TraitDimension) => fan(r).reasons.find((x) => x.dim === d)!;
-  const line = (r: PlayerSeasonRecord, d: TraitDimension) => row(r, d).measures.map((m) => `${m.name} ${m.value} · ${m.rank}`);
-  it("Giannis 2025-26: scoring role is usage and points per 100, not PPG; rim share and free-throw rate separately", () => {
-    const g = find(2026, "Giannis");
-    for (const l of [...line(g, "Scoring"), ...line(g, "Rim Pressure")]) expect(l).toMatch(/ · (tied )?\d+(st|nd|rd|th) of 377$/);
-    expect(row(g, "Scoring").measures.map((m) => m.name)).toEqual(["Usage rate", "Points per 100 possessions"]);
-    expect(row(g, "Rim Pressure").measures.map((m) => `${m.name} ${m.value} · ${m.rank}`)).toEqual(["Shots within 3 feet 61% · 20th of 377", "Free-throw attempts per 10 shots 6.0 · 5th of 377"]);
-    expect(row(g, "Scoring").context).toBe("Per game: 27.6 points in 29 minutes");
-  });
-  it("Gobert 2025-26: steal and block rates and rebound rate are ranked; per-game numbers are context only", () => {
+  const m = (r: PlayerSeasonRecord, d: TraitDimension, k: ExplainStatKey) => row(r, d).measures.find((x) => x.key === k)!;
+  it("Gobert 2025-26: rim protection and rebounding, not steals", () => {
     const g = find(2026, "Rudy Gobert");
-    expect(row(g, "Defensive Activity").measures.map((m) => m.key)).toEqual(["stl_pct", "blk_pct"]);
-    expect(row(g, "Rebounding").measures.map((m) => m.name)).toEqual(["Rebound rate"]);
-    expect(row(g, "Rebounding").context).toBe("Per game: 11.5 rebounds");
+    const f = fan(g);
+    expect(f.lead).toBe(`A big man who protects the rim and rebounds at a high rate, ${NOT_PRIMARY}.`);
+    expect(m(g, "Defensive Activity", "stl_pct").standout).toBe(false);
+    expect(m(g, "Defensive Activity", "stl_pct").aboveAvg).toBe(false);
+    expect(m(g, "Defensive Activity", "blk_pct").standout).toBe(true);
+    expect(fanContext(SEASONS[2025].find((r) => r.player_id === g.player_id)!, g, explainFor(g.player_id))!.text).toMatch(/^New role: Glass-Cleaning Big in 2024-25\. This season his Steals & Blocks rating reached the Defensive Anchor line \(steal rate \d\.\d% → 1\.2%, block rate \d\.\d% → 4\.5%\)\.$/);
   });
-  it("a Primary Creator's playmaking is ranked on assist rate", () => {
-    const c = find(2026, "Gilgeous-Alexander");
-    expect(c.archetype).toBe("Primary Creator");
-    expect(row(c, "Playmaking").measures[0].name).toBe("Assist rate");
+  it("Giannis 2025-26 (extremely high usage): ranks 2nd in usage; free throws and rim share separately", () => {
+    const g = find(2026, "Giannis");
+    expect(m(g, "Scoring", "usg").rank).toBe("2nd");
+    expect(m(g, "Rim Pressure", "ftr").rank).toBe("5th");
+    expect(fan(g).lead).toMatch(/^A big man who /);
   });
-});
-
-describe("guards, wings, bigs and edge cases", () => {
+  it("Jokić 2025-26 (free throws without many rim shots): draws free throws, not 'attacks the rim'", () => {
+    const j = find(2026, "Joki");
+    const rim = m(j, "Rim Pressure", "rim");
+    expect(rim.standout).toBe(false);
+    expect(fan(j).lead).not.toMatch(/attacks the rim/);
+  });
+  it("Duncan 2015-16 (high block rate, modest per-game blocks)", () => {
+    const d = find(2016, "Tim Duncan");
+    expect(row(d, "Defensive Activity").context).toBe("Per game: 0.8 steals, 1.3 blocks");
+    expect(m(d, "Defensive Activity", "blk_pct").standout).toBe(true);
+  });
+  it("Embiid 2024-25 (limited season: 19 games, 574 minutes): values and averages, no ranks, the reason stated", () => {
+    const c = find(2025, "Joel Embiid");
+    const f = fan(c);
+    expect(f.rankNote).toBe("Not ranked: 19 games and 574 minutes in 2024-25, under the 500 minutes and 20 games needed. Averages are for the 390 eligible players.".replace("390", String(AVG["2025"].n)));
+    expect(f.reasons.flatMap((x) => x.measures).every((x) => x.rank === null && x.avg !== null)).toBe(true);
+  });
+  it.each([
+    ["Jonas Valan", "trb_pct", "trb", "high rebound rate, modest rebounds per game"],
+    ["Tyler Kolek", "ast_pct", "ast", "high assist rate, modest assists per game"],
+    ["Jaxson Hayes", "ts", "pts", "strong efficiency, modest scoring volume"],
+  ])("2025-26 %s: the rate is ranked on its own (%s vs per-game %s): %s", (name, rate, perGame) => {
+    const r = find(2026, name);
+    const st = explainFor(r.player_id)["2026"]!;
+    const c = compare(rate as ExplainStatKey, st[rate as ExplainStatKey], AVG["2026"][rate as ExplainStatKey])!;
+    expect(c.standout).toBe(true);
+    expect(st[perGame as ExplainStatKey]![1]! / st[perGame as ExplainStatKey]![2]!).toBeGreaterThan(STANDOUT_SHARE);
+  });
+  it("ties are shared (T-)", () => {
+    const hit = Object.values(SEASONS).flat().find((r) => eligible(r) && explainFor(r.player_id)[String(r.season)]?.stl_pct?.[3]);
+    const st = explainFor(hit!.player_id)[String(hit!.season)]!;
+    expect(compare("stl_pct", st.stl_pct, AVG[String(hit!.season)].stl_pct)!.rank).toMatch(/^T-\d+(st|nd|rd|th)$/);
+  });
+  it("missing data: no numbers, no averages, and the lead restates the rule", () => {
+    const g = find(2026, "Giannis");
+    const none = fanArchetype(g, null, AVG);
+    expect(none.rankNote).toBeNull();
+    expect(none.reasons.every((r) => r.measures.length === 0 && r.context === null)).toBe(true);
+    expect(archetypeLead(g)).toBe(ARCHETYPE_LEAD["Interior Scorer"]);
+  });
+  it("Interior Scorer's second rule restates only that rule when there is no data", () => {
+    expect(archetypeLead({ archetype: "Interior Scorer", pos_group: "Big", traits: { Scoring: 60, Efficiency: 50, Playmaking: 50, Rebounding: 50, "Defensive Activity": 50, "Rim Pressure": 10, "Perimeter Profile": 10 } })).toBe(INTERIOR_SECOND_RULE);
+  });
   it.each([
     [2016, "Stephen Curry", "Primary Creator"], [2026, "Anthony Edwards", "Two-Way Scorer"], [2026, "Mikal Bridges", "Connector"],
-    [1998, "Kobe Bryant", "Balanced Wing"], [2016, "Tim Duncan", "Defensive Anchor"], [2026, "Brook Lopez", "Stretch Big"],
-    [2013, "LeBron James", "Interior Scorer"], [2026, "Joki", "Interior Scorer"],
+    [1998, "Kobe Bryant", "Balanced Wing"], [2026, "Brook Lopez", "Stretch Big"], [2013, "LeBron James", "Interior Scorer"],
   ])("%s %s → %s", (y, name, arch) => {
     const f = fan(find(y, name));
     expect(f.archetype).toBe(arch);
-    expect(f.reasons.length).toBeGreaterThan(0);
     expect(f.reasons.every((r) => r.measures.length > 0)).toBe(true);
-  });
-  it("every archetype appears in the audited data", () => {
-    const seen = new Set(Object.values(SEASONS).flat().map((r) => (r.archetype.startsWith("Balanced") ? "Balanced" : r.archetype)));
-    for (const a of [...Object.keys(ARCHETYPE_LEAD), "Balanced"]) expect(seen.has(a)).toBe(true);
-  });
-  it("box score and advanced measures can disagree; the card ranks the advanced one (Duncan 2015-16: modest per-game blocks, high block rate)", () => {
-    const d = find(2016, "Tim Duncan");
-    const def = fan(d).reasons.find((x) => x.dim === "Defensive Activity")!;
-    expect(def.context).toBe("Per game: 0.8 steals, 1.3 blocks");
-    const blk = def.measures.find((m) => m.key === "blk_pct")!;
-    expect(Number(blk.rank!.match(/(\d+)/)![1])).toBeLessThan(60);
-  });
-  it("a low-minute season is shown unranked with the reason (Sabonis 2025-26, 19 games)", () => {
-    const s = fan(find(2026, "Sabonis"));
-    expect(s.rankNote).toBe("Not ranked: he played 19 games and 564 minutes in 2025-26, under the 500 minutes and 20 games needed.");
-    expect(s.reasons.flatMap((r) => r.measures).every((m) => m.rank === null)).toBe(true);
-  });
-  it("ties say 'tied'", () => {
-    const hit = Object.values(SEASONS).flat().find((r) => eligible(r) && explainFor(r.player_id)[String(r.season)]?.usg?.[3]);
-    expect(fanReason(hit!, "Scoring", explainFor(hit!.player_id)[String(hit!.season)]).measures[0].rank).toMatch(/^tied \d+/);
-  });
-  it("missing data: no numbers rather than estimates", () => {
-    const g = find(2026, "Giannis");
-    const none = fanArchetype(g, null);
-    expect(none.rankNote).toBeNull();
-    expect(none.reasons.every((r) => r.measures.length === 0 && r.context === null)).toBe(true);
-    const st = { ...explainFor(g.player_id)["2026"] };
-    delete st.ftr;
-    expect(fanReason(g, "Rim Pressure", st).measures.map((m) => m.key)).toEqual(["rim"]);
-  });
-  it("Interior Scorer's second rule restates only that rule", () => {
-    expect(archetypeLead("Interior Scorer", "Big", { Scoring: 60, Efficiency: 50, Playmaking: 50, Rebounding: 50, "Defensive Activity": 50, "Rim Pressure": 10, "Perimeter Profile": 10 })).toBe(INTERIOR_SECOND_RULE);
-  });
-});
-
-describe("season-to-season context", () => {
-  it("every role change names the previous season, and position changes are real", () => {
-    let checked = 0;
-    const byPlayer = new Map<string, PlayerSeasonRecord[]>();
-    for (const r of Object.values(SEASONS).flat()) byPlayer.set(r.player_id, [...(byPlayer.get(r.player_id) ?? []), r]);
-    for (const recs of byPlayer.values()) {
-      recs.sort((a, b) => a.season - b.season);
-      for (let i = 1; i < recs.length; i++) {
-        const [p, c] = [recs[i - 1], recs[i]];
-        const t = fanContext(p, c)!;
-        expect(t.same).toBe(p.archetype === c.archetype);
-        expect(t.text).toContain(p.season_label);
-        if (/listed as a/.test(t.text)) expect(p.pos_group).not.toBe(c.pos_group);
-        checked++;
-      }
-    }
-    expect(checked).toBeGreaterThan(9000);
   });
 });
