@@ -29,6 +29,7 @@ import StatusPanel from "@/components/StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
 import FitName from "@/components/FitName";
+import PlayerViews from "@/components/nav/PlayerViews";
 
 const SELECT_CLASS =
   "rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -425,6 +426,8 @@ function ComparePageInner() {
         <SideControls record={a} other={b} side="a" onSeason={(s) => setPair((p) => ({ ...p, a: playerSeasonKey(a.player_id, s) }))} changeHref={`/compare?b=${bSlug}`} />
         <SideControls record={b} other={a} side="b" onSeason={(s) => setPair((p) => ({ ...p, b: playerSeasonKey(b.player_id, s) }))} changeHref={`/compare?a=${aSlug}`} />
       </div>
+      {/* Each player's other views, so Compare isn't a dead end (owner, Dec 10): labelled by player, Compare itself omitted. */}
+      <CompareViews a={a} b={b} />
       <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
         <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">How Style Match works</summary>
         <p className="mt-1 max-w-[46rem] leading-relaxed">
@@ -627,6 +630,22 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
       </div>
       {/* The whole side opens that player-season's profile. */}
       <Link href={`/player/${record.player_id}/${record.season}`} className="absolute inset-0 z-[1] focus-visible:outline-offset-[-3px]" aria-label={`Open ${record.player}'s ${record.season_label} season profile`} />
+    </div>
+  );
+}
+
+/** One view strip per side, each labelled with that player's name (lib/playerViews.ts; existing routes only). */
+function CompareViews({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
+  const [idx] = useLoad("index", loadPlayersIndex);
+  const latest = (r: PlayerSeasonRecord) => (idx.status === "ready" && idx.data[r.player_id]?.seasons.length ? Math.max(...idx.data[r.player_id].seasons) : r.season);
+  const [na, nb] = shortNames(a.player, b.player);
+  return (
+    <div className="mt-3 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
+      {[{ r: a, n: na, side: "a" }, { r: b, n: nb, side: "b" }].map(({ r, n, side }) => (
+        <div key={side} className="min-w-0" data-compare-views-side={side}>
+          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${n}:`} />
+        </div>
+      ))}
     </div>
   );
 }

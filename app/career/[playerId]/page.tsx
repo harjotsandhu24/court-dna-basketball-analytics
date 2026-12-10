@@ -15,9 +15,10 @@ import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
 import { baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/lib/careerTimeline";
 import { explainArchetype } from "@/lib/archetypeRules";
-import { fanArchetype, fanContext } from "@/lib/archetypeFan";
+import { eligibleSeason, fanArchetype, fanContext } from "@/lib/archetypeFan";
+import StatCompareTable, { StatCompareHead } from "@/components/StatCompareTable";
 import { ordinal } from "@/lib/playingStyle";
-import type { CareerExplain, PlayerSeasonRecord, SeasonBenchmarks } from "@/lib/types";
+import type { CareerExplain, PlayerSeasonRecord, SeasonAverages, SeasonBenchmarks } from "@/lib/types";
 import { fmt1, teamLabel } from "@/lib/format";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { teamColors } from "@/lib/teamColors";
@@ -120,7 +121,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
       </div>
       <SearchContext current={{ id: playerId, season: rec?.season ?? records[records.length - 1].season }} />
 
-      {/* Scoring timeline: PPG on a shared zero-based axis, with each season's eligible-player median as a marker on its bar. */}
+      {/* Scoring timeline: PPG on a shared zero-based axis, with each season's eligible-player average as a marker on its bar. */}
       <section aria-labelledby="ppg-h" className="mb-6 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6" data-ppg-chart>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
@@ -140,7 +141,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <ScoringTimeline seasons={seasons} activeIdx={activeIdx} onPick={pick} playerKey={playerId} benchmarks={view.benchmarks} firstName={firstName} />
       </section>
 
-      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} />
+      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} averages={view.averages} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} />
 
       {(callouts.length > 0 || plainNote) && (
         <div className="mb-10 border-y border-line py-5">
@@ -194,14 +195,15 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
 
 /**
  * The selected season, built around three things (owner, Phase 2 review): the number (PPG), its context (the season's
- * median PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
+ * average PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
  */
-function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, basicBetween, first, playerId }: {
+function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, change, basicBetween, first, playerId }: {
   active: TimelineSeason;
   rec: PlayerSeasonRecord | null;
   prevRec: PlayerSeasonRecord | null;
   benchmarks: SeasonBenchmarks | null;
   explain: CareerExplain | null;
+  averages: SeasonAverages | null;
   change: SeasonChange | null;
   basicBetween: TimelineSeason[];
   first: boolean;
@@ -213,8 +215,8 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
   const cmp = pts != null && base ? vsBaseline(pts, base.ppg) : null;
   const top = Math.max(pts ?? 0, base?.ppg ?? 0) || 1;
   const ex = rec ? explainArchetype(rec.traits, rec.pos_group, rec.archetype) : null;
-  const fan = rec ? fanArchetype(rec, explain) : null;
-  const ctx = rec ? fanContext(prevRec, rec) : null;
+  const fan = rec ? fanArchetype(rec, explain, averages) : null;
+  const ctx = rec ? fanContext(prevRec, rec, explain) : null;
   return (
     <section aria-labelledby="season-h" className="mb-10 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 sm:py-6" data-career-season={active.season}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -229,30 +231,31 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
         {/* 1-2. The number and its context. */}
         <div className="min-w-0 rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-career-scoring>
           <p className="text-eyebrow text-court-orange-bright">Points per game</p>
-          <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-2">
-            <p className="font-display text-6xl leading-none text-ink tabular" data-career-ppg>{fmt1(pts)}</p>
-            {cmp && base && pts != null && (
-              <p className="min-w-0 pb-1 text-sm leading-snug text-ink-light" data-career-vs-baseline>
-                <span className="sr-only">{fmt1(pts)} PPG, </span>
-                <span className={`font-semibold ${cmp.diff > 0 ? "text-court-orange-bright" : "text-ink"}`}>{cmp.diff === 0 ? "Level with" : `${Math.abs(cmp.diff).toFixed(1)} ${cmp.diff > 0 ? "above" : "below"}`}</span> the eligible-player median ({fmt1(base.ppg)} PPG)
-              </p>
-            )}
-          </div>
+          <p className="mt-1 font-display text-6xl leading-none text-ink tabular" data-career-ppg>{fmt1(pts)}</p>
           {base && pts != null && (
-            <div className="mt-4 space-y-2" aria-hidden="true" data-career-vs-bars>
-              <div className="grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                <span className="truncate text-ink-light">{rec ? rec.player.split(" ").slice(-1)[0] : "He"}</span>
-                <span className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-court-orange-bright" style={{ width: `${(pts / top) * 100}%` }} /></span>
-                <span className="text-right tabular text-ink">{fmt1(pts)}</span>
+            <>
+              {/* Player vs eligible-player average (arithmetic mean of that season's eligible players' PPG), then the
+                  difference between the two numbers shown. */}
+              <div className="mt-4 space-y-2" data-career-vs-bars>
+                <div className="grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                  <span className="truncate text-ink-light">{rec ? rec.player.split(" ").slice(-1)[0] : "He"}</span>
+                  <span aria-hidden="true" className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-court-orange-bright" style={{ width: `${(pts / top) * 100}%` }} /></span>
+                  <span className="text-right tabular text-ink" data-career-vs-player>{fmt1(pts)}</span>
+                </div>
+                <div className="grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
+                  <span className="truncate text-stone-light">Eligible avg.<span className="sr-only"> (eligible-player average)</span></span>
+                  <span aria-hidden="true" className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-[#f2d7a6]/80" style={{ width: `${(base.ppg / top) * 100}%` }} /></span>
+                  <span className="text-right tabular text-ink-light" data-career-vs-avg>{fmt1(base.ppg)}</span>
+                </div>
               </div>
-              <div className="grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                <span className="truncate text-stone-light">Median</span>
-                <span className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-[#f2d7a6]/80" style={{ width: `${(base.ppg / top) * 100}%` }} /></span>
-                <span className="text-right tabular text-ink-light">{fmt1(base.ppg)}</span>
-              </div>
-            </div>
+              {cmp && (
+                <p className="mt-2 text-sm leading-snug text-ink-light" data-career-vs-baseline>
+                  Difference: <span className={`font-semibold ${cmp.diff > 0 ? "text-court-orange-bright" : "text-ink"}`}>{cmp.diff === 0 ? "level with the average" : `${Math.abs(cmp.diff).toFixed(1)} points per game ${cmp.diff > 0 ? "above" : "below"} average`}</span>
+                </p>
+              )}
+            </>
           )}
-          {base && <p className="mt-3 text-[11px] leading-snug text-stone" data-career-baseline-rule>Median PPG of eligible NBA players: the {base.n} players with at least 500 minutes and 20 games in {active.season_label}.</p>}
+          {base && <p className="mt-2 text-[11px] leading-snug text-stone" data-career-baseline-rule>Eligible-player average: the mean PPG of the {base.n} players with at least 500 minutes and 20 games in {active.season_label}.</p>}
           <dl className="mt-4 grid grid-cols-5 gap-2 border-t border-white/5 pt-3 text-center [@media(max-width:24rem)]:grid-cols-3">
             <Stat label="RPG" value={fmt1(b.trb)} />
             <Stat label="APG" value={fmt1(b.ast)} />
@@ -274,22 +277,15 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
               <>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-stone">{ex.rule ? "Why he fits" : "What stands out"}</p>
                 {fan!.rankNote && <p className="mt-1 text-xs text-stone-light" data-fan-rank-note>{fan!.rankNote}</p>}
-                <ul className="mt-2 flex flex-col gap-2.5" data-career-archetype-evidence>
+                {/* Each condition's measured inputs: his number | eligible-player average | his rank (top-quarter ranks
+                    highlighted), one aligned table for the whole card; per-game numbers only as labelled context. */}
+                {fan!.reasons.some((r) => r.measures.length) && <StatCompareHead className="mt-2" />}
+                <ul className="mt-1 flex flex-col gap-2.5" data-career-archetype-evidence>
                   {fan!.reasons.map((r) => (
-                    <li key={r.dim} className="flex gap-2 text-sm leading-snug" data-fan-reason={r.dim}>
-                      <span aria-hidden="true" className="mt-px text-court-orange-bright">✓</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-ink" data-fan-label>{r.label}</p>
-                        <ul className="mt-0.5 space-y-0.5">
-                          {r.measures.map((m) => (
-                            <li key={m.key} className="text-[13px] text-ink-light tabular" data-fan-measure={m.key}>
-                              {m.name} <span className="font-semibold text-ink">{m.value}</span>
-                              {m.rank && <> <span aria-hidden="true" className="text-stone">·</span><span className="sr-only">, ranked</span> <span className="whitespace-nowrap text-court-orange-bright" data-fan-rank>{m.rank}</span></>}
-                            </li>
-                          ))}
-                        </ul>
-                        {r.context && <p className="mt-0.5 text-xs text-stone-light tabular" data-fan-context>{r.context}</p>}
-                      </div>
+                    <li key={r.dim} className="text-sm leading-snug" data-fan-reason={r.dim}>
+                      <p className="flex gap-1.5 font-medium text-ink" data-fan-label><span aria-hidden="true" className="text-court-orange-bright">✓</span>{r.label}</p>
+                      <StatCompareTable rows={r.measures} className="mt-0.5" />
+                      {r.context && <p className="mt-0.5 text-xs text-stone-light tabular" data-fan-context>{r.context}</p>}
                     </li>
                   ))}
                 </ul>
@@ -304,7 +300,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
                 <span aria-hidden="true" className="text-court-orange-bright transition-transform group-open:rotate-90">›</span>How this was decided
               </summary>
               <div className="pb-1 text-xs leading-relaxed text-stone-light">
-                <p>These ratings compare him with eligible NBA players from the same season. Higher ratings mean more of that measured activity, not necessarily better performance.</p>
+                <p>Ratings compare players from the same season. Higher ratings mean more of the measured activity, not necessarily better overall performance.</p>
                 <ul className="mt-2 divide-y divide-white/5 rounded-lg border border-white/10" data-archetype-rule>
                   {fan!.details.map((d) => (
                     <li key={d.label} className="flex flex-wrap items-baseline justify-between gap-x-3 px-2.5 py-1.5 tabular">
@@ -332,7 +328,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, change, bas
           </div>
           <div className="order-1 min-w-0 lg:order-2">
             <h3 className="masthead font-display text-2xl leading-none text-ink">Playing style that season</h3>
-            <div className="mt-2"><PlayingStyleBars traits={rec.traits} seasonLabel={rec.season_label} smallSample={rec.small_sample} inlineMeans={false} testId="career-style" /></div>
+            <div className="mt-2"><PlayingStyleBars traits={rec.traits} seasonLabel={rec.season_label} smallSample={rec.small_sample} inlineMeans={false} testId="career-style" stats={explain?.[String(rec.season)] ?? null} averages={averages?.[String(rec.season)] ?? null} eligible={eligibleSeason(rec)} /></div>
             <Link href={`/player/${playerId}/${rec.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm">Open his {rec.season_label} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
           </div>
         </div>

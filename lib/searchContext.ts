@@ -5,7 +5,7 @@
  */
 import type { ViewContext } from "./playerViews";
 
-type PageContext = Pick<ViewContext, "current" | "game">;
+type PageContext = Pick<ViewContext, "current" | "game" | "currentCompare">;
 let ctx: PageContext = {};
 
 export function setPageContext(next: PageContext): () => void {

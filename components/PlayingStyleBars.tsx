@@ -2,11 +2,20 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { ordinal, styleRows } from "@/lib/playingStyle";
+import { RATING_INPUTS, compare, type Compared } from "@/lib/statCompare";
+import type { TraitDimension } from "@/lib/config";
+import type { ExplainStat, ExplainStatKey } from "@/lib/types";
+import StatCompareTable, { StatCompareHead } from "./StatCompareTable";
 
 /**
  * Playing Style as seven horizontal bars (Phase 2: replaces the radar "Court Print", which fans found hard to read).
- * Each bar is the stored percentile on a 0-100 scale with the middle player (50th percentile) marked, the value as an
- * ordinal, a neutral band ("Top 10%", "Near middle"...) and what the dimension measures. Values are never rescaled.
+ * Each bar is the stored percentile on a 0-100 scale with the 50th percentile marked, the value as an ordinal, a neutral
+ * band ("Top 10%", "Near middle"...) and what the dimension measures. Values are never rescaled.
+ *
+ * Owner's final Phase 2 review: the actual numbers come first. Under each bar, the rating's measured inputs with the
+ * eligible-player AVERAGE (arithmetic mean of that season's 500+ minute / 20+ game players) and his RANK among them
+ * (lib/statCompare.ts). Averages and ranks are raw-stat benchmarks shown beside the bar, never drawn on the percentile
+ * axis. The bar stays as the rating.
  */
 export default function PlayingStyleBars({
   traits,
@@ -14,6 +23,9 @@ export default function PlayingStyleBars({
   smallSample = false,
   inlineMeans = true,
   testId = "style-bars",
+  stats = null,
+  averages = null,
+  eligible = true,
 }: {
   traits: Record<string, number | null | undefined>;
   seasonLabel: string;
@@ -21,33 +33,47 @@ export default function PlayingStyleBars({
   /** Show each dimension's one-line definition beside its bar on wide screens (else only in the "What each measures" list). */
   inlineMeans?: boolean;
   testId?: string;
+  /** This season's measured inputs (career_explain), the season's eligible-player averages, and whether he is eligible
+   *  (ranked). Without them the bars show alone. */
+  stats?: Partial<Record<ExplainStatKey, ExplainStat>> | null;
+  averages?: ({ n: number } & Partial<Record<ExplainStatKey, number>>) | null;
+  eligible?: boolean;
 }) {
   const reduce = useReducedMotion();
   const rows = styleRows(traits);
+  const measures = (dim: string): Compared[] =>
+    stats ? (RATING_INPUTS[dim as TraitDimension] ?? []).map((k) => compare(k, stats[k], averages?.[k])).filter((c): c is Compared => c != null) : [];
   const grid = inlineMeans
     ? "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[11rem_minmax(0,1fr)_3.25rem_6.5rem] xl:grid-cols-[11.5rem_minmax(8rem,1fr)_3.25rem_6.5rem_minmax(0,1.1fr)]"
     : "grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[11rem_minmax(0,1fr)_3.25rem_6.5rem]";
   return (
     <div data-testid={testId}>
-      {/* A compact key instead of a paragraph: what the number is, what 50 means, and that it's a tendency, not quality. */}
+      {/* A compact key: the numbers first (his, the eligible-player average, his rank), then what the bar is. */}
       <div className="text-xs leading-snug" data-style-reference>
-        <p className="text-stone-light">Percentile vs. {seasonLabel} rotation players <span className="text-stone">(500+ min, 20+ games)</span>. 50 is the middle player.</p>
-        <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Tendencies, not quality: higher means more of it, not better.</p>
+        {stats && averages ? (
+          <p className="text-stone-light" data-style-numbers-key>
+            His numbers, the average of the {averages.n} eligible players of {seasonLabel} <span className="text-stone">(500+ min, 20+ games)</span>{eligible ? " and his rank among them" : ""}.
+          </p>
+        ) : (
+          <p className="text-stone-light">Ratings vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.</p>
+        )}
+        <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Bars are ratings (percentile, 0&ndash;100): higher means more of it, not better.</p>
       </div>
-      {/* The scale, aligned with the bars: 0, the middle player, 100. */}
+      {/* The bar scale, aligned with the bars: 0, 50, 100. */}
       <div className={`mt-3 hidden items-end gap-x-3 text-[11px] text-stone sm:grid ${grid}`} aria-hidden="true">
         <span />
         <span className="relative flex justify-between tabular">
           <span>0</span>
-          <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-ink-light">50 · middle</span>
+          <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" data-style-scale-mid>50</span>
           <span>100</span>
         </span>
       </div>
       <div className="relative mt-3 flex justify-between text-[11px] text-stone tabular sm:hidden" aria-hidden="true">
         <span>0</span>
-        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-ink-light">50 · middle</span>
+        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" data-style-scale-mid>50</span>
         <span>100</span>
       </div>
+      {stats && <StatCompareHead className="mt-2" />}
       <ul className="mt-1.5 flex flex-col">
         {rows.map((r, i) => (
           <li
@@ -56,7 +82,7 @@ export default function PlayingStyleBars({
             data-style-row={r.dim}
             data-style-value={r.value ?? ""}
           >
-            <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} of ${seasonLabel} rotation players.`}</span>
+            <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} rating among ${seasonLabel} eligible players.`}</span>
             <span className="min-w-0 leading-tight" aria-hidden="true">
               <span className="block text-sm font-semibold text-ink">{r.label}</span>
               <span className="block text-[11px] text-stone" data-style-short>{r.short}</span>
@@ -77,14 +103,19 @@ export default function PlayingStyleBars({
                   transition={reduce ? { duration: 0 } : { duration: 0.6, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 />
               )}
-              {/* The middle player of the season: the 50th percentile. */}
-              <span className="absolute -inset-y-1.5 left-1/2 w-0 border-l-[1.5px] border-dashed border-white/60" data-style-median />
+              {/* The 50th percentile of the rating (a percentile mark, not the eligible-player average, which is a raw stat). */}
+              <span className="absolute -inset-y-1.5 left-1/2 w-0 border-l-[1.5px] border-dashed border-white/40" data-style-median />
             </span>
             <span className="hidden text-right font-display text-xl leading-none text-ink tabular sm:block" aria-hidden="true">{r.shown == null ? "—" : <Ord n={r.shown} />}</span>
             <span className="hidden sm:block" aria-hidden="true">
               {r.band ? <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
             </span>
             {inlineMeans && <span className="hidden text-xs leading-snug text-stone xl:block" aria-hidden="true">{r.means}</span>}
+            {stats && (
+              <div className="col-span-full" data-style-measures>
+                {measures(r.dim).length ? <StatCompareTable rows={measures(r.dim)} /> : <p className="text-xs text-stone">Not measured this season.</p>}
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -101,7 +132,7 @@ export default function PlayingStyleBars({
           ))}
         </dl>
       </details>
-      {smallSample && <p className="mt-2 text-xs text-stone-light">Under 500 minutes this season: placed on the same scale, but not part of the group it&rsquo;s compared with.</p>}
+      {smallSample && <p className="mt-2 text-xs text-stone-light">Under 500 minutes this season: placed on the same scale, but not part of the group it&rsquo;s compared with, so not ranked.</p>}
     </div>
   );
 }

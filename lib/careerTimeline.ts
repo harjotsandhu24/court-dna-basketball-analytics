@@ -36,7 +36,7 @@ export interface Baseline {
 }
 export function baselineFor(bm: SeasonBenchmarks | null, season: number): Baseline | null {
   const b = bm?.[String(season)];
-  return b ? { ppg: b.median_ppg, n: b.n, rule: b.rule } : null;
+  return b ? { ppg: b.mean_ppg, n: b.n, rule: b.rule } : null;
 }
 
 /** "+21.3 PPG above" / "1.6 PPG below" / "level with". */

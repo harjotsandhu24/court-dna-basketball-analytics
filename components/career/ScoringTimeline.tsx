@@ -8,7 +8,8 @@ import type { SeasonBenchmarks } from "@/lib/types";
 
 /**
  * Career Explorer's scoring timeline: points per game per season on one zero-based axis, with the season's scoring
- * baseline (median PPG of eligible NBA players: 500+ minutes and 20+ games that season) as a short marker on each bar.
+ * baseline (AVERAGE -- arithmetic mean -- PPG of eligible NBA players: 500+ minutes and 20+ games that season) as a
+ * short marker on each bar.
  *
  * Phase 2 review (owner's iPhone: the strip wouldn't scroll): the selected bar used an inline callback ref that
  * re-centred the strip on EVERY render, and scrolling changed the edge-fade state, which re-rendered — so each swipe
@@ -93,12 +94,12 @@ export default function ScoringTimeline({
 
   return (
     <div data-ppg-max={scale.max}>
-      {/* Legend: what the bars and the median markers are. */}
+      {/* Legend: what the bars and the average markers are. */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-stone-light" data-ppg-legend>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[#55658f]" />{firstName}&rsquo;s PPG</span>
         {hasBaseline && (
           <span className="inline-flex items-center gap-1.5" data-ppg-legend-baseline>
-            <span aria-hidden="true" className="ppg-median inline-block h-[3px] w-3.5 rounded-full" />Median PPG of eligible NBA players
+            <span aria-hidden="true" className="ppg-avg inline-block h-[3px] w-3.5 rounded-full" />Average PPG of eligible NBA players
           </span>
         )}
         {hasBasic && <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="ppg-basic inline-block h-3 w-3 rounded-[2px]" data-ppg-legend-basic />Played, under 250 minutes</span>}
@@ -155,7 +156,7 @@ export default function ScoringTimeline({
                   onClick={() => onPick(i)}
                   aria-pressed={on}
                   tabIndex={on ? 0 : -1}
-                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; median of eligible NBA players ${fmt1(base.ppg)}` : ""}${s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
+                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; average of eligible NBA players ${fmt1(base.ppg)}` : ""}${s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
                   className={`group flex w-[3.5rem] flex-1 flex-col items-center border-b-2 pb-1.5 sm:w-auto sm:min-w-[3.25rem] ${on ? "border-court-orange-bright" : "border-transparent"}`}
                   data-ppg-bar={s.season}
                   data-ppg-value={pts ?? ""}
@@ -173,10 +174,10 @@ export default function ScoringTimeline({
                         <span className={`absolute left-1/2 -translate-x-1/2 font-display text-[13px] leading-none tabular sm:text-sm ${on ? "text-court-orange-bright" : "text-ink-light"}`} style={{ bottom: labelBottom(h, base ? (base.ppg / scale.max) * 100 : null) }} data-ppg-label>{fmt1(pts)}</span>
                       </>
                     )}
-                                        {/* The season's eligible-player median: a short solid marker exactly as wide as this season's bar, centred on
+                                        {/* The season's eligible-player average: a short solid marker exactly as wide as this season's bar, centred on
                         its value, never joined to the next season. A thin dark outline keeps it visible on the slate,
-                        orange or striped bar, and on the background when he scored below the median. */}
-                    {base && <span className="ppg-median pointer-events-none absolute left-1/2 h-[3px] w-[70%] max-w-11 -translate-x-1/2 translate-y-1/2 rounded-full" style={{ bottom: `${(base.ppg / scale.max) * 100}%` }} data-ppg-baseline-mark />}
+                        orange or striped bar, and on the background when he scored below the average. */}
+                    {base && <span className="ppg-avg pointer-events-none absolute left-1/2 h-[3px] w-[70%] max-w-11 -translate-x-1/2 translate-y-1/2 rounded-full" style={{ bottom: `${(base.ppg / scale.max) * 100}%` }} data-ppg-baseline-mark />}
                     {pts == null && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs text-stone">—</span>}
                   </span>
                   <span aria-hidden="true" className={`mt-1.5 whitespace-nowrap text-[11px] tabular sm:text-xs ${on ? "font-semibold text-ink" : "text-stone"}`}>
@@ -201,9 +202,9 @@ export default function ScoringTimeline({
   );
 }
 
-/** The PPG label sits just above the bar, unless the season's median marker is right there (median a little above a
+/** The PPG label sits just above the bar, unless the season's average marker is right there (average a little above a
  *  short bar): then it goes above the marker so the two never overlap. The label is about 12% of the plot's height. */
-function labelBottom(barPct: number, medianPct: number | null): string {
-  if (medianPct != null && medianPct >= barPct - 1 && medianPct - barPct < 13) return `calc(${medianPct}% + 7px)`;
+function labelBottom(barPct: number, avgPct: number | null): string {
+  if (avgPct != null && avgPct >= barPct - 1 && avgPct - barPct < 13) return `calc(${avgPct}% + 7px)`;
   return `calc(${barPct}% + 5px)`;
 }
