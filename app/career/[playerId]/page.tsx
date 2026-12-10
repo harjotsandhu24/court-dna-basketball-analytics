@@ -116,7 +116,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         </div>
       </header>
 
-      {/* Scoring timeline: PPG on a shared zero-based axis, with the season's scoring baseline as a dashed line. */}
+      {/* Scoring timeline: PPG on a shared zero-based axis, with each season's eligible-player median as a marker on its bar. */}
       <section aria-labelledby="ppg-h" className="mb-6 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6" data-ppg-chart>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">

@@ -152,13 +152,19 @@ with sync_playwright() as p:
 
     # ---------------- baseline and archetype explanation (1280) ----------------
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce"); pg = ctx.new_page()
-    for pid in ["curryst01", "jamesle01", "onealsh01"]:
+    for pid in ["curryst01", "jamesle01", "onealsh01", "hendrta01", "livinsh01"]:
         pg.goto(f"{B}/career/{pid}", wait_until="load"); pg.wait_for_selector("[data-ppg-bar]"); pg.wait_for_timeout(400)
         m = pg.evaluate("""() => { const max = Number(document.querySelector('[data-ppg-max]').dataset.ppgMax);
           return [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const plot = b.querySelector('span'); const mk = b.querySelector('[data-ppg-baseline-mark]'); const pr = plot.getBoundingClientRect();
             return { s: b.dataset.ppgBar, base: Number(b.dataset.ppgBaseline), h: mk ? pr.bottom - (mk.getBoundingClientRect().top + mk.getBoundingClientRect().height / 2) : null, ph: pr.height, max } }) }""")
         okv = all(x["h"] is not None and abs(x["h"] - BM[x["s"]]["median_ppg"] / x["max"] * x["ph"]) <= 1.5 and x["base"] == BM[x["s"]]["median_ppg"] for x in m)
         ok(f"{pid}: every season's dashed baseline is that season's median rotation-player PPG, on the same axis (±1.5px)", okv, m[:3])
+        mk = pg.evaluate("""() => [...document.querySelectorAll('[data-ppg-bar]')].map(b => { const f = b.querySelector('[data-ppg-fill]').getBoundingClientRect(); const m = b.querySelector('[data-ppg-baseline-mark]').getBoundingClientRect(); const l = b.querySelector('[data-ppg-label]').getBoundingClientRect();
+          return { s: b.dataset.ppgBar, fl: f.left, fr: f.right, ml: m.left, mr: m.right, mt: m.top, mb: m.bottom, lt: l.top, lb: l.bottom } })""")
+        ok(f"{pid}: each median marker is confined to its own season's bar (same width, ±1px)", all(x["ml"] >= x["fl"] - 1 and x["mr"] <= x["fr"] + 1 and (x["mr"] - x["ml"]) >= (x["fr"] - x["fl"]) - 1 for x in mk), mk[:2])
+        ok(f"{pid}: markers are never joined across the gaps between seasons", all(b2["ml"] - a2["mr"] >= 4 for a2, b2 in zip(mk, mk[1:])), [(round(b2["ml"] - a2["mr"], 1)) for a2, b2 in zip(mk, mk[1:])][:6])
+        ok(f"{pid}: no PPG label overlaps its season's median marker", all(x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5 for x in mk), [x for x in mk if not (x["lb"] <= x["mt"] + 0.5 or x["lt"] >= x["mb"] - 0.5)][:2])
+        ok(f"{pid}: the legend's median swatch is the same solid marker", "ppg-median" in (pg.locator("[data-ppg-legend-baseline] span").first.get_attribute("class") or ""))
         ok(f"{pid}: the legend names the bars and the baseline as the median PPG of eligible NBA players", "Median PPG of eligible NBA players" in pg.locator("[data-ppg-legend]").inner_text())
         ok(f"{pid}: the eligibility rule sits under the legend", pg.locator("[data-ppg-eligibility]").inner_text() == "Eligible: at least 500 minutes and 20 games in that season.")
         lab = pg.locator("[data-ppg-bar]").first.get_attribute("aria-label")
@@ -226,11 +232,56 @@ with sync_playwright() as p:
                 pg.goto(B + g, wait_until="load"); pg.wait_for_timeout(1200)
                 for L in [x for x in dict.fromkeys(pg.eval_on_selector_all("a[href^='/players/']", "e => e.map(a => a.getAttribute('href').split(String.fromCharCode(63))[0])")) if x.endswith("/current")][:4]:
                     pg.goto(B + L, wait_until="load"); pg.wait_for_timeout(1200)
-                    if pg.get_by_text("Historical COURT DNA profile, 1996-97 to 2025-26").count():
+                    if pg.locator("[data-evo-profile-link]").count():
                         linked += 1
-                        noted += pg.locator("[data-current-style-note]").count() == 1 and "built from completed seasons (through 2025-26)" in pg.locator("[data-current-style-note]").inner_text()
+                        noted += pg.locator("[data-current-style-note]").count() == 1 and "Playing Style and archetypes use completed seasons through 2025-26." in pg.locator("[data-current-style-note]").inner_text()
         print(f"   ({w}px current-season pages with a historical link checked: {linked})")
         ok(f"{w}px every current-season page that links a historical profile says its numbers are this season's ({linked} checked)", noted == linked)
+        ctx.close()
+    # ---------------- Player Evolution hero (current-season page), shared by every player ----------------
+    ctx = b.new_context(viewport={"width": 390, "height": 900}); pg = ctx.new_page()
+    pages = []
+    for k in range(1, 4):
+        d = (dt.date.today() - dt.timedelta(days=k)).isoformat()
+        pg.goto(f"{B}/daily/{d}", wait_until="load"); pg.wait_for_timeout(800)
+        for g in list(dict.fromkeys(pg.eval_on_selector_all("a[href^='/game/']", "e => e.map(a => a.getAttribute('href').split('#')[0].split(String.fromCharCode(63))[0])")))[:2]:
+            pg.goto(B + g, wait_until="load"); pg.wait_for_timeout(800)
+            pages += [x for x in pg.eval_on_selector_all("a[href^='/players/']", "e => e.map(a => a.getAttribute('href').split(String.fromCharCode(63))[0])") if x.endswith("/current")]
+        if len(set(pages)) >= 8: break
+    pages = list(dict.fromkeys(pages))[:8]
+    names = {}
+    for L in pages:
+        pg.goto(B + L, wait_until="load"); pg.wait_for_selector("[data-evo-hero]"); names[L] = pg.locator("[data-evo-name]").inner_text()
+    pick = sorted(pages, key=lambda L: -len(names[L]))[:2] + sorted(pages, key=lambda L: len(names[L]))[:1]
+    ctx.close()
+    ok(f"found current-season pages for the hero checks ({len(pages)})", len(pick) >= 2, pages)
+    for w in (320, 375, 390, 430, 1280):
+        ctx = b.new_context(viewport={"width": w, "height": 900}, is_mobile=w < 700, has_touch=w < 700, device_scale_factor=2)
+        pg = ctx.new_page()
+        pg.add_init_script("window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true });")
+        for L in pick:
+            pg.goto(B + L, wait_until="load"); pg.wait_for_selector("[data-season-overview]"); pg.wait_for_timeout(1500)
+            g = pg.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(); const hero = r('[data-evo-hero]'), eye = r('[data-evo-eyebrow]'), ph = r('[data-evo-photo]'), nm = r('[data-evo-name]'), ctl = r('[data-evo-controls]'), st = r('[data-season-overview]');
+              const btns = [...document.querySelectorAll('[data-evo-controls] > *')].map(e => e.getBoundingClientRect()); const name = document.querySelector('[data-evo-name]');
+              const img = document.querySelector('[data-evo-photo] img, [data-evo-photo] [data-photo-player]'); const ib = img ? img.getBoundingClientRect() : null;
+              return { heroTop: hero.top, eyeTop: eye.top, eyeBottom: eye.bottom, phTop: ph.top, phBottom: ph.bottom, phLeft: ph.left, nmLeft: nm.left, nmBottom: nm.bottom, ctlTop: ctl.top, stTop: st.top,
+                oneRow: btns.length === 2 && Math.abs(btns[0].top - btns[1].top) < 6, nameFits: name.scrollWidth <= name.clientWidth + 1, imgInside: ib ? ib.bottom <= hero.bottom + 0.5 && ib.top >= hero.top - 0.5 : true,
+                sw: document.documentElement.scrollWidth, vw: innerWidth, cls: window.__cls } }""")
+            nm_ = names[L]; T = f"{w}px {nm_}:"
+            if w < 640:
+                ok(f"{T} the season line runs across the top of the hero", g["eyeTop"] - g["heroTop"] <= 20 and g["eyeBottom"] <= g["phTop"] + 1, g)
+                ok(f"{T} the portrait sits beside the name, right under the season line (no empty space above it)", g["phTop"] - g["eyeBottom"] <= 16 and g["nmLeft"] >= g["phLeft"] and abs(g["phBottom"] - g["nmBottom"]) <= 24, g)
+                ok(f"{T} the portrait is fully framed above the controls (not cut off by the stats)", g["phBottom"] <= g["ctlTop"] + 1, g)
+                ok(f"{T} Follow and Compare share one row", g["oneRow"], g)
+                ok(f"{T} compact: the stats start within 330px of the hero's top", g["stTop"] - g["heroTop"] <= 330, round(g["stTop"] - g["heroTop"]))
+            else:
+                ok(f"{T} desktop: the portrait stands on the stats row beside the text", abs(g["phBottom"] - g["stTop"]) <= 2 and g["nmLeft"] > g["phLeft"], g)
+            ok(f"{T} the name isn't clipped", g["nameFits"])
+            ok(f"{T} no sideways scroll", g["sw"] <= g["vw"] + 1, g["sw"])
+            ok(f"{T} no layout shift (CLS < 0.1)", g["cls"] < 0.1, g["cls"])
+            lk = pg.locator("[data-evo-profile-link]")
+            if lk.count():
+                ok(f"{T} the profile link names him and the season", re.match(r"^View .+’s (\d{4}-\d{2} profile|COURT DNA career)", lk.inner_text()) is not None, lk.inner_text())
         ctx.close()
     b.close()
 print(f"\n{n - len(fails)}/{n} passed")
