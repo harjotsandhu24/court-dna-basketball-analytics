@@ -19,6 +19,11 @@ import { playerStyleState } from "@/lib/style/season";
 import StyleMatches from "@/components/live/StyleMatches";
 import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 import FitName from "@/components/FitName";
+import { SEASON_MAX, seasonLabel } from "@/lib/config";
+import latestProfile from "@/lib/live/data/latest-profile-season.json";
+
+/** Each linked player's latest season with a COURT DNA profile (scripts/build_latest_profile_seasons.py). */
+const LATEST_PROFILE = latestProfile as Record<string, number>;
 
 export const revalidate = 900;
 
@@ -82,25 +87,26 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
         className="relative overflow-hidden rounded-3xl bg-arena-panel/70"
         style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(lastTeam?.abbrev ?? null)[0]} 26%, var(--arena-panel)) 0%, var(--arena-panel) 55%)` }}
       >
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end [@media(max-width:17.5em)]:grid-cols-1">
-          <div className="stand-always pl-3 pt-3 sm:pl-5 sm:pt-5">
-            <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} teamId={lastTeam?.id ?? null} season="current" mobile={128} desktop={248} shape="wide" priority />
+        {/* Phase 2 refinement (owner's iPhone): on phones the season line runs across the top, the portrait sits beside
+            the name (fully framed, not standing on the stats), and Follow / Compare share one row below, so the
+            analysis starts sooner. From 640px up the portrait stands on the stats with the text beside it, as before. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end [grid-template-areas:'eye_eye''photo_name''ctl_ctl''stats_stats'] [@media(max-width:17.5em)]:grid-cols-1 [@media(max-width:17.5em)]:[grid-template-areas:'eye''photo''name''ctl''stats'] sm:[grid-template-areas:'photo_eye''photo_name''photo_ctl''stats_stats']" data-evo-hero>
+          <p className="px-4 pt-4 text-xs text-stone [grid-area:eye] sm:px-6 sm:pt-6 sm:text-sm lg:pt-8" data-evo-eyebrow>
+            Player Evolution · {seasonText(s.season)} regular season
+            {lastTeam ? <> · <TeamLogo abbrev={lastTeam.abbrev} teamId={lastTeam.id} size={16} className="mr-1 align-[-3px]" />{lastTeam.name}</> : null}
+            {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
+          </p>
+          <div className="stand-sm self-end pl-4 pt-3 [grid-area:photo] sm:pl-5 sm:pt-5" data-evo-photo>
+            <ResponsivePhoto playerId={photoIdFor(id, player?.name ?? null)} name={name} team={lastTeam?.abbrev ?? null} teamId={lastTeam?.id ?? null} season="current" mobile={112} desktop={248} shape="wide" priority />
           </div>
-          <div className="min-w-0 px-4 py-4 sm:px-6 lg:py-6">
-            <p className="text-xs text-stone sm:text-sm">
-              Player Evolution · {seasonText(s.season)} regular season
-              {lastTeam ? <> · <TeamLogo abbrev={lastTeam.abbrev} teamId={lastTeam.id} size={16} className="mr-1 align-[-3px]" />{lastTeam.name}</> : null}
-              {teamsPlayedFor.length > 1 ? <> (also {teamsPlayedFor.slice(0, -1).join(", ")})</> : null}
-            </p>
-            <h1 className="name-fit-box masthead font-display mt-3 text-4xl leading-[0.92] text-ink sm:text-6xl xl:text-7xl"><FitName name={name} /></h1>
-            {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-              <FavoritePlayerButton playerId={id} name={name} />
-              <Link href={`/compare/current?a=${id}`} className="link-accent inline-flex min-h-11 items-center">Compare this season <span aria-hidden="true" className="ml-1">→</span></Link>
-            </div>
+          <h1 className="name-fit-box masthead font-display min-w-0 self-end px-4 pt-3 text-[2rem] leading-[0.92] text-ink [grid-area:name] sm:mt-3 sm:px-6 sm:pt-0 sm:text-6xl xl:text-7xl" data-evo-name><FitName name={name} /></h1>
+          {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 pt-2 text-sm [grid-area:ctl] sm:mt-1 sm:gap-x-5 sm:px-6 sm:pb-4 lg:pb-6" data-evo-controls>
+            <FavoritePlayerButton playerId={id} name={name} />
+            <Link href={`/compare/current?a=${id}`} className="link-accent inline-flex min-h-11 items-center">Compare<span className="max-[374px]:sr-only">{" this season"}</span> <span aria-hidden="true" className="ml-1">→</span></Link>
           </div>
           {regular.length > 0 && (
-            <dl className="col-span-2 grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 sm:grid-cols-6 sm:gap-x-6 sm:px-6" data-season-overview>
+            <dl className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 [grid-area:stats] sm:grid-cols-6 sm:gap-x-6 sm:px-6" data-season-overview>
               <Stat label="Games" value={String(regular.length)} note={`through ${formatLeagueDate(regular[regular.length - 1].date, { weekday: false })}`} />
               <Stat label="Points" value={formatMetric("pts", metricOver("pts", regular))} note="per game" />
               <Stat label="Rebounds" value={formatMetric("reb", metricOver("reb", regular))} note="per game" />
@@ -114,9 +120,13 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
       <p className="mt-3 text-sm">
         {link.status === "linked" ? (
           <>
-            <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center">Historical COURT DNA profile, 1996-97 to 2025-26 <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+            {LATEST_PROFILE[link.courtDnaId] ? (
+              <Link href={`/player/${link.courtDnaId}/${LATEST_PROFILE[link.courtDnaId]}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {name}&rsquo;s {seasonLabel(LATEST_PROFILE[link.courtDnaId])} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+            ) : (
+              <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {name}&rsquo;s COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+            )}
             {/* Phase 2 refinement: this page's numbers are this season's; Playing Style is only built for completed seasons. */}
-            <span className="block text-xs text-stone" data-current-style-note>The numbers on this page are this season&rsquo;s. Playing Style and archetypes are built from completed seasons (through 2025-26), so this season has none yet.</span>
+            <span className="block text-xs text-stone" data-current-style-note>{seasonText(s.season)} stats are shown above. Playing Style and archetypes use completed seasons through {seasonLabel(SEASON_MAX)}.</span>
           </>
         ) : (
           <span className="inline-flex min-h-11 items-center text-stone-light">{link.status === "none" ? "No historical COURT DNA profile (first season, or before the map was built)." : "Historical profile link withheld: names didn't match in the identity check."}</span>

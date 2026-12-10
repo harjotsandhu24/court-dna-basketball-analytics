@@ -637,3 +637,7 @@ li a.inline-text-link {
    anchored to the bar's base so every bar's stripes line up. Clipped to the bar by its own box. */
 .ppg-basic { background: repeating-linear-gradient(to top, rgb(85 101 143) 0 3px, rgb(85 101 143 / 0.22) 3px 6px); }
 .ppg-basic-on { background: repeating-linear-gradient(to top, var(--court-orange-bright) 0 3px, color-mix(in srgb, var(--court-orange-bright) 22%, transparent) 3px 6px); }
+/* Player Evolution hero: the portrait stands on the stats row only from 640px up; on phones it's fully framed. */
+@media (min-width: 640px) { .stand-sm [data-photo-player] > div { border-radius: 1rem 1rem 0 0 !important; } }
+/* Career Explorer: the season's eligible-player median marker (solid cream, thin dark outline for contrast). */
+.ppg-median { background: #f2d7a6; box-shadow: 0 0 0 1px rgb(11 13 18 / 0.85); }
