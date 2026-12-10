@@ -108,7 +108,9 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
           {/* The follow button sits on its own row: beside the name it moved when the display font loaded (CLS). */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-3 pt-2 text-sm [grid-area:ctl] sm:mt-1 sm:gap-x-5 sm:px-6 sm:pb-4 lg:pb-6" data-evo-controls>
             <FavoritePlayerButton playerId={id} name={name} />
-            <Link href={`/compare/current?a=${id}`} className="link-accent inline-flex min-h-11 items-center">Compare<span className="max-[374px]:sr-only">{" this season"}</span> <span aria-hidden="true" className="ml-1">→</span></Link>
+            <Link href={`/compare/current?a=${id}`} className="link-accent inline-flex min-h-11 items-center" aria-label="Compare this season">{/* One inline span: in the flex link, a space at the start of a separate item would be dropped ("Comparethis"). */}
+              <span>Compare<span className="max-[374px]:hidden"> this season</span></span>
+              <span aria-hidden="true" className="ml-1">→</span></Link>
           </div>
           {regular.length > 0 && (
             <dl className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-white/5 px-4 py-4 [grid-area:stats] sm:grid-cols-6 sm:gap-x-6 sm:px-6" data-season-overview>
