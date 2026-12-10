@@ -173,6 +173,28 @@ export default function MethodologyPage() {
           ))}
           <li><span className="font-semibold text-ink">Balanced Guard / Wing / Big</span>: none of the above.</li>
         </ol>
+        <h3 id="archetype-evidence" className="mt-5 text-base font-semibold text-ink">The numbers on each archetype card</h3>
+        <p className="mt-1 text-sm">
+          Each condition of the rule is shown with the measured inputs of that rating, ranked among the same season&rsquo;s
+          eligible players (500+ minutes and 20+ games), highest value first; players with the same value share a rank
+          (&ldquo;tied&rdquo;). Players outside that group are shown unranked. Per-game numbers are labelled &ldquo;Per
+          game&rdquo; and are context only: they are not what the rating measures.
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-methodology-evidence>
+          <li><span className="font-semibold text-ink">Scoring role</span>: usage rate (the share of his team&rsquo;s plays he finishes with a shot, free throws or a turnover while on the floor) and points per 100 possessions. Not points per game.</li>
+          <li><span className="font-semibold text-ink">Shooting efficiency</span>: true shooting, which counts threes and free throws.</li>
+          <li><span className="font-semibold text-ink">Playmaking</span>: assist rate (the share of teammates&rsquo; baskets he assisted while on the floor), 75% of the rating; turnover rate, lower is better, is the other 25% and isn&rsquo;t listed on the card.</li>
+          <li><span className="font-semibold text-ink">Rebounding</span>: rebound rate, the share of available rebounds he grabbed while on the floor.</li>
+          <li><span className="font-semibold text-ink">Steals and blocks</span>: steal rate and block rate, per opponent possession and per opponent two-point attempt, combined.</li>
+          <li><span className="font-semibold text-ink">Getting to the rim and the line</span>: the share of his shots within 3 feet and his free-throw attempts per shot, two separate measures combined.</li>
+          <li><span className="font-semibold text-ink">Outside shooting</span>: the share of his shots that are threes and his average shot distance.</li>
+        </ul>
+        <p className="mt-2 text-sm">
+          Each rating combines its inputs after standardizing them within the season, with extreme values capped at the
+          1st and 99th percentiles of eligible players. Because of that cap, a few players can share the top rating (100th):
+          it means no eligible player was higher, not that he led every input. A rating&rsquo;s inputs can rank differently from
+          each other and from the rating itself.
+        </p>
       </Section>
 
       <Section id="career-baseline" title="Career Explorer's scoring baseline">

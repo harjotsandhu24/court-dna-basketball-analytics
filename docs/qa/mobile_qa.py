@@ -243,9 +243,9 @@ async def main():
             await pg.evaluate("scrollTo({top: 1200, behavior: 'instant'})"); await pg.wait_for_timeout(200)
             sbtn = pg.locator('button[aria-controls="site-search"]')
             await finger(pg, sbtn); await pg.wait_for_timeout(300)
-            inp = pg.locator("#site-search input")
+            inp = pg.locator("#site-search input[role=combobox]")
             await inp.type("Damian", delay=30); await pg.wait_for_timeout(900)
-            g = await pg.evaluate("""() => { const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
+            g = await pg.evaluate("""() => { const h = document.querySelector('header').getBoundingClientRect(), i = document.querySelector('#site-search input[role=combobox]').getBoundingClientRect(), l = document.querySelector('#site-search [role=listbox]').getBoundingClientRect();
               return { headerBottom: h.bottom, inputTop: i.top, listBottom: l.bottom, vh: innerHeight, names: [...document.querySelectorAll('#site-search [role=option]')].map(o => o.innerText.split('\\n')[0]) } }""")
             ok(f"{S} 'Damian' lists Damian Jones and Damian Lillard, input below the header, list inside the screen",
                {"Damian Jones", "Damian Lillard"} <= set(g["names"]) and g["inputTop"] >= g["headerBottom"] and g["listBottom"] <= g["vh"], g)
@@ -283,11 +283,11 @@ async def main():
         await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(400)
         for q, want in (("lill", "Damian Lillard"), ("Lillard", "Damian Lillard"), ("Damian Lillard", "Damian Lillard"), ("dam lil", "Damian Lillard"), ("jones", "Damian Jones")):
             await pg.locator('button[aria-controls="site-search"]').click(); await pg.wait_for_timeout(200)
-            await pg.locator("#site-search input").fill(q); await pg.wait_for_timeout(700)
+            await pg.locator("#site-search input[role=combobox]").fill(q); await pg.wait_for_timeout(700)
             names = await pg.locator("#site-search [role=option]").evaluate_all("os => os.map(o => o.innerText.split('\\n')[0])")
             ok(f"[search] {q!r} finds {want}", want in names, names[:5])
             await pg.keyboard.press("Escape"); await pg.wait_for_timeout(150)
-        await pg.locator('button[aria-controls="site-search"]').click(); await pg.locator("#site-search input").fill("j"); await pg.wait_for_timeout(700)
+        await pg.locator('button[aria-controls="site-search"]').click(); await pg.locator("#site-search input[role=combobox]").fill("j"); await pg.wait_for_timeout(700)
         more = await pg.locator("#site-search [data-search-more]").count(); n = await pg.locator("#site-search [role=option]").count()
         ok("[search] a very common query lists 50 and says how many more there are", n == 50 and more == 1, n)
         await pg.keyboard.press("Escape"); await ctx.close()
@@ -574,7 +574,7 @@ async def main():
             # Search
             await pg.goto(B + "/", wait_until="networkidle"); await pg.wait_for_timeout(500)
             await finger(pg, pg.locator('button[aria-controls="site-search"]'))
-            inp = pg.locator("#site-search input").first
+            inp = pg.locator("#site-search input[role=combobox]").first
             await inp.fill("Kidd"); await pg.wait_for_timeout(700)
             opts = await pg.locator("#site-search [role=option], #site-search li a").count()
             fs = await inp.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
