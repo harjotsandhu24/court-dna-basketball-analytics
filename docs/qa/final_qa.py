@@ -112,6 +112,9 @@ async def main():
             return True
         ok("each reason's numbers match the row's PTS/REB/AST cells", all(agrees(x) for x in rr), rr)
         ok("every Played-like percentile is labelled as match strength", all(all(re.search(r"match strength", t, re.I) for t in x["pct"]) for x in rr), [x["pct"] for x in rr])
+        ov = await rows.evaluate_all("""els => els.map(r => { const td = r.children[1], g = r.children[2]; if (getComputedStyle(td).display === 'none') return true;
+            const right = Math.max(...[...td.querySelectorAll('span')].map(e => e.getBoundingClientRect().right)); return right <= g.getBoundingClientRect().left + 1; })""")
+        ok("the Played-like text stays inside its column (the longer match-strength label wraps)", all(ov), ov)
         final_cards = await pg.locator("[data-standouts-incomplete]").count()
         ok("an incomplete night says so; a complete one doesn't", final_cards in (0, 1))
         row = rows.nth(1)
