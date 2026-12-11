@@ -70,6 +70,8 @@ with sync_playwright() as p:
     pg.goto(B + "/compare?a=curryst01_2016&b=jamesle01_2013", wait_until="load"); pg.wait_for_timeout(800)
     search(pg, "Rudy Gob")
     ok("Compare with both sides: the second player is replaced, the first kept", wait_url(pg, r"/compare\?a=curryst01_2016&b=goberru01_\d{4}$"), pg.url)
+    pg.wait_for_timeout(300)
+    ok("…and the search panel closes after the pick (only the query changed)", not pg.locator("#site-search").is_visible())
     pg.goto(B + "/compare?a=curryst01_2016", wait_until="load"); pg.wait_for_timeout(800)
     search(pg, "Rudy Gob")
     ok("Compare with one side: the empty side is filled", wait_url(pg, r"/compare\?a=curryst01_2016&b=goberru01_\d{4}$"), pg.url)

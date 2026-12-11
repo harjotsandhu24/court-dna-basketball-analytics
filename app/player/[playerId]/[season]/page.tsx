@@ -97,6 +97,7 @@ export default function PlayerDnaPage({
   }
   const stSeason = explainState.status === "ready" ? explainState.data[String(record.season)] ?? null : null;
   const avgSeason = averagesState.status === "ready" ? averagesState.data[String(record.season)] ?? null : null;
+  const measuresSettled = ![explainState.status, averagesState.status].some((x) => x === "loading" || x === "idle");
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
@@ -161,7 +162,7 @@ export default function PlayerDnaPage({
 
         <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
           <h2 id="style-h" className="masthead font-display text-2xl leading-none text-ink">Playing style <span className="text-stone-light">· {record.season_label}</span></h2>
-          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" stats={stSeason} averages={avgSeason} eligible={eligibleSeason(record)} /></div>
+          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" stats={stSeason} averages={avgSeason} eligible={eligibleSeason(record)} measuresLoading={!measuresSettled} /></div>
         </motion.section>
 
         {/* Phones: the bars come straight after the compact header; the honors, tags and controls follow them. */}
@@ -173,8 +174,9 @@ export default function PlayerDnaPage({
           </p>
           <span className="ml-2 text-sm text-stone-light">{record.trait_tags.map(traitTagLabel).join(" · ")}</span>
           {/* Phase 2 review: the archetype says why, from the rule that produced it (lib/archetypeRules.ts). */}
-          <p className="mt-2 max-w-xl text-sm text-ink-light" data-profile-archetype-why>
-            {archetypeLead(record, stSeason, avgSeason)}{" "}
+          {/* The sentence waits for the measurements (it names only inputs that stand out), in reserved space. */}
+          <p className="mt-2 min-h-10 max-w-xl text-sm text-ink-light" data-profile-archetype-why>
+            {measuresSettled ? archetypeLead(record, stSeason, avgSeason) : <span className="sr-only">Loading</span>}{" "}
             <Link href={`/career/${record.player_id}?season=${record.season}`} className="link-accent whitespace-nowrap">Why he fits →</Link>
           </p>
 
