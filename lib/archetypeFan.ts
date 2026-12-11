@@ -18,7 +18,7 @@ import { ARCHETYPE_RULES, explainArchetype, type ArchetypeExplanation } from "./
 import { DIMENSION_DISPLAY_LABEL } from "./courtPrint";
 import type { TraitDimension } from "./config";
 import { fmt1 } from "./format";
-import { MEASURE, RATING_INPUTS, compare, type Compared } from "./statCompare";
+import { MEASURE, RATING_INPUTS, STANDOUT_SHARE, compare, type Compared } from "./statCompare";
 import type { CareerExplain, ExplainStat, ExplainStatKey, PlayerSeasonRecord, SeasonAverages } from "./types";
 
 type SeasonStats = Partial<Record<ExplainStatKey, ExplainStat>>;
@@ -37,7 +37,6 @@ export const ARCHETYPE_LEAD: Record<string, string> = {
   Connector: "He sets up teammates and gets steals and blocks, without a leading scoring role.",
 };
 export const INTERIOR_SECOND_RULE = "A big man with a real scoring role.";
-export const balancedLead = (posGroup: string) => `An all-around ${posGroup.toLowerCase()}: no single part of his game fits a specialist role.`;
 
 /** What a standout component says about him (top quarter of eligible players). */
 export const STANDOUT_VERB: Partial<Record<ExplainStatKey, string>> = {
@@ -68,54 +67,106 @@ export const NOT_PRIMARY = "without being a primary scoring option";
 
 /**
  * Tier 2 of the evidence hierarchy (CLAUDE.md): what a player does more than the average eligible player, for cards
- * with no top-15 standout. Each phrase ends before "than the average eligible player" and claims only a comparison.
+ * with no top-15 standout. Each phrase ends before "than the average eligible player", claims only a comparison, and
+ * names rates as rates (a steal rate is steals per opponent possession, not a count).
  */
 export const TENDENCY_VERB: Partial<Record<ExplainStatKey, string>> = {
   usg: "uses more of his team’s plays",
   pts100: "scores more per possession",
   ts: "shoots more efficiently",
-  ast_pct: "assists on more teammate baskets",
-  tov_pct: "turns the ball over less",
+  ast_pct: "assists on a larger share of teammate baskets",
+  tov_pct: "turns the ball over on fewer of his plays",
   trb_pct: "grabs more of the available rebounds",
-  stl_pct: "gets more steals",
-  blk_pct: "blocks more shots",
+  stl_pct: "gets steals on more opponent possessions",
+  blk_pct: "blocks a larger share of opponent shots",
   rim: "takes more of his shots at the rim",
-  ftr: "draws more free throws",
+  ftr: "draws more free throws per shot",
   three: "takes more of his shots from three",
   dist: "shoots from farther out",
 };
-export const TENDENCY_TAIL = "than the average eligible player, but his overall mix doesn’t match a specialist role";
+export const THAN_AVG = "than the average eligible player";
+export const NEAR_AVG = "as the average eligible player";
+/**
+ * A met condition whose inputs are within TENDENCY_MIN_GAP of the eligible-player average (a rating can clear its line
+ * while the measurements sit near the mean): stated as about average, never as a strength. Each phrase ends before
+ * NEAR_AVG, which they share.
+ */
+export const NEAR_VERB: Partial<Record<ExplainStatKey, string>> = {
+  usg: "uses about as many of his team’s plays",
+  pts100: "scores about as much per possession",
+  ts: "shoots about as efficiently",
+  ast_pct: "assists on about the same share of teammate baskets",
+  tov_pct: "turns the ball over about as often",
+  trb_pct: "grabs about the same share of rebounds",
+  stl_pct: "gets steals on about as many opponent possessions",
+  blk_pct: "blocks about the same share of opponent shots",
+  rim: "takes about as many of his shots at the rim",
+  ftr: "draws about as many free throws per shot",
+  three: "takes about as many of his shots from three",
+  dist: "shoots from about the same distance",
+};
+const NOUN: Record<string, string> = { Guard: "A guard", Wing: "A wing", Big: "A big man" };
+/** Balanced = no rule matched; it says nothing about being well-rounded. */
+export const BALANCED_TAIL = "but his overall mix doesn’t match a specialist role";
+/** Balanced, unranked (no numbers to compare). */
+export const balancedLead = (posGroup: string) => `${NOUN[posGroup] ?? "A player"} whose overall mix doesn’t match a specialist role.`;
 /** Tier 3: a ranked balanced season where nothing clears the tendency line. */
-export const evenLead = (posGroup: string) => `An all-around ${posGroup.toLowerCase()}: no part of his game is clearly above the eligible-player average, so no specialist role fits.`;
+export const evenLead = (posGroup: string) => `${NOUN[posGroup] ?? "A player"} with no part of his game clearly above the eligible-player average, so no specialist role fits.`;
 /** A tendency must be at least this far from the eligible-player average (share of the average), in his favour. */
 export const TENDENCY_MIN_GAP = 0.1;
 /** …and rank in this share of eligible players (top half), so a skewed average can't make an ordinary value look high. */
 export const TENDENCY_MAX_SHARE = 0.5;
 /** One phrase per idea: usage covers points per 100; three-point share covers shot distance. */
 const SAME_IDEA: Partial<Record<ExplainStatKey, ExplainStatKey>> = { pts100: "usg", dist: "three" };
+const ALL_INPUTS = Object.keys(TENDENCY_VERB) as ExplainStatKey[];
+
+const gapOf = (key: ExplainStatKey, s: ExplainStat, avg: number) => (MEASURE[key]!.lowerBetter ? avg - s[0] : s[0] - avg) / Math.abs(avg);
+const ranked = (s: ExplainStat | undefined): s is ExplainStat => !!s && s[1] != null && s[2] != null;
+const shareOf = (s: ExplainStat) => s[1]! / s[2]!;
 
 /** Is this measured input a meaningful tendency (tier 2)? Needs a rank, so only eligible seasons qualify. */
 export function isTendency(key: ExplainStatKey, s: ExplainStat | undefined, avg: number | undefined): boolean {
-  const m = MEASURE[key];
-  if (!m || !s || s[1] == null || s[2] == null || avg == null || avg === 0) return false;
-  const gap = (m.lowerBetter ? avg - s[0] : s[0] - avg) / Math.abs(avg);
-  return gap >= TENDENCY_MIN_GAP && s[1] / s[2] <= TENDENCY_MAX_SHARE;
+  if (!MEASURE[key] || !ranked(s) || avg == null || avg === 0) return false;
+  return gapOf(key, s, avg) >= TENDENCY_MIN_GAP && shareOf(s) <= TENDENCY_MAX_SHARE;
+}
+/** Within TENDENCY_MIN_GAP of the eligible-player average either way (ranked seasons only). */
+export function isNearAverage(key: ExplainStatKey, s: ExplainStat | undefined, avg: number | undefined): boolean {
+  if (!MEASURE[key] || !ranked(s) || avg == null || avg === 0) return false;
+  return Math.abs(gapOf(key, s, avg)) < TENDENCY_MIN_GAP;
 }
 
-/** A balanced season's tendencies, best rank first, one per idea, at most two. */
-function balancedTendencies(st: SeasonStats | null, avg: Avg): ExplainStatKey[] {
-  if (!st) return [];
-  const keys = (Object.keys(TENDENCY_VERB) as ExplainStatKey[])
-    .filter((k) => isTendency(k, st[k], avg?.[k] ?? undefined))
-    .sort((a, b) => st[a]![1]! / st[a]![2]! - st[b]![1]! / st[b]![2]!);
+/** Best share first, one per idea. */
+function onePerIdea(keys: ExplainStatKey[], st: SeasonStats): ExplainStatKey[] {
   const out: ExplainStatKey[] = [];
-  for (const k of keys) {
-    const idea = SAME_IDEA[k] ?? k;
-    if (!out.some((o) => (SAME_IDEA[o] ?? o) === idea)) out.push(k);
-  }
-  return out.slice(0, 2);
+  for (const k of [...keys].sort((a, b) => shareOf(st[a]!) - shareOf(st[b]!))) if (!out.some((o) => (SAME_IDEA[o] ?? o) === (SAME_IDEA[k] ?? k))) out.push(k);
+  return out;
 }
-const NOUN: Record<string, string> = { Guard: "A guard", Wing: "A wing", Big: "A big man" };
+/** Balanced: inputs ranked in the top 15 (tier 1), best first, one per idea, at most two. */
+function balancedTop15(st: SeasonStats | null): ExplainStatKey[] {
+  return st ? onePerIdea(ALL_INPUTS.filter((k) => ranked(st[k]) && st[k]![1]! <= EVIDENCE_MAX_RANK), st).slice(0, EVIDENCE_MAX) : [];
+}
+/** Balanced: tendencies (tier 2), best rank first, one per idea, at most two. */
+function balancedTendencies(st: SeasonStats | null, avg: Avg): ExplainStatKey[] {
+  return st ? onePerIdea(ALL_INPUTS.filter((k) => isTendency(k, st[k], avg?.[k] ?? undefined)), st).slice(0, 2) : [];
+}
+
+/**
+ * What a met ("at or above") condition's measurements support, strongest first: top-quarter standouts (all of them,
+ * one per idea, named as strengths); else the best tendency (more than average); else the best near-average input
+ * (about average); else nothing measurable (the rating is restated without intensity).
+ */
+type CondPick = { kind: "standout"; keys: ExplainStatKey[] } | { kind: "tendency" | "near"; keys: [ExplainStatKey] } | null;
+function pickForCond(dim: TraitDimension, st: SeasonStats, avg: Avg): CondPick {
+  const ks = RATING_INPUTS[dim].filter((k) => ranked(st[k]) && avg?.[k] != null);
+  const standout = ks.filter((k) => shareOf(st[k]!) <= STANDOUT_SHARE);
+  // unchanged rule for strengths: usage covers points per 100; three-point share covers shot distance
+  if (standout.length) return { kind: "standout", keys: standout.filter((k) => !(SAME_IDEA[k] && standout.includes(SAME_IDEA[k]!))) };
+  const best = (f: (k: ExplainStatKey) => boolean) => onePerIdea(ks.filter(f), st)[0];
+  const t = best((k) => isTendency(k, st[k], avg![k]!));
+  if (t) return { kind: "tendency", keys: [t] };
+  const n = best((k) => isNearAverage(k, st[k], avg![k]!));
+  return n ? { kind: "near", keys: [n] } : null;
+}
 
 const join = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
@@ -126,31 +177,35 @@ export function measuresFor(dim: TraitDimension, st: SeasonStats | null, avg: Av
 /** The lead sentence. Without measurements it falls back to restating the rule. */
 export function archetypeLead(rec: Pick<PlayerSeasonRecord, "archetype" | "pos_group" | "traits">, st: SeasonStats | null = null, avg: Avg = null): string {
   const { archetype, pos_group: posGroup, traits } = rec;
+  const noun = NOUN[posGroup] ?? "A player";
   if (archetype.startsWith("Balanced")) {
     // Unranked (ineligible) or not yet loaded: nothing to compare, so no claim either way.
-    const ranked = !!st && (Object.keys(TENDENCY_VERB) as ExplainStatKey[]).some((k) => st[k]?.[1] != null);
-    if (!ranked) return balancedLead(posGroup);
+    if (!st || !ALL_INPUTS.some((k) => ranked(st[k]))) return balancedLead(posGroup);
+    const top = balancedTop15(st);
+    if (top.length) return `${noun} who ${join(top.map((k) => STANDOUT_VERB[k]!))}, ${BALANCED_TAIL}.`;
     const t = balancedTendencies(st, avg);
-    return t.length ? `An all-around ${posGroup.toLowerCase()} who ${join(t.map((k) => TENDENCY_VERB[k]!))} ${TENDENCY_TAIL}.` : evenLead(posGroup);
+    return t.length ? `${noun} who ${join(t.map((k) => TENDENCY_VERB[k]!))} ${THAN_AVG}, ${BALANCED_TAIL}.` : evenLead(posGroup);
   }
   const ex = explainArchetype(traits, posGroup, archetype);
   if (!ex.rule) return ARCHETYPE_LEAD[archetype] ?? `${archetype}.`;
   if (!st) return archetype === "Interior Scorer" && ex.rule.conds.length === 1 ? INTERIOR_SECOND_RULE : (ARCHETYPE_LEAD[archetype] ?? `${archetype}.`);
-  const parts: string[] = [];
+  const strong: string[] = [], more: string[] = [], near: string[] = [], plain: string[] = [];
   let tail = "";
   for (const c of ex.rule.conds) {
-    const ms = measuresFor(c.dim, st, avg);
     if (c.op === "<") {
-      const usg = ms.find((m) => m.key === "usg");
+      const usg = measuresFor(c.dim, st, avg).find((m) => m.key === "usg");
       if (usg && !usg.standout) tail = `, ${NOT_PRIMARY}`;
       continue;
     }
-    const strong = ms.filter((m) => m.standout).map((m) => m.key);
-    // one phrase per idea: usage covers points per 100; three-point share covers shot distance
-    const keys = strong.filter((k) => !(k === "pts100" && strong.includes("usg")) && !(k === "dist" && strong.includes("three")));
-    parts.push(...(keys.length ? keys.map((k) => STANDOUT_VERB[k]!) : [RATING_VERB[c.dim]]));
+    const p = pickForCond(c.dim, st, avg);
+    if (!p) plain.push(RATING_VERB[c.dim]);
+    else if (p.kind === "standout") strong.push(...p.keys.map((k) => STANDOUT_VERB[k]!));
+    else if (p.kind === "tendency") more.push(TENDENCY_VERB[p.keys[0]]!);
+    else near.push(NEAR_VERB[p.keys[0]]!);
   }
-  return `${NOUN[posGroup] ?? "A player"} who ${join(parts)}${tail}.`;
+  // strengths first; comparisons share one "than the average eligible player", near-average ones one "as the average …"
+  const parts = [...strong, ...plain, ...(more.length ? [`${join(more)} ${THAN_AVG}`] : []), ...(near.length ? [`${join(near)} ${NEAR_AVG}`] : [])];
+  return `${noun} who ${join(parts)}${tail}.`;
 }
 
 /** Labelled per-game context for a rating (box score only; not the rating's measure). */
@@ -214,13 +269,15 @@ export const PER_GAME_FOR: Partial<Record<TraitDimension, { key: ExplainStatKey;
 export function cardEvidence(rec: PlayerSeasonRecord, st: SeasonStats | null): Evidence[] {
   if (!st || !eligibleSeason(rec)) return [];
   const ex = explainArchetype(rec.traits, rec.pos_group, rec.archetype);
-  if (!ex.rule) return [];
   const make = (key: ExplainStatKey, name: string, fmt: (v: number) => string, perGame: boolean): Evidence | null => {
     const s = st[key];
     if (!s || s[1] == null || s[2] == null || s[1] > EVIDENCE_MAX_RANK) return null;
     const ord = `${s[1]}${s[1] % 100 >= 11 && s[1] % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[s[1] % 10] ?? "th"}`;
     return { key, name, value: fmt(s[0]), rank: `${s[3] ? "tied " : ""}${ord} of ${s[2]} eligible players`, rankNum: s[1], perGame };
   };
+  // Balanced: verified top-15 inputs the lead names (no rule, so no per-game fallback)
+  if (rec.archetype.startsWith("Balanced")) return balancedTop15(st).map((k) => make(k, MEASURE[k]!.name.replace(" (lower is better)", ""), MEASURE[k]!.fmt, false)!);
+  if (!ex.rule) return [];
   const perCond: Evidence[] = [];
   for (const c of ex.rule.conds) {
     if (c.op === "<") continue;
@@ -245,7 +302,7 @@ export interface Observation {
 /**
  * Tier 2 card lines, only when tier 1 (cardEvidence) has nothing: up to two measured inputs, his value beside the
  * eligible-player average. Specialists: from the conditions the season met (never a "below" condition), one per
- * condition, inputs the lead calls standouts (top quarter) first, otherwise a tendency (isTendency). Balanced: the
+ * condition, the measurement the lead names (pickForCond: standout, tendency or near-average). Balanced: the
  * tendencies the lead names. Ineligible seasons have no ranks, so never qualify.
  */
 export function cardObservations(rec: PlayerSeasonRecord, st: SeasonStats | null, avg: Avg): Observation[] {
@@ -254,19 +311,14 @@ export function cardObservations(rec: PlayerSeasonRecord, st: SeasonStats | null
   if (rec.archetype.startsWith("Balanced")) return balancedTendencies(st, avg).map(make);
   const ex = explainArchetype(rec.traits, rec.pos_group, rec.archetype);
   if (!ex.rule) return [];
-  const share = (k: ExplainStatKey) => st[k]![1]! / st[k]![2]!;
   const picks: ExplainStatKey[] = [];
   for (const c of ex.rule.conds) {
     if (c.op === "<") continue;
-    const ms = measuresFor(c.dim, st, avg).filter((m) => m.aboveAvg && avg?.[m.key] != null);
-    // the same idea the lead names: usage over points per 100, three-point share over shot distance
-    const standout = ms.filter((m) => m.standout).map((m) => m.key);
-    const strong = standout.filter((k) => !(SAME_IDEA[k] && standout.includes(SAME_IDEA[k]!)));
-    const pool = strong.length ? strong : ms.filter((m) => isTendency(m.key, st[m.key], avg?.[m.key] ?? undefined)).map((m) => m.key);
-    pool.sort((a, b) => share(a) - share(b));
-    if (pool[0]) picks.push(pool[0]);
+    // the same measurement the lead names for this condition (standout: the best-ranked one), shown beside the average
+    const p = pickForCond(c.dim, st, avg);
+    if (p) picks.push([...p.keys].sort((a, b) => shareOf(st[a]!) - shareOf(st[b]!))[0]);
   }
-  return picks.sort((a, b) => share(a) - share(b)).slice(0, EVIDENCE_MAX).map(make);
+  return onePerIdea(picks, st).slice(0, EVIDENCE_MAX).map(make);
 }
 
 export interface FanArchetype {
