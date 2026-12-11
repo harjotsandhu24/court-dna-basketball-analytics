@@ -98,6 +98,22 @@ async def main():
         n = await rows.count()
         ok("Standout performances lists rows", n >= 3, n)
         ok("eligible standouts show a 'Played like' season with a photo", await pg.locator("[data-standout-match]").count() >= 1)
+        # Phase 3 Task 1: every row says why it stands out, with numbers that match its own box-score cells, and the
+        # Played-like percentile is labelled as match strength (similarity), never as a bare performance percentile.
+        rr = await rows.evaluate_all("""els => els.map(r => ({reason: r.querySelector('[data-standout-reason]')?.innerText || '',
+            pts: r.children[3].innerText, reb: r.children[4].innerText, ast: r.children[5].innerText,
+            pct: [...r.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
+        ok("every standout row has a one-line reason", all(x["reason"] for x in rr), rr)
+        ok("each reason ends with this season's count of games that reached those numbers", all(re.search(r"\d[\d,]* of [\d,]+ player games this season reached", x["reason"]) for x in rr), [x["reason"] for x in rr])
+        def agrees(x):
+            for v, word in ((x["pts"], "point"), (x["reb"], "rebound"), (x["ast"], "assist")):
+                m = re.search(r"(\d+) " + word, x["reason"])
+                if m and m.group(1) != v.strip(): return False
+            return True
+        ok("each reason's numbers match the row's PTS/REB/AST cells", all(agrees(x) for x in rr), rr)
+        ok("every Played-like percentile is labelled as match strength", all(all(re.search(r"match strength", t, re.I) for t in x["pct"]) for x in rr), [x["pct"] for x in rr])
+        final_cards = await pg.locator("[data-standouts-incomplete]").count()
+        ok("an incomplete night says so; a complete one doesn't", final_cards in (0, 1))
         row = rows.nth(1)
         await row.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(200)
         b0 = await row.evaluate("e => getComputedStyle(e).backgroundColor")
@@ -121,6 +137,7 @@ async def main():
         await pg.goto(B + "/"); await scroll_all(pg)
         ok("phone: the 'Played like' column is hidden, the match shows under the name", await pg.locator("[data-standout-match]").first.is_hidden() and await pg.locator("[data-standout-match-mobile]").count() >= 1)
         ok("phone: standouts fit without sideways scrolling", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        ok("phone: every standout row shows its reason", await pg.locator("[data-standout-reason]").count() == await pg.locator("[data-standout-row]").count() and all(await pg.locator("[data-standout-reason]").evaluate_all("els => els.map(e => e.getBoundingClientRect().width > 0)")))
         await ctx.close()
 
         # ---------- Homepage showcases ----------

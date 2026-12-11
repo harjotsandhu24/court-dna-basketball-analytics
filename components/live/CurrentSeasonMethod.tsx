@@ -41,7 +41,7 @@ export default function CurrentSeasonMethod() {
         <p><strong>Rules for what&rsquo;s featured.</strong></p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Featured story: among a date&rsquo;s final games, the most points above the player&rsquo;s own average from earlier games of the same type (at least {MIN_BASELINE_GAMES}); ties by points, then player id. Before anyone has {MIN_BASELINE_GAMES} games, the top scorer, labeled as such.</li>
-          <li>Standout performances: most points; ties by assists, then player id.</li>
+          <li>Standout performances: lines with double figures in points, rebounds, assists, steals or blocks, ranked by how few player games this season (through that date) reached all of those numbers at once; ties by more double-figure categories, then their total, then player id.</li>
           <li>Trending scorers: regular season only. The last {TREND_RECENT} games versus every earlier game (at least {TREND_MIN_PRIOR}), so the samples never overlap; players whose latest game is more than {TREND_ACTIVE_DAYS} days old are left out. Rising and falling are listed separately and symmetrically.</li>
           <li>Records and form: regular-season final games strictly before the date, so a previewed game is never counted. The NBA Cup final doesn&rsquo;t count in records. No predictions, betting lines, injury notes or projected lineups are shown.</li>
           <li>&ldquo;PTS vs avg&rdquo; in Game DNA: points minus the player&rsquo;s average from earlier games of the same type, with the sample size, from {MIN_BASELINE_GAMES} earlier games.</li>

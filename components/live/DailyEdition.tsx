@@ -14,7 +14,7 @@ import PointsSeries from "./PointsSeries";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, standoutsOn, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -46,9 +46,11 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
   const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
   const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
   const match = sp ? await liveGameMatch(s, sp.line) : null;
-  // The featured performance appears once, in the story: its row is left out and the next eligible performance by the
-  // same ranking takes the place (fewer rows if there aren't enough). Played like uses the same engine as the story.
-  const standouts = storyDate ? standoutsOn(s, storyDate, 6).filter((p) => !(sp && p.line.gameId === sp.line.gameId && p.line.playerId === sp.line.playerId)).slice(0, 5) : [];
+  // The featured performance appears once, in the story: it is left out before ranking, so the next eligible performance
+  // takes the place (fewer rows if there aren't enough). Played like uses the same engine as the story.
+  const standouts = storyDate ? standoutPerformancesOn(s, storyDate, 5, sp ? { gameId: sp.line.gameId, playerId: sp.line.playerId } : null) : [];
+  const slate = storyDate ? slateProgress(s, storyDate) : null;
+  const incomplete = !!slate && slate.final < slate.total;
   const standoutMatches = await Promise.all(standouts.map((p) => liveGameMatch(s, p.line).catch(() => null)));
 
   return (
@@ -188,9 +190,17 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section aria-labelledby="standouts-h" className="mt-10 min-w-0 max-w-4xl">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>Standout performances</SectionHeading>
+          {incomplete && slate && (
+            <p className="mt-2 text-sm text-ink-light" data-standouts-incomplete>
+              Incomplete: {slate.final} of {plural(slate.total, "game")} final. Games still to finish aren&rsquo;t included yet.
+            </p>
+          )}
           {/* "relative" here and the row transform below: WebKit (iPhone Safari) doesn't let a table row contain the row link's
               full-row hit area, which then covered the whole page, game cards included (Dec 3 2026). */}
           {/* overflow-x-auto: with larger text settings the table can be wider than a phone; it scrolls instead of the page. */}
+          {standouts.length === 0 ? (
+            <p className="mt-3 text-sm text-stone-light" data-standouts-empty>No performance from these games reached double figures yet.</p>
+          ) : (
           <div className="relative mt-3 overflow-x-auto" data-standouts>
             <table className="data-table standout-table w-full">
               <thead>
@@ -206,11 +216,12 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                   return (
                     <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative [transform:translateZ(0)]" data-standout-row>
                       <th scope="row" className="min-w-0">
-                        <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}: ${p.line.pts ?? "—"} points${top ? `; played most like ${top.name} ${top.seasonLabel}` : ""}. Open his game in Game DNA.`}>
+                        <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? ` Played most like ${top.name} ${top.seasonLabel}.` : ""} Open his game in Game DNA.`}>
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · {ordinal(top.resemblance)} percentile</span>}</span>}
+                        <span className="mt-1 block max-w-[34rem] text-xs font-normal leading-snug text-ink-light" data-standout-reason>{standoutReason(p)}</span>
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · match strength {ordinal(top.resemblance)} percentile</span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
@@ -218,7 +229,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0">
                               <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
-                              {top.resemblance != null && <span className="block text-xs tabular text-stone" data-standout-pct={top.resemblance}>{ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                              {top.resemblance != null && <span className="block text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
                             </span>
                           </span>
                         ) : (
@@ -236,7 +247,8 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               </tbody>
             </table>
           </div>
-          <RuleNote>Final games that day, ranked by points; ties go to more assists, then the player id. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story. It needs at least 20 minutes and 8 shots.</RuleNote>
+          )}
+          <RuleNote>Final games that day. A performance qualifies with double figures (10 or more) in points, rebounds, assists, steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its double-figure numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more double-figure categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 
