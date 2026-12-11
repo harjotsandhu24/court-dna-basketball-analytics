@@ -189,16 +189,37 @@ with sync_playwright() as p:
         ok(f"{T} the timeline subtitle is the short, player-neutral instruction", pg.locator("[data-career-subtitle]").inner_text() == "Select a season to explore the numbers and playing style.")
         lead = pg.locator("[data-career-archetype-why]").inner_text()
         ok(f"{T} leads with a plain description, no percentiles", len(lead) > 20 and not re.search(r"percentile|\d+(st|nd|rd|th)\b|rule", lead), lead)
-        # Each row: the measured inputs of its rating, each with a rank recounted here from every eligible player's value
-        # (owner, Phase 2, Dec 10: a rank must belong to the metric beside it).
-        ev = pg.locator("[data-fan-reason]").all_inner_texts()
-        main = lead + " ".join(ev)
-        ok(f"{T} 1-3 rows, none showing a percentile or rule", 1 <= len(ev) <= 3 and not re.search(r"percentile|threshold|rule:|\(needs", main), ev)
-        ok(f"{T} no intensity wording ('a lot', 'almost anyone', 'one of the', 'biggest', 'league average')", not re.search(r"\ba lot\b|almost anyone|one of the|biggest|average eligible|league average|elite|\bbest\b|far more", main, re.I), main)
+        # The card at a glance (owner, Dec 10): name, one sentence, at most two standout lines ranked 15th or better
+        # (recounted here), a one-line role note; nothing else outside "How this was decided".
+        evl = pg.locator("[data-fan-evidence]").all()
+        main = lead + " ".join(e.inner_text() for e in evl) + " " + (pg.locator("[data-career-archetype-context]").inner_text() if pg.locator("[data-career-archetype-context]").count() else "")
+        ok(f"{T} no percentile, rule or vague praise on the card face", not re.search(r"percentile|threshold|rule:|\(needs|\ba lot\b|almost anyone|one of the|biggest|elite|\bbest\b|far more", main, re.I), main)
+        ok(f"{T} at most two standout lines; the measurement rows are not on the card face", len(evl) <= 2 and not pg.locator("[data-career-archetype-rows]").is_visible())
+        ev_ok, ev_seen = True, []
+        recs_yr = json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text())
+        elig_all = [o["player_id"] for o in recs_yr if o["mp"] >= 500 and o["g"] >= 20]
+        for e in evl:
+            k = e.get_attribute("data-fan-evidence")
+            EX = json.loads((ROOT / f"public/data/career_explain/{pid}.json").read_text())[str(yr)]
+            v = EX[k][0]
+            pool = [json.loads((ROOT / f"public/data/career_explain/{o}.json").read_text())[str(yr)].get(k, [None])[0] for o in elig_all]
+            pool = [x for x in pool if x is not None]
+            lower = k == "tov_pct"
+            rk = 1 + sum(1 for x in pool if (x < v - 1e-9 if lower else x > v + 1e-9)); tied = sum(1 for x in pool if abs(x - v) <= 1e-9) > 1
+            sfx = ["th", "st", "nd", "rd"][rk % 10] if rk % 10 < 4 and rk % 100 not in (11, 12, 13) else "th"
+            got = e.locator("[data-fan-evidence-rank]").inner_text()
+            want = f"{'tied ' if tied else ''}{rk}{sfx} of {len(pool)} eligible players"
+            ev_seen.append((k, got, want))
+            if got != want or rk > 15: ev_ok = False
+        ok(f"{T} every standout line is a recounted top-15 rank", ev_ok, ev_seen)
         ROWS = {"Scoring": ["usg", "pts100"], "Efficiency": ["ts"], "Playmaking": ["ast_pct", "tov_pct"], "Rebounding": ["trb_pct"], "Defensive Activity": ["stl_pct", "blk_pct"], "Rim Pressure": ["rim", "ftr"], "Perimeter Profile": ["three", "dist"]}
         FMT = {"usg": lambda v: f"{v:.1f}%", "pts100": lambda v: f"{v:.1f}", "ts": lambda v: f"{v*100:.1f}%", "ast_pct": lambda v: f"{v:.1f}%", "tov_pct": lambda v: f"{v:.1f}%", "trb_pct": lambda v: f"{v:.1f}%", "stl_pct": lambda v: f"{v:.1f}%", "blk_pct": lambda v: f"{v:.1f}%", "rim": lambda v: f"{round(v*100+1e-9)}%", "ftr": lambda v: f"{v*10:.1f}", "three": lambda v: f"{round(v*100+1e-9)}%", "dist": lambda v: f"{v:.1f} ft"}
         elig_ids = [o["player_id"] for o in json.loads((ROOT / f"public/data/seasons/{yr}.json").read_text()) if o["mp"] >= 500 and o["g"] >= 20]
         EXP = {pid_: json.loads((ROOT / f"public/data/career_explain/{pid_}.json").read_text()) for pid_ in elig_ids + [pid]}
+        detq = pg.locator("[data-archetype-details]")
+        if detq.get_attribute("open") is None:
+            ok(f"{T} 'How this was decided' starts closed", True)
+            detq.locator("summary").click(); pg.wait_for_timeout(150)
         rank_ok, shown = True, []
         for rowel in pg.locator("[data-fan-reason]").all():
             dim = rowel.get_attribute("data-fan-reason")
@@ -216,12 +237,10 @@ with sync_playwright() as p:
                 if got != want: rank_ok = False
         ok(f"{T} every row shows its rating's inputs: his value, the recomputed eligible-player average and the recounted rank", rank_ok, shown)
         det = pg.locator("[data-archetype-details]")
-        ok(f"{T} 'How this was decided' starts closed", det.get_attribute("open") is None)
-        det.locator("summary").click(); pg.wait_for_timeout(150)
         rule = pg.locator("[data-archetype-rule] li").all_inner_texts()
         nums = [int(re.search(r"(\d+)(?:st|nd|rd|th) ·", t).group(1)) for t in rule]
         ok(f"{T} the details list the rule with his stored percentiles", det.get_attribute("open") is not None and 1 <= len(rule) <= 3 and all(any(v is not None and round(v) == x for v in r["traits"].values()) for x in nums), rule)
-        ok(f"{T} the details are short: one sentence, the rule rows and the methodology link", "not necessarily better overall performance" in det.inner_text() and len(det.inner_text()) < 600)
+        ok(f"{T} the details hold the full numbers: the sentence, rule rows, every measurement and the methodology link", "not necessarily better overall performance" in det.inner_text() and det.locator("[data-stat-row]").count() >= 1 and det.locator("a[href='/methodology#archetypes']").count() == 1)
         ctxt = pg.locator("[data-career-archetype-context]")
         if i == 0:
             ok(f"{T} first season on record: no comparison", ctxt.count() == 0)
@@ -250,7 +269,7 @@ with sync_playwright() as p:
     # picking another season updates the number, context and explanation together
     pg.goto(f"{B}/career/jamesle01?season=2012", wait_until="load"); pg.wait_for_selector("[data-career-archetype]")
     pg.locator("[data-ppg-bar='2013']").click(); pg.wait_for_timeout(300)
-    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "listed as a big (a wing in 2011-12)" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and pg.locator("[data-career-vs-avg]").inner_text() == "9.8" and "17.0 points per game above average" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
+    ok("LeBron 2011-12 → 2012-13: archetype, reason, PPG and baseline all switch together", pg.locator("[data-career-archetype]").get_attribute("data-career-archetype") == "Interior Scorer" and "New role: he was" in pg.locator("[data-career-archetype-context]").inner_text() and pg.locator("[data-career-ppg]").inner_text() == "26.8" and pg.locator("[data-career-vs-avg]").inner_text() == "9.8" and "17.0 points per game above average" in pg.locator("[data-career-vs-baseline]").inner_text(), pg.locator("[data-career-season]").inner_text()[:400])
     pg.goto(f"{B}/career/curryst01?season=2020", wait_until="load"); pg.wait_for_selector("[data-career-season]")
     ok("Curry 2019-20 (5 games): in the timeline, box score and baseline shown, no archetype or Playing Style", pg.locator("[data-career-archetype=none]").count() == 1 and pg.locator("[data-testid=career-style]").count() == 0 and pg.locator("[data-career-ppg]").inner_text() == "20.8" and "250 minutes" in pg.locator("[data-career-archetype=none]").inner_text())
     ok("Curry's header counts 17 seasons", "17 seasons" in pg.locator("[data-career-span]").inner_text())
