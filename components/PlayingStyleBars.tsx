@@ -26,6 +26,7 @@ export default function PlayingStyleBars({
   stats = null,
   averages = null,
   eligible = true,
+  measuresLoading = false,
 }: {
   traits: Record<string, number | null | undefined>;
   seasonLabel: string;
@@ -38,6 +39,8 @@ export default function PlayingStyleBars({
   stats?: Partial<Record<ExplainStatKey, ExplainStat>> | null;
   averages?: ({ n: number } & Partial<Record<ExplainStatKey, number>>) | null;
   eligible?: boolean;
+  /** The measurements are on their way: reserve their space (no layout shift when they arrive). */
+  measuresLoading?: boolean;
 }) {
   const reduce = useReducedMotion();
   const rows = styleRows(traits);
@@ -50,9 +53,9 @@ export default function PlayingStyleBars({
     <div data-testid={testId}>
       {/* A compact key: the numbers first (his, the eligible-player average, his rank), then what the bar is. */}
       <div className="text-xs leading-snug" data-style-reference>
-        {stats && averages ? (
+        {(stats && averages) || measuresLoading ? (
           <p className="text-stone-light" data-style-numbers-key>
-            His numbers, the average of the {averages.n} eligible players of {seasonLabel} <span className="text-stone">(500+ min, 20+ games)</span>{eligible ? " and his rank among them" : ""}.
+            His numbers, the average of the {averages?.n ?? "—"} eligible players of {seasonLabel} <span className="text-stone">(500+ min, 20+ games)</span>{eligible ? " and his rank among them" : ""}.
           </p>
         ) : (
           <p className="text-stone-light">Ratings vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.</p>
@@ -73,7 +76,7 @@ export default function PlayingStyleBars({
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" data-style-scale-mid>50</span>
         <span>100</span>
       </div>
-      {stats && <StatCompareHead className="mt-2" />}
+      {(stats || measuresLoading) && <StatCompareHead className="mt-2" />}
       <ul className="mt-1.5 flex flex-col">
         {rows.map((r, i) => (
           <li
@@ -111,6 +114,11 @@ export default function PlayingStyleBars({
               {r.band ? <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
             </span>
             {inlineMeans && <span className="hidden text-xs leading-snug text-stone xl:block" aria-hidden="true">{r.means}</span>}
+            {!stats && measuresLoading && (
+              <div className="col-span-full space-y-0.5" aria-hidden="true" data-style-measures-loading>
+                {(RATING_INPUTS[r.dim as TraitDimension] ?? []).map((k) => <p key={k} className="text-[13px] leading-snug text-transparent">·</p>)}
+              </div>
+            )}
             {stats && (
               <div className="col-span-full" data-style-measures>
                 {measures(r.dim).length ? <StatCompareTable rows={measures(r.dim)} /> : <p className="text-xs text-stone">Not measured this season.</p>}
