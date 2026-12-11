@@ -18,7 +18,13 @@ const LIVE = process.env.NEXT_PUBLIC_LIVE_ENABLED === "1";
  * DNA. If the chosen view doesn't exist for that player, it says why and offers the views he does have instead of
  * sending him somewhere else. All search, keyboard and reliability behaviour lives in PlayerAutocomplete.
  */
-export default function SearchBar({ size = "md", autoFocus = false, listMode = "dropdown" }: { size?: "md" | "lg"; autoFocus?: boolean; listMode?: "dropdown" | "inline" }) {
+export default function SearchBar({ size = "md", autoFocus = false, listMode = "dropdown", onNavigate }: {
+  size?: "md" | "lg";
+  autoFocus?: boolean;
+  listMode?: "dropdown" | "inline";
+  /** Called when a pick navigates (the header closes its panel: a pick on Compare may change only the query). */
+  onNavigate?: () => void;
+}) {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const here = viewForPath(pathname) ?? "dna";
@@ -37,6 +43,7 @@ export default function SearchBar({ size = "md", autoFocus = false, listMode = "
     if (t.ok) {
       setBlocked(null);
       router.push(t.href);
+      onNavigate?.();
       return;
     }
     const others = VIEW_ORDER.filter((v) => v !== view)

@@ -538,3 +538,15 @@ Owner's standard: for player-vs-league comparisons, show the player's number, th
 - Averages are unweighted means of eligible players. A league-wide rate (e.g. total points / total games) would differ; the methodology says so.
 - The "top quarter" line for calling an input a strength is a site convention, documented on the methodology page.
 - Seasons outside the eligible group are compared with averages but never ranked, and their leads restate the rule.
+
+**Found during regression and fixed (Dec 10):**
+- mobile_qa: at 200% text on 320/390px, the measurement table's fixed columns made Jason Kidd's Career and DNA pages wider than the screen. The table now switches by available width (container query): aligned columns from 15rem, otherwise each line stacks as "12.9% · avg 19.4% · 340th". Rerun: 527/527.
+- a11y_perf: Player DNA's desktop layout shift rose to 0.130 (limit 0.10) because the measurement rows and the archetype sentence arrived after first paint. Their space is now reserved while they load. Rerun: 0.011 desktop, 0.000 phone.
+- Preview check: on Compare, a pick that changes only the query left the search panel open. It now closes after any pick (nav_qa check added).
+- The final suite once failed with "connection refused" because I rebuilt the local server during the run. Rerun: 98/98.
+- The cloud environment restarted once mid-run; the affected suites were rerun from the start.
+
+**Regression on the final code:**
+- Unit tests (Vitest): 706. `verify_stats.py`: 172,687/172,687.
+- Browser suites: career 547, nav 104, style 306, webkit 105, mobile 527, a11y_perf 24, final 98, evolution 72, compare_mobile 112, compare_race 52, pregame 35, typography 584, reliability 83, release 168, seasons 135, copy 70, clarity 43.
+- eslint and tsc clean.

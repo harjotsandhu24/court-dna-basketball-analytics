@@ -174,7 +174,7 @@ export default function Nav({ live = true }: { live?: boolean }) {
         <div ref={searchPanelRef} id="site-search" className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden border-y border-line bg-arena-bg shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)]">
           <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-col px-4 py-4 sm:px-6 md:px-8">
             <div className="flex min-h-0 max-w-xl flex-col">
-              <SearchBar autoFocus listMode="inline" />
+              <SearchBar autoFocus listMode="inline" onNavigate={() => setSearchOpen(false)} />
               <p className="mt-2 shrink-0 text-xs text-stone-light">Searches every player from 1996-97 to 2025-26. Opens in the section you&rsquo;re in; pick another view above.</p>
             </div>
           </div>
