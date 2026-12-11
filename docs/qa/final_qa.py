@@ -140,6 +140,7 @@ async def main():
         await pg.goto(B + "/"); await scroll_all(pg)
         ok("phone: the 'Played like' column is hidden, the match shows under the name", await pg.locator("[data-standout-match]").first.is_hidden() and await pg.locator("[data-standout-match-mobile]").count() >= 1)
         ok("phone: standouts fit without sideways scrolling", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        ok("phone: the standouts table fits its box (AST not cut off by the longer match-strength line)", await pg.locator("[data-standouts]").evaluate("e => e.querySelector('table').scrollWidth <= e.clientWidth"))
         ok("phone: every standout row shows its reason", await pg.locator("[data-standout-reason]").count() == await pg.locator("[data-standout-row]").count() and all(await pg.locator("[data-standout-reason]").evaluate_all("els => els.map(e => e.getBoundingClientRect().width > 0)")))
         await ctx.close()
 
