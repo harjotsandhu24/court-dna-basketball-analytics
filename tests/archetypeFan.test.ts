@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ARCHETYPE_LEAD, EVIDENCE_MAX, EVIDENCE_MAX_RANK, INTERIOR_SECOND_RULE, NOT_PRIMARY, PER_GAME_FOR, RATING_VERB, STANDOUT_VERB, TENDENCY_MAX_SHARE, TENDENCY_MIN_GAP, TENDENCY_TAIL, TENDENCY_VERB, archetypeLead, balancedLead, evenLead, fanArchetype, fanContext } from "@/lib/archetypeFan";
+import { ARCHETYPE_LEAD, EVIDENCE_MAX, EVIDENCE_MAX_RANK, INTERIOR_SECOND_RULE, NOT_PRIMARY, PER_GAME_FOR, RATING_VERB, STANDOUT_VERB, BALANCED_TAIL, NEAR_AVG, NEAR_VERB, THAN_AVG, TENDENCY_MAX_SHARE, TENDENCY_MIN_GAP, TENDENCY_VERB, archetypeLead, balancedLead, evenLead, isNearAverage, isTendency, fanArchetype, fanContext } from "@/lib/archetypeFan";
 import { explainArchetype, ARCHETYPE_RULES } from "@/lib/archetypeRules";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { SEASON_MAX, SEASON_MIN, type TraitDimension } from "@/lib/config";
@@ -59,6 +59,21 @@ function tendencyShare(y: number, pid: string, k: ExplainStatKey): number | null
   const gap = (lower ? avg - v : v - avg) / Math.abs(avg);
   return gap >= TENDENCY_MIN_GAP - 1e-9 && rank / p.length <= TENDENCY_MAX_SHARE ? rank / p.length : null;
 }
+/** Near average, recomputed: ranked and within TENDENCY_MIN_GAP of the recomputed eligible-player average. */
+function isNear(r: PlayerSeasonRecord, k: ExplainStatKey): boolean {
+  const v = val(r.player_id, r.season, k); if (v == null || !eligible(r)) return false;
+  const avg = mean(pool(r.season, k));
+  return Math.abs((MEASURE[k]!.lowerBetter ? avg - v : v - avg) / avg) < TENDENCY_MIN_GAP - 1e-9;
+}
+/** Balanced tier 1, recomputed: inputs recounted 15th or better, best first, one per idea, at most two. */
+function top15For(r: PlayerSeasonRecord): ExplainStatKey[] {
+  if (!eligible(r)) return [];
+  const ks = (Object.keys(TENDENCY_VERB) as ExplainStatKey[]).map((k) => { const v = val(r.player_id, r.season, k); if (v == null) return null; const p = pool(r.season, k), lower = !!MEASURE[k]!.lowerBetter; return [k, 1 + p.filter((x) => (lower ? x < v - 1e-9 : x > v + 1e-9)).length, p.length] as const; })
+    .filter((x): x is readonly [ExplainStatKey, number, number] => x != null && x[1] <= EVIDENCE_MAX_RANK).sort((a, b) => a[1] / a[2] - b[1] / b[2]).map(([k]) => k);
+  const out: ExplainStatKey[] = [];
+  for (const k of ks) if (!out.some((o) => (IDEA[o] ?? o) === (IDEA[k] ?? k))) out.push(k);
+  return out.slice(0, EVIDENCE_MAX);
+}
 const IDEA: Partial<Record<ExplainStatKey, ExplainStatKey>> = { pts100: "usg", dist: "three" };
 function tendenciesFor(r: PlayerSeasonRecord): ExplainStatKey[] {
   const ks = (Object.keys(TENDENCY_VERB) as ExplainStatKey[]).map((k) => [k, tendencyShare(r.season, r.player_id, k)] as const).filter(([, s]) => s != null).sort((a, b) => a[1]! - b[1]!).map(([k]) => k);
@@ -69,11 +84,11 @@ function tendenciesFor(r: PlayerSeasonRecord): ExplainStatKey[] {
 const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** The claims in a lead's "who …" clause: every piece must be a known phrase (no free-form praise). */
-const PHRASES = [...Object.values(STANDOUT_VERB), ...Object.values(RATING_VERB)].sort((a, b) => b.length - a.length);
+const PHRASES = [...Object.values(STANDOUT_VERB), ...Object.values(RATING_VERB), ...Object.values(TENDENCY_VERB), ...Object.values(NEAR_VERB)].sort((a, b) => b!.length - a!.length) as string[];
 function leadClaims(lead: string): { phrases: string[]; notPrimary: boolean; leftover: string } | null {
   const m = lead.match(/^A (?:guard|wing|big man|player) who (.+?)(, without being a primary scoring option)?\.$/);
   if (!m) return null;
-  let rest = m[1];
+  let rest = m[1].replaceAll(` ${THAN_AVG}`, "").replaceAll(` ${NEAR_AVG}`, "");
   const phrases: string[] = [];
   for (const p of PHRASES) while (rest.includes(p)) { phrases.push(p); rest = rest.replace(p, "|"); }
   return { phrases, notPrimary: !!m[2], leftover: rest.replace(/\|/g, "").replace(/,|\band\b|\s/g, "") };
@@ -122,8 +137,10 @@ describe("every stored player-season (11,635)", () => {
         // unranked: the plain sentence; ranked: exactly the recomputed tendencies (tier 2) or the even-profile line (tier 3)
         if (!eligible(r)) { if (f.lead !== balancedLead(r.pos_group)) problems.push(`${tag}: unranked balanced lead`); }
         else {
-          const want = tendenciesFor(r).slice(0, 2);
-          const expect2 = want.length ? `An all-around ${r.pos_group.toLowerCase()} who ${joinAnd(want.map((k) => TENDENCY_VERB[k]!))} ${TENDENCY_TAIL}.` : evenLead(r.pos_group);
+          const noun = ({ Guard: "A guard", Wing: "A wing", Big: "A big man" } as Record<string, string>)[r.pos_group];
+          const top = top15For(r), want = tendenciesFor(r).slice(0, 2);
+          const expect2 = top.length ? `${noun} who ${joinAnd(top.map((k) => STANDOUT_VERB[k]!))}, ${BALANCED_TAIL}.`
+            : want.length ? `${noun} who ${joinAnd(want.map((k) => TENDENCY_VERB[k]!))} ${THAN_AVG}, ${BALANCED_TAIL}.` : evenLead(r.pos_group);
           if (f.lead !== expect2) problems.push(`${tag}: balanced lead "${f.lead}" ≠ "${expect2}"`);
         }
       } else {
@@ -133,6 +150,14 @@ describe("every stored player-season (11,635)", () => {
         for (const p of c.phrases) {
           const key = (Object.entries(STANDOUT_VERB) as [ExplainStatKey, string][]).find(([, s]) => s === p)?.[0];
           if (key) { standoutClaims++; if (!standoutKeys.has(key)) problems.push(`${tag}: "${p}" but ${key} isn't top-quarter`); }
+          // "more than the average eligible player": a recomputed tendency; "about as … as": recomputed within 10%
+          const tk = (Object.entries(TENDENCY_VERB) as [ExplainStatKey, string][]).find(([, s]) => s === p)?.[0];
+          if (tk && (tendencyShare(y, r.player_id, tk) == null || !f.lead.includes(THAN_AVG))) problems.push(`${tag}: "${p}" isn't a tendency`);
+          const nk = (Object.entries(NEAR_VERB) as [ExplainStatKey, string][]).find(([, s]) => s === p)?.[0];
+          if (nk && (!isNear(r, nk) || !f.lead.includes(NEAR_AVG))) problems.push(`${tag}: "${p}" isn't near average`);
+          // a rating restatement only when no input of that condition is measurable (standout, tendency or near)
+          const rd = (Object.entries(RATING_VERB) as [TraitDimension, string][]).find(([, s]) => s === p)?.[0];
+          if (rd && eligible(r) && RATING_INPUTS[rd].some((k) => expectedRank(y, k, val(r.player_id, y, k)!).standout || tendencyShare(y, r.player_id, k) != null || isNear(r, k))) problems.push(`${tag}: "${p}" restated although ${rd} is measurable`);
         }
         const usg = f.reasons.find((x) => x.dim === "Scoring")?.measures.find((m) => m.key === "usg");
         if (c.notPrimary && (!usg || usg.standout)) problems.push(`${tag}: "${NOT_PRIMARY}" with top-quarter usage`);
@@ -158,6 +183,7 @@ describe("card evidence (owner, Dec 10): at most two, top 15 by absolute rank, n
     let withEvidence = 0, lines = 0, perGame = 0;
     for (let y = SEASON_MIN; y <= SEASON_MAX; y++) {
       for (const r of SEASONS[y]) {
+        if (r.archetype.startsWith("Balanced")) continue; // balanced tier 1: checked in the evidence-hierarchy suite
         const f = fan(r);
         const tag = `${r.player} ${r.season_label} (${r.archetype})`;
         const ex = explainArchetype(r.traits, r.pos_group, r.archetype);
@@ -383,18 +409,23 @@ describe("evidence hierarchy (CLAUDE.md): tier 2 observations when no top-15 sta
         for (const o of f.observations) {
           const v = val(r.player_id, y, o.key)!, def = MEASURE[o.key]!, avg = mean(pool(y, o.key));
           if (o.value !== def.fmt(v) || o.avg !== `Eligible-player average: ${def.fmt(avg)}`) problems.push(`${tag}: ${o.key} numbers`);
-          if (!(def.lowerBetter ? v < avg : v > avg)) problems.push(`${tag}: ${o.key} not better than average`);
+          if (!(def.lowerBetter ? v < avg : v > avg) && !isNear(r, o.key)) problems.push(`${tag}: ${o.key} below average and not near it`);
           if (r.archetype.startsWith("Balanced")) continue; // balanced: must equal the lead's tendencies (checked below)
           const cond = met.find((c) => RATING_INPUTS[c.dim].includes(o.key));
           if (!cond) { problems.push(`${tag}: ${o.key} not from a met condition`); continue; }
           if (used.has(cond.dim)) problems.push(`${tag}: two observations for ${cond.dim}`);
           used.add(cond.dim);
-          if (!expectedRank(y, o.key, v).standout && tendencyShare(y, r.player_id, o.key) == null) problems.push(`${tag}: ${o.key} is neither top-quarter nor a tendency`);
+          if (!expectedRank(y, o.key, v).standout && tendencyShare(y, r.player_id, o.key) == null && !isNear(r, o.key)) problems.push(`${tag}: ${o.key} is neither top-quarter, a tendency nor near average`);
         }
-        if (r.archetype.startsWith("Balanced") && eligible(r) && !f.evidence.length) {
-          const want = tendenciesFor(r).slice(0, 2);
+        if (r.archetype.startsWith("Balanced") && eligible(r)) {
+          const top = top15For(r), want = top.length ? [] : tendenciesFor(r).slice(0, 2);
+          if (f.evidence.map((e) => e.key).join() !== top.join()) problems.push(`${tag}: balanced evidence ${f.evidence.map((e) => e.key)} ≠ ${top}`);
+          for (const e of f.evidence) if (e.perGame || !/^(tied )?\d+(st|nd|rd|th) of \d+ eligible players$/.test(e.rank) || e.rankNum > EVIDENCE_MAX_RANK) problems.push(`${tag}: balanced evidence ${e.key} "${e.rank}"`);
           if (f.observations.map((o) => o.key).join() !== want.join()) problems.push(`${tag}: balanced observations ${f.observations.map((o) => o.key)} ≠ ${want}`);
         }
+        // every eligible specialist season gets at least one supporting line (all of its met conditions are measurable)
+        if (eligible(r) && ex.rule && !f.evidence.length && !f.observations.length) problems.push(`${tag}: specialist without a supporting line`);
+        if (BANNED.test(`${f.lead} ${f.observations.map((o) => o.avg).join(" ")}`) || /all-around/i.test(f.lead)) problems.push(`${tag}: wording "${f.lead}"`);
       }
     }
     expect(tiers.t2).toBeGreaterThan(5000);
@@ -404,7 +435,7 @@ describe("evidence hierarchy (CLAUDE.md): tier 2 observations when no top-15 sta
   it("Quentin Grimes 2025-26 (no top-quarter measurement): his two real tendencies, beside the eligible-player average", () => {
     const f = fan(find(2026, "Quentin Grimes"));
     expect(f.archetype).toBe("Balanced Guard");
-    expect(f.lead).toBe("An all-around guard who draws more free throws and takes more of his shots from three than the average eligible player, but his overall mix doesn’t match a specialist role.");
+    expect(f.lead).toBe("A guard who draws more free throws per shot and takes more of his shots from three than the average eligible player, but his overall mix doesn’t match a specialist role.");
     expect(f.evidence).toEqual([]);
     expect(f.observations.map((o) => `${o.name} ${o.value} · ${o.avg}`)).toEqual([
       "Free-throw attempts per 10 shots 3.1 · Eligible-player average: 2.6",
@@ -426,6 +457,29 @@ describe("evidence hierarchy (CLAUDE.md): tier 2 observations when no top-15 sta
     expect(s.evidence.map((e) => `${e.name} · ${e.rank}`)).toEqual(["Points per 100 possessions · 3rd of 377 eligible players", "Assist rate · 12th of 377 eligible players"]);
     expect(s.observations).toEqual([]);
     expect(fan(find(2026, "Rudy Gobert")).observations).toEqual([]);
+  });
+  it("ordinary specialist: Tobias Harris 2025-26 (Interior Scorer, Scoring only just over its line) is described as about average, with the number", () => {
+    const f = fan(find(2026, "Tobias Harris"));
+    expect(f.archetype).toBe("Interior Scorer");
+    expect(f.lead).toBe("A big man who scores about as much per possession as the average eligible player.");
+    expect(f.observations.map((o) => `${o.name} ${o.value} · ${o.avg}`)).toEqual(["Points per 100 possessions 23.2 · Eligible-player average: 22.5"]);
+  });
+  it("Balanced with verified standouts: Lonzo Ball 2025-26 shows his ranks, not 'all-around', and the mix (not one stat) decides the role", () => {
+    const f = fan(find(2026, "Lonzo Ball"));
+    expect(f.archetype).toBe("Balanced Guard");
+    expect(f.lead).toBe("A guard who shoots from three and gets steals, but his overall mix doesn’t match a specialist role.");
+    expect(f.evidence.map((e) => `${e.name} ${e.value} · ${e.rank}`)).toEqual(["Shots from three 84% · 4th of 377 eligible players", "Steal rate 3.0% · 12th of 377 eligible players"]);
+    expect(f.observations).toEqual([]);
+    expect(f.balanced?.closest).toBe("Perimeter Shot Creator");
+  });
+  it("thresholds: near average is within 10% either way; a tendency is 10%+ better and top half; both need a rank", () => {
+    expect(isNearAverage("pts100", [24.7, 100, 377, false], 22.5)).toBe(true); //  +9.8%
+    expect(isNearAverage("pts100", [20.3, 300, 377, false], 22.5)).toBe(true); //  -9.8%
+    expect(isNearAverage("pts100", [24.8, 100, 377, false], 22.5)).toBe(false); // +10.2%
+    expect(isNearAverage("pts100", [22.5, null, null, false], 22.5)).toBe(false); // unranked
+    expect(isTendency("pts100", [24.8, 188, 377, false], 22.5)).toBe(true);
+    expect(isTendency("pts100", [24.8, 189, 377, false], 22.5)).toBe(false); // outside the top half
+    expect(isTendency("tov_pct", [11.0, 100, 377, false], 12.3)).toBe(true); // fewer turnovers is better
   });
   it("an unranked balanced season makes no comparison claim", () => {
     const r = Object.values(SEASONS).flat().find((x) => x.archetype.startsWith("Balanced") && !eligible(x))!;

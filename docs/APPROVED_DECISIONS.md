@@ -39,9 +39,10 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Compare navigation [97, 101]:** a strip per selected player in the one- and two-player states. Current-season
   Compare keeps its own mode in search.
 - **Compare season-repair note fix [102].**
-- **Evidence hierarchy tiers 2–3 [103]** (Dec 11): with no top-15 standout, up to two tendencies beside the
-  eligible-player average (10%+ better than the average and top half by rank); Balanced leads name them; nothing
-  clearly above average → no strength named. Tier 1 and Gobert unchanged.
+- **Evidence hierarchy tiers 2–3 [103, 104]** (Dec 11): with no top-15 standout, up to two tendencies beside the
+  eligible-player average (10%+ better than the average and top half by rank); a specialist condition with neither is
+  stated as about average (within 10%) with the number. Balanced never means "all-around": verified top-15 inputs are
+  shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged; Grimes approved (Dec 11).
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
