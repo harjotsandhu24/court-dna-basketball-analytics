@@ -229,7 +229,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0">
                               <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
-                              {top.resemblance != null && <span className="block text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                              {top.resemblance != null && <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
                             </span>
                           </span>
                         ) : (
