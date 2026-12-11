@@ -126,9 +126,62 @@ export interface FanDetail {
   met: boolean;
 }
 
+/** One standout statistic shown on the card (owner, Dec 10: at most two, top-15 by absolute rank). */
+export interface Evidence {
+  key: ExplainStatKey;
+  name: string;
+  value: string;
+  /** "4th of 377 eligible players" / "tied 12th of 377 eligible players". */
+  rank: string;
+  rankNum: number;
+  /** A per-game box-score number (used only when none of the rating's own measures qualifies). */
+  perGame: boolean;
+}
+
+/** A measurement is card evidence only if it ranks this high among the season's eligible players (absolute rank). */
+export const EVIDENCE_MAX_RANK = 15;
+export const EVIDENCE_MAX = 2;
+/** The per-game box-score number for the same activity as a rating, where one exists. */
+export const PER_GAME_FOR: Partial<Record<TraitDimension, { key: ExplainStatKey; name: string }[]>> = {
+  Scoring: [{ key: "pts", name: "Points per game" }],
+  Playmaking: [{ key: "ast", name: "Assists per game" }],
+  Rebounding: [{ key: "trb", name: "Rebounds per game" }],
+  "Defensive Activity": [{ key: "blk", name: "Blocks per game" }, { key: "stl", name: "Steals per game" }],
+};
+
+/**
+ * The card's supporting statistics, from the conditions the season met (never a "below" condition): the rating's own
+ * measured inputs ranked in the top 15 of eligible players; if none qualifies, the per-game number for the same
+ * activity under the same top-15 test (labelled "per game"). Best ranks first, at most two, one per condition. Nothing
+ * qualifies -> nothing shown (no forced claim). Ineligible seasons are never ranked, so never have evidence.
+ */
+export function cardEvidence(rec: PlayerSeasonRecord, st: SeasonStats | null): Evidence[] {
+  if (!st || !eligibleSeason(rec)) return [];
+  const ex = explainArchetype(rec.traits, rec.pos_group, rec.archetype);
+  if (!ex.rule) return [];
+  const make = (key: ExplainStatKey, name: string, fmt: (v: number) => string, perGame: boolean): Evidence | null => {
+    const s = st[key];
+    if (!s || s[1] == null || s[2] == null || s[1] > EVIDENCE_MAX_RANK) return null;
+    const ord = `${s[1]}${s[1] % 100 >= 11 && s[1] % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[s[1] % 10] ?? "th"}`;
+    return { key, name, value: fmt(s[0]), rank: `${s[3] ? "tied " : ""}${ord} of ${s[2]} eligible players`, rankNum: s[1], perGame };
+  };
+  const perCond: Evidence[] = [];
+  for (const c of ex.rule.conds) {
+    if (c.op === "<") continue;
+    const own = RATING_INPUTS[c.dim].map((k) => make(k, MEASURE[k]!.name.replace(" (lower is better)", ""), MEASURE[k]!.fmt, false)).filter((e): e is Evidence => e != null);
+    const pool = own.length ? own : (PER_GAME_FOR[c.dim] ?? []).map((p) => make(p.key, p.name, (v) => fmt1(v), true)).filter((e): e is Evidence => e != null);
+    // tov_pct is "fewest first": a top rank there means rarely turning it over, which is a playmaking strength too
+    pool.sort((a, b) => a.rankNum - b.rankNum);
+    if (pool[0]) perCond.push(pool[0]);
+  }
+  return perCond.sort((a, b) => a.rankNum - b.rankNum).slice(0, EVIDENCE_MAX);
+}
+
 export interface FanArchetype {
   archetype: string;
   lead: string;
+  /** At most two standout statistics for the card itself; the rest lives in the details. */
+  evidence: Evidence[];
   reasons: FanReason[];
   /** The comparison group, stated once per card; null without data. */
   rankNote: string | null;
@@ -166,6 +219,7 @@ export function fanArchetype(rec: PlayerSeasonRecord, explain: CareerExplain | n
   return {
     archetype: rec.archetype,
     lead: archetypeLead(rec, st, avg),
+    evidence: cardEvidence(rec, st),
     reasons,
     rankNote: st ? rankNoteFor(rec, avg) : null,
     details,
@@ -189,9 +243,9 @@ function inputChanges(dim: TraitDimension, prev: SeasonStats | null, cur: Season
  * two seasons' stored ratings; the measured inputs are shown as they were, so a rating that rose because others fell
  * isn't described as the player doing more.
  */
-export function fanContext(prev: PlayerSeasonRecord | null, cur: PlayerSeasonRecord, explain: CareerExplain | null = null): { same: boolean; text: string } | null {
+export function fanContext(prev: PlayerSeasonRecord | null, cur: PlayerSeasonRecord, explain: CareerExplain | null = null): { same: boolean; text: string; short: string } | null {
   if (!prev) return null;
-  if (prev.archetype === cur.archetype) return { same: true, text: `Same role as in ${prev.season_label}.` };
+  if (prev.archetype === cur.archetype) return { same: true, text: `Same role as in ${prev.season_label}.`, short: `Same role as in ${prev.season_label}.` };
   const ps = explain?.[String(prev.season)] ?? null, cs = explain?.[String(cur.season)] ?? null;
   const why: string[] = [];
   if (prev.pos_group !== cur.pos_group) {
@@ -209,5 +263,9 @@ export function fanContext(prev: PlayerSeasonRecord | null, cur: PlayerSeasonRec
       for (const c of fell) why.push(`his ${DIMENSION_DISPLAY_LABEL[c.dim]} rating ${c.op === ">=" ? `fell below the ${prev.archetype} line` : `rose above the ${prev.archetype} limit`}${inputChanges(c.dim, ps, cs)}`);
     }
   }
-  return { same: false, text: `New role: ${prev.archetype} in ${prev.season_label}${why.length ? `. This season ${why.join("; and ")}.` : ". The underlying numbers moved only slightly."}` };
+  return {
+    same: false,
+    text: `New role: ${prev.archetype} in ${prev.season_label}${why.length ? `. This season ${why.join("; and ")}.` : ". The underlying numbers moved only slightly."}`,
+    short: `New role: he was ${/^[AEIOU]/.test(prev.archetype) ? "an" : "a"} ${prev.archetype} in ${prev.season_label}.`,
+  };
 }
