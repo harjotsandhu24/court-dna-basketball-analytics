@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ARCHETYPE_LEAD, INTERIOR_SECOND_RULE, NOT_PRIMARY, RATING_VERB, STANDOUT_VERB, archetypeLead, balancedLead, fanArchetype, fanContext } from "@/lib/archetypeFan";
+import { ARCHETYPE_LEAD, EVIDENCE_MAX, EVIDENCE_MAX_RANK, INTERIOR_SECOND_RULE, NOT_PRIMARY, PER_GAME_FOR, RATING_VERB, STANDOUT_VERB, archetypeLead, balancedLead, fanArchetype, fanContext } from "@/lib/archetypeFan";
 import { explainArchetype, ARCHETYPE_RULES } from "@/lib/archetypeRules";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { SEASON_MAX, SEASON_MIN, type TraitDimension } from "@/lib/config";
@@ -125,6 +125,74 @@ describe("every stored player-season (11,635)", () => {
     expect(leads).toBeGreaterThan(5000);
     expect(standoutClaims).toBeGreaterThan(5000);
     expect(problems.slice(0, 20)).toEqual([]);
+  });
+});
+
+describe("card evidence (owner, Dec 10): at most two, top 15 by absolute rank, never a weak or below-line measure", () => {
+  it("all 11,635 seasons follow the shared selection rule", () => {
+    const problems: string[] = [];
+    let withEvidence = 0, lines = 0, perGame = 0;
+    for (let y = SEASON_MIN; y <= SEASON_MAX; y++) {
+      for (const r of SEASONS[y]) {
+        const f = fan(r);
+        const tag = `${r.player} ${r.season_label} (${r.archetype})`;
+        const ex = explainArchetype(r.traits, r.pos_group, r.archetype);
+        const st = explainFor(r.player_id)[String(y)] ?? {};
+        if (f.evidence.length > EVIDENCE_MAX) problems.push(`${tag}: ${f.evidence.length} lines`);
+        if (f.evidence.length && (!eligible(r) || !ex.rule)) problems.push(`${tag}: evidence without an eligible rule season`);
+        if (f.evidence.length) withEvidence++;
+        const used = new Set<TraitDimension>();
+        let prevRank = 0;
+        for (const e of f.evidence) {
+          lines++;
+          // which met condition does it belong to?
+          const conds = (ex.rule?.conds ?? []).filter((c) => c.op === ">=");
+          const own = conds.find((c) => RATING_INPUTS[c.dim].includes(e.key));
+          const pg = conds.find((c) => (PER_GAME_FOR[c.dim] ?? []).some((p) => p.key === e.key));
+          const cond = e.perGame ? pg : own;
+          if (!cond) { problems.push(`${tag}: ${e.key} isn't from a met condition`); continue; }
+          if (used.has(cond.dim)) problems.push(`${tag}: two lines for ${cond.dim}`);
+          used.add(cond.dim);
+          // per-game only when none of that rating's own inputs is top 15
+          if (e.perGame && RATING_INPUTS[cond.dim].some((k) => st[k]?.[1] != null && st[k]![1]! <= EVIDENCE_MAX_RANK)) problems.push(`${tag}: per-game ${e.key} although an own input qualifies`);
+          if (e.perGame) perGame++;
+          // the rank: recounted, top 15, ties stated
+          const v = st[e.key]![0];
+          const p = SEASONS[y].filter(eligible).map((o) => val(o.player_id, y, e.key)).filter((x): x is number => x != null);
+          const lower = !!MEASURE[e.key]?.lowerBetter;
+          const rank = 1 + p.filter((x) => (lower ? x < v - 1e-9 : x > v + 1e-9)).length;
+          const tied = p.filter((x) => Math.abs(x - v) <= 1e-9).length > 1;
+          if (rank > EVIDENCE_MAX_RANK || e.rank !== `${tied ? "tied " : ""}${ord(rank)} of ${p.length} eligible players`) problems.push(`${tag}: ${e.key} "${e.rank}" vs ${rank}`);
+          if (rank < prevRank) problems.push(`${tag}: not best-first`);
+          prevRank = rank;
+          // the best qualifying line of that condition was chosen
+          const cands = (e.perGame ? (PER_GAME_FOR[cond.dim] ?? []).map((x) => x.key) : RATING_INPUTS[cond.dim]).filter((k) => st[k]?.[1] != null && st[k]![1]! <= EVIDENCE_MAX_RANK);
+          if (cands.some((k) => st[k]![1]! < rank)) problems.push(`${tag}: a better-ranked ${cond.dim} measure was skipped`);
+        }
+        // nothing qualifying is never hidden: if a met condition has a top-15 own input, some line must show it (up to 2)
+        const qualifying = (ex.rule?.conds ?? []).filter((c) => c.op === ">=" && eligible(r) && (RATING_INPUTS[c.dim].some((k) => st[k]?.[1] != null && st[k]![1]! <= EVIDENCE_MAX_RANK) || (PER_GAME_FOR[c.dim] ?? []).some((x) => st[x.key]?.[1] != null && st[x.key]![1]! <= EVIDENCE_MAX_RANK)));
+        if (f.evidence.length !== Math.min(EVIDENCE_MAX, qualifying.length)) problems.push(`${tag}: ${f.evidence.length} lines for ${qualifying.length} qualifying conditions`);
+      }
+    }
+    expect(withEvidence).toBeGreaterThan(500);
+    expect(lines).toBeGreaterThan(500);
+    expect(perGame).toBeGreaterThan(0);
+    expect(problems.slice(0, 20)).toEqual([]);
+  });
+  it("Gobert 2025-26: no rate ranks in the top 15 (block rate T-26th, rebound rate 19th), so the per-game numbers carry it; steal rate and scoring never shown", () => {
+    const g = find(2026, "Rudy Gobert");
+    const f = fan(g);
+    expect(f.evidence.map((e) => `${e.name} ${e.value} · ${e.rank}`)).toEqual([
+      `Rebounds per game 11.5 · ${explainFor(g.player_id)["2026"]!.trb![3] ? "tied " : ""}4th of 377 eligible players`,
+      "Blocks per game 1.6 · tied 8th of 377 eligible players",
+    ]);
+    expect(f.evidence.every((e) => e.perGame)).toBe(true);
+  });
+  it("short role line on the card; the full role-change explanation stays in the details", () => {
+    const g = find(2026, "Rudy Gobert");
+    const c = fanContext(SEASONS[2025].find((r) => r.player_id === g.player_id)!, g, explainFor(g.player_id))!;
+    expect(c.short).toBe("New role: he was a Glass-Cleaning Big in 2024-25.");
+    expect(c.text).toMatch(/Steals & Blocks rating reached the Defensive Anchor line/);
   });
 });
 

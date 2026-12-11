@@ -199,6 +199,12 @@ export default function MethodologyPage() {
           each other and from the rating itself, so a high rating can include an ordinary input.
         </p>
         <p className="mt-2 text-sm" data-methodology-standout>
+          The card itself shows at most two supporting statistics, and only genuinely exceptional ones: a measured input of a
+          rating the season met that ranks 15th or better among that season&rsquo;s eligible players (by absolute rank, not
+          percentage). If none of a rating&rsquo;s own inputs qualifies, the per-game number for the same activity (rebounds,
+          blocks, steals, assists or points per game) can qualify under the same top-15 test, and is labelled &ldquo;per
+          game&rdquo;. If nothing qualifies, the card shows no statistic rather than a weaker one. Everything else (each input,
+          the eligible-player average, his rank, the rule) is under &ldquo;How this was decided&rdquo;.
           The sentence at the top of each card names only inputs that rank in the top quarter of that season&rsquo;s eligible
           players (for example &ldquo;protects the rim&rdquo; needs a top-quarter block rate). An input outside the top
           quarter is never called a strength, even when the combined rating is high; if no input stands out, the sentence

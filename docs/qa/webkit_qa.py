@@ -218,7 +218,7 @@ for w in (470, 1024):
         ok(f"[webkit {w}] {pid}: each season's marker sits at its eligible-player average PPG", all(abs(x["h"] - BMK[x["s"]]["mean_ppg"] / x["max"] * x["ph"]) <= 1.5 for x in marks), marks[:2])
     d.get(B + "/career/jamesle01?season=2013"); time.sleep(3)
     t = d.execute_script("const c = document.querySelector('[data-career-archetype]'); return c ? [c.dataset.careerArchetype, c.innerText] : null")
-    ok(f"[webkit {w}] LeBron 2012-13: Interior Scorer, with the plain reason, real stats and the change from 2011-12", t and t[0] == "Interior Scorer" and "Attacking the Basket" in t[1] and ("Free-throw attempts per 10 shots" in t[1] or "FTA per 10 shots" in t[1]) and "343 eligible players" in t[1] and "listed as a big (a wing in 2011-12)" in t[1] and "How this was decided" in t[1], t)
+    ok(f"[webkit {w}] LeBron 2012-13: Interior Scorer, with the plain reason, real stats and the change from 2011-12", t and t[0] == "Interior Scorer" and "A big man who" in t[1] and "New role: he was" in t[1] and "How this was decided" in t[1], t)
     d.get(B + "/career/curryst01?season=2020"); time.sleep(3)
     ok(f"[webkit {w}] Curry 2019-20: in the timeline (5 games), box score only", d.execute_script("return !!document.querySelector('[data-career-archetype=none]') && document.querySelector('[data-career-ppg]').textContent === '20.8'"))
 d.set_window_size(1440, 900)
