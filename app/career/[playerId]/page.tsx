@@ -285,6 +285,18 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                 ))}
               </ul>
             )}
+            {/* Tier 2 (no top-15 standout): up to two tendencies beside the eligible-player average, same markup. */}
+            {fan!.observations.length > 0 && (
+              <ul className="mt-3 space-y-2" data-career-archetype-observations>
+                {fan!.observations.map((o) => (
+                  <li key={o.key} className="text-sm leading-snug tabular" data-fan-observation={o.key}>
+                    <span className="text-ink-light">{o.name}</span> <span className="font-semibold text-ink">{o.value}</span>
+                    <span className="sr-only">, </span>
+                    <span className="block text-[13px] font-semibold text-court-orange-bright" data-fan-observation-avg>{o.avg}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {fan!.balanced && <p className="mt-2 text-sm text-ink-light" data-career-archetype-near>Closest specialist role: {fan!.balanced.closest}.</p>}
             {ctx && <p className="mt-3 text-sm text-stone-light" data-career-archetype-context={ctx.same ? "same" : "changed"}>{ctx.short}</p>}
             <details className="group mt-3 border-t border-white/10 pt-2" data-archetype-details>

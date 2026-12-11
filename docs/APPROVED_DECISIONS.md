@@ -39,6 +39,9 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Compare navigation [97, 101]:** a strip per selected player in the one- and two-player states. Current-season
   Compare keeps its own mode in search.
 - **Compare season-repair note fix [102].**
+- **Evidence hierarchy tiers 2–3 [103]** (Dec 11): with no top-15 standout, up to two tendencies beside the
+  eligible-player average (10%+ better than the average and top half by rank); Balanced leads name them; nothing
+  clearly above average → no strength named. Tier 1 and Gobert unchanged.
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
@@ -48,8 +51,6 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - Listing weak or ordinary components as evidence because the combined rating is high (Gobert's steal rate, Dec 10).
 
 ## Known issues / open questions
-- **Evidence hierarchy, tier 2 not implemented:** cards for typical or balanced players show no supporting comparison
-  with eligible-player averages yet; only top-15 standouts appear. This needs the owner's go-ahead as its own task.
 - **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
   to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
 - Physical-iPhone verification is outstanding for the items awaiting review.
