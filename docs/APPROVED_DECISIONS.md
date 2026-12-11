@@ -6,6 +6,9 @@ numbers in brackets). Working rules: `CLAUDE.md`.
 
 Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 not started).
 
+**Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
+[105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
+
 ## Approved and complete (do not change without a verified reason)
 - **Player portraits and headers:** the owner's approved portrait design (Pass 8, Dec 8).
 - **Career Explorer scoring chart** (Dec 10):
@@ -42,7 +45,8 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Evidence hierarchy tiers 2–3 [103, 104]** (Dec 11): with no top-15 standout, up to two tendencies beside the
   eligible-player average (10%+ better than the average and top half by rank); a specialist condition with neither is
   stated as about average (within 10%) with the number. Balanced never means "all-around": verified top-15 inputs are
-  shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged; Grimes approved (Dec 11).
+  shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged. Owner's physical-iPhone
+  review (Dec 11): Quentin Grimes, Lonzo Ball and Rudy Gobert passed; Tobias Harris did not [105].
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
@@ -52,9 +56,23 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - Listing weak or ordinary components as evidence because the combined rating is high (Gobert's steal rate, Dec 10).
 
 ## Known issues / open questions
+- **Unresolved: user-facing classification/explanation mismatch (Tobias Harris 2025-26, Interior Scorer) [105].** The
+  card is mathematically accurate ("scores about as much per possession as the average eligible player", 23.2 vs 22.5)
+  but doesn't establish why the role is about interior scoring. Owner, Dec 11: no change to classifications,
+  calculations, wording or UI for now; investigate in the pre-release audit.
 - **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
   to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
 - Physical-iPhone verification is outstanding for the items awaiting review.
+
+## Required before release: independent pre-release audit (not started)
+Carried out independently of the work being reviewed. Required investigation:
+- **Interior Scorer support [105]:** is the classification supported by interior-scoring measurements? Tobias Harris
+  2025-26 meets only the fallback rule (Big, Scoring rating 55th+; his is 55.4), which has no Rim Pressure condition. His
+  interior measures sit below the eligible-player average: shots within 3 feet 16% (average 25%, T-259th of 377),
+  free-throw attempts per 10 shots 2.4 (average 2.6, 190th); Rim Pressure rating 37.7.
+- **Similar mismatches across other player-seasons:** at minimum the 646 seasons (602 eligible) classified by that
+  fallback rule, and any other season whose archetype name implies a skill its measurements don't support.
+- Outcome to bring to the owner: findings and options only. Changes to classifications or rules need his decision.
 
 ## Planned / future (not started; needs authorization)
 - Phase 3.
