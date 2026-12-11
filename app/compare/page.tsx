@@ -252,6 +252,9 @@ function CompareSkeleton({ message = "Loading player data…", testId = "compare
   );
 }
 
+/** Where the last address correction's note is kept for this tab (see ComparePageInner). */
+const REPAIR_KEY = "courtdna.compare.repair";
+
 function ComparePageInner() {
   const params = useSearchParams();
   const router = useRouter();
@@ -279,7 +282,21 @@ function ComparePageInner() {
 
   // A link naming a real player with a season he never played (or one outside 1996-97 to 2025-26) opens his latest
   // season instead of an empty slot, and says so once; the address is corrected in place, so Back skips the bad link.
-  const [repair, setRepair] = useState<{ text: string; pair: string } | null>(null);
+  // Kept in the tab's session storage too: correcting the address soon after load can remount this component or, before
+  // the router is ready, reload the page, which would otherwise drop the note before it is ever shown (reproduced 3 in 20
+  // loads, Dec 10). Read back after mount (no hydration mismatch), shown only on the corrected pair itself.
+  const [repair, setRepairState] = useState<{ text: string; pair: string } | null>(null);
+  const setRepair = useCallback((r: { text: string; pair: string } | null) => {
+    try { if (r) sessionStorage.setItem(REPAIR_KEY, JSON.stringify(r)); else sessionStorage.removeItem(REPAIR_KEY); } catch { /* storage off: the in-page note still works */ }
+    setRepairState(r);
+  }, []);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(REPAIR_KEY) ?? "null");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a note saved before a remount or reload
+      if (saved && typeof saved.text === "string" && typeof saved.pair === "string") setRepairState(saved);
+    } catch { /* nothing saved */ }
+  }, []);
   // Primitive inputs only: the parsed sides are new objects on every render, which would cancel the lookup each time.
   const okA = !!pa, okB = !!pb, statusA = sideA.state.status, statusB = sideB.state.status;
   useEffect(() => {
@@ -310,7 +327,7 @@ function ComparePageInner() {
     return () => {
       off = true;
     };
-  }, [aSlug, bSlug, okA, okB, statusA, statusB, router]);
+  }, [aSlug, bSlug, okA, okB, statusA, statusB, router, setRepair]);
   // Shown only on the corrected pair itself: another pick, Back or Forward leaves it behind.
   const repairNote = repair && repair.pair === `${aSlug}|${bSlug}` ? (
     <p role="status" className="mb-4 text-sm text-court-orange-bright" data-compare-repair>{repair.text}</p>
@@ -332,6 +349,8 @@ function ComparePageInner() {
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
         <PageHeader title="Compare Players" sub="Pick any two players’ seasons from 1996-97 to 2025-26 and see how alike they played." />
         {repairNote}
+        {/* Arrived with one player (e.g. from his Player DNA): his other views stay one tap away. */}
+        <CompareViews a={sideA.state.status === "ready" ? sideA.state.data : null} b={!duplicate && sideB.state.status === "ready" ? sideB.state.data : null} />
 
         {duplicate && (
           <p role="status" className="mb-5 rounded-md border border-line-strong bg-arena-panel px-4 py-3 text-sm text-ink-light">
@@ -401,6 +420,8 @@ function ComparePageInner() {
         aside={<button onClick={swap} className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Swap sides ⇄</button>}
       />
       {repairNote}
+      {/* Each player's other views, right under the title, so Compare is never a dead end (owner, Dec 10). */}
+      <CompareViews a={a} b={b} />
 
       {/* The matchup: both players face each other, the Style Match score between them. Both stay visible at every width.
           On phones the score sits in its own row above the two players, so each player gets half the width for a
@@ -426,8 +447,6 @@ function ComparePageInner() {
         <SideControls record={a} other={b} side="a" onSeason={(s) => setPair((p) => ({ ...p, a: playerSeasonKey(a.player_id, s) }))} changeHref={`/compare?b=${bSlug}`} />
         <SideControls record={b} other={a} side="b" onSeason={(s) => setPair((p) => ({ ...p, b: playerSeasonKey(b.player_id, s) }))} changeHref={`/compare?a=${aSlug}`} />
       </div>
-      {/* Each player's other views, so Compare isn't a dead end (owner, Dec 10): labelled by player, Compare itself omitted. */}
-      <CompareViews a={a} b={b} />
       <details className="mt-2 px-1 text-xs text-stone-light" data-style-match-help>
         <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">How Style Match works</summary>
         <p className="mt-1 max-w-[46rem] leading-relaxed">
@@ -634,16 +653,19 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
   );
 }
 
-/** One view strip per side, each labelled with that player's name (lib/playerViews.ts; existing routes only). */
-function CompareViews({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
+/** One view strip per selected player, each labelled with his surname (lib/playerViews.ts; existing routes only). */
+function CompareViews({ a, b }: { a: PlayerSeasonRecord | null; b: PlayerSeasonRecord | null }) {
   const [idx] = useLoad("index", loadPlayersIndex);
   const latest = (r: PlayerSeasonRecord) => (idx.status === "ready" && idx.data[r.player_id]?.seasons.length ? Math.max(...idx.data[r.player_id].seasons) : r.season);
-  const [na, nb] = shortNames(a.player, b.player);
+  const surname = (r: PlayerSeasonRecord) => r.player.split(" ").filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0] ?? r.player;
+  const sides = [{ r: a, side: "a" }, { r: b, side: "b" }].filter((x): x is { r: PlayerSeasonRecord; side: string } => x.r != null);
+  if (!sides.length) return null;
+  const same = sides.length === 2 && surname(sides[0].r) === surname(sides[1].r);
   return (
-    <div className="mt-3 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
-      {[{ r: a, n: na, side: "a" }, { r: b, n: nb, side: "b" }].map(({ r, n, side }) => (
+    <div className="mb-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
+      {sides.map(({ r, side }) => (
         <div key={side} className="min-w-0" data-compare-views-side={side}>
-          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${n}:`} />
+          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${same ? r.player : surname(r)}:`} />
         </div>
       ))}
     </div>

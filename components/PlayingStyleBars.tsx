@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import { ordinal, styleRows } from "@/lib/playingStyle";
 import { RATING_INPUTS, compare, type Compared } from "@/lib/statCompare";
 import type { TraitDimension } from "@/lib/config";
@@ -26,7 +27,7 @@ export default function PlayingStyleBars({
   stats = null,
   averages = null,
   eligible = true,
-  measuresLoading = false,
+  numbers = false,
 }: {
   traits: Record<string, number | null | undefined>;
   seasonLabel: string;
@@ -39,10 +40,11 @@ export default function PlayingStyleBars({
   stats?: Partial<Record<ExplainStatKey, ExplainStat>> | null;
   averages?: ({ n: number } & Partial<Record<ExplainStatKey, number>>) | null;
   eligible?: boolean;
-  /** The measurements are on their way: reserve their space (no layout shift when they arrive). */
-  measuresLoading?: boolean;
+  /** This page offers his numbers per category (the hint is shown from first paint, so nothing moves when they load). */
+  numbers?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const rows = styleRows(traits);
   const measures = (dim: string): Compared[] =>
     stats ? (RATING_INPUTS[dim as TraitDimension] ?? []).map((k) => compare(k, stats[k], averages?.[k])).filter((c): c is Compared => c != null) : [];
@@ -53,14 +55,8 @@ export default function PlayingStyleBars({
     <div data-testid={testId}>
       {/* A compact key: the numbers first (his, the eligible-player average, his rank), then what the bar is. */}
       <div className="text-xs leading-snug" data-style-reference>
-        {(stats && averages) || measuresLoading ? (
-          <p className="text-stone-light" data-style-numbers-key>
-            His numbers, the average of the {averages?.n ?? "—"} eligible players of {seasonLabel} <span className="text-stone">(500+ min, 20+ games)</span>{eligible ? " and his rank among them" : ""}.
-          </p>
-        ) : (
-          <p className="text-stone-light">Ratings vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.</p>
-        )}
-        <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Bars are ratings (percentile, 0&ndash;100): higher means more of it, not better.</p>
+        <p className="text-stone-light">Percentile vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.{numbers ? " Tap a category for his numbers." : ""}</p>
+        <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Tendencies, not quality: higher means more of it, not better.</p>
       </div>
       {/* The bar scale, aligned with the bars: 0, 50, 100. */}
       <div className={`mt-3 hidden items-end gap-x-3 text-[11px] text-stone sm:grid ${grid}`} aria-hidden="true">
@@ -76,7 +72,6 @@ export default function PlayingStyleBars({
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" data-style-scale-mid>50</span>
         <span>100</span>
       </div>
-      {(stats || measuresLoading) && <StatCompareHead className="mt-2" />}
       <ul className="mt-1.5 flex flex-col">
         {rows.map((r, i) => (
           <li
@@ -86,10 +81,25 @@ export default function PlayingStyleBars({
             data-style-value={r.value ?? ""}
           >
             <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} rating among ${seasonLabel} eligible players.`}</span>
-            <span className="min-w-0 leading-tight" aria-hidden="true">
-              <span className="block text-sm font-semibold text-ink">{r.label}</span>
-              <span className="block text-[11px] text-stone" data-style-short>{r.short}</span>
-            </span>
+            {stats && measures(r.dim).length ? (
+              // Tap the category for his numbers (owner, Dec 10: available, not forced on everyone).
+              <button
+                type="button"
+                onClick={() => setOpen((o) => ({ ...o, [r.dim]: !o[r.dim] }))}
+                aria-expanded={!!open[r.dim]}
+                aria-controls={`style-nums-${testId}-${r.dim.replace(/\W/g, "")}`}
+                className="-my-1 min-h-11 min-w-0 rounded-md py-1 text-left leading-tight hover:text-white"
+                data-style-toggle={r.dim}
+              >
+                <span className="flex items-center gap-1 text-sm font-semibold text-ink">{r.label}<span aria-hidden="true" className={`text-court-orange-bright transition-transform ${open[r.dim] ? "rotate-90" : ""}`}>›</span><span className="sr-only">: {open[r.dim] ? "hide" : "show"} his numbers</span></span>
+                <span className="block text-[11px] font-normal text-stone" aria-hidden="true" data-style-short>{r.short}</span>
+              </button>
+            ) : (
+              <span className="min-w-0 leading-tight" aria-hidden="true">
+                <span className="block text-sm font-semibold text-ink">{r.label}</span>
+                <span className="block text-[11px] text-stone" data-style-short>{r.short}</span>
+              </span>
+            )}
             {/* Phones: value and band share the label's line; the bar runs full width below. */}
             <span className="flex items-center gap-2 justify-self-end sm:hidden" aria-hidden="true">
               {r.shown == null ? <span className="text-xs text-stone">Unavailable</span> : <span className="font-display text-lg leading-none text-ink tabular"><Ord n={r.shown} /></span>}
@@ -114,14 +124,11 @@ export default function PlayingStyleBars({
               {r.band ? <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
             </span>
             {inlineMeans && <span className="hidden text-xs leading-snug text-stone xl:block" aria-hidden="true">{r.means}</span>}
-            {!stats && measuresLoading && (
-              <div className="col-span-full space-y-0.5" aria-hidden="true" data-style-measures-loading>
-                {(RATING_INPUTS[r.dim as TraitDimension] ?? []).map((k) => <p key={k} className="text-[13px] leading-snug text-transparent">·</p>)}
-              </div>
-            )}
-            {stats && (
-              <div className="col-span-full" data-style-measures>
-                {measures(r.dim).length ? <StatCompareTable rows={measures(r.dim)} /> : <p className="text-xs text-stone">Not measured this season.</p>}
+            {stats && open[r.dim] && (
+              <div id={`style-nums-${testId}-${r.dim.replace(/\W/g, "")}`} className="col-span-full pb-1" data-style-measures>
+                <StatCompareHead />
+                <StatCompareTable rows={measures(r.dim)} />
+                {!eligible && <p className="mt-1 text-[11px] text-stone">Not ranked: under 500 minutes or 20 games this season.</p>}
               </div>
             )}
           </li>

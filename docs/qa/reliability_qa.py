@@ -232,9 +232,14 @@ async def main():
         tally(pg); await pg.close()
         pg = await page(ctx)
         await pg.goto(B + "/compare?a=nashst01_2005&b=jamesle01_1990")
-        await pg.locator("[data-testid=compare-slot-b-invalid], [data-testid=compare-slot-b-notfound]").first.wait_for(timeout=15000)
-        await pg.locator("[data-testid=compare-slot-a]").get_by_text("Steve Nash").wait_for(timeout=15000)
-        ok("Compare: a season outside the data is 'invalid/unavailable' (not an error, not a skeleton) and Player 1 is kept", "Steve Nash" in (await pg.locator("[data-testid=compare-slot-a]").text_content() or "") and await pg.locator("[data-testid=compare-loading]").count() == 0)
+        # A season outside the data is repaired to that player's nearest season, with a note, as soon as the players
+        # index is loaded (since Dec 10 the Compare view strip loads it earlier, so the brief "invalid" state can be gone
+        # before a check reads it). Assert the settled outcome: repaired with an explanation, Player 1 kept, no error.
+        await pg.locator("[data-compare-repair]").wait_for(timeout=15000)
+        note = await pg.locator("[data-compare-repair]").inner_text()
+        await pg.wait_for_url(re.compile(r"/compare\?a=nashst01_2005&b=jamesle01_\d{4}$"), timeout=15000)
+        body = await pg.locator("main").inner_text()
+        ok("Compare: a season outside the data is repaired with an explanation (not an error, not a skeleton) and Player 1 is kept", "1989-90" in note and "Steve Nash" in body and "jamesle01_1990" not in pg.url and await pg.locator("[data-testid=compare-loading]").count() == 0, (note, pg.url))
         tally(pg); await pg.close()
         # an old compare with a missing statistic shows 'Unavailable', not a 0 bar
         pg = await page(ctx, routes=[("**/data/seasons/2005.json", nulltrait)])

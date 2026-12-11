@@ -268,33 +268,25 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
         {/* 3. The explanation: the archetype and the rule that produced it. */}
         {rec && ex ? (
           <div className="min-w-0 rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-career-archetype={rec.archetype}>
-            {/* Fan-first (owner, Phase 2 final review): the role in plain words, why he fits with real stats, and the
-                exact percentiles and rule only in "How this was decided". */}
+            {/* Owner, Dec 10: the role at a glance. Name, one sentence, at most two standout statistics (top 15 by
+                absolute rank among eligible players; none if none qualifies), a one-line role note. Every measurement,
+                average, rank, the rule and the role-change detail live in "How this was decided". */}
             <p className="text-eyebrow text-court-orange-bright">Archetype</p>
             <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{rec.archetype}</p>
             <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why>{fan!.lead}</p>
-            {fan!.reasons.length > 0 && (
-              <>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-stone">{ex.rule ? "Why he fits" : "What stands out"}</p>
-                {fan!.rankNote && <p className="mt-1 text-xs text-stone-light" data-fan-rank-note>{fan!.rankNote}</p>}
-                {/* Each condition's measured inputs: his number | eligible-player average | his rank (top-quarter ranks
-                    highlighted), one aligned table for the whole card; per-game numbers only as labelled context. */}
-                {fan!.reasons.some((r) => r.measures.length) && <StatCompareHead className="mt-2" />}
-                <ul className="mt-1 flex flex-col gap-2.5" data-career-archetype-evidence>
-                  {fan!.reasons.map((r) => (
-                    <li key={r.dim} className="text-sm leading-snug" data-fan-reason={r.dim}>
-                      <p className="flex gap-1.5 font-medium text-ink" data-fan-label><span aria-hidden="true" className="text-court-orange-bright">✓</span>{r.label}</p>
-                      <StatCompareTable rows={r.measures} className="mt-0.5" />
-                      {r.context && <p className="mt-0.5 text-xs text-stone-light tabular" data-fan-context>{r.context}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </>
+            {fan!.evidence.length > 0 && (
+              <ul className="mt-3 space-y-2" data-career-archetype-evidence>
+                {fan!.evidence.map((e) => (
+                  <li key={e.key} className="text-sm leading-snug tabular" data-fan-evidence={e.key} data-fan-evidence-pergame={e.perGame ? "true" : undefined}>
+                    <span className="text-ink-light">{e.name}</span> <span className="font-semibold text-ink">{e.value}</span>
+                    <span className="sr-only">, </span>
+                    <span className="block text-[13px] font-semibold text-court-orange-bright" data-fan-evidence-rank>{e.rank}</span>
+                  </li>
+                ))}
+              </ul>
             )}
             {fan!.balanced && <p className="mt-2 text-sm text-ink-light" data-career-archetype-near>Closest specialist role: {fan!.balanced.closest}.</p>}
-            {ctx && (
-              <p className="mt-3 border-t border-white/10 pt-3 text-sm text-ink-light" data-career-archetype-context={ctx.same ? "same" : "changed"}>{ctx.text}</p>
-            )}
+            {ctx && <p className="mt-3 text-sm text-stone-light" data-career-archetype-context={ctx.same ? "same" : "changed"}>{ctx.short}</p>}
             <details className="group mt-3 border-t border-white/10 pt-2" data-archetype-details>
               <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink-light hover:text-white [&::-webkit-details-marker]:hidden">
                 <span aria-hidden="true" className="text-court-orange-bright transition-transform group-open:rotate-90">›</span>How this was decided
@@ -309,6 +301,23 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                     </li>
                   ))}
                 </ul>
+                {/* The full measurements behind each condition: his value, the eligible-player average, his rank. */}
+                {fan!.reasons.some((r) => r.measures.length) && (
+                  <div className="mt-3" data-archetype-measures>
+                    {fan!.rankNote && <p data-fan-rank-note>{fan!.rankNote}</p>}
+                    <StatCompareHead className="mt-2" />
+                    <ul className="mt-1 flex flex-col gap-2" data-career-archetype-rows>
+                      {fan!.reasons.map((r) => (
+                        <li key={r.dim} data-fan-reason={r.dim}>
+                          <p className="font-medium text-ink-light" data-fan-label>{r.label}</p>
+                          <StatCompareTable rows={r.measures} />
+                          {r.context && <p className="mt-0.5 text-stone tabular" data-fan-context>{r.context}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {ctx && !ctx.same && <p className="mt-3" data-archetype-change>{ctx.text}</p>}
                 <p className="mt-2"><Link href="/methodology#archetypes" className="underline decoration-dotted underline-offset-2 hover:text-ink">How ratings and archetypes are calculated</Link></p>
               </div>
             </details>
@@ -328,7 +337,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
           </div>
           <div className="order-1 min-w-0 lg:order-2">
             <h3 className="masthead font-display text-2xl leading-none text-ink">Playing style that season</h3>
-            <div className="mt-2"><PlayingStyleBars traits={rec.traits} seasonLabel={rec.season_label} smallSample={rec.small_sample} inlineMeans={false} testId="career-style" stats={explain?.[String(rec.season)] ?? null} averages={averages?.[String(rec.season)] ?? null} eligible={eligibleSeason(rec)} /></div>
+            <div className="mt-2"><PlayingStyleBars traits={rec.traits} seasonLabel={rec.season_label} smallSample={rec.small_sample} inlineMeans={false} testId="career-style" stats={explain?.[String(rec.season)] ?? null} averages={averages?.[String(rec.season)] ?? null} eligible={eligibleSeason(rec)} numbers /></div>
             <Link href={`/player/${playerId}/${rec.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm">Open his {rec.season_label} profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
           </div>
         </div>
