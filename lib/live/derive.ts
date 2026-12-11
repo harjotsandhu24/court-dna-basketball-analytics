@@ -155,12 +155,86 @@ function finalLinesOn(s: LiveSeason, date: string): Performance[] {
   return out;
 }
 
-/** Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. */
+/**
+ * Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. Used by the featured
+ * story's early-season fallback (the top scorer); the Standout performances section uses standoutPerformancesOn.
+ */
 export function standoutsOn(s: LiveSeason, date: string, limit = 5): Performance[] {
   return finalLinesOn(s, date)
     .filter((p) => p.line.pts != null)
     .sort((a, b) => (b.line.pts! - a.line.pts!) || ((b.line.ast ?? -1) - (a.line.ast ?? -1)) || a.line.playerId.localeCompare(b.line.playerId))
     .slice(0, limit);
+}
+
+/** The box-score categories a standout can reach double figures in (the double-double / triple-double convention). */
+export const STANDOUT_CATEGORIES = ["pts", "reb", "ast", "stl", "blk"] as const;
+export type StandoutCategory = (typeof STANDOUT_CATEGORIES)[number];
+
+export interface StandoutPerformance extends Performance {
+  /** The categories this line reached double figures in, with its values, in STANDOUT_CATEGORIES order. */
+  reached: Array<{ key: StandoutCategory; value: number }>;
+  /** Player games this season (final games through the date, this one included) that reached every one of those values. */
+  matching: number;
+  /** All player games played this season through the date (the comparison pool). */
+  pool: number;
+}
+
+const played = (l: PlayerGameLine) => l.min != null && l.min > 0;
+
+/**
+ * Standout performances rule (DNA Daily). Candidates: player lines from the date's final competitive games.
+ * A line is eligible when it reached double figures (10+) in at least one of points, rebounds, assists, steals
+ * or blocks. For each, count this season's player games (final competitive games through the date, this one
+ * included) that reached ALL of its double-figure numbers at once; fewer = rarer. No category is weighted: rarity
+ * is the common scale. Ranking: fewest matching games; ties by more double-figure categories, then the larger
+ * total of those numbers, then player id. `exclude` leaves one line out (the featured story) before ranking.
+ */
+export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | null): StandoutPerformance[] {
+  const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && !(exclude && p.line.gameId === exclude.gameId && p.line.playerId === exclude.playerId));
+  if (!candidates.length) return [];
+  const pool: PlayerGameLine[] = [];
+  for (const g of s.games) {
+    if (g.date > date || !hasFinalScore(g) || !COMPETITIVE.includes(g.type)) continue;
+    for (const l of seasonIndex(s).linesByGame.get(g.id) ?? []) if (played(l)) pool.push(l);
+  }
+  const out: StandoutPerformance[] = [];
+  for (const p of candidates) {
+    const reached = STANDOUT_CATEGORIES.flatMap((key) => {
+      const v = p.line[key];
+      return v != null && v >= 10 ? [{ key, value: v }] : [];
+    });
+    if (!reached.length) continue;
+    let matching = 0;
+    for (const l of pool) if (reached.every((r) => (l[r.key] ?? -1) >= r.value)) matching++;
+    out.push({ ...p, reached, matching, pool: pool.length });
+  }
+  const total = (x: StandoutPerformance) => x.reached.reduce((a, r) => a + r.value, 0);
+  return out
+    .sort((a, b) => (a.matching - b.matching) || (b.reached.length - a.reached.length) || (total(b) - total(a)) || a.line.playerId.localeCompare(b.line.playerId))
+    .slice(0, limit);
+}
+
+const CATEGORY_WORD: Record<StandoutCategory, [string, string]> = { pts: ["point", "points"], reb: ["rebound", "rebounds"], ast: ["assist", "assists"], stl: ["steal", "steals"], blk: ["block", "blocks"] };
+const MULTI = ["", "", "Double-double", "Triple-double", "Quadruple-double", "Quintuple-double"];
+
+/**
+ * The one-line reason shown for a standout, built only from its own box score and the counts above, e.g.
+ * "Triple-double: 21 points, 10 rebounds and 11 assists. 5 of 8,412 player games this season reached all three."
+ */
+export function standoutReason(p: StandoutPerformance): string {
+  const parts = p.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  const n = p.reached.length;
+  const head = n >= 2 ? `${MULTI[n]}: ${list}` : list.charAt(0).toUpperCase() + list.slice(1);
+  const which = n === 1 ? "that many" : n === 2 ? "both" : `all ${["", "", "", "three", "four", "five"][n]}`;
+  const fmt = (x: number) => x.toLocaleString("en-US");
+  return `${head}. ${fmt(p.matching)} of ${fmt(p.pool)} player games this season reached ${which}.`;
+}
+
+/** How many of a date's competitive games are final (postponed and cancelled games aren't counted). */
+export function slateProgress(s: LiveSeason, date: string): { final: number; total: number } {
+  const gs = gamesOn(s, date).filter((g) => COMPETITIVE.includes(g.type) && g.status !== "postponed" && g.status !== "cancelled");
+  return { final: gs.filter(hasFinalScore).length, total: gs.length };
 }
 
 export interface FeaturedStory {
