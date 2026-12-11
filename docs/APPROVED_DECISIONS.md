@@ -4,7 +4,7 @@ The settled product decisions and the review status of recent work. "Approved" m
 promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
 numbers in brackets). Working rules: `CLAUDE.md`.
 
-Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 not started).
+Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 authorized: Task 1 implemented, awaiting review).
 
 **Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
 [105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
@@ -48,6 +48,11 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged. Owner's physical-iPhone
   review (Dec 11): Quentin Grimes, Lonzo Ball and Rudy Gobert passed; Tobias Harris did not [105].
 
+## Implemented, awaiting owner review (Phase 3 Task 1, Dec 11)
+- **Standout performances [106]:** double-figure lines (PTS, REB, AST, STL, BLK) ranked by how few player games this
+  season reached all of their double-figure numbers; one box-score reason per row; Played-like percentile labelled
+  "match strength"; incomplete-night note. Featured story unchanged.
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).
@@ -75,7 +80,7 @@ Carried out independently of the work being reviewed. Required investigation:
 - Outcome to bring to the owner: findings and options only. Changes to classifications or rules need his decision.
 
 ## Planned / future (not started; needs authorization)
-- Phase 3.
+- Phase 3 Task 2 onward.
 - Fan-first audit items, recorded only (ISSUES.md, Dec 10):
   - Compare's paired bars still say "50 · middle";
   - Player Map wording;
