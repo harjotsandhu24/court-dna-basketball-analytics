@@ -221,7 +221,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
                         <span className="mt-1 block max-w-[34rem] text-xs font-normal leading-snug text-ink-light" data-standout-reason>{standoutReason(p)}</span>
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="whitespace-nowrap tabular" data-standout-pct={top.resemblance}> · match strength {ordinal(top.resemblance)} percentile</span>}</span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="tabular" data-standout-pct={top.resemblance}> · match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
