@@ -1,0 +1,64 @@
+# COURT DNA — approved decisions and status
+
+The settled product decisions and the review status of recent work. "Approved" means the owner said so; nothing is
+promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
+numbers in brackets). Working rules: `CLAUDE.md`.
+
+Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 not started).
+
+## Approved and complete (do not change without a verified reason)
+- **Player portraits and headers:** the owner's approved portrait design (Pass 8, Dec 8).
+- **Career Explorer scoring chart** (Dec 10):
+  - vertical PPG bars on a zero-based axis;
+  - limited-minute seasons as horizontal stripes, kept distinct from the benchmark;
+  - one short benchmark marker per bar, confined to its bar, never joined into a line, visible above short bars;
+  - season selection and mobile swiping;
+  - subtitle "Select a season to explore the numbers and playing style.", kept short.
+- **Scoring benchmark = eligible-player average** (Dec 10): the arithmetic mean PPG of that season's eligible players
+  (500+ minutes, 20+ games). Not the median; the median is no longer stored [91].
+- **Eligible-player averages and verified ranks** (Dec 10) as the calculation standard: per-season arithmetic means;
+  ranks among the same players, ties shared, turnover rate fewest-first. Checked from raw CSVs by
+  `docs/qa/verify_stats.py` [90].
+- **Playing Style bars** (Dec 10): the horizontal percentile bars with category name and short description; the
+  percentile model stays.
+- **Archetype classifications and rules:** unchanged since the pipeline; `lib/archetypeRules.ts` replays them exactly.
+- **Archetype cards, direction:** actual statistics with independently verified rankings ("12th of 377 eligible
+  players"); the "How this was decided" expandable section; no vague praise. Jokić's card was the reference the owner
+  fully approved (Dec 10).
+- **Context-preserving search** (Dec 10): a pick opens the searched player in the current section, the "Open in"
+  choices, and graceful unavailable-view messages [88].
+- **Archetype wording standard:** every claim verified against data; leads name only measurements that stand out;
+  role-change sentences show measured values, never invented increases [94, 95].
+
+## Implemented, awaiting owner review (Dec 10 evening)
+- **Archetype card simplification [98, 99]:** name, one sentence, at most two standout statistics, one-line role note;
+  full numbers under "How this was decided". Evidence rule: absolute rank 15th or better among eligible players; the
+  per-game number for the same activity only when no rating input qualifies; otherwise none.
+- **Playing Style numbers on demand [100]:** tap a category for value, eligible-player average and rank.
+- **Player view strip [89, 96]:** under every player header; one row that scrolls sideways on phones.
+- **Compare navigation [97, 101]:** a strip per selected player in the one- and two-player states. Current-season
+  Compare keeps its own mode in search.
+- **Compare season-repair note fix [102].**
+
+## Rejected (do not reintroduce)
+- Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
+- Navigation tabs wrapping onto two rows on mobile (Dec 10).
+- Standalone intensity wording without data ("a lot", "almost anyone", "one of the biggest") (Dec 10).
+- "50 · middle" as the primary Playing Style benchmark (Dec 10).
+- Listing weak or ordinary components as evidence because the combined rating is high (Gobert's steal rate, Dec 10).
+
+## Known issues / open questions
+- **Evidence hierarchy, tier 2 not implemented:** cards for typical or balanced players show no supporting comparison
+  with eligible-player averages yet; only top-15 standouts appear. This needs the owner's go-ahead as its own task.
+- **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
+  to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
+- Physical-iPhone verification is outstanding for the items awaiting review.
+
+## Planned / future (not started; needs authorization)
+- Phase 3.
+- Fan-first audit items, recorded only (ISSUES.md, Dec 10):
+  - Compare's paired bars still say "50 · middle";
+  - Player Map wording;
+  - averages for current-season pages;
+  - DNA Daily / Game DNA badges;
+  - Build a Five score explanations.
