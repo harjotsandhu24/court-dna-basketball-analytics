@@ -150,8 +150,9 @@ async def main():
             pct: [...c.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
         ok("phone: every entry has one stat line and one short rarity line, without the long reason sentence", all(re.match(r"^\d+ PTS · \d+ REB · \d+ AST( · \d+ (STL|BLK))*$", x["stat"]) and re.match(r"^(Only [\d,]+ matching player-games|The only matching player-game) this season$", x["rare"]) and not x["reason"] for x in cards), cards)
         ok("phone: nothing in an entry is clipped", not any(x["clip"] for x in cards), cards)
-        pl = await pg.locator("[data-standout-card]").evaluate_all("els => els.map(c => (c.querySelector('[data-standout-match-card]') ? 'match' : '') + (c.querySelector('[data-standout-match-none]')?.innerText || ''))")
-        ok("phone: every entry shows Played like: the match, or the honest reason there is none", all(x == "match" or re.match(r"^Played like: (No past season close enough|Too small a sample \(needs 20 min, 8 shots\)|Not available yet)$", x) for x in pl), pl)
+        pl = await pg.locator("[data-standout-card]").evaluate_all("els => els.map(c => { const m = c.querySelector('[data-standout-match-card]'); return m ? (m.dataset.standoutWeak ? 'weak:' : 'match:') + m.innerText : (c.querySelector('[data-standout-match-none]')?.innerText || '') })")
+        ok("phone: every entry shows Played like: the match, the nearest season marked not close, or the honest reason there is none", all(x.startswith("match:Played like ") or x.startswith("weak:Closest historical season \u2014 not a close match: ") or re.match(r"^Played like: (No past season close enough|Too small a sample \(needs 20 min, 8 shots\)|Not available yet)$", x) for x in pl), pl)
+        ok("phone: a nearest season that isn't close never carries a strength word", all(not re.search(r"(Very close|Close|Fair|Looser) match", x) for x in pl if x.startswith("weak:")), pl)
         ok("phone: Played-like percentiles say match strength", all(all("match strength" in t for t in x["pct"]) for x in cards), cards)
         await ctx.close()
 

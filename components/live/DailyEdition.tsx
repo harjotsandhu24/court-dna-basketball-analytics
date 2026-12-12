@@ -4,7 +4,7 @@ import TeamWatermark from "./TeamWatermark";
 import FitName from "@/components/FitName";
 import PlayedLike from "./PlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
-import { matchStrength, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { matchStrength, NOT_CLOSE_HEADING, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -208,12 +208,13 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
           <ul className="mt-3 border-t border-line sm:hidden" data-standout-cards>
             {standouts.map((p, i) => {
               const m = standoutMatches[i];
-              const top = m && m.status === "ok" ? m.matches[0] : null;
+              const top = m && (m.status === "ok" || m.status === "nearest") ? m.matches[0] : null;
+              const weak = m?.status === "nearest"; // closest season past the quality bound: shown, never as a close match
               const pn = name(p.line.playerId);
               const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
               return (
                 <li key={p.line.gameId + p.line.playerId} className="ix-row group relative border-b border-line px-1 py-4 [transform:translateZ(0)]" data-standout-card>
-                  <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center justify-between gap-3 text-base font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? ` Played most like ${top.name} ${top.seasonLabel}.` : ""} Open his game in Game DNA.`}>
+                  <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center justify-between gap-3 text-base font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>
                     <span className="ix-title min-w-0 truncate">{pn}</span><span aria-hidden="true" className="ix-arrow shrink-0 text-stone">→</span>
                   </Link>
                   <p className="mt-0.5 text-sm text-stone">{game}</p>
@@ -227,7 +228,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                   </p>
                   <p className="mt-1 text-sm text-ink-light" data-standout-rarity>{standoutRarityShort(p)}</p>
                   {!top && <p className="mt-2 text-sm text-stone" data-standout-match-none>Played like: <span className="text-ink-light">{playedLikeUnavailable(m)}</span></p>}
-                  {top && <p className="mt-2 text-sm text-stone" data-standout-match-card>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <> · <span className="tabular" data-standout-pct={top.resemblance}>match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span></>}</p>}
+                  {top && <p className="mt-2 text-sm text-stone" data-standout-match-card data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <> · <span className="tabular" data-standout-pct={top.resemblance}>match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span></>}</p>}
                 </li>
               );
             })}
@@ -240,28 +241,31 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               <tbody>
                 {standouts.map((p, i) => {
                   const m = standoutMatches[i];
-                  const top = m && m.status === "ok" ? m.matches[0] : null;
+                  const top = m && (m.status === "ok" || m.status === "nearest") ? m.matches[0] : null;
+                  const weak = m?.status === "nearest";
                   const pn = name(p.line.playerId);
                   const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
                   const none = playedLikeUnavailable(m);
                   return (
                     <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative [transform:translateZ(0)]" data-standout-row>
                       <th scope="row" className="min-w-0">
-                        <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? ` Played most like ${top.name} ${top.seasonLabel}.` : ""} Open his game in Game DNA.`}>
+                        <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
                         <span className="mt-1 block max-w-[34rem] text-xs font-normal leading-snug text-ink-light" data-standout-reason>{standoutReason(p)}</span>
                         {!top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-none>Played like: {none}</span>}
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="tabular" data-standout-pct={top.resemblance}> · match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span>}</span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="tabular" data-standout-pct={top.resemblance}> · match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
-                          <span className="flex min-w-0 items-center gap-2" data-standout-match>
+                          <span className="flex min-w-0 items-center gap-2" data-standout-match data-standout-weak={weak ? "true" : undefined}>
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0">
                               <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
-                              {top.resemblance != null && <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                              {weak ? (
+                                <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance ?? undefined}>{NOT_CLOSE_HEADING}{top.resemblance != null && <> · match strength {ordinal(top.resemblance)} percentile</>}</span>
+                              ) : top.resemblance != null && <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
                             </span>
                           </span>
                         ) : (

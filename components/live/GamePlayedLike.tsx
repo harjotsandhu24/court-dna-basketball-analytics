@@ -35,8 +35,11 @@ const pos = (z: number) => `${((Math.max(-3, Math.min(3, z)) + 3) / 6) * 100}%`;
  * era-relative scale, and how much one game's sample lets that feature count.
  */
 export default function GamePlayedLike({ gameId, entries }: { gameId: string; entries: GameMatchEntry[] }) {
-  const usable = entries.filter((e) => e.view.status === "ok");
-  const [sel, setSel] = useState(usable[0]?.playerId ?? null);
+  // Qualifying matches, plus eligible players whose closest season isn't a close match (shown as such). The first
+  // qualifying player is still the default.
+  const usable = entries.filter((e) => e.view.status === "ok" || e.view.status === "nearest");
+  const first = usable.find((e) => e.view.status === "ok") ?? usable[0];
+  const [sel, setSel] = useState(first?.playerId ?? null);
   const [matchKey, setMatchKey] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
@@ -48,9 +51,9 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
     setMatchKey(q.get("match"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const cur = usable.find((e) => e.playerId === sel) ?? usable[0];
+  const cur = usable.find((e) => e.playerId === sel) ?? first;
   const missingNote = missing ? <p className="mt-3 rounded-xl bg-arena-panel/60 px-4 py-3 text-sm text-stone-light" data-match-missing>This player&rsquo;s game has no historical match: it was either too small a sample (a match needs 20 minutes and 8 shots) or no qualified season was close enough.</p> : null;
-  if (!cur || cur.view.status !== "ok") {
+  if (!cur || (cur.view.status !== "ok" && cur.view.status !== "nearest")) {
     return (
       <>
         {missingNote}
@@ -77,7 +80,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
         </div>
       )}
       <div className="mt-4 rounded-3xl bg-arena-panel/70 p-4 sm:p-5">
-        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact playerName={cur.name} initialPick={mi} onPick={(i) => setMatchKey(`${view.matches[i].id}_${view.matches[i].season}`)} detailLink={false} />
+        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact allowNearest playerName={cur.name} initialPick={mi} onPick={(i) => setMatchKey(`${view.matches[i].id}_${view.matches[i].season}`)} detailLink={false} />
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
