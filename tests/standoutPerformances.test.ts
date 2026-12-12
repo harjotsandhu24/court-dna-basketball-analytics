@@ -142,3 +142,63 @@ describe("standout performances: partial nights and limited data", () => {
     expect(standoutPerformancesOn(quiet, night, 5)).toEqual([]);
   });
 });
+
+describe("standout performances: steals and blocks (5+ qualifies; 10 is unrealistic)", () => {
+  // Earlier games with ordinary defence: 0-4 steals and 0-4 blocks, including plenty of 4s.
+  const hist = series(40, "2026-10-21", 300);
+  const histLines: FixtureLine[] = hist.flatMap((g, i) =>
+    Array.from({ length: 10 }, (_, k) => ({ game: g.id, player: `D${k}`, team: k < 5 ? g.home : g.away, pts: 8 + ((i * 5 + k * 3) % 20), reb: 2 + ((i + k) % 9), ast: 1 + ((i * 3 + k) % 8), stl: (i + k) % 5, blk: (i * 2 + k) % 5 })),
+  );
+  const d = "2026-12-12";
+  const gm: FixtureGame[] = [{ id: "0022609500", date: d, home: T.LAL, away: T.GSW, score: [110, 104] }, { id: "0022609501", date: d, home: T.BOS, away: T.NYK, score: [99, 101] }];
+  const lines: FixtureLine[] = [
+    { game: "0022609500", player: "THIEF", team: T.LAL, pts: 8, reb: 3, ast: 2, stl: 7, blk: 0 },
+    { game: "0022609500", player: "SWAT", team: T.GSW, pts: 9, reb: 7, ast: 1, stl: 0, blk: 7 },
+    { game: "0022609500", player: "BIGD", team: T.LAL, pts: 15, reb: 14, ast: 3, stl: 1, blk: 5 },
+    { game: "0022609501", player: "PTSBLK", team: T.BOS, pts: 17, reb: 8, ast: 2, stl: 0, blk: 6 },
+    { game: "0022609501", player: "FOUR", team: T.NYK, pts: 12, reb: 4, ast: 3, stl: 4, blk: 4 },
+    { game: "0022609501", player: "TRIPLE2", team: T.NYK, pts: 22, reb: 11, ast: 12, stl: 1, blk: 0 },
+    { game: "0022609501", player: "SCORER", team: T.BOS, pts: 41, reb: 5, ast: 4, stl: 1, blk: 0 },
+    { game: "0022609500", player: "QUIETD", team: T.GSW, pts: 6, reb: 5, ast: 4, stl: 3, blk: 2 },
+  ];
+  const s = buildSeason([...hist, ...gm], [...histLines, ...lines]);
+  const all = standoutPerformancesOn(s, d, 50);
+  const by = (id: string) => all.find((p) => p.line.playerId === id);
+
+  it("selects exceptional steals and blocks games that the 10+ rule ignored", () => {
+    // Every rare line here is unique in the season (1 matching game), so ties decide the order; both defensive games rank
+    // with them and ahead of every ordinary line.
+    const order = ids(all);
+    expect(by("THIEF")!.matching).toBe(1);
+    expect(by("SWAT")!.matching).toBe(1);
+    expect(order.indexOf("THIEF")).toBeLessThan(order.indexOf("FOUR"));
+    expect(order.indexOf("SWAT")).toBeLessThan(order.indexOf("FOUR"));
+    expect(by("THIEF")!.reached).toEqual([{ key: "stl", value: 7 }]);
+    // Without the other unique lines, they fill the top of the list.
+    const alone = buildSeason([...hist, ...gm], [...histLines, ...lines.filter((l) => ["THIEF", "SWAT", "FOUR", "QUIETD"].includes(l.player))]);
+    expect(ids(standoutPerformancesOn(alone, d, 2)).sort()).toEqual(["SWAT", "THIEF"]);
+  });
+  it("does not count an ordinary 4-steal or 4-block game as defensive evidence", () => {
+    expect(by("FOUR")!.reached.map((r) => r.key)).toEqual(["pts"]);
+    expect(by("QUIETD")).toBeUndefined();
+    expect(ids(standoutPerformancesOn(s, d, 5))).not.toContain("FOUR");
+  });
+  it("still selects the triple-double and the big scoring game", () => {
+    const top = ids(standoutPerformancesOn(s, d, 5));
+    expect(top).toContain("TRIPLE2");
+    expect(top).toContain("SCORER");
+  });
+  it("never calls a defensive line a double-double unless two categories reached 10", () => {
+    const b = by("BIGD")!, p = by("PTSBLK")!, t = by("THIEF")!;
+    expect(standoutReason(b)).toBe(`Double-double: 15 points, 14 rebounds and 5 blocks. ${b.matching} of ${b.pool.toLocaleString("en-US")} player games this season reached all three.`);
+    expect(standoutReason(p)).toBe(`17 points and 6 blocks. ${p.matching} of ${p.pool.toLocaleString("en-US")} player games this season reached both.`);
+    expect(standoutReason(t)).toBe(`7 steals. ${t.matching} of ${t.pool.toLocaleString("en-US")} player games this season reached that many.`);
+  });
+  it("counts defensive rarity against the season exactly", () => {
+    const pool = [...histLines, ...lines];
+    for (const x of all) {
+      const expected = pool.filter((l) => x.reached.every((r) => ((l as unknown as Record<string, number>)[r.key] ?? 0) >= r.value)).length;
+      expect(x.matching, x.line.playerId).toBe(expected);
+    }
+  });
+});

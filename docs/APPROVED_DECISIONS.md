@@ -49,8 +49,8 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   review (Dec 11): Quentin Grimes, Lonzo Ball and Rudy Gobert passed; Tobias Harris did not [105].
 
 ## Implemented, awaiting owner review (Phase 3 Task 1, Dec 11)
-- **Standout performances [106]:** double-figure lines (PTS, REB, AST, STL, BLK) ranked by how few player games this
-  season reached all of their double-figure numbers; one box-score reason per row; Played-like percentile labelled
+- **Standout performances [106]:** lines with 10+ PTS, REB or AST or 5+ STL or BLK, ranked by how few player games this
+  season reached all of those numbers; one box-score reason per row; Played-like percentile labelled
   "match strength"; incomplete-night note. Featured story unchanged.
 
 ## Rejected (do not reintroduce)
