@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slateProgress, standoutPerformancesOn, standoutReason, standoutsOn } from "@/lib/live/derive";
+import { slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, standoutsOn } from "@/lib/live/derive";
 import { buildSeason, series, T, type FixtureGame, type FixtureLine } from "./helpers/liveFixture";
 
 /**
@@ -199,6 +199,30 @@ describe("standout performances: steals and blocks (5+ qualifies; 10 is unrealis
     for (const x of all) {
       const expected = pool.filter((l) => x.reached.every((r) => ((l as unknown as Record<string, number>)[r.key] ?? 0) >= r.value)).length;
       expect(x.matching, x.line.playerId).toBe(expected);
+    }
+  });
+});
+
+describe("standout performances: phone stat line and rarity (display only)", () => {
+  const night2 = standoutPerformancesOn(season, night, 50);
+  const by = (id: string) => night2.find((p) => p.line.playerId === id)!;
+  it("shows points, rebounds and assists, marking the categories that selected the line", () => {
+    expect(standoutStatLine(by("TRIPLE")).map((x) => `${x.value} ${x.label}${x.selected ? "*" : ""}`)).toEqual(["21 PTS*", "10 REB*", "11 AST*"]);
+    expect(standoutStatLine(by("PLAYMAKER")).map((x) => `${x.value} ${x.label}${x.selected ? "*" : ""}`)).toEqual(["26 PTS*", "4 REB", "13 AST*"]);
+  });
+  it("adds steals or blocks only when they helped select the line", () => {
+    // SCORER34 had 4 steals: not a qualifying number, so no STL in its line.
+    expect(standoutStatLine(by("SCORER34")).map((x) => x.label)).toEqual(["PTS", "REB", "AST"]);
+    const def = buildSeason([nightGames[0]], [{ game: "0022609001", player: "BIGD", team: T.LAL, pts: 15, reb: 14, ast: 7, stl: 1, blk: 5 }, { game: "0022609001", player: "THIEF", team: T.GSW, pts: 8, reb: 3, ast: 2, stl: 6, blk: 0 }]);
+    const [a, b] = ["BIGD", "THIEF"].map((id) => standoutPerformancesOn(def, night, 5).find((p) => p.line.playerId === id)!);
+    expect(standoutStatLine(a).map((x) => `${x.value} ${x.label}`).join(" · ")).toBe("15 PTS · 14 REB · 7 AST · 5 BLK");
+    expect(standoutStatLine(b).map((x) => `${x.value} ${x.label}${x.selected ? "*" : ""}`)).toEqual(["8 PTS", "3 REB", "2 AST", "6 STL*"]);
+  });
+  it("states the same count as the full reason, singular when unique", () => {
+    for (const p of night2) {
+      const short = standoutRarityShort(p);
+      expect(standoutReason(p)).toContain(`${p.matching.toLocaleString("en-US")} of `);
+      expect(short).toBe(p.matching === 1 ? "The only matching player-game this season" : `Only ${p.matching.toLocaleString("en-US")} matching player-games this season`);
     }
   });
 });
