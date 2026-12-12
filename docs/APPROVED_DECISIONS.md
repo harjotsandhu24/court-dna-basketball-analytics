@@ -4,7 +4,7 @@ The settled product decisions and the review status of recent work. "Approved" m
 promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
 numbers in brackets). Working rules: `CLAUDE.md`.
 
-Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 authorized: Task 1 implemented, awaiting review).
+Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 authorized: Task 1 implemented, awaiting review; shot-aware Game DNA research concluded, implementation deferred).
 
 **Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
 [105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
@@ -81,6 +81,10 @@ Carried out independently of the work being reviewed. Required investigation:
 
 ## Planned / future (not started; needs authorization)
 - Phase 3 Task 2 onward.
+- **Shot-aware Game DNA, deferred (owner, Dec 11):** current matching model, cutoff, calibration and rankings kept.
+  Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
+  models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
+  locations without changing the rankings. Research record: `docs/daily-dna-match.md`, "Shot-location research".
 - Fan-first audit items, recorded only (ISSUES.md, Dec 10):
   - Compare's paired bars still say "50 · middle";
   - Player Map wording;
