@@ -10,6 +10,7 @@ import { hasAnySaved, parseSavedLineup, readSavedRaw, serializeLineup, writeSave
 import { LINEUP_FEATURE } from "@/lib/showcase";
 import type { PlayerSeasonRecord } from "@/lib/types";
 import { useNearView } from "./useNearView";
+import { surname } from "@/lib/names";
 
 /**
  * Five real player-seasons on the hardwood court. "Open this five" loads them into Build a Five through its own saved
@@ -114,7 +115,4 @@ export default function LineupShowcase() {
   );
 }
 
-function lastName(full: string): string {
-  const parts = full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p));
-  return parts[parts.length - 1];
-}
+const lastName = surname;

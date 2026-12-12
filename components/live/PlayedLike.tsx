@@ -8,9 +8,10 @@ import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
 import { closenessSentence, matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
+import { surname } from "@/lib/names";
 
 const RANK_LABEL = ["#1", "#2", "#3"];
-const lastOf = (full: string) => full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(p)).slice(-1)[0] ?? full;
+const lastOf = surname;
 
 export { ordinal } from "@/lib/gameMatch/strength";
 

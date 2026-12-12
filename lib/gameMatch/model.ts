@@ -565,8 +565,5 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
   return { similarities, differences, closest };
 }
 
-/** "Darius Acuff Jr." -> "Acuff"; "Glen Rice" -> "Rice". */
-export function surname(full: string): string {
-  const parts = full.trim().split(/\s+/).filter((p) => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(p));
-  return parts[parts.length - 1] ?? full;
-}
+/** "Darius Acuff Jr." -> "Acuff"; "Glen Rice" -> "Rice". The shared display helper (lib/names.ts). */
+export { surname } from "../names";

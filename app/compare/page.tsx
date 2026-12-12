@@ -30,6 +30,7 @@ import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
 import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
+import { surname } from "@/lib/names";
 
 const SELECT_CLASS =
   "rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -567,7 +568,7 @@ function CourtPair({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
 }
 
 function ShotsLink({ r }: { r: PlayerSeasonRecord }) {
-  return <Link href={`/shots?player=${r.player_id}&season=${r.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>{r.player.split(" ").slice(-1)[0]}&rsquo;s full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>;
+  return <Link href={`/shots?player=${r.player_id}&season=${r.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>{surname(r.player)}&rsquo;s full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>;
 }
 
 function RowStat({ label, a, b }: { label: string; a: number | null; b: number | null }) {
@@ -657,15 +658,15 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
 function CompareViews({ a, b }: { a: PlayerSeasonRecord | null; b: PlayerSeasonRecord | null }) {
   const [idx] = useLoad("index", loadPlayersIndex);
   const latest = (r: PlayerSeasonRecord) => (idx.status === "ready" && idx.data[r.player_id]?.seasons.length ? Math.max(...idx.data[r.player_id].seasons) : r.season);
-  const surname = (r: PlayerSeasonRecord) => r.player.split(" ").filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0] ?? r.player;
+  const lastOfRec = (r: PlayerSeasonRecord) => surname(r.player);
   const sides = [{ r: a, side: "a" }, { r: b, side: "b" }].filter((x): x is { r: PlayerSeasonRecord; side: string } => x.r != null);
   if (!sides.length) return null;
-  const same = sides.length === 2 && surname(sides[0].r) === surname(sides[1].r);
+  const same = sides.length === 2 && lastOfRec(sides[0].r) === lastOfRec(sides[1].r);
   return (
     <div className="mb-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
       {sides.map(({ r, side }) => (
         <div key={side} className="min-w-0" data-compare-views-side={side}>
-          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${same ? r.player : surname(r)}:`} />
+          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${same ? r.player : lastOfRec(r)}:`} />
         </div>
       ))}
     </div>

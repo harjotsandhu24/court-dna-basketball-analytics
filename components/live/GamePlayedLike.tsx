@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PlayedLike from "./PlayedLike";
 import type { MatchView } from "@/lib/gameMatch/live";
+import { surname } from "@/lib/names";
 
 export interface GameMatchEntry {
   playerId: string;
@@ -62,15 +63,15 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
   const m = view.matches[mi] ?? view.matches[0];
   const alike = new Set((m.similarities ?? []).map((p) => p.feature as string));
   const differ = new Set((m.differences ?? []).map((p) => p.feature as string));
-  const seasonShort = `${m.name.split(" ").slice(-1)[0]} ${m.seasonLabel}`;
-  return (
+  const seasonShort = `${surname(m.name)} ${m.seasonLabel}`;
+    return (
     <div>
       {missingNote}
       {usable.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Player">
           {usable.map((e) => (
             <button key={e.playerId} type="button" aria-pressed={e.playerId === cur.playerId} onClick={() => { setSel(e.playerId); setMatchKey(null); }} className={`seg ${e.playerId === cur.playerId ? "seg-on" : ""}`}>
-              {e.name.split(" ").slice(-1)[0]} <span className="ml-1 text-xs opacity-70 tabular">{e.team} · {e.pts ?? "—"}</span>
+              {surname(e.name)} <span className="ml-1 text-xs opacity-70 tabular">{e.team} · {e.pts ?? "—"}</span>
             </button>
           ))}
         </div>
@@ -84,11 +85,11 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
             The match strength is on the card above, so it isn't repeated here; the ranking is. */}
         <h3 className="text-base font-semibold text-ink">How their numbers compare</h3>
         <p className="mt-1 text-sm text-ink-light" data-match-why-selected>
-          Of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} is the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to {cur.name.split(" ").slice(-1)[0]}&rsquo;s game.
+          Of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} is the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to {surname(cur.name)}&rsquo;s game.
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-match-legend>
-          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />{cur.name.split(" ").slice(-1)[0]}&rsquo;s game (orange dot)</span>
-          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{seasonShort.split(" ")[0]}&rsquo;s {m.seasonLabel} season (blue ring)</span>
+          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />{surname(cur.name)}&rsquo;s game (orange dot)</span>
+          <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--series-b)] align-middle" />{surname(m.name)}&rsquo;s {m.seasonLabel} season (blue ring)</span>
           <span className="text-ink-light" data-match-legend-average><span aria-hidden="true" className="mr-1 inline-block h-3 w-0 border-l border-dashed border-stone align-middle" />Era average (middle line)</span>
         </div>
         <p className="mt-1.5 text-xs text-stone" data-match-chart-note>The closer the markers, the more alike their numbers on that stat. The middle line is the era average; left is lower, right is higher.</p>
