@@ -1,0 +1,222 @@
+{
+ "home@390": {
+  "words": 630,
+  "firstScreenWords": 54,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": null,
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@390": {
+  "words": 456,
+  "firstScreenWords": 55,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": null,
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@390": {
+  "words": 502,
+  "firstScreenWords": 72,
+  "longParagraphs": 0,
+  "smallTargets": 22,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": null,
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@390": {
+  "words": 730,
+  "firstScreenWords": 62,
+  "longParagraphs": 2,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": null,
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@390": {
+  "words": 296,
+  "firstScreenWords": 40,
+  "longParagraphs": 4,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "compare-current@390": {
+  "words": 208,
+  "firstScreenWords": 58,
+  "longParagraphs": 0,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@390": {
+  "words": 124,
+  "firstScreenWords": 62,
+  "longParagraphs": 1,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "career@390": {
+  "words": 307,
+  "firstScreenWords": 116,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "player@390": {
+  "words": 516,
+  "firstScreenWords": 50,
+  "longParagraphs": 0,
+  "smallTargets": 5,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "build-a-five@390": {
+  "words": 91,
+  "firstScreenWords": 74,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "methodology@390": {
+  "words": 2874,
+  "firstScreenWords": 54,
+  "longParagraphs": 23,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "home@1440": {
+  "words": 630,
+  "firstScreenWords": 103,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "SUN, NOV 29, 2026",
+  "ogImage": null,
+  "title": "DNA Daily \u2014 COURT DNA"
+ },
+ "daily@1440": {
+  "words": 456,
+  "firstScreenWords": 101,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "THU, NOV 26, 2026",
+  "ogImage": null,
+  "title": "DNA Daily, Thu, Nov 26, 2026 \u2014 COURT DNA"
+ },
+ "game@1440": {
+  "words": 504,
+  "firstScreenWords": 101,
+  "longParagraphs": 0,
+  "smallTargets": 22,
+  "overflow": 0,
+  "h1": "Team 09 at Team 15",
+  "ogImage": null,
+  "title": "T09 at T15 180\u2013142, Nov 22, 2026 \u2014 Game DNA"
+ },
+ "player-evolution@1440": {
+  "words": 738,
+  "firstScreenWords": 87,
+  "longParagraphs": 2,
+  "smallTargets": 3,
+  "overflow": 0,
+  "h1": "TEST PLAYER 3700",
+  "ogImage": null,
+  "title": "Test Player 3700, this season \u2014 Player Evolution \u2014 COURT DNA"
+ },
+ "compare@1440": {
+  "words": 322,
+  "firstScreenWords": 105,
+  "longParagraphs": 0,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "COMPARE PLAYERS",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "compare-current@1440": {
+  "words": 209,
+  "firstScreenWords": 84,
+  "longParagraphs": 0,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "COMPARE THIS SEASON",
+  "ogImage": null,
+  "title": "Compare this season \u2014 COURT DNA"
+ },
+ "galaxy@1440": {
+  "words": 158,
+  "firstScreenWords": 18,
+  "longParagraphs": 1,
+  "smallTargets": 2,
+  "overflow": 0,
+  "h1": "PLAYER MAP",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "career@1440": {
+  "words": 307,
+  "firstScreenWords": 156,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "player@1440": {
+  "words": 516,
+  "firstScreenWords": 116,
+  "longParagraphs": 0,
+  "smallTargets": 5,
+  "overflow": 0,
+  "h1": "STEPHEN CURRY",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "build-a-five@1440": {
+  "words": 91,
+  "firstScreenWords": 68,
+  "longParagraphs": 0,
+  "smallTargets": 1,
+  "overflow": 0,
+  "h1": "BUILD A FIVE",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ },
+ "methodology@1440": {
+  "words": 2874,
+  "firstScreenWords": 64,
+  "longParagraphs": 23,
+  "smallTargets": 4,
+  "overflow": 0,
+  "h1": "HOW COURT DNA WORKS",
+  "ogImage": null,
+  "title": "COURT DNA \u2014 Basketball Player Style Explorer"
+ }
+}

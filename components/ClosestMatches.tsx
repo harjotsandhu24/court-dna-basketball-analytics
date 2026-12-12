@@ -5,10 +5,12 @@ import Link from "next/link";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { findClosestMatches, type SimilarityPoolEntry, type CandidateFilters } from "@/lib/similarity";
 import { explainMatch } from "@/lib/explain";
-import PlayerPhoto from "./PlayerPhoto";
+import SeasonTeamBadge from "@/components/SeasonTeamBadge";
+import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import StatusPanel from "./StatusPanel";
 import { useLoad } from "@/lib/useLoad";
 import { ERA_WINDOW_SEASONS } from "@/lib/config";
+import { styleMatchContext } from "@/lib/styleMatchScale";
 
 interface Props {
   query: SimilarityPoolEntry;
@@ -61,7 +63,7 @@ export default function ClosestMatches({ query, queryName }: Props) {
             { value: "Big", label: "Bigs" },
           ]}
         />
-        <label className="flex items-center gap-2 text-sm text-stone">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-stone">
           <input
             type="checkbox"
             checked={includeOtherSeasons}
@@ -88,15 +90,18 @@ export default function ClosestMatches({ query, queryName }: Props) {
                 key={`${m.player_id}-${m.season}`}
                 data-testid="similar-card"
                 href={`/compare?a=${query.player_id}_${query.season}&b=${m.player_id}_${m.season}`}
-                className="card-interactive flex gap-3 rounded-xl bg-arena-panel p-3.5"
+                className="ix-card flex gap-3 rounded-xl bg-arena-panel p-3.5"
               >
-                <PlayerPhoto playerId={m.player_id} name={m.player} posGroup={m.pos_group} size={48} decorative />
+                <SeasonPlayerPhoto playerId={m.player_id} name={m.player} posGroup={m.pos_group} season={m.season} size={52} rounded="lg" decorative />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-ink-light">{m.player}</p>
-                    <span className="font-display shrink-0 text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
+                    <p className="ix-title truncate text-sm font-semibold text-ink-light">{m.player}</p>
+                    <span className="shrink-0 text-right leading-none" title={styleMatchContext(m.similarity)} data-style-match-score>
+                      <span className="block font-display text-lg text-court-orange-bright tabular">{Math.round(m.similarity)}</span>
+                      <span className="block text-[9.5px] font-semibold uppercase tracking-[0.06em] text-stone">Style Match</span>
+                    </span>
                   </div>
-                  <p className="text-xs text-stone-light">{m.season_label} · {m.archetype}</p>
+                  <p className="flex min-w-0 items-center gap-1 text-xs text-stone-light"><SeasonTeamBadge playerId={m.player_id} season={m.season} size={14} /><span className="truncate">{m.season_label} · {m.archetype}</span></p>
                   <ul className="mt-1 text-[11px] text-stone">
                     {reasons.map((r, i) => <li key={i} className="truncate">• {r}</li>)}
                   </ul>

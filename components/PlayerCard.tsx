@@ -1,8 +1,9 @@
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import PlayerPhoto from "./PlayerPhoto";
 import CourtPrint from "./CourtPrint";
 import type { PlayerSeasonRecord } from "@/lib/types";
-import { fmt1 } from "@/lib/format";
+import { fmt1, teamLabel } from "@/lib/format";
 
 interface PlayerCardProps {
   record: PlayerSeasonRecord;
@@ -15,16 +16,16 @@ export default function PlayerCard({ record, similarity, reasons, showCourtPrint
   return (
     <Link
       href={`/player/${record.player_id}/${record.season}`}
-      className="card-interactive group flex flex-col gap-3 rounded-xl bg-arena-panel p-4"
+      className="ix-card group flex flex-col gap-3 rounded-xl bg-arena-panel p-4"
     >
       <div className="flex items-center gap-3">
-        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} size={52} />
+        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} size={56} rounded="lg" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink-light group-hover:text-court-orange-bright transition-colors">
+          <p className="ix-title truncate font-semibold text-ink-light">
             {record.player}
           </p>
           <p className="text-xs text-stone">
-            {record.season_label} · {record.team} · {record.pos}
+            <TeamLogo abbrev={record.team} season={record.season} size={14} className="mr-1 align-[-2px]" />{record.season_label} · {teamLabel(record.team)} · {record.pos}
           </p>
         </div>
         {similarity != null && (

@@ -1,27 +1,30 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import PlayerPhoto from "@/components/PlayerPhoto";
-import CourtPrint from "@/components/CourtPrint";
 import ShotDna from "@/components/ShotDna";
 import LimitationsNote from "@/components/LimitationsNote";
-import TraitBars from "@/components/TraitBars";
+import PlayingStyleBars from "@/components/PlayingStyleBars";
+import { archetypeLead, eligibleSeason } from "@/lib/archetypeFan";
 import ClosestMatches from "@/components/ClosestMatches";
 import SeasonHonors from "@/components/SeasonHonors";
 import StatusPanel from "@/components/StatusPanel";
-import { loadCareer, findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
+import { loadCareer, loadCareerExplain, loadSeasonAverages, findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { traitTagLabel } from "@/lib/courtPrint";
 import { parsePlayerRoute } from "@/lib/routes";
-import { playerSeasonKey } from "@/lib/similarity";
 import { useLoad } from "@/lib/useLoad";
-import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
+import type { CareerExplain, PlayerSeasonRecord, PlayersIndex, SeasonAverages } from "@/lib/types";
 import { fmt1, fmtInt, heightLabel } from "@/lib/format";
+import FitName from "@/components/FitName";
+import PlayerViews from "@/components/nav/PlayerViews";
+import SearchContext from "@/components/nav/SearchContext";
 
-const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to Discover</Link>;
+const DISCOVER = <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>;
 
 export default function PlayerDnaPage({
   params,
@@ -45,6 +48,10 @@ export default function PlayerDnaPage({
     record ? `career/${record.player_id}` : null,
     () => loadCareer(record!.player_id),
   );
+  // The measured inputs behind the ratings and the season's eligible-player averages (optional: without them the
+  // Playing Style bars show alone and the archetype line restates its rule).
+  const [explainState] = useLoad<CareerExplain>(record ? `explain/${record.player_id}` : null, () => loadCareerExplain(record!.player_id));
+  const [averagesState] = useLoad<SeasonAverages>(record ? "season-averages" : null, loadSeasonAverages);
   // An unusable season on a real player offers that player's latest season.
   const [indexState] = useLoad<PlayersIndex>(
     route.kind === "invalid-season" || (recState.status === "ready" && recState.data === null) ? "index" : null,
@@ -88,19 +95,28 @@ export default function PlayerDnaPage({
   if (!record) {
     return <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8"><LoadingSkeleton /></div>;
   }
+  const stSeason = explainState.status === "ready" ? explainState.data[String(record.season)] ?? null : null;
+  const avgSeason = averagesState.status === "ready" ? averagesState.data[String(record.season)] ?? null : null;
+  const measuresSettled = ![explainState.status, averagesState.status].some((x) => x === "loading" || x === "idle");
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-8">
       {/* HERO */}
-      <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-        <PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} size={140} showAttribution priority />
-
-        <div>
-          <p className="text-eyebrow text-court-orange-bright">Player DNA</p>
-          <p className="mb-2 text-sm text-stone-light">See a player&rsquo;s strengths and playing style.</p>
+      {/* Phase 2: the portrait, name, season and team sit together with the Playing Style bars beside them (desktop) or
+          right after them (phones), instead of a radar alone with the portrait far below it. */}
+      <div className="grid grid-cols-1 gap-8 border-b border-line pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-y-6 xl:gap-x-12">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1" data-profile-header>
+          <div className="flex items-end gap-4">
+            <div className="w-24 shrink-0 sm:w-36 lg:w-40" data-profile-photo><PlayerPhoto playerId={record.player_id} name={record.player} posGroup={record.pos_group} team={record.team} season={record.season} rounded="lg" size={160} showAttribution priority fluid /></div>
+            <div className="min-w-0 pb-1">
+          <p className="mb-1 text-eyebrow text-court-orange-bright">Player DNA</p>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-eyebrow">
-              {record.team_stints.length > 1 ? record.team_stints.join(" · ") : record.team} · {record.pos}
+            {/* Team badge(s) beside the team line: the logo isn't drawn behind the photo on phones. */}
+            <p className="text-eyebrow flex flex-wrap items-center gap-x-1.5" data-profile-team>
+              {(record.team_stints.length > 1 ? record.team_stints : [record.team]).map((t, i) => (
+                <span key={t + i} className="inline-flex items-center gap-1">{i > 0 && <span aria-hidden="true">·</span>}<TeamLogo abbrev={t} season={record.season} size={16} />{t}</span>
+              ))}
+              <span>· {record.pos}</span>
             </p>
             {record.small_sample && (
               <span className="rounded-full border border-court-orange/50 bg-court-orange/10 px-2 py-0.5 text-[11px] font-medium text-court-orange-bright">
@@ -108,23 +124,61 @@ export default function PlayerDnaPage({
               </span>
             )}
           </div>
-          <h1 className="font-display text-5xl leading-none text-ink sm:text-6xl">{record.player}</h1>
+            </div>
+          </div>
+          <h1 className="name-fit-box mt-3 font-display text-5xl leading-none text-ink sm:text-6xl"><FitName name={record.player} /></h1>
           <p className="mt-2 text-lg text-stone">{record.season_label} season · Age {fmtInt(record.age)}</p>
+          {/* The same player's other views, keeping this season (replaces "Compare this season" / "View career over time"). */}
+          <div className="mt-3" data-profile-views>
+            <PlayerViews
+              playerId={record.player_id}
+              name={record.player}
+              season={record.season}
+              latestSeason={careerState.status === "ready" && careerState.data.length ? Math.max(...careerState.data.map((r) => r.season)) : record.season}
+              current="dna"
+              live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"}
+            />
+          </div>
+          <SearchContext current={{ id: record.player_id, season: record.season }} />
 
-          <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
+          {/* Phase 2 refinement: every number on this page is one season's. The averages say which season, and the link to
+              the season in progress sits apart from them (it used to sit right above them, so they read as 2026-27's). */}
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" data-profile-stats-season>{record.season_label} per game</p>
+          <div className="mt-1.5 flex flex-wrap gap-x-8 gap-y-2">
             <Stat label="PPG" value={fmt1(record.basic.pts)} />
             <Stat label="RPG" value={fmt1(record.basic.trb)} />
             <Stat label="APG" value={fmt1(record.basic.ast)} />
             <Stat label="FG%" value={record.basic.fg_percent != null ? `${(record.basic.fg_percent * 100).toFixed(1)}%` : "—"} />
             <Stat label="3P%" value={record.basic.x3p_percent != null ? `${(record.basic.x3p_percent * 100).toFixed(1)}%` : "—"} />
           </div>
+          {record.season === SEASON_MAX && process.env.NEXT_PUBLIC_LIVE_ENABLED === "1" && (
+            <p className="mt-4 rounded-xl border border-white/10 bg-arena-panel/60 px-3 py-2 text-sm text-stone-light" data-profile-current-season>
+              {seasonLabel(SEASON_MAX + 1)} is in progress and isn&rsquo;t on this page.{" "}
+              <a href={`/players/from/${record.player_id}`} className="link-accent inline-flex min-h-11 items-center whitespace-nowrap sm:min-h-0">His {seasonLabel(SEASON_MAX + 1)} season so far <span aria-hidden="true" className="ml-1">→</span></a>
+            </p>
+          )}
 
+        </div>
+
+        <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
+          <h2 id="style-h" className="masthead font-display text-2xl leading-none text-ink">Playing style <span className="text-stone-light">· {record.season_label}</span></h2>
+          <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" stats={stSeason} averages={avgSeason} eligible={eligibleSeason(record)} numbers /></div>
+        </motion.section>
+
+        {/* Phones: the bars come straight after the compact header; the honors, tags and controls follow them. */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2" data-profile-more>
           <SeasonHonors key={`${record.player_id}-${record.season}`} playerId={record.player_id} season={record.season} />
 
           <p className="mt-4 inline-block rounded-full border border-line-strong px-3 py-1 text-sm font-medium text-ink-light">
             {record.archetype}
           </p>
           <span className="ml-2 text-sm text-stone-light">{record.trait_tags.map(traitTagLabel).join(" · ")}</span>
+          {/* Phase 2 review: the archetype says why, from the rule that produced it (lib/archetypeRules.ts). */}
+          {/* The sentence waits for the measurements (it names only inputs that stand out), in reserved space. */}
+          <p className="mt-2 min-h-10 max-w-xl text-sm text-ink-light" data-profile-archetype-why>
+            {measuresSettled ? archetypeLead(record, stSeason, avgSeason) : <span className="sr-only">Loading</span>}{" "}
+            <Link href={`/career/${record.player_id}?season=${record.season}`} className="link-accent whitespace-nowrap">Why he fits →</Link>
+          </p>
 
           <div className="mt-5 min-h-11" data-testid="season-picker">
             {careerState.status === "ready" && careerState.data.length > 1 && (
@@ -147,46 +201,27 @@ export default function PlayerDnaPage({
               <StatusPanel inline tone="error" testId="seasons-error" title="Couldn't load the other seasons." onRetry={retryCareer} />
             )}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
-              href={`/compare?a=${playerSeasonKey(record.player_id, record.season)}`}
-              className="btn btn-secondary min-h-11 px-4 py-2 text-sm"
-            >
-              Compare this season
-            </Link>
-            <Link href={`/career/${record.player_id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-court-orange-bright hover:underline">
-              View career over time →
-            </Link>
-          </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-          <CourtPrint traits={record.traits} posGroup={record.pos_group} archetype={record.archetype} size={260} showLegend />
-        </motion.div>
       </div>
 
-      {/* TRAITS + SHOT DNA */}
+      {/* SHOT DNA */}
       <div className="grid grid-cols-1 gap-10 border-b border-line py-10 lg:grid-cols-2">
         <div>
-          <h2 className="font-display text-2xl text-ink mb-4">Percentile Traits</h2>
-          <p className="mb-4 text-xs text-stone-light">Compared with other players from the same season.</p>
-          <TraitBars traits={record.traits} />
-        </div>
-        <div>
           <ShotDna data={record.shot_dna} season={record.season} playerId={record.player_id} />
+          <Link href={`/shots?player=${record.player_id}&season=${record.season}`} className="link-accent mt-3 inline-flex min-h-11 items-center text-sm" data-shots-link>Open his full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
         </div>
-      </div>
-
-      <div className="border-b border-line py-6">
-        <LimitationsNote />
+        <div className="lg:pt-2">
+          <LimitationsNote />
+        </div>
       </div>
 
       {/* CLOSEST MATCHES */}
       <div className="border-b border-line py-10">
-        <h2 className="font-display text-2xl text-ink mb-1">Similar Players</h2>
+        <h2 className="font-display text-2xl text-ink mb-1">Players with a similar style</h2>
         <p className="mb-5 text-sm text-stone-light">
-          These players had the most similar overall playing styles. Scored by Style Match — not a
-          probability. See{" "}
+          The seasons whose numbers look most like his. Each is scored by Style Match: a similarity score out of 100
+          (100 = identical numbers), not a percentage, a probability or the percentiles above. See{" "}
           <Link href="/methodology" className="text-court-orange-bright hover:underline">how it works</Link>.
         </p>
         <ClosestMatches

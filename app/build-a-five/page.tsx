@@ -1,8 +1,11 @@
 "use client";
 
+import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
+import { teamLabel } from "@/lib/format";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
+import PageHeader from "@/components/PageHeader";
 import SimulatePanel from "@/components/SimulatePanel";
 import LineupCourt, { type CourtSpot } from "@/components/LineupCourt";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
@@ -56,6 +59,8 @@ export default function BuildAFivePage() {
   // (the saved copy is kept untouched until the user retries or starts fresh).
   const [restore, setRestore] = useState<"idle" | "restoring" | "failed">("idle");
   const [confirmClear, setConfirmClearState] = useState(false);
+  // "All six scores" disclosure: stays as the user left it while players change.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   function setConfirmClear(v: boolean) {
     confirmClearRef.current = v;
     setConfirmClearState(v);
@@ -421,7 +426,7 @@ export default function BuildAFivePage() {
   const anyUnavailable = dimensionScores != null && DIMENSIONS.some((d) => dimensionScores[d.key] == null);
 
   const spots: (CourtSpot | null)[] = slots.map((s) =>
-    s ? { playerId: s.rec.player_id, name: s.rec.player, seasonLabel: s.rec.season_label, posGroup: s.rec.pos_group, smallSample: s.rec.small_sample, updating: pendingSeason[s.rec.player_id] != null } : null,
+    s ? { playerId: s.rec.player_id, name: s.rec.player, seasonLabel: s.rec.season_label, posGroup: s.rec.pos_group, team: s.rec.team, smallSample: s.rec.small_sample, updating: pendingSeason[s.rec.player_id] != null } : null,
   );
   // The displayed scores always describe the lineup as currently shown. While something is still loading, say so.
   const updatingIds = Object.keys(pendingSeason);
@@ -447,14 +452,14 @@ export default function BuildAFivePage() {
   const buttonClass = "btn btn-secondary min-h-11 px-3 py-2 text-sm";
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8">
-      <h1 className="font-display text-4xl text-ink mb-1">Build a Lineup</h1>
-      <p className="mb-6 max-w-2xl text-sm text-stone-light">
-        Pick five different players and see what their combined playing style looks like — based on real stats.
-        The scores describe style. To estimate wins, use Simulate below the scores.
-      </p>
+    <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
+      <PageHeader
+        title="Build a Five"
+        sub="Put five players from any season together, see how they fit, then simulate their games."
+        aside={<p className="text-sm font-medium tabular text-ink-light" data-testid="selected-count" aria-live="polite">{selected.length} of 5 selected{selected.length < 5 ? <span className="text-stone"> · {5 - selected.length} spot{5 - selected.length === 1 ? "" : "s"} left</span> : null}</p>}
+      />
 
-      <div className="mb-4 min-h-5 max-w-2xl text-xs">
+      <div className="mb-2 min-h-5 max-w-2xl text-xs">
         {notice && <p role="alert" className="text-court-orange-bright">{notice}</p>}
       </div>
       {restore === "restoring" && <p role="status" className="mb-4 text-xs text-stone-light">Restoring your saved lineup&hellip;</p>}
@@ -467,7 +472,7 @@ export default function BuildAFivePage() {
       )}
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
 
-      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,640px)_minmax(0,1fr)]">
+      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,800px)_minmax(320px,1fr)] xl:gap-8">
         <div>
           {movingPlayer && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-court-orange/60 bg-court-orange/10 px-3 py-2 text-sm text-ink-light">
@@ -554,11 +559,11 @@ export default function BuildAFivePage() {
               ) : (
                 <>
                   <div className="mb-3 flex items-center gap-3">
-                    <PlayerPhoto playerId={active.rec.player_id} name={active.rec.player} posGroup={active.rec.pos_group} size={56} />
+                    <PlayerPhoto playerId={active.rec.player_id} name={active.rec.player} posGroup={active.rec.pos_group} team={active.rec.team} season={active.rec.season} size={64} rounded="lg" />
                     <div className="min-w-0">
                       <p className="text-eyebrow">{pos.code} &middot; {pos.name}</p>
                       <h2 className="truncate font-display text-2xl text-ink">{active.rec.player}</h2>
-                      <p className="text-xs text-stone-light">{active.rec.season_label} &middot; {active.rec.team}</p>
+                      <p className="flex items-center gap-1 text-xs text-stone-light"><TeamLogo abbrev={active.rec.team} season={active.rec.season} size={14} />{active.rec.season_label} &middot; {teamLabel(active.rec.team)}</p>
                     </div>
                   </div>
 
@@ -601,77 +606,113 @@ export default function BuildAFivePage() {
               )}
             </section>
           ) : (
-            <div className="rounded-xl border border-dashed border-line p-4 text-sm text-stone-light">
-              <p className="font-medium text-ink-light">Click a position to get started.</p>
-              <p className="mt-1">
-                Click an empty spot to add a player. Click a player to change them, switch their season, move them or remove them.
+            <div className="rounded-2xl border border-dashed border-line-strong px-4 py-4 text-sm text-stone-light">
+              <p className="font-medium text-ink-light">{selected.length === 0 ? "Choose a spot on the court to add your first player." : "Choose a spot to add a player, or a player to change, move or remove them."}</p>
+            </div>
+          )}
+      {/* Lineup identity card */}
+              {dimensionScores && (
+            <div className="mt-4 rounded-3xl bg-arena-panel/70 p-5 sm:p-6">
+              <p className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Lineup Identity Card</p>
+              <h2 className="mb-5 mt-1 text-sm font-medium text-stone">
+                {selected.length === 5 ? "Full Five" : `${selected.length} of 5 Selected`} · the five&rsquo;s combined playing style
+              </h2>
+
+              {staleNote && <p role="status" className="mb-4 text-xs font-medium text-court-orange-bright">{staleNote}</p>}
+              {/* The answer first: the three styles this group leans on most, from the same six scores shown below. */}
+              {(() => {
+                const top = DIMENSIONS.map((d) => ({ d, v: dimensionScores[d.key] })).filter((x): x is { d: (typeof DIMENSIONS)[number]; v: number } => x.v != null).sort((a, b) => b.v - a.v).slice(0, 3);
+                if (!top.length) return null;
+                // Phase 2: the takeaway leads (an observation from the scores, else the scores' own top two), then the numbers.
+                const takeaway = observations[0] ? `${observations[0]}.` : `This group leans most on ${top[0].d.label.toLowerCase()}${top[1] ? ` and ${top[1].d.label.toLowerCase()}` : ""}.`;
+                return (
+                  <div className={`transition-opacity ${staleNote ? "opacity-60" : ""}`}>
+                    <p className="mb-3 text-base font-medium leading-snug text-ink" data-lineup-takeaway>{takeaway}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">What this group does most</p>
+                    <dl className="mt-2 grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-2 xl:grid-cols-3 xl:gap-3">
+                      {top.map(({ d, v }) => (
+                        <div key={d.key} className="rounded-2xl bg-arena-bg/60 px-3 py-3 lg:flex lg:items-center lg:gap-3 lg:py-2 xl:block xl:py-3">
+                          <dd className="font-display text-4xl leading-none text-court-orange-bright tabular">{Math.round(Math.max(0, Math.min(100, v)))}<span className="ml-1 align-baseline font-[family-name:var(--font-body)] text-[10px] font-semibold uppercase tracking-[0.06em] text-stone">avg pctl</span></dd>
+                          <dt className="mt-1.5 text-xs leading-tight text-ink-light lg:mt-0 xl:mt-1.5">{d.label}</dt>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="mt-3 text-xs leading-snug text-stone-light" data-lineup-scale>
+                      Each score is the five players&rsquo; average percentile in their own seasons: 50 is what five middle-of-the-league players would average, and 65 or more is a clear lean. It describes style, not fit or projected results.
+                    </p>
+                  </div>
+                );
+              })()}
+
+              <details className="lineup-more group mt-4" open={detailsOpen} onToggle={(e) => setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-ink-light hover:text-ink">
+                  <span aria-hidden="true" className="transition-transform duration-150 group-open:rotate-90">›</span>
+                  All six scores{observations.length > 0 ? " and observations" : ""}
+                </summary>
+                <div className="mt-3">
+                  <div aria-busy={staleNote != null} className={`grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-1 ${staleNote ? "opacity-60" : ""}`}>
+                    {DIMENSIONS.map((dim) => {
+                      const raw = dimensionScores[dim.key];
+                      const v = raw == null ? null : Math.max(0, Math.min(100, raw));
+                      return (
+                        <div key={dim.key}>
+                          <div className="mb-1 flex justify-between text-xs">
+                            <span className="text-stone">{dim.label}</span>
+                            <span className="tabular font-semibold text-ink-light">{v == null ? "Unavailable" : Math.round(v)}</span>
+                          </div>
+                          {dim.note && <p className="mb-1 text-[11px] text-stone-light">{dim.note}</p>}
+                          <div className="relative h-2.5 w-full rounded-full bg-arena-panel-strong">
+                            {v != null && (
+                              <div
+                                className="h-full rounded-full bg-court-orange-bright transition-[width] duration-200 ease-out"
+                                style={{ width: `${v}%` }}
+                              />
+                            )}
+                            {/* 50: five middle-of-the-league players */}
+                            <span aria-hidden="true" className="absolute -inset-y-1 left-1/2 w-0 border-l border-dashed border-white/45" data-lineup-median />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-5 text-xs">
+                    <Link href="/methodology#lineup-scores" className="font-medium text-court-orange-bright hover:underline">
+                      How this is calculated
+                    </Link>
+                  </p>
+
+                  {observations.length > 0 && (
+                    <div className="mt-6">
+                      <p className="text-eyebrow mb-2">Observations</p>
+                      <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
+                        {observations.map((o, i) => <li key={i}>• {o}</li>)}
+                      </ul>
+                    </div>
+                  )}
+
+                  {anyUnavailable && (
+                    <p className="mt-6 text-xs text-stone-light">
+                      Unavailable means at least one selected player has no value for that stat.
+                    </p>
+                  )}
+
+                </div>
+              </details>
+
+              <p className="mt-6 text-xs text-stone-light">
+                These scores describe the combined playing style of the selected players. They are not used to predict wins;
+                Simulate below uses a separate model.
               </p>
+              {selected.length === 5 && (
+                <a href="#simulate" className="btn btn-primary mt-5 flex min-h-12 w-full items-center justify-center text-base">Simulate this five <span aria-hidden="true" className="ml-1.5">↓</span></a>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Lineup identity card */}
-      {dimensionScores && (
-        <div className="rounded-2xl border border-court-orange/30 bg-gradient-to-br from-arena-panel to-arena-panel-strong p-8">
-          <p className="text-eyebrow mb-1">Lineup Identity Card</p>
-          <h2 className="font-display text-3xl text-ink mb-6">
-            {selected.length === 5 ? "Full Five" : `${selected.length} of 5 Selected`}
-          </h2>
-
-          {staleNote && <p role="status" className="mb-4 text-xs font-medium text-court-orange-bright">{staleNote}</p>}
-          <div aria-busy={staleNote != null} className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 ${staleNote ? "opacity-60" : ""}`}>
-            {DIMENSIONS.map((dim) => {
-              const raw = dimensionScores[dim.key];
-              const v = raw == null ? null : Math.max(0, Math.min(100, raw));
-              return (
-                <div key={dim.key}>
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span className="text-stone">{dim.label}</span>
-                    <span className="tabular font-semibold text-ink-light">{v == null ? "Unavailable" : Math.round(v)}</span>
-                  </div>
-                  {dim.note && <p className="mb-1 text-[11px] text-stone-light">{dim.note}</p>}
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-arena-panel-strong">
-                    {v != null && (
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-court-orange-deep to-court-orange-bright transition-[width] duration-500"
-                        style={{ width: `${v}%` }}
-                      />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="mt-5 text-xs">
-            <Link href="/methodology#lineup-scores" className="font-medium text-court-orange-bright hover:underline">
-              How this is calculated
-            </Link>
-          </p>
-
-          {observations.length > 0 && (
-            <div className="mt-8 border-t border-line pt-5">
-              <p className="text-eyebrow mb-2">Observations</p>
-              <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
-                {observations.map((o, i) => <li key={i}>• {o}</li>)}
-              </ul>
-            </div>
-          )}
-
-          {anyUnavailable && (
-            <p className="mt-6 text-xs text-stone-light">
-              Unavailable means at least one selected player has no value for that stat.
-            </p>
-          )}
-
-          <p className="mt-6 text-xs text-stone-light">
-            These scores describe the combined playing style of the selected players. They are not used to predict wins;
-            Simulate below uses a separate model.
-          </p>
-        </div>
-      )}
-
+      <div id="simulate" />
       <SimulatePanel
         lineup={slots.flatMap((x) => (x ? [{ id: x.rec.player_id, name: x.rec.player, season: x.rec.season }] : []))}
         busyNote={staleNote}

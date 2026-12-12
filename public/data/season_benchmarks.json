@@ -1,0 +1,182 @@
+{
+ "1997": {
+  "mean_ppg": 10.2,
+  "mean_ppg_exact": 10.188141,
+  "n": 312,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "1998": {
+  "mean_ppg": 10.0,
+  "mean_ppg_exact": 10.036246,
+  "n": 309,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "1999": {
+  "mean_ppg": 10.2,
+  "mean_ppg_exact": 10.22566,
+  "n": 265,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2000": {
+  "mean_ppg": 10.1,
+  "mean_ppg_exact": 10.068269,
+  "n": 312,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2001": {
+  "mean_ppg": 9.7,
+  "mean_ppg_exact": 9.700629,
+  "n": 318,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2002": {
+  "mean_ppg": 9.9,
+  "mean_ppg_exact": 9.917089,
+  "n": 316,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2003": {
+  "mean_ppg": 9.8,
+  "mean_ppg_exact": 9.810543,
+  "n": 313,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2004": {
+  "mean_ppg": 9.6,
+  "mean_ppg_exact": 9.611111,
+  "n": 324,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2005": {
+  "mean_ppg": 10.0,
+  "mean_ppg_exact": 10.049107,
+  "n": 336,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2006": {
+  "mean_ppg": 10.2,
+  "mean_ppg_exact": 10.249226,
+  "n": 323,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2007": {
+  "mean_ppg": 10.5,
+  "mean_ppg_exact": 10.457622,
+  "n": 328,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2008": {
+  "mean_ppg": 10.3,
+  "mean_ppg_exact": 10.336728,
+  "n": 324,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2009": {
+  "mean_ppg": 10.4,
+  "mean_ppg_exact": 10.441337,
+  "n": 329,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2010": {
+  "mean_ppg": 10.4,
+  "mean_ppg_exact": 10.445619,
+  "n": 331,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2011": {
+  "mean_ppg": 10.1,
+  "mean_ppg_exact": 10.060651,
+  "n": 338,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2012": {
+  "mean_ppg": 9.9,
+  "mean_ppg_exact": 9.908157,
+  "n": 331,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2013": {
+  "mean_ppg": 9.8,
+  "mean_ppg_exact": 9.786589,
+  "n": 343,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2014": {
+  "mean_ppg": 10.3,
+  "mean_ppg_exact": 10.319345,
+  "n": 336,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2015": {
+  "mean_ppg": 10.0,
+  "mean_ppg_exact": 9.954247,
+  "n": 365,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2016": {
+  "mean_ppg": 10.2,
+  "mean_ppg_exact": 10.180857,
+  "n": 350,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2017": {
+  "mean_ppg": 10.4,
+  "mean_ppg_exact": 10.369209,
+  "n": 354,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2018": {
+  "mean_ppg": 10.6,
+  "mean_ppg_exact": 10.571955,
+  "n": 353,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2019": {
+  "mean_ppg": 10.9,
+  "mean_ppg_exact": 10.931856,
+  "n": 361,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2020": {
+  "mean_ppg": 11.5,
+  "mean_ppg_exact": 11.479525,
+  "n": 337,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2021": {
+  "mean_ppg": 11.6,
+  "mean_ppg_exact": 11.55,
+  "n": 362,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2022": {
+  "mean_ppg": 11.2,
+  "mean_ppg_exact": 11.187467,
+  "n": 375,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2023": {
+  "mean_ppg": 11.6,
+  "mean_ppg_exact": 11.585286,
+  "n": 367,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2024": {
+  "mean_ppg": 11.5,
+  "mean_ppg_exact": 11.530641,
+  "n": 359,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2025": {
+  "mean_ppg": 11.5,
+  "mean_ppg_exact": 11.527614,
+  "n": 373,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ },
+ "2026": {
+  "mean_ppg": 11.6,
+  "mean_ppg_exact": 11.582493,
+  "n": 377,
+  "rule": "Average (arithmetic mean) points per game of players with 500+ minutes and 20+ games that season"
+ }
+}

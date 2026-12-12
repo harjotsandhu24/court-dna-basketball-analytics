@@ -1,4 +1,135 @@
-# Deployment guide (Phase 7 package)
+# Deployment guide
+
+## COURT DNA 2.0 release (PR #1)
+
+PR #1 merges `court-dna-2` into `main`. **Merging and the production deploy need the owner's
+approval**; nothing here has been run against production.
+
+### What production needs
+
+- **No new infrastructure.** No database, scheduler, cron job, API key or paid plan. Current-season
+  pages fetch a free public source server-side and regenerate at most every 15 minutes (ISR on
+  Vercel Hobby). Historical pages are static JSON, as before.
+- **Environment variables** (Vercel → Project → Settings → Environment Variables, per environment,
+  then redeploy). All are optional; with none set, production serves the historical tools only.
+
+| Variable | Default | Set it to |
+|---|---|---|
+| `LIVE_DATA_PROVIDER` | `off` in Production (`VERCEL_ENV=production`), `llimllib` in Preview and locally | `llimllib` in Production **only after** the owner accepts the data-usage terms ([`live-data.md#rights`](live-data.md#rights)). `off` turns current-season pages off anywhere. |
+| `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
+| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` | A mirror with the same layout, if the source moves. Ignored in Production, and ignored on Previews unless it is a public `https://` address, so the local synthetic QA source can never be served by a deployment (`tests/liveSourceUrl.test.ts`). |
+| `STYLE_CACHE_SECONDS` | 21600 | Shorter only for testing refreshes. |
+| `SITE_URL` | `https://courtdna.harjotsandhu.com` | The production domain, if different. |
+| `STYLE_REPLAY` | unset | Never in production (ignored there). |
+
+`NEXT_PUBLIC_LIVE_ENABLED` is derived in `next.config.ts`; don't set it.
+
+### Full DNA Daily launch: what production needs
+
+Verified against the code and on the live-data preview on Dec 3 2026.
+
+**Configuration.**
+- Set **one variable** in Vercel → Project → Settings → Environment Variables → Production:
+  `LIVE_DATA_PROVIDER=llimllib`. Everything else can stay at its default.
+- Then **redeploy**. The server reads the variable at request time, but `next.config.ts` bakes
+  `NEXT_PUBLIC_LIVE_ENABLED` into the client at build time (it decides whether profile pages link to the current season).
+- Production then behaves exactly like the `court-dna-2` preview, which runs with the same default. The only
+  differences come from `VERCEL_ENV=production`: the `/qa/*` and `/api/qa/*` routes return 404, and `STYLE_REPLAY` is ignored.
+
+**Scheduled updates.** None are needed on COURT DNA's side: no cron job, scheduler or database.
+- The source (llimllib/nba_data, published at `basketball-data.billmill.org`) refreshes every 30 minutes from 19:05
+  to 11:35 UTC, plus full runs at 12:43 and 16:43 UTC.
+- Each live page (`/`, `/daily/*`, `/game/*`, `/players/*/current`, `/api/live/shots/*`) is regenerated on request
+  at most every 15 minutes (ISR, `revalidate = 900`). Current-player Style Matches are cached for 6 hours
+  (`STYLE_CACHE_SECONDS`).
+- ISR works on the Hobby plan.
+
+**Independence.**
+- Historical pages read only the static files in `public/data/` and never call the live source.
+- With live data off, all historical tools and journeys pass: `release_qa` journey F, and the `showcase` and
+  `a11y` suites in off mode.
+- With the source down, they're unaffected.
+
+**Refresh failures.** Three layers of fallback:
+1. A failed download (unreachable, 5xx, 429, invalid or schema-changed file) falls back to the last file that
+   downloaded completely, kept in Vercel's shared Data Cache.
+2. Failing that, it falls back to the last validated season in memory, for up to 6 hours (`LAST_GOOD_MAX_MS`).
+3. Failing that, it shows an explicit "temporarily unavailable" state.
+
+The page never shows an error page or blank numbers, and it recovers within 15 minutes of the source recovering.
+The fixture-server suite `docs/qa/reliability_qa.py` exercises each case.
+
+**Staleness.**
+- Every live page shows the last final-score date, when the source last published, and when COURT DNA last checked.
+- After a failed refresh it adds "The latest update failed; this is the last verified data".
+- It marks the data as delayed when the source hasn't published for 36 hours while games were played
+  (`DELAYED_AFTER_HOURS`).
+
+**What was checked on the live preview** (real source, Dec 3 2026):
+- Today's scheduled games with tip-off times.
+- The previous night's finals and the featured performance.
+- Game DNA box scores and the game's historical match.
+- Player Evolution charts, windows, game log and shot chart.
+- Daily's historical match cards.
+
+Results are in the PR #1 description.
+
+**What this does not settle.** The data rights question in [`live-data.md#rights`](live-data.md#rights) is unresolved.
+Setting the variable publishes current-season NBA statistics and play-by-play-derived shot charts. Do that only after
+the owner has accepted that decision.
+
+### Before merging
+
+1. Read the launch concerns below and decide each one.
+2. Run the checks on a clean checkout of `court-dna-2`:
+   `npm ci && npm run lint && npx tsc --noEmit && npm test && npm run verify:data && npm run build`,
+   then the browser suites in `docs/qa/` against a local build (see `docs/qa/release_qa.py` header).
+3. Open the latest preview of `court-dna-2-live-off-check` and of `court-dna-2` and confirm the
+   commit shown in Vercel matches the PR head. Check `/`, `/compare?a=abdursh01_2001&b=kiddja01_2002`,
+   `/build-a-five`, a `/game/…` link and a `/players/…/current` link, at desktop and phone width.
+
+### Merging and deploying
+
+1. Merge PR #1 on GitHub (a merge commit, so it can be reverted as one unit).
+2. Vercel builds `main` and promotes it to Production automatically. With no env vars changed,
+   production's home page shows the historical tools, and current-season URLs (`/game/…`, `/players/…/current`, `/compare/current`) return 404.
+3. Only if the data terms are accepted: set `LIVE_DATA_PROVIDER=llimllib` for Production and
+   redeploy. Then open `/`, a game and a player-evolution page on the production domain.
+
+### Rolling back
+
+- **Fastest:** Vercel → Deployments → the previous production deployment → *Promote to
+  Production* (instant; no rebuild).
+- **Current-season data only:** set `LIVE_DATA_PROVIDER=off` for Production and redeploy. The
+  historical site is unaffected.
+- **Code:** `git revert -m 1 <merge commit>` on `main` and push. There's no database or migration
+  to undo.
+
+### Launch concerns
+
+These are owner decisions, not code defects. Each has a working fallback.
+
+1. **Current-season data rights.** Unresolved; production defaults to off (above).
+2. **Shot-location redistribution.** Unresolved, carried over from Phase 7 (item 1 below).
+3. **Team logos.** Current logos load from the NBA's CDN; former identities (e.g. Sonics, Grizzlies
+   in Vancouver, New Jersey Nets) are copies of SportsLogos.net files stored in `public/logos/historical/`.
+   No licence to any of these marks has been granted; they're used to identify teams. *Options:*
+   accept the risk with owner sign-off, ask for permission, or turn historical logos off (the
+   card falls back to the plain team-colour field and team code) while keeping current-team logos.
+4. **Player photos.** NBA, ESPN and Basketball-Reference headshots are loaded from those sites
+   without a licence; background-removal masks derived from Basketball-Reference photos are stored
+   in `public/photos/masks/`. Wikimedia Commons photos are credited and marked as changed
+   (cropped, background removed), as CC BY-SA requires. *Options:* owner sign-off, permission, or
+   limit photos to Commons and the NBA CDN (others fall back to initials tiles).
+5. **Next.js advisories: resolved.** Upgraded from 16.3.8 to 16.4.6, the latest 16.4 patch, which covers every
+   advisory `npm audit` listed, including the two critical ones. `npm audit fix` (without `--force`) also patched dev
+   tooling within its existing ranges. `npm audit` now reports 0 vulnerabilities.
+   - Both builds pass, with route tables identical to 16.3.8.
+   - In a same-machine test with the order alternated, load timing was unchanged.
+
+## Historical: Phase 7 package guide
+
+> Kept for reference. It describes the earlier ZIP-delivered build; sections 1–3 still work for a local preview, but the release steps above supersede it. Item 4 below (Chromium only) is out of date: see the release audit.
 
 Nothing has been committed, pushed or deployed. This page is the exact procedure for when you decide to.
 

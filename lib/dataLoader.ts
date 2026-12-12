@@ -18,11 +18,16 @@ import type {
   PlayersIndex,
   GalaxySeasonData,
   DatasetMeta,
+  BasicSeason,
+  SeasonBenchmarks,
+  CareerExplain,
+  SeasonAverages,
 } from "./types";
 import type { SimilarityPoolEntry } from "./similarity";
 import type { SeasonBaseline } from "./shotZones";
 import type { ShotBaseline } from "./shotLocations";
 import { DataError } from "./loadState";
+import { latinHomoglyphs } from "./latinName";
 
 export interface ShotBaselines {
   source: string;
@@ -97,6 +102,56 @@ export function loadCareer(playerId: string): Promise<PlayerSeasonRecord[]> {
   return cachedFetch(careerCache, playerId, `/data/career/${playerId}.json`);
 }
 
+/** Seasons he played that are under the analytics' 250-minute floor: box-score lines only (scripts/build_career_basic.py). */
+let careerBasicIndexPromise: Promise<string[]> | null = null;
+const careerBasicCache = new Map<string, Promise<BasicSeason[]>>();
+export async function loadCareerBasic(playerId: string): Promise<BasicSeason[]> {
+  const ids = await cachedSingleton(() => careerBasicIndexPromise, (p) => { careerBasicIndexPromise = p; }, "/data/career_basic/index.json");
+  if (!ids.includes(playerId)) return [];
+  return cachedFetch(careerBasicCache, playerId, `/data/career_basic/${playerId}.json`);
+}
+
+/** The season scoring baseline (scripts/build_season_benchmarks.py). */
+let benchmarksPromise: Promise<SeasonBenchmarks> | null = null;
+export function loadSeasonBenchmarks(): Promise<SeasonBenchmarks> {
+  return cachedSingleton(() => benchmarksPromise, (p) => { benchmarksPromise = p; }, "/data/season_benchmarks.json");
+}
+
+/** Measured stats and eligible-player ranks behind the archetype explanations (scripts/build_career_explain.py). */
+const careerExplainCache = new Map<string, Promise<CareerExplain>>();
+export function loadCareerExplain(playerId: string): Promise<CareerExplain> {
+  return cachedFetch(careerExplainCache, playerId, `/data/career_explain/${playerId}.json`);
+}
+
+/** Each season's eligible-player averages (arithmetic means; scripts/build_career_explain.py). */
+let averagesPromise: Promise<SeasonAverages> | null = null;
+export function loadSeasonAverages(): Promise<SeasonAverages> {
+  return cachedSingleton(() => averagesPromise, (p) => { averagesPromise = p; }, "/data/season_averages.json");
+}
+
+export interface CareerView {
+  records: PlayerSeasonRecord[];
+  basic: BasicSeason[];
+  /** null when the baseline file can't be loaded: the timeline then simply has no reference line. */
+  benchmarks: SeasonBenchmarks | null;
+  /** null when it can't be loaded: the archetype reasons then show no numbers rather than unsupported ones. */
+  explain: CareerExplain | null;
+  /** null when it can't be loaded: comparisons then show no average rather than an unsupported one. */
+  averages: SeasonAverages | null;
+}
+/** Everything Career Explorer shows. Only the career file is required; the extras degrade to "not shown". */
+export async function loadCareerView(playerId: string): Promise<CareerView> {
+  const [records, basic, benchmarks, explain, averages] = await Promise.all([
+    loadCareer(playerId),
+    loadCareerBasic(playerId).catch(() => [] as BasicSeason[]),
+    loadSeasonBenchmarks().catch(() => null),
+    // Only for a player who exists (the career file loads), so an unknown id doesn't request a missing file.
+    loadCareer(playerId).then(() => loadCareerExplain(playerId)).catch(() => null),
+    loadSeasonAverages().catch(() => null),
+  ]);
+  return { records, basic, benchmarks, explain, averages };
+}
+
 export function loadGalaxy(season: number): Promise<GalaxySeasonData> {
   return cachedFetch(galaxyCache, season, `/data/galaxy/${season}.json`);
 }
@@ -120,7 +175,7 @@ export async function findPlayerSeason(playerId: string, season: number): Promis
 
 /** Diacritic/case-insensitive normalization shared by every search below. */
 function normalize(s: string): string {
-  return s
+  return latinHomoglyphs(s)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
@@ -143,6 +198,8 @@ export interface PlayerSearchResult {
 export function searchPlayers(index: PlayersIndex, query: string, limit = 20): PlayerSearchResult[] {
   const q = normalize(query.trim());
   if (!q) return [];
+  // "dam lil" finds Damian Lillard: every typed word starts some word of the name.
+  const qWords = q.split(/\s+/).filter(Boolean);
 
   const exact: PlayerSearchResult[] = [];
   const prefix: PlayerSearchResult[] = [];
@@ -153,7 +210,7 @@ export function searchPlayers(index: PlayersIndex, query: string, limit = 20): P
     const words = n.split(/\s+/);
     if (n === q) {
       exact.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "exact" });
-    } else if (n.startsWith(q) || words.some((w) => w.startsWith(q))) {
+    } else if (n.startsWith(q) || words.some((w) => w.startsWith(q)) || qWords.length > 1 && qWords.every((t) => words.some((w) => w.startsWith(t)))) {
       prefix.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "prefix" });
     } else if (n.includes(q)) {
       substring.push({ id, name: entry.name, latest_team: entry.latest_team, matchType: "substring" });
