@@ -187,6 +187,74 @@ regenerated version (ISR) with its last verified match. Incomplete or unreconcil
   (each feature in this game vs the season, on the same era-relative scale, with the game's uncertainty band).
 * Player Evolution: "Who did this game play like?" on the selected game, when it meets the sample rule.
 
+## Shot-location research (Dec 2026): deferred, current model kept
+
+**Decision (owner, Dec 11, 2026):** shot locations are not added to the match. The current box-score model, cutoff
+(6.025), match-strength calibration and rankings stay as they are. The safeguarded half-weight model below is kept as a
+possible future improvement, not an approved replacement. Research code was temporary and is not in the repository;
+the specification here is enough to rebuild it. Don't repeat these experiments without a new reason.
+
+### Models compared
+* **Current:** the production model above (10 box-score rates).
+* **Half-weight:** current distance + 0.5 x a shot-zone term. Zones: rim (0-3 ft), short (3-10 ft) and mid (10-16 ft)
+  shares of the game's *two-point* attempts (long two is the remainder), so the existing three-point share isn't
+  counted twice. Each share is era-relative (that season's league two-point mix and between-player SD, from seasons
+  with 50+ located two-point attempts). Term variance per zone = L(1-L)/n2/SD^2 + tau^2 (sampling plus game-to-game
+  variation, fit on calibration players only).
+* **Safeguarded half-weight:** half-weight with the game's zone z shrunk toward the league mix by
+  w = (1 + tau^2) / (1 + tau^2 + sampling variance); denominator unchanged. Shrinking toward the player's own season
+  was ruled out by the owner: an unusual night is what the match should capture.
+* Also tested and rejected: full weight (1 x zone term; 76 fivefold regressions in 2025-26) and a 6-attempt gate (same
+  trade-off as half-weight).
+
+### Backtests (held-out players: 40/60 split by player; references end the season before; target = own prior season)
+| Games | Model | Median rank | Rank factor vs current (95% range) | Fivefold regressions | Lost / gained top 100 |
+|---|---|---|---|---|---|
+| 2025-26 (diagnosis set) | current / half / safeguarded | 741 / 623 / 673 | — / 0.81 / 0.88 | — / 15 / 2 | — / 61-202 / 39-141 |
+| 2024-25 (untouched) | current / half / safeguarded | 678 / 562 / 604 | — / 0.82 (0.79-0.85) / 0.87 (0.85-0.89) | — / 7 / 1 | — / 55-211 / 31-143 |
+| 2023-24 (final, frozen) | current / half / safeguarded | 585 / 496 / 525 | — / 0.83 (0.80-0.85) / 0.89 (0.87-0.91) | — / 18 (9-29) / 4 (1-8) | — / 71-224 / 39-139 |
+
+Ranges come from resampling players (2,000 resamples). The 2024-25 run scored games against 2025-26 league norms (the
+model's reference season), a look-ahead the 2023-24 run removed by scoring games against their own season. The
+box-score noise settings were fit on 2025-26 games in every run.
+
+**2023-24 by game type (categories frozen before the run):**
+* Typical (8+ two-point attempts, no zone 2+ SD from his prior season; 1,445 games): half 0.71, safeguarded 0.82;
+  1 fivefold regression each; top-100 losses 7% / 6% of gains.
+* Unusual (8+ attempts, a zone 2+ SD away; 1,398): the #1 season is closer to that night's shot mix than his own season
+  in 79% (half), 65% (safeguarded), 42% (current); #1 within the box-score bound 88% / 91% / 93%.
+* Limited (under 8 two-point attempts; 1,701): shot zones outweigh the box score for the #1 match in 5.5% of games with
+  half (up to 88% of the distance) and 0.2% with the safeguard (up to 58%).
+
+**Original acceptance criteria, 2023-24 (unchanged; both experimental models):** rank-factor range below 1, passed;
+zero fivefold regressions, **failed** (18 and 4); top-100 losses at most 15% of gains, **failed** (32% and 28%);
+about 5% unmatched at a recalibrated cutoff, passed (4.5% and 4.6%); held-out match strength evenly spread, passed.
+
+**Calibration that implementation would need:** a new cutoff (safeguarded about 7.2: 7.03 / 7.18 / 7.36 across the
+three seasons; half 8.4-8.7). It sits at about the 69th-72nd match-strength percentile, against the 77th where "Fair
+match" starts today, so the label bands would need a decision.
+
+### Independent 24-game review (Dec 11)
+24 frozen 2023-24 games (8 typical, 10 unusual, 6 limited; chosen by hash order among games where the two
+experimental models disagreed), sent blinded to ChatGPT. The reviewer saw box scores, rates, shot distributions and
+candidate seasons, with no model identities.
+* Best overall: current 10, half 9, safeguarded 9 (models often shared a candidate, so counts overlap); 3 ties, 1 none.
+* Shooting resemblance: half 19, safeguarded 5, current 4. Overall resemblance: current 15, safeguarded 12, half 8.
+* By type (best overall): typical, half 6 of 8; unusual, current 6, safeguarded 5, half 1; limited, 2 each.
+* Sample reliability: 4 reliable, 14 questionable, 6 unreliable.
+* Limitations: one AI reviewer's qualitative judgment, not ground truth or a human expert panel; 24 games; only games
+  where the experimental models disagreed; the reviewer saw raw rates while the models compare era-relative values.
+  An earlier 10-game review page was never completed by the owner and is not evidence.
+
+### What shot locations add, and what's unresolved
+* **Benefits:** consistently better prior-season retrieval in three seasons; the #1 season reflects how the player
+  actually shot that night far more often (79% / 65% vs 42% on unusual nights).
+* **Weaknesses:** better shot-selection matches didn't consistently give better overall comparisons; both models fail
+  two original safety criteria; without the safeguard, a few attempts can dominate the match; the safeguard gives up
+  part of the gain and softens unusual nights; the cutoff and label bands would need recalibration.
+* **Future ideas (not authorized):** the safeguarded half-weight model as a candidate replacement; explaining a match
+  with the game's actual shot locations beside the season's, without changing the rankings.
+
 ## Limitations
 
 * One game is a small sample: the closest season is one of several near-equal seasons (see stability).
