@@ -18,6 +18,7 @@ import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, schedu
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
+import { surname } from "@/lib/names";
 
 /**
  * One edition of DNA Daily for a league date. The scoreboard is that date's games; the story, standouts and
@@ -357,11 +358,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
   );
 }
 
-function lastName(full: string): string {
-  const parts = full.trim().split(/\s+/);
-  while (parts.length > 1 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(parts[parts.length - 1])) parts.pop();
-  return parts[parts.length - 1];
-}
+const lastName = surname;
 
 function resultPhrase(g: LiveGame, teamId: string): string {
   if (g.homeScore == null || g.awayScore == null) return "final";

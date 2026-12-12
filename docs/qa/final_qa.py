@@ -131,6 +131,9 @@ async def main():
         ok("clicking anywhere on the row opens that player's game in Game DNA", pid is not None and f"player={pid.group(1)}" in pg.url, pg.url)
         await pg.locator("#played-like").wait_for(timeout=15000); await settle(pg)
         sel = await pg.locator('[role=group][aria-label=Player] button[aria-pressed=true]').count()
+        # Owner, Dec 11: the selector showed Kelly Oubre Jr. as "Jr.". A button never starts with a suffix.
+        btns = await pg.locator('[role=group][aria-label=Player] button').all_inner_texts()
+        ok("Game DNA player selector shows surnames, never a bare suffix (Jr., Sr., III)", not any(re.match(r"^(jr|sr|ii|iii|iv|v)\.?\b", t.strip(), re.I) for t in btns), btns)
         miss = await pg.locator("[data-match-missing]").count()
         ok("Game DNA opens on that player's match, or says why there is none", sel == 1 or miss == 1 or await pg.locator("[data-match-name]").count() >= 1)
         ok("no page errors (Daily, Game DNA)", not errs, errs[:2])

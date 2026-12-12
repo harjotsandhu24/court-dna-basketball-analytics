@@ -25,6 +25,7 @@ import { teamColors } from "@/lib/teamColors";
 import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
 import SearchContext from "@/components/nav/SearchContext";
+import { surname } from "@/lib/names";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -238,7 +239,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                   difference between the two numbers shown. */}
               <div className="mt-4 space-y-2" data-career-vs-bars>
                 <div className="grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                  <span className="truncate text-ink-light">{rec ? rec.player.split(" ").slice(-1)[0] : "He"}</span>
+                  <span className="truncate text-ink-light">{rec ? surname(rec.player) : "He"}</span>
                   <span aria-hidden="true" className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-court-orange-bright" style={{ width: `${(pts / top) * 100}%` }} /></span>
                   <span className="text-right tabular text-ink" data-career-vs-player>{fmt1(pts)}</span>
                 </div>

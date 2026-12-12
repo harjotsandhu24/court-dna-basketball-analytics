@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { hueForPosGroup } from "@/lib/courtPrint";
 import { portraitClass, resolvePhoto, type PhotoCandidate, type PhotoEntry } from "@/lib/photoManifest";
 import { ESPN_SHIFT, espnLogoBox, espnLogoOpacity, espnTransform, NBA_FACE, portraitLogo, portraitPlacement } from "@/lib/portraitLogo";
+import { initials as nameInitials } from "@/lib/names";
 
 interface PlayerPhotoProps {
   playerId: string;
@@ -45,11 +46,7 @@ interface PlayerPhotoProps {
   logoSide?: "left" | "right";
 }
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
+const initials = nameInitials;
 
 /**
  * The one player-image component used across the site. It asks the shared resolver (lib/photoManifest.ts) for an
