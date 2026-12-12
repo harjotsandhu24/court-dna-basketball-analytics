@@ -67,3 +67,31 @@ describe("Daily DNA Match on live data", () => {
     if (again.status === "ok") expect(again.matches.every((m) => m.id !== first.matches[0].id)).toBe(true);
   });
 });
+
+describe("Standout performances: why there is no Played-like match (display only)", () => {
+  it("says 'too small a sample' only when the game was too small to match", async () => {
+    const { playedLikeUnavailable } = await import("../lib/gameMatch/strength");
+    const got = gameInputFor(season([home, away]), { ...line, min: 12, fga: 4, fgm: 2, pts: 6 } as PlayerGameLine);
+    if (!("input" in got)) throw new Error();
+    expect(playedLikeUnavailable(computeMatchView(got.input, "G1", "1630000", null))).toBe("Too small a sample (needs 20 min, 8 shots)");
+  });
+  it("says 'no past season close enough' when an eligible game has no convincing match", async () => {
+    const { playedLikeUnavailable, NO_CONVINCING_MATCH } = await import("../lib/gameMatch/strength");
+    // An eligible but extreme line no qualified season resembles: 8 shots, all threes made, 30 free throws, 25 rebounds, 20 assists.
+    const odd = { ...line, min: 40, fga: 8, fgm: 8, fg3a: 8, fg3m: 8, fta: 30, ftm: 30, pts: 54, oreb: 10, dreb: 15, reb: 25, ast: 20, tov: 0 } as unknown as PlayerGameLine;
+    const got = gameInputFor(season([home, away]), odd);
+    if (!("input" in got)) throw new Error();
+    const v = computeMatchView(got.input, "G1", "1630000", null);
+    expect(v.status).toBe("ineligible");
+    if (v.status !== "ineligible") throw new Error();
+    expect(v.reason).toBe(NO_CONVINCING_MATCH);
+    expect(playedLikeUnavailable(v)).toBe("No past season close enough");
+  });
+  it("says 'not available yet' when the box score isn't ready or the match failed", async () => {
+    const { playedLikeUnavailable } = await import("../lib/gameMatch/strength");
+    const v = await liveGameMatch(season([home, away], ["G1"]), line);
+    expect(v.status).toBe("unavailable");
+    expect(playedLikeUnavailable(v)).toBe("Not available yet");
+    expect(playedLikeUnavailable(null)).toBe("Not available yet");
+  });
+});
