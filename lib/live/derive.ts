@@ -239,6 +239,22 @@ export function standoutReason(p: StandoutPerformance): string {
   return `${head}. ${fmt(p.matching)} of ${fmt(p.pool)} player games this season reached ${which}.`;
 }
 
+const STAT_ABBR: Record<StandoutCategory, string> = { pts: "PTS", reb: "REB", ast: "AST", stl: "STL", blk: "BLK" };
+
+/**
+ * The compact stat line for the phone layout (display only): points, rebounds and assists always, then steals and
+ * blocks only when they helped select the line. `key` marks the categories it qualified in, for emphasis.
+ */
+export function standoutStatLine(p: StandoutPerformance): Array<{ key: StandoutCategory; label: string; value: number | null; selected: boolean }> {
+  const reached = new Set(p.reached.map((r) => r.key));
+  return STANDOUT_CATEGORIES.filter((k) => k === "pts" || k === "reb" || k === "ast" || reached.has(k)).map((k) => ({ key: k, label: STAT_ABBR[k], value: p.line[k] ?? null, selected: reached.has(k) }));
+}
+
+/** The short rarity line for the phone layout: the same count as the reason, without restating the numbers. */
+export function standoutRarityShort(p: StandoutPerformance): string {
+  return p.matching === 1 ? "The only matching player-game this season" : `Only ${p.matching.toLocaleString("en-US")} matching player-games this season`;
+}
+
 /** How many of a date's competitive games are final (postponed and cancelled games aren't counted). */
 export function slateProgress(s: LiveSeason, date: string): { final: number; total: number } {
   const gs = gamesOn(s, date).filter((g) => COMPETITIVE.includes(g.type) && g.status !== "postponed" && g.status !== "cancelled");

@@ -138,10 +138,16 @@ async def main():
 
         ctx, pg, errs = await page(b, w=390, touch=True)
         await pg.goto(B + "/"); await scroll_all(pg)
-        ok("phone: the 'Played like' column is hidden, the match shows under the name", await pg.locator("[data-standout-match]").first.is_hidden() and await pg.locator("[data-standout-match-mobile]").count() >= 1)
+        # Phone layout (owner's iPhone review, Dec 11): the table is replaced by one stacked entry per player.
+        ok("phone: the standouts table is hidden; stacked entries show instead", await pg.locator("[data-standouts]").is_hidden() and await pg.locator("[data-standout-card]").count() >= 1)
         ok("phone: standouts fit without sideways scrolling", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-        ok("phone: the standouts table fits its box (AST not cut off by the longer match-strength line)", await pg.locator("[data-standouts]").evaluate("e => e.querySelector('table').scrollWidth <= e.clientWidth"))
-        ok("phone: every standout row shows its reason", await pg.locator("[data-standout-reason]").count() == await pg.locator("[data-standout-row]").count() and all(await pg.locator("[data-standout-reason]").evaluate_all("els => els.map(e => e.getBoundingClientRect().width > 0)")))
+        cards = await pg.locator("[data-standout-card]").evaluate_all("""els => els.map(c => ({stat: c.querySelector('[data-standout-statline]')?.innerText.replace(/\\s+/g, ' ') || '',
+            rare: c.querySelector('[data-standout-rarity]')?.innerText || '', reason: c.querySelector('[data-standout-reason]') ? 'present' : '',
+            clip: [...c.querySelectorAll('p, a')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis'),
+            pct: [...c.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
+        ok("phone: every entry has one stat line and one short rarity line, without the long reason sentence", all(re.match(r"^\d+ PTS · \d+ REB · \d+ AST( · \d+ (STL|BLK))*$", x["stat"]) and re.match(r"^(Only [\d,]+ matching player-games|The only matching player-game) this season$", x["rare"]) and not x["reason"] for x in cards), cards)
+        ok("phone: nothing in an entry is clipped", not any(x["clip"] for x in cards), cards)
+        ok("phone: Played-like percentiles say match strength", all(all("match strength" in t for t in x["pct"]) for x in cards), cards)
         await ctx.close()
 
         # ---------- Homepage showcases ----------

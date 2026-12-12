@@ -14,7 +14,7 @@ import PointsSeries from "./PointsSeries";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -201,7 +201,36 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
           {standouts.length === 0 ? (
             <p className="mt-3 text-sm text-stone-light" data-standouts-empty>No performance from these games has qualified yet.</p>
           ) : (
-          <div className="relative mt-3 overflow-x-auto" data-standouts>
+          <>
+          {/* Phones: one stacked entry per player (name, matchup, stat line, rarity, Played like). The table below is
+              unchanged from 640px up. Same performances, order and Game DNA links. */}
+          <ul className="mt-3 border-t border-line sm:hidden" data-standout-cards>
+            {standouts.map((p, i) => {
+              const m = standoutMatches[i];
+              const top = m && m.status === "ok" ? m.matches[0] : null;
+              const pn = name(p.line.playerId);
+              const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
+              return (
+                <li key={p.line.gameId + p.line.playerId} className="ix-row group relative border-b border-line px-1 py-4 [transform:translateZ(0)]" data-standout-card>
+                  <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center justify-between gap-3 text-base font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? ` Played most like ${top.name} ${top.seasonLabel}.` : ""} Open his game in Game DNA.`}>
+                    <span className="ix-title min-w-0 truncate">{pn}</span><span aria-hidden="true" className="ix-arrow shrink-0 text-stone">→</span>
+                  </Link>
+                  <p className="mt-0.5 text-sm text-stone">{game}</p>
+                  <p className="mt-2 text-lg font-semibold leading-snug tabular" data-standout-statline>
+                    {standoutStatLine(p).map((x, j) => (
+                      <span key={x.key} className={x.selected ? "text-ink" : "text-ink-light font-normal"} data-stat={x.key}>
+                        {j > 0 && <span aria-hidden="true" className="px-1.5 font-normal text-stone">·</span>}
+                        <span className="whitespace-nowrap">{x.value ?? "—"} {x.label}</span>
+                      </span>
+                    ))}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-light" data-standout-rarity>{standoutRarityShort(p)}</p>
+                  {top && <p className="mt-2 text-sm text-stone" data-standout-match-card>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <> · <span className="tabular" data-standout-pct={top.resemblance}>match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span></>}</p>}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="relative mt-3 hidden overflow-x-auto sm:block" data-standouts>
             <table className="data-table standout-table w-full">
               <thead>
                 <tr><th scope="col">Player</th><th scope="col" className="hidden md:table-cell">Played like</th><th scope="col" className="hidden sm:table-cell">Game</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th><th scope="col" className="num hidden sm:table-cell">MIN</th></tr>
@@ -247,6 +276,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               </tbody>
             </table>
           </div>
+          </>
           )}
           <RuleNote>Final games that day. A performance qualifies with 10 or more points, rebounds or assists, or 5 or more steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its qualifying numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more qualifying categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>

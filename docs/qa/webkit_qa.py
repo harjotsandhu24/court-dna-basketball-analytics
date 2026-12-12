@@ -89,8 +89,11 @@ except Exception as e:
 HIT = """const at = (x, y) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('a')?.getAttribute('href') || e.tagName) : null };
   const out = {}; const c = document.querySelector('[data-score-card]'); c.scrollIntoView({block: 'center', behavior: 'instant'});
   let r = c.getBoundingClientRect(); out.card = at(r.left + r.width / 2, r.top + r.height / 2); out.cardHref = c.querySelector('a').getAttribute('href');
-  out.rows = [...document.querySelectorAll('[data-standout-row]')].slice(0, 4).map(row => { window.scrollTo({top: row.getBoundingClientRect().top + scrollY - 300, behavior: 'instant'});
-    const own = row.querySelector('a').getAttribute('href'); return [...row.cells].filter(td => td.getBoundingClientRect().width > 0).every(td => { const b = td.getBoundingClientRect(); return at(b.left + b.width / 2, b.top + b.height / 2) === own }) });
+  // Below 640px the standouts are stacked entries (Dec 11); every visible part of an entry must open its game too.
+  const units = [...document.querySelectorAll('[data-standout-row], [data-standout-card]')].filter(e => e.getBoundingClientRect().height > 0);
+  out.rows = units.slice(0, 4).map(row => { window.scrollTo({top: row.getBoundingClientRect().top + scrollY - 300, behavior: 'instant'});
+    const own = row.querySelector('a').getAttribute('href'); const parts = row.cells ? [...row.cells] : [...row.children];
+    return parts.filter(td => td.getBoundingClientRect().width > 0).every(td => { const b = td.getBoundingClientRect(); return at(b.left + b.width / 2, b.top + b.height / 2) === own }) });
   window.scrollTo({top: 0, behavior: 'instant'}); const h = document.querySelector('h1').getBoundingClientRect(); out.headline = at(h.left + 4, h.top + h.height / 2);
   // every stretched link must attach to its own card/row, never to the page
   out.loose = [...document.querySelectorAll('.ix-hit')].filter(a => { let p = a.parentElement; while (p && p !== document.body) { const cs = getComputedStyle(p); if (cs.position !== 'static' || cs.transform !== 'none') break; p = p.parentElement } return !p || p === document.body }).map(a => a.getAttribute('href'));
