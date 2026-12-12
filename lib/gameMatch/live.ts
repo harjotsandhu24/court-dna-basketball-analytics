@@ -1,4 +1,5 @@
 import "server-only";
+import { NO_CONVINCING_MATCH } from "./strength";
 /**
  * Daily DNA Match on live data: turns a verified box score from the current season into the model's input, runs the
  * game-to-season match and returns a small, serializable view for the pages.
@@ -91,7 +92,7 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
   const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery" });
-  if (res.matches.length === 0) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: "no historical season is a convincing match for this game" };
+  if (res.matches.length === 0) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: NO_CONVINCING_MATCH };
   return {
     status: "ok",
     version: GAME_MATCH_MODEL_VERSION,

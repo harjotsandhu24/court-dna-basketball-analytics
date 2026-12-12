@@ -4,7 +4,7 @@ import TeamWatermark from "./TeamWatermark";
 import FitName from "@/components/FitName";
 import PlayedLike from "./PlayedLike";
 import { liveGameMatch } from "@/lib/gameMatch/live";
-import { matchStrength, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { matchStrength, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -225,6 +225,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                     ))}
                   </p>
                   <p className="mt-1 text-sm text-ink-light" data-standout-rarity>{standoutRarityShort(p)}</p>
+                  {!top && <p className="mt-2 text-sm text-stone" data-standout-match-none>Played like: <span className="text-ink-light">{playedLikeUnavailable(m)}</span></p>}
                   {top && <p className="mt-2 text-sm text-stone" data-standout-match-card>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <> · <span className="tabular" data-standout-pct={top.resemblance}>match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span></>}</p>}
                 </li>
               );
@@ -241,7 +242,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                   const top = m && m.status === "ok" ? m.matches[0] : null;
                   const pn = name(p.line.playerId);
                   const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
-                  const none = m?.status === "ineligible" ? "Sample too small" : "No close match";
+                  const none = playedLikeUnavailable(m);
                   return (
                     <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative [transform:translateZ(0)]" data-standout-row>
                       <th scope="row" className="min-w-0">
@@ -250,6 +251,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                         </Link>
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
                         <span className="mt-1 block max-w-[34rem] text-xs font-normal leading-snug text-ink-light" data-standout-reason>{standoutReason(p)}</span>
+                        {!top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-none>Played like: {none}</span>}
                         {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile>Played like <span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="tabular" data-standout-pct={top.resemblance}> · match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span>}</span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
