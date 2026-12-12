@@ -75,17 +75,43 @@ describe("Standout performances: why there is no Played-like match (display only
     if (!("input" in got)) throw new Error();
     expect(playedLikeUnavailable(computeMatchView(got.input, "G1", "1630000", null))).toBe("Too small a sample (needs 20 min, 8 shots)");
   });
-  it("says 'no past season close enough' when an eligible game has no convincing match", async () => {
-    const { playedLikeUnavailable, NO_CONVINCING_MATCH } = await import("../lib/gameMatch/strength");
+  it("shows the true nearest season, marked not close, when an eligible game has no convincing match", async () => {
+    const { MAX_DISTANCE, matchGame, gameProfile, candidatesFrom } = await import("../lib/gameMatch/model");
+    const poolJson = (await import("../lib/gameMatch/pool.json")).default;
     // An eligible but extreme line no qualified season resembles: 8 shots, all threes made, 30 free throws, 25 rebounds, 20 assists.
     const odd = { ...line, min: 40, fga: 8, fgm: 8, fg3a: 8, fg3m: 8, fta: 30, ftm: 30, pts: 54, oreb: 10, dreb: 15, reb: 25, ast: 20, tov: 0 } as unknown as PlayerGameLine;
     const got = gameInputFor(season([home, away]), odd);
     if (!("input" in got)) throw new Error();
     const v = computeMatchView(got.input, "G1", "1630000", null);
-    expect(v.status).toBe("ineligible");
-    if (v.status !== "ineligible") throw new Error();
-    expect(v.reason).toBe(NO_CONVINCING_MATCH);
-    expect(playedLikeUnavailable(v)).toBe("No past season close enough");
+    expect(v.status).toBe("nearest");
+    if (v.status !== "nearest") throw new Error();
+    expect(v.matches).toHaveLength(1);
+    const card = v.matches[0];
+    expect(card.distance).toBeGreaterThan(MAX_DISTANCE);
+    expect(card.rank).toBe(1);
+    expect(card.resemblance!).toBeLessThan(77);
+    // It is exactly the model's own rank-1 season: the same ordering the qualifying matches use.
+    const prof = gameProfile(got.input, poolJson as never);
+    if (!prof.eligible) throw new Error();
+    const res = matchGame(prof, candidatesFrom(poolJson as never), { alternatives: "discovery" });
+    expect(res.matches).toEqual([]);
+    expect(res.nearest!.candidate.playerId).toBe(card.id);
+    expect(res.nearest!.candidate.season).toBe(card.season);
+    expect(Math.round(res.nearest!.distance * 1000) / 1000).toBe(card.distance);
+  });
+  it("still says 'no past season close enough' if the model had no candidate at all", async () => {
+    const { playedLikeUnavailable, NO_CONVINCING_MATCH } = await import("../lib/gameMatch/strength");
+    expect(playedLikeUnavailable({ status: "ineligible", version: "x", gameId: "G1", playerId: "1", reason: NO_CONVINCING_MATCH })).toBe("No past season close enough");
+  });
+  it("leaves qualifying matches exactly as before (status ok, up to three, all inside the bound)", async () => {
+    const { MAX_DISTANCE } = await import("../lib/gameMatch/model");
+    const got = gameInputFor(season([home, away]), line);
+    if (!("input" in got)) throw new Error();
+    const v = computeMatchView(got.input, "G1", "1630000", null);
+    expect(v.status).toBe("ok");
+    if (v.status !== "ok") throw new Error();
+    expect(v.matches[0].distance).toBeLessThanOrEqual(MAX_DISTANCE);
+    expect(v.matches[0].rank).toBe(1);
   });
   it("says 'not available yet' when the box score isn't ready or the match failed", async () => {
     const { playedLikeUnavailable } = await import("../lib/gameMatch/strength");

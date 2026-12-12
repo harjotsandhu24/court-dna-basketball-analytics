@@ -4,6 +4,13 @@ import type { MatchView } from "./live";
 export const NO_CONVINCING_MATCH = "no historical season is a convincing match for this game";
 
 /**
+ * Wording for an eligible game whose closest season is past the quality bound (MatchView status "nearest"): the season
+ * is shown, but never with a strength word, because it is not a close match.
+ */
+export const NOT_CLOSE_HEADING = "Closest historical season \u2014 not a close match";
+export const NOT_CLOSE_SHORT = "Not a close match";
+
+/**
  * Honest strength wording for a Style Resemblance percentile, the same bands wherever a match is shown. Kept apart from
  * the model so client components can use it without bundling the calibration.
  *   95+ very close · 85-94 close · 77-84 fair (77 is the quality bar for a primary match) · below 77 looser

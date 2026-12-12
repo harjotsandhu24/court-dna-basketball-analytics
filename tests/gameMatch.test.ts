@@ -93,6 +93,22 @@ describe("Daily DNA Match model (game-to-season)", () => {
     expect(matchGame(p, bigs).matches).toEqual([]);
   });
 
+  it("still reports the nearest season (rank 1 of the same ordering) when none qualifies, and never changes matches", () => {
+    const p = gameProfile({ player: shooter, team, opp }, pool);
+    if (!p.eligible) throw new Error();
+    const k3 = GAME_FEATURES.indexOf("percent_fga_from_x3p_range");
+    const kr = GAME_FEATURES.indexOf("trb_percent");
+    const bigs = cands.filter((c) => c.z[k3] < -1.2 && c.z[kr] > 1.5);
+    const r = matchGame(p, bigs);
+    expect(r.matches).toEqual([]);
+    const best = [...bigs].sort((a, b) => distance(p, a) - distance(p, b))[0];
+    expect(r.nearest!.candidate).toBe(best);
+    expect(r.nearest!.distance).toBeGreaterThan(MAX_DISTANCE);
+    // With qualifying matches the nearest is simply the primary match.
+    const ok = matchGame(p, cands);
+    expect(ok.nearest!.candidate).toBe(ok.matches[0].candidate);
+  });
+
   it("reasons come only from shared standout features", () => {
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();

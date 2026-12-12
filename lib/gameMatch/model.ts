@@ -290,6 +290,11 @@ export interface MatchResult {
   matches: RankedMatch[]; // closest first: 1 primary + 0-2 alternatives that pass the threshold; empty when even the closest season is implausibly far
   /** Where the closest alternative that did NOT qualify sits, for transparency (null when all three qualified). */
   nextExcluded: { distance: number; rank: number } | null;
+  /**
+   * The closest season of all (rank 1 in the same ordering), whether or not it passes MAX_DISTANCE. Display only: when
+   * `matches` is empty the pages show it as "closest historical season, not a close match". Null with no candidates.
+   */
+  nearest: RankedMatch | null;
 }
 
 /**
@@ -352,7 +357,8 @@ export function matchGame(g: GameProfile, candidates: Candidate[], opts: { exclu
       break;
     }
   }
-  return { version: GAME_MATCH_MODEL_VERSION, pool: scored.length, matches: best, nextExcluded };
+  const nearest = scored.length ? { candidate: scored[0].c, distance: scored[0].d, rank: 1 } : null;
+  return { version: GAME_MATCH_MODEL_VERSION, pool: scored.length, matches: best, nextExcluded, nearest };
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- *
