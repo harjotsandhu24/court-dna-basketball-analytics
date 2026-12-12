@@ -166,12 +166,19 @@ export function standoutsOn(s: LiveSeason, date: string, limit = 5): Performance
     .slice(0, limit);
 }
 
-/** The box-score categories a standout can reach double figures in (the double-double / triple-double convention). */
+/** The box-score categories a standout can qualify in. */
 export const STANDOUT_CATEGORIES = ["pts", "reb", "ast", "stl", "blk"] as const;
 export type StandoutCategory = (typeof STANDOUT_CATEGORIES)[number];
+/**
+ * Qualifying numbers. Points, rebounds and assists use double figures (the double-double convention). Steals and blocks
+ * use 5: no player reached 10 of either in 2026-27 through Dec 10 (7,843 player games; highs 7 and 8), while 5+ steals
+ * (0.43% of games) and 5+ blocks (0.31%) are rarer than 10+ assists (1.98%), the rarest double-figure threshold. 4 was
+ * rejected: 4+ steals is 1.94% of games and let routine pairings ("20 points and 4 steals") into the top five.
+ */
+export const STANDOUT_THRESHOLD: Record<StandoutCategory, number> = { pts: 10, reb: 10, ast: 10, stl: 5, blk: 5 };
 
 export interface StandoutPerformance extends Performance {
-  /** The categories this line reached double figures in, with its values, in STANDOUT_CATEGORIES order. */
+  /** The categories this line reached its qualifying number in (STANDOUT_THRESHOLD), with its values, in STANDOUT_CATEGORIES order. */
   reached: Array<{ key: StandoutCategory; value: number }>;
   /** Player games this season (final games through the date, this one included) that reached every one of those values. */
   matching: number;
@@ -183,10 +190,9 @@ const played = (l: PlayerGameLine) => l.min != null && l.min > 0;
 
 /**
  * Standout performances rule (DNA Daily). Candidates: player lines from the date's final competitive games.
- * A line is eligible when it reached double figures (10+) in at least one of points, rebounds, assists, steals
- * or blocks. For each, count this season's player games (final competitive games through the date, this one
- * included) that reached ALL of its double-figure numbers at once; fewer = rarer. No category is weighted: rarity
- * is the common scale. Ranking: fewest matching games; ties by more double-figure categories, then the larger
+ * A line is eligible when it reached 10+ points, rebounds or assists, or 5+ steals or blocks (STANDOUT_THRESHOLD). For each, count this season's player games (final competitive games through the date, this one
+ * included) that reached ALL of its qualifying numbers at once; fewer = rarer. No category is weighted: rarity
+ * is the common scale. Ranking: fewest matching games; ties by more qualifying categories, then the larger
  * total of those numbers, then player id. `exclude` leaves one line out (the featured story) before ranking.
  */
 export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | null): StandoutPerformance[] {
@@ -201,7 +207,7 @@ export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, e
   for (const p of candidates) {
     const reached = STANDOUT_CATEGORIES.flatMap((key) => {
       const v = p.line[key];
-      return v != null && v >= 10 ? [{ key, value: v }] : [];
+      return v != null && v >= STANDOUT_THRESHOLD[key] ? [{ key, value: v }] : [];
     });
     if (!reached.length) continue;
     let matching = 0;
@@ -225,7 +231,9 @@ export function standoutReason(p: StandoutPerformance): string {
   const parts = p.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
   const n = p.reached.length;
-  const head = n >= 2 ? `${MULTI[n]}: ${list}` : list.charAt(0).toUpperCase() + list.slice(1);
+  // Double- and triple-double count only categories in double figures, so a 5-block game is never called one.
+  const tens = p.reached.filter((r) => r.value >= 10).length;
+  const head = tens >= 2 ? `${MULTI[tens]}: ${list}` : list.charAt(0).toUpperCase() + list.slice(1);
   const which = n === 1 ? "that many" : n === 2 ? "both" : `all ${["", "", "", "three", "four", "five"][n]}`;
   const fmt = (x: number) => x.toLocaleString("en-US");
   return `${head}. ${fmt(p.matching)} of ${fmt(p.pool)} player games this season reached ${which}.`;

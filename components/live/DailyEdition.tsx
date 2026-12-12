@@ -199,7 +199,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               full-row hit area, which then covered the whole page, game cards included (Dec 3 2026). */}
           {/* overflow-x-auto: with larger text settings the table can be wider than a phone; it scrolls instead of the page. */}
           {standouts.length === 0 ? (
-            <p className="mt-3 text-sm text-stone-light" data-standouts-empty>No performance from these games reached double figures yet.</p>
+            <p className="mt-3 text-sm text-stone-light" data-standouts-empty>No performance from these games has qualified yet.</p>
           ) : (
           <div className="relative mt-3 overflow-x-auto" data-standouts>
             <table className="data-table standout-table w-full">
@@ -248,7 +248,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
             </table>
           </div>
           )}
-          <RuleNote>Final games that day. A performance qualifies with double figures (10 or more) in points, rebounds, assists, steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its double-figure numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more double-figure categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
+          <RuleNote>Final games that day. A performance qualifies with 10 or more points, rebounds or assists, or 5 or more steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its qualifying numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more qualifying categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
 
