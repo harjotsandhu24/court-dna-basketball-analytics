@@ -9,6 +9,9 @@
  *  - LOGO_SINCE: today's primary logo was itself in use that season (an exact, era-correct mark);
  *  - IDENTITY_SINCE: the season falls after the franchise took its current name and city, so today's official mark is
  *    the same team's own logo (the 2004 Timberwolves, the 2001 Lakers) even where the artwork has since been refreshed.
+ * Since Dec 2026 every current franchise also has its earlier primary logos from 1996-97 on (HISTORICAL_LOGOS), so a
+ * season shows the mark used that season (LeBron 2008-09: the 2003-10 Cavaliers logo; Curry 2015-16: the 2010-19
+ * Warriors bridge); IDENTITY_SINCE now only covers seasons before the data begins.
  * Relocated, renamed or discontinued identities (NJN, SEA, VAN, CHH, NOH/NOK, the CHA Bobcats, WSB) get that identity's
  * own primary logo for the era (HISTORICAL_LOGOS) -- never a successor's modern mark (Kidd's 2001-02 Nets show the New
  * Jersey Nets shield, not Brooklyn's; Durant's 2007-08 SuperSonics show the Sonics mark, not the Thunder's). Multi-team
@@ -33,11 +36,15 @@ export const CURRENT_TEAM_IDS: Readonly<Record<string, string>> = {
  * CHO from the 2014-15 return of the Hornets name).
  */
 export const LOGO_SINCE: Readonly<Record<string, number>> = {
-  CHI: 1967, MIA: 2000, OKC: 2009, BRK: 2013, NOP: 2014, CHO: 2015, PHO: 2014,
+  CHI: 1967, MIA: 2000, OKC: 2009, BRK: 2025, NOP: 2024, CHO: 2015, PHO: 2014,
   // Added Dec 2026 from SportsLogos.net primary-logo pages: POR "Primary Logo (2017/18-Pres)", GSW "Primary Logo
   // (2019/20-Pres)", SAS "Primary Logo (2017-Pres)". The Lakers aren't listed as exact: the mark dates from 2001-02 but
   // its purple was darkened in 2017-18 and again in 2023-24; they get today's official mark through IDENTITY_SINCE.
   POR: 2018, GSW: 2020, SAS: 2018,
+  // Added Dec 2026 from each franchise's SportsLogos.net primary-logo history (the "Pres" entry). Earlier seasons get
+  // HISTORICAL_LOGOS. The Nets' and Pelicans' current marks date from 2024-25 and 2023-24 (previously 2012-13, 2013-14).
+  ATL: 2021, BOS: 1997, CLE: 2023, DAL: 2018, DEN: 2019, DET: 2018, HOU: 2027, IND: 2026, LAC: 2025, LAL: 2024, MEM: 2019,
+  MIL: 2016, MIN: 2027, NYK: 2024, ORL: 2026, PHI: 2016, SAC: 2017, TOR: 2021, UTA: 2026, WAS: 2016,
 };
 
 export const NBA_TEAM_ID = /^16106127\d{2}$/;
@@ -77,7 +84,8 @@ export function franchiseKey(abbrev: string | null | undefined): string | null {
 }
 
 /**
- * Primary logos of identities that no longer exist, by era (season end years, inclusive), served from
+ * Primary logos by era (season end years, inclusive) -- of identities that no longer exist and, since Dec 2026, of every
+ * current franchise before its present mark -- served from
  * public/logos/historical/. Each is the team's primary logo for exactly those seasons, as catalogued by SportsLogos.net
  * (Chris Creamer's logo archive; page id in `ref`), with transparent backgrounds trimmed and resized to 320px. Where an
  * official NBA publication of the time shows the same mark, it was cross-checked against it: the Charlotte Bobcats'
@@ -107,6 +115,127 @@ export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; 
     { from: 2013, to: 2014, file: "CHA-2013", ref: "tmjfk4voqo1v34rm65982p2hu" },
   ],
   WSB: [{ from: 1988, to: 1997, file: "WSB-1988", ref: "emb4en3mu4f9hr0hhhkfkapxc" }],
+  // Current franchises, every primary logo from 1996-97 until today's (added Dec 2026, same source and conventions).
+  // Consecutive marks that differ only by a colour shade (under 3% of pixels at display size) share one file:
+  // LAC 2015-16/2018-19, LAL 1999-00/2017-18, NYK 2011-12/2022-23, ORL 1989-90/1998-99, WAS 1997-98/2007-08.
+  ATL: [
+    { from: 1996, to: 2007, file: "ATL-1996", ref: "kqhjtzl2ik3gnxsnwsn8yf002" },
+    { from: 2008, to: 2015, file: "ATL-2008", ref: "5mdhgjh3aa92kih09pgi" },
+    { from: 2016, to: 2020, file: "ATL-2016", ref: "22091682016" },
+  ],
+  CLE: [
+    { from: 1995, to: 2003, file: "CLE-1995", ref: "faemq40pf86689pq4z8550l5i" },
+    { from: 2004, to: 2010, file: "CLE-2004", ref: "5zp5356wfntqosqr3ah5hmdr1" },
+    { from: 2011, to: 2017, file: "CLE-2011", ref: "e4701g88mmn7ehz2baynbs6e0" },
+    { from: 2018, to: 2022, file: "CLE-2018", ref: "22269212018" },
+  ],
+  DAL: [
+    { from: 1994, to: 2001, file: "DAL-1994", ref: "9bjmx5zlk506mle5slggyeepe" },
+    { from: 2002, to: 2017, file: "DAL-2002", ref: "ifk08eam05rwxr3yhol3whdcm" },
+  ],
+  DEN: [
+    { from: 1994, to: 2003, file: "DEN-1994", ref: "tht30q65rj1sca9rhsq5zfoih" },
+    { from: 2004, to: 2008, file: "DEN-2004", ref: "xghj2ef1pvufwapfkr5dnsfj2" },
+    { from: 2009, to: 2018, file: "DEN-2009", ref: "xeti0fjbyzmcffue57vz5o1gl" },
+  ],
+  DET: [
+    { from: 1997, to: 2001, file: "DET-1997", ref: "enfhamkfyk1vfvdjuzg67fpeg" },
+    { from: 2002, to: 2005, file: "DET-2002", ref: "444" },
+    { from: 2006, to: 2017, file: "DET-2006", ref: "3079" },
+  ],
+  GSW: [
+    { from: 1989, to: 1997, file: "GSW-1989", ref: "cb02u6k4eyzy3zwkxmivf37hj" },
+    { from: 1998, to: 2010, file: "GSW-1998", ref: "1bhcqs6l5t44lw04y1tygdsce" },
+    { from: 2011, to: 2019, file: "GSW-2011", ref: "qhhir6fj8zp30f33s7sfb4yw0" },
+  ],
+  HOU: [
+    { from: 1996, to: 2003, file: "HOU-1996", ref: "vr7yd7ghightk5f9g3jh5ltnc" },
+    { from: 2004, to: 2019, file: "HOU-2004", ref: "8xe4813lzybfhfl14axgzzqeq" },
+    { from: 2020, to: 2026, file: "HOU-2020", ref: "23068302020" },
+  ],
+  IND: [
+    { from: 1991, to: 2005, file: "IND-1991", ref: "oj83q73haoquhxqfiurpfhsgf" },
+    { from: 2006, to: 2017, file: "IND-2006", ref: "3083" },
+    { from: 2018, to: 2025, file: "IND-2018", ref: "22448122018" },
+  ],
+  LAC: [
+    { from: 1985, to: 2010, file: "LAC-1985", ref: "ioxjye9im9phdgfyfxvj1xb71" },
+    { from: 2011, to: 2015, file: "LAC-2011", ref: "bvv028jd1hhr8ee8ii7a0fg4i" },
+    { from: 2016, to: 2024, file: "LAC-2016", ref: "23654622016" },
+  ],
+  LAL: [
+    { from: 1976, to: 1999, file: "LAL-1976", ref: "erj0m2f35x8mna03t78efb5bl" },
+    { from: 2000, to: 2023, file: "LAL-2000", ref: "uig7aiht8jnpl1szbi57zzlsh" },
+  ],
+  MEM: [
+    { from: 2002, to: 2004, file: "MEM-2002", ref: "efgmdqnx7x9vie7e1zkzecqv3" },
+    { from: 2005, to: 2018, file: "MEM-2005", ref: "793" },
+  ],
+  MIA: [
+    { from: 1989, to: 1999, file: "MIA-1989", ref: "5569" },
+  ],
+  MIL: [
+    { from: 1994, to: 2006, file: "MIL-1994", ref: "800" },
+    { from: 2007, to: 2015, file: "MIL-2007", ref: "0295onf2c4xsbfsxye6i" },
+  ],
+  MIN: [
+    { from: 1997, to: 2008, file: "MIN-1997", ref: "t5mgc3aeqfofhslwi8yzua6ro" },
+    { from: 2009, to: 2017, file: "MIN-2009", ref: "zq8qkfni1g087f4245egc32po" },
+    { from: 2018, to: 2026, file: "MIN-2018", ref: "23296692018" },
+  ],
+  NYK: [
+    { from: 1996, to: 2011, file: "NYK-1996", ref: "qq6jhhi515f6i5d38errfwyr1" },
+    { from: 2012, to: 2023, file: "NYK-2012", ref: "2nn48xofg0hms8k326cqdmuis" },
+  ],
+  ORL: [
+    { from: 1990, to: 2000, file: "ORL-1990", ref: "xbimzdw5yiu03525o34bvqg9g" },
+    { from: 2001, to: 2010, file: "ORL-2001", ref: "th2p1ysxo6xd5i4er1vomjghe" },
+    { from: 2011, to: 2025, file: "ORL-2011", ref: "wd9ic7qafgfb0yxs7tem7n5g4" },
+  ],
+  PHI: [
+    { from: 1978, to: 1997, file: "PHI-1978", ref: "b63l7nnxd3bl0cxemi3qahbbp" },
+    { from: 1998, to: 2009, file: "PHI-1998", ref: "fge4lf9ridpgum631fb0gg9tt" },
+    { from: 2010, to: 2015, file: "PHI-2010", ref: "qlpk0etqwelv8artgc7tvqefu" },
+  ],
+  PHO: [
+    { from: 1993, to: 2000, file: "PHO-1993", ref: "5329" },
+    { from: 2001, to: 2013, file: "PHO-2001", ref: "g9agfgof0kzui4u445wrsj3e5" },
+  ],
+  POR: [
+    { from: 1991, to: 2002, file: "POR-1991", ref: "f82qlr90t1rza3c6f6sjb7phm" },
+    { from: 2003, to: 2003, file: "POR-2003", ref: "5767" },
+    { from: 2004, to: 2004, file: "POR-2004", ref: "5768" },
+    { from: 2005, to: 2017, file: "POR-2005", ref: "bahmh46cyy6eod2jez4g21buk" },
+  ],
+  SAC: [
+    { from: 1995, to: 2016, file: "SAC-1995", ref: "832" },
+  ],
+  SAS: [
+    { from: 1990, to: 2002, file: "SAS-1990", ref: "e04ylwkfdofkr2ctlerjov26s" },
+    { from: 2003, to: 2017, file: "SAS-2003", ref: "827" },
+  ],
+  TOR: [
+    { from: 1996, to: 2008, file: "TOR-1996", ref: "kqmesaae0efg3atwugmeohxga" },
+    { from: 2009, to: 2015, file: "TOR-2009", ref: "yfypcwqog6qx8658sn5w65huh" },
+    { from: 2016, to: 2020, file: "TOR-2016", ref: "22745782016" },
+  ],
+  UTA: [
+    { from: 1997, to: 2004, file: "UTA-1997", ref: "8316e7nrg5xuouqqo21bjgem9" },
+    { from: 2005, to: 2010, file: "UTA-2005", ref: "jy1tqovzbqgvrp2a5phwtvdfh" },
+    { from: 2011, to: 2016, file: "UTA-2011", ref: "m2leygieeoy40t46n1qqv0550" },
+    { from: 2017, to: 2022, file: "UTA-2017", ref: "23467492017" },
+    { from: 2023, to: 2025, file: "UTA-2023", ref: "23485132023" },
+  ],
+  WAS: [
+    { from: 1998, to: 2011, file: "WAS-1998", ref: "852" },
+    { from: 2012, to: 2015, file: "WAS-2012", ref: "b3619brnphtx65s2th4p9eggf" },
+  ],
+  BRK: [
+    { from: 2013, to: 2024, file: "BRK-2013", ref: "hsuff5m3dgiv20kovde422r1f" },
+  ],
+  NOP: [
+    { from: 2014, to: 2023, file: "NOP-2014", ref: "496226812014" },
+  ],
 };
 
 export function historicalLogoUrl(file: string): string {

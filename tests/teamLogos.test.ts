@@ -11,9 +11,9 @@ describe("era-safe team logos", () => {
     expect(teamLogoInfo({ abbrev: "MIA", season: 2009 })).toMatchObject({ kind: "exact" }); // Heat logo since 1999-00
     expect(teamLogoInfo({ abbrev: "CHI", season: 2011 })).toMatchObject({ kind: "exact" });
   });
-  it("otherwise the same franchise identity's official mark (never another identity's)", () => {
-    expect(teamLogoInfo({ abbrev: "PHO", season: 2005 })).toMatchObject({ kind: "identity", src: expect.stringContaining("/1610612756/") });
-    expect(teamLogoInfo({ abbrev: "CLE", season: 2009 })).toMatchObject({ kind: "identity", src: expect.stringContaining("/1610612739/") });
+  it("earlier seasons get the franchise's own mark for that era (never today's, never another identity's)", () => {
+    expect(teamLogoInfo({ abbrev: "PHO", season: 2005 })).toMatchObject({ kind: "historical", src: "/logos/historical/PHO-2001.webp" });
+    expect(teamLogoInfo({ abbrev: "CLE", season: 2009 })).toMatchObject({ kind: "historical", src: "/logos/historical/CLE-2004.webp" });
     expect(teamLogo({ abbrev: "CHH", season: 1997 })).toBe("/logos/historical/CHH-1989.webp"); // the 1988-2002 Hornets' own mark
     expect(teamLogo({ abbrev: "MIN", season: 1989 })).toBeNull(); // before the Timberwolves existed
     expect(teamLogo({ abbrev: "LAC", season: 1984 })).toBeNull(); // San Diego Clippers era
@@ -26,7 +26,13 @@ describe("era-safe team logos", () => {
       ["Nash", "PHO", 2005, "1610612756"], ["Duncan", "SAS", 2003, "1610612759"], ["Iverson", "PHI", 2001, "1610612755"],
       ["Garnett", "BOS", 2008, "1610612738"], ["Kidd", "DAL", 2011, "1610612742"], ["Paul", "LAC", 2014, "1610612746"],
     ];
-    for (const [who, ab, season, id] of want) expect(teamLogo({ abbrev: ab, season }), `${who} ${ab} ${season}`).toBe(`https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`);
+    // Dec 2026: seasons before a franchise's current mark show that era's logo.
+    const era: Record<string, string> = { "LAL 2006": "LAL-2000", "LAL 2001": "LAL-2000", "LAL 2000": "LAL-2000", "MIN 2004": "MIN-1997", "PHO 2005": "PHO-2001",
+      "SAS 2003": "SAS-2003", "PHI 2001": "PHI-1998", "DAL 2011": "DAL-2002", "LAC 2014": "LAC-2011" };
+    for (const [who, ab, season, id] of want) {
+      const f = era[`${ab} ${season}`];
+      expect(teamLogo({ abbrev: ab, season }), `${who} ${ab} ${season}`).toBe(f ? `/logos/historical/${f}.webp` : `https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`);
+    }
   });
   it("multi-team rows and unknown teams get no logo", () => {
     expect(teamLogo({ abbrev: "2TM", season: 2010 })).toBeNull();
@@ -54,12 +60,17 @@ describe("portrait logos", async () => {
   it("logos are evened out: similar visible weight on their own team color (Dec 2026)", async () => {
     const { LOGO_WEIGHT, logoKey } = await import("../lib/logoWeight");
     const cases: [string, number][] = [["HOU", 2020], ["MIN", 2020], ["UTA", 2020], ["NJN", 2002], ["SEA", 2008], ["WSB", 1997], ["LAL", 2020], ["BOS", 2020], ["VAN", 2000]];
-    const shown = cases.map(([t, s]) => { const l = portraitLogo({ team: t, season: s, size: 160 })!; return l.opacity * LOGO_WEIGHT[logoKey(l.src)!]; });
-    // Before: a 7x spread at the same opacity. After: within 2.5x (the thin Bullets wordmark is held back by the
-    // opacity ceiling, which keeps every logo a background element).
+    const logos = cases.map(([t, s]) => portraitLogo({ team: t, season: s, size: 160 })!);
+    // Before: a 7x spread at the same opacity. After: within 2.5x. Marks that barely show on their own field (the thin
+    // Bullets wordmark; since Dec 2026 also the 2016-22 Jazz note, navy on the navy field) are lifted only to the
+    // opacity ceiling, which keeps every logo a background element.
+    const capped = logos.filter((l) => l.opacity >= 0.36);
+    expect(capped.map((l) => logoKey(l.src))).toEqual(["UTA-2017", "WSB-1988"]);
+    const shown = logos.filter((l) => l.opacity < 0.36).map((l) => l.opacity * LOGO_WEIGHT[logoKey(l.src)!]);
     expect(Math.max(...shown) / Math.min(...shown)).toBeLessThan(2.5);
     // The Rockets' red ball on a red field is lifted; the Timberwolves' bright mark is toned down.
-    expect(portraitLogo({ team: "HOU", season: 2020, size: 160 })!.opacity).toBeGreaterThan(portraitLogo({ team: "MIN", season: 2020, size: 160 })!.opacity * 2.5);
+    // (today's marks, in use from 2026-27)
+    expect(portraitLogo({ team: "HOU", season: 2027, size: 160 })!.opacity).toBeGreaterThan(portraitLogo({ team: "MIN", season: 2027, size: 160 })!.opacity * 2.5);
   });
   it("former identities get their own era logo behind the portrait; multi-team rows: none", () => {
     expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBe("/logos/historical/SEA-2002.webp");
@@ -79,8 +90,9 @@ describe("portrait logos", async () => {
   });
   it("the season's team decides, never the photo", () => {
     expect(portraitLogo({ team: "CHI", season: 2011, size: 160 })?.src).toContain("1610612741"); // Rose 2010-11 Bulls
-    expect(portraitLogo({ team: "LAL", season: 2020, size: 160 })?.src).toContain("1610612747"); // LeBron 2019-20 Lakers
-    expect(portraitLogo({ team: "CLE", season: 2009, size: 160 })?.src).toContain("1610612739"); // LeBron 2008-09 Cavaliers
+    expect(portraitLogo({ team: "LAL", season: 2020, size: 160 })?.src).toBe("/logos/historical/LAL-2000.webp"); // LeBron 2019-20 Lakers (that era's mark)
+    expect(portraitLogo({ team: "LAL", season: 2024, size: 160 })?.src).toContain("1610612747"); // today's Lakers mark from 2023-24
+    expect(portraitLogo({ team: "CLE", season: 2009, size: 160 })?.src).toBe("/logos/historical/CLE-2004.webp"); // LeBron 2008-09 Cavaliers
     expect(portraitLogo({ team: "SEA", season: 2008, size: 160 })?.src).toBe("/logos/historical/SEA-2002.webp"); // Durant's SuperSonics: never the Thunder
     expect(portraitLogo({ team: "NJN", season: 2002, size: 160 })?.src).toBe("/logos/historical/NJN-1998.webp"); // Kidd's New Jersey Nets, never Brooklyn
     expect(portraitLogo({ team: "CHI", season: null, size: 160 })).toBeNull(); // no season context, no logo
@@ -114,11 +126,55 @@ describe("historical team identities (Dec 2026)", async () => {
       ["CHA", 2006, "CHA-2005"], ["CHA", 2010, "CHA-2008"], ["CHA", 2014, "CHA-2013"],
     ];
     for (const [ab, season, file] of cases) expect(teamLogo({ abbrev: ab, season }), `${ab} ${season}`).toBe(`/logos/historical/${file}.webp`);
-    expect(teamLogo({ abbrev: "BRK", season: 2013 })).toContain("/1610612751/"); // Brooklyn from 2012-13
+    expect(teamLogo({ abbrev: "BRK", season: 2013 })).toBe("/logos/historical/BRK-2013.webp"); // Brooklyn's 2012-24 shield
+    expect(teamLogo({ abbrev: "BRK", season: 2025 })).toContain("/1610612751/"); // today's mark from 2024-25
     expect(teamLogo({ abbrev: "OKC", season: 2009 })).toContain("/1610612760/");
-    expect(teamLogo({ abbrev: "WAS", season: 1998 })).toContain("/1610612764/"); // Wizards from 1997-98
+    expect(teamLogo({ abbrev: "WAS", season: 1998 })).toBe("/logos/historical/WAS-1998.webp"); // Wizards' first mark, 1997-98
   });
   it("current-season views are unaffected (CHA today is the Hornets)", () => {
     expect(teamLogo({ abbrev: "CHA" })).toContain("/1610612766/");
+  });
+});
+
+describe("era-correct logos for every current franchise (Dec 2026)", async () => {
+  const fs = await import("fs");
+  const { HISTORICAL_LOGOS } = await import("../lib/teamLogos");
+  const { LOGO_WEIGHT } = await import("../lib/logoWeight");
+  const FORMER = new Set(["NJN", "SEA", "VAN", "CHH", "NOH", "NOK", "CHA", "WSB"]);
+  it("the owner's examples show the mark used that season", () => {
+    expect(teamLogo({ abbrev: "GSW", season: 2016 })).toBe("/logos/historical/GSW-2011.webp"); // Curry 2015-16: the bridge
+    expect(teamLogo({ abbrev: "CLE", season: 2009 })).toBe("/logos/historical/CLE-2004.webp"); // LeBron 2008-09
+    expect(teamLogo({ abbrev: "MIN", season: 2004 })).toBe("/logos/historical/MIN-1997.webp"); // Garnett 2003-04
+  });
+  it("every era's first and last season use its file; the next season moves on to the next mark", () => {
+    for (const [ab, eras] of Object.entries(HISTORICAL_LOGOS)) {
+      if (FORMER.has(ab)) continue;
+      eras.forEach((e, i) => {
+        for (const season of [Math.max(e.from, 1997), e.to]) expect(teamLogo({ abbrev: ab, season }), `${ab} ${season}`).toBe(`/logos/historical/${e.file}.webp`);
+        const next = eras[i + 1];
+        if (next) expect(next.from, `${ab} ${e.file}`).toBe(e.to + 1);
+        else {
+          expect(LOGO_SINCE[ab], `${ab} today's mark follows ${e.file}`).toBe(e.to + 1);
+          expect(teamLogoInfo({ abbrev: ab, season: e.to + 1 }), `${ab} ${e.to + 1}`).toMatchObject({ kind: "exact" });
+        }
+      });
+    }
+  });
+  it("no player-season in the data (1996-97 on) falls back to today's mark by identity alone", () => {
+    const misses: string[] = [];
+    for (const f of fs.readdirSync("public/data/seasons")) {
+      const season = parseInt(f);
+      for (const r of JSON.parse(fs.readFileSync(`public/data/seasons/${f}`, "utf8")) as { team: string }[]) {
+        if (teamLogoInfo({ abbrev: r.team, season })?.kind === "identity") misses.push(`${r.team} ${season}`);
+      }
+    }
+    expect([...new Set(misses)]).toEqual([]);
+  });
+  it("every era file has a measured weight, so it fades like the others", () => {
+    for (const eras of Object.values(HISTORICAL_LOGOS)) for (const e of eras) expect(LOGO_WEIGHT[e.file], e.file).toBeGreaterThan(0);
+  });
+  it("current-season views still use the NBA's official logo", () => {
+    for (const [ab, id] of Object.entries(CURRENT_TEAM_IDS)) expect(teamLogo({ abbrev: ab }), ab).toBe(`https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`);
+    expect(teamLogo({ teamId: "1610612745" })).toContain("/1610612745/");
   });
 });
