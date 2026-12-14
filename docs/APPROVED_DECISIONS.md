@@ -4,7 +4,7 @@ The settled product decisions and the review status of recent work. "Approved" m
 promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
 numbers in brackets). Working rules: `CLAUDE.md`.
 
-Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3 authorized: Task 1 implemented, awaiting review; shot-aware Game DNA research concluded, implementation deferred).
+Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
 
 **Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
 [105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
@@ -48,10 +48,21 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged. Owner's physical-iPhone
   review (Dec 11): Quentin Grimes, Lonzo Ball and Rudy Gobert passed; Tobias Harris did not [105].
 
-## Implemented, awaiting owner review (Phase 3 Task 1, Dec 11)
+## Implemented, awaiting owner's physical-iPhone sign-off (Phase 3 Task 1, Dec 11-12)
 - **Standout performances [106]:** lines with 10+ PTS, REB or AST or 5+ STL or BLK, ranked by how few player games this
   season reached all of those numbers; one box-score reason per row; Played-like percentile labelled
-  "match strength"; incomplete-night note. Featured story unchanged.
+  "match strength"; incomplete-night note; stacked entries on phones. Featured story unchanged.
+- **Surnames [107]:** one shared helper; suffixes (Jr., Sr., II-V) never shown as the surname.
+- **Closest historical season when none qualifies [108]:** shown as "Closest historical season — not a close match"
+  (weak-match checks: Davis → O'Quinn, Young → Billups, Kyshawn George → Pokusevski); matching model unchanged.
+- **Desktop Standout wrap [109]:** the no-match reason wraps inside its column.
+
+## Implemented, awaiting owner's final visual approval (Phase 3 Task 2, Dec 12-14)
+- **Background logos about 45% [110]** (replaces ~85% from #43); small cards keep badges; phones unchanged.
+- **Historical team logos: complete (owner accepted Dec 14) [111, 112].** Every season since 1996-97 shows that
+  franchise's logo for the season (71 eras, 66 files, SportsLogos.net, credited on /credits); four eras use legible
+  badge/backdrop versions of the same era's artwork. Accepted limitation: the 2016-22 Jazz note's outline is faint in
+  14px desktop badges (the team stays identifiable). No further logo or portrait changes without a demonstrated defect.
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
@@ -68,6 +79,8 @@ Last updated: Dec 11, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
   to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
 - Physical-iPhone verification is outstanding for the items awaiting review.
+- Historical player photos can show a jersey from another season or team (source-photo limitation, documented in
+  `docs/photo-system.md` and under matchup portraits); no automatic replacements.
 
 ## Required before release: independent pre-release audit (not started)
 Carried out independently of the work being reviewed. Required investigation:
@@ -80,8 +93,7 @@ Carried out independently of the work being reviewed. Required investigation:
 - Outcome to bring to the owner: findings and options only. Changes to classifications or rules need his decision.
 
 ## Planned / future (not started; needs authorization)
-- Phase 3 Task 2 onward.
-- **Phase 3 Task 2 (homepage imagery), in progress (owner, Dec 12):** background logos ~45% (ISSUES #110, replaces ~85% from #43); small cards keep badges; phones unchanged; era-correct logos for every franchise since 1996-97 (owner approved Dec 14; 71 eras, 66 files; #111); four eras use legible badge/backdrop versions (#112).
+- Phase 3 tasks after Task 2 (none defined in these records yet).
 - **Shot-aware Game DNA, deferred (owner, Dec 11):** current matching model, cutoff, calibration and rankings kept.
   Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
   models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
