@@ -46,8 +46,9 @@ export default function CreditsPage() {
             SuperSonics, Vancouver Grizzlies, the 1988-2002 Charlotte Hornets, New Orleans and New Orleans/Oklahoma City Hornets, Charlotte Bobcats,
             Washington Bullets) and every current franchise&rsquo;s earlier primary logos since 1996-97 are copies of each team&rsquo;s primary logo for
             those seasons as catalogued by <a href="https://www.sportslogos.net/" target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">SportsLogos.net</a> (Chris
-            Creamer&rsquo;s Sports Logos Page), resized and shown as team badges and faded behind player photos. No license to these marks has been
-            granted to COURT DNA.
+            Creamer&rsquo;s Sports Logos Page), resized and shown as team badges and faded behind player photos. For four eras whose primary logo can&rsquo;t be read
+            on the site&rsquo;s dark backgrounds, badges or photo backgrounds use the same era&rsquo;s alternate or &ldquo;on dark&rdquo; version
+            instead; two all-black marks are drawn white. No license to these marks has been granted to COURT DNA.
           </p>
         </section>
         <section aria-labelledby="cr-photos">

@@ -93,7 +93,15 @@ export function franchiseKey(abbrev: string | null | undefined): string | null {
  * 2001-08 SuperSonics mark identically. The 2005-07 New Orleans/Oklahoma City Hornets used the New Orleans Hornets'
  * 2002-08 primary logo.
  */
-export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; to: number; file: string; ref: string }[]>> = {
+/**
+ * One era's logo. `file` is the primary mark. Four eras (Dec 2026 legibility check) also name the version drawn in small
+ * badges (`badge`) and/or behind portraits (`backdrop`), because the primary disappears there; every other era uses
+ * `file` everywhere. Each is the same era's own artwork from SportsLogos.net (ref in the comment beside it), except two
+ * contrast treatments of black artwork on the site's dark backgrounds (black drawn white, shape unchanged).
+ */
+export type HistoricalLogo = { from: number; to: number; file: string; ref: string; badge?: string; backdrop?: string };
+
+export const HISTORICAL_LOGOS: Readonly<Record<string, readonly HistoricalLogo[]>> = {
   NJN: [
     { from: 1991, to: 1997, file: "NJN-1991", ref: "2hh70mg3h40yl41tzfpn3gha2" },
     { from: 1998, to: 2012, file: "NJN-1998", ref: "hvkhsaffs9x9zre7gku4vmnte" },
@@ -150,7 +158,9 @@ export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; 
   ],
   HOU: [
     { from: 1996, to: 2003, file: "HOU-1996", ref: "vr7yd7ghightk5f9g3jh5ltnc" },
-    { from: 2004, to: 2019, file: "HOU-2004", ref: "8xe4813lzybfhfl14axgzzqeq" },
+    // Badge: the era's "R" alternate (etpzlhc48xgh58agjuln2khsl). Backdrop: its reverse version, a white R
+    // (f2wtgg7p42ovwu4flwvdk04h9, red square removed). The thin red wordmark vanished on the red field and in badges.
+    { from: 2004, to: 2019, file: "HOU-2004", ref: "8xe4813lzybfhfl14axgzzqeq", badge: "HOU-2004-r", backdrop: "HOU-2004-r-white" },
     { from: 2020, to: 2026, file: "HOU-2020", ref: "23068302020" },
   ],
   IND: [
@@ -202,7 +212,9 @@ export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; 
     { from: 2001, to: 2013, file: "PHO-2001", ref: "g9agfgof0kzui4u445wrsj3e5" },
   ],
   POR: [
-    { from: 1991, to: 2002, file: "POR-1991", ref: "f82qlr90t1rza3c6f6sjb7phm" },
+    // Badge: the era's pinwheel alternate (61thu01puuyq0kkhk9vdnsgcl); its black stripes drawn white (contrast
+    // treatment) so it shows on dark. The 4:1 wordmark was 3px tall in a badge; behind portraits it stays readable.
+    { from: 1991, to: 2002, file: "POR-1991", ref: "f82qlr90t1rza3c6f6sjb7phm", badge: "POR-1991-pin" },
     { from: 2003, to: 2003, file: "POR-2003", ref: "5767" },
     { from: 2004, to: 2004, file: "POR-2004", ref: "5768" },
     { from: 2005, to: 2017, file: "POR-2005", ref: "bahmh46cyy6eod2jez4g21buk" },
@@ -223,8 +235,12 @@ export const HISTORICAL_LOGOS: Readonly<Record<string, readonly { from: number; 
     { from: 1997, to: 2004, file: "UTA-1997", ref: "8316e7nrg5xuouqqo21bjgem9" },
     { from: 2005, to: 2010, file: "UTA-2005", ref: "jy1tqovzbqgvrp2a5phwtvdfh" },
     { from: 2011, to: 2016, file: "UTA-2011", ref: "m2leygieeoy40t46n1qqv0550" },
-    { from: 2017, to: 2022, file: "UTA-2017", ref: "23467492017" },
-    { from: 2023, to: 2025, file: "UTA-2023", ref: "23485132023" },
+    // The team's own "on dark" versions of the era's marks: badge, note and ball (23481572017); backdrop, the full
+    // primary (23458762017). The primary is navy, invisible on the navy field and dark cards.
+    { from: 2017, to: 2022, file: "UTA-2017", ref: "23467492017", badge: "UTA-2017-note", backdrop: "UTA-2017-dark" },
+    // All-black marks (no dark-background version is catalogued): contrast treatment, drawn white. Badge: the note
+    // alternate (23455152023); backdrop: the primary.
+    { from: 2023, to: 2025, file: "UTA-2023", ref: "23485132023", badge: "UTA-2023-note", backdrop: "UTA-2023-white" },
   ],
   WAS: [
     { from: 1998, to: 2011, file: "WAS-1998", ref: "852" },
@@ -250,12 +266,15 @@ const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
  *  - `season` given: a historical season -> that identity's era logo (HISTORICAL_LOGOS), else the franchise's official
  *    logo when LOGO_SINCE or IDENTITY_SINCE covers it.
  */
-export function teamLogo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): string | null {
+export function teamLogo(opts: LogoQuery): string | null {
   return teamLogoInfo(opts)?.src ?? null;
 }
 
+/** `use`: "badge" for small team badges, "backdrop" behind portraits; an era with a version for that use returns it. */
+export type LogoQuery = { abbrev?: string | null; teamId?: string | null; season?: number | null; use?: "badge" | "backdrop" };
+
 /** As teamLogo, plus whether the mark is the exact one in use that season ("exact") or the franchise's current mark. */
-export function teamLogoInfo(opts: { abbrev?: string | null; teamId?: string | null; season?: number | null }): { src: string; kind: "current" | "exact" | "identity" | "historical" } | null {
+export function teamLogoInfo(opts: LogoQuery): { src: string; kind: "current" | "exact" | "identity" | "historical" } | null {
   const ab = (opts.abbrev ?? "").toUpperCase();
   if (opts.season == null) {
     if (opts.teamId && NBA_TEAM_ID.test(opts.teamId)) return { src: logoUrl(opts.teamId), kind: "current" };
@@ -263,7 +282,7 @@ export function teamLogoInfo(opts: { abbrev?: string | null; teamId?: string | n
   }
   const season = opts.season;
   const hist = has(HISTORICAL_LOGOS, ab) ? HISTORICAL_LOGOS[ab].find((e) => season >= e.from && season <= e.to) : undefined;
-  if (hist) return { src: historicalLogoUrl(hist.file), kind: "historical" };
+  if (hist) return { src: historicalLogoUrl((opts.use === "badge" && hist.badge) || (opts.use === "backdrop" && hist.backdrop) || hist.file), kind: "historical" };
   if (has(LOGO_SINCE, ab) && season >= LOGO_SINCE[ab]) return { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "exact" };
   if (has(IDENTITY_SINCE, ab) && season >= IDENTITY_SINCE[ab]) {
     const cur = has(IDENTITY_ALIAS, ab) ? IDENTITY_ALIAS[ab] : ab;

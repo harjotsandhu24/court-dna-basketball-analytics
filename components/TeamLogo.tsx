@@ -11,7 +11,7 @@ import { teamLogo } from "@/lib/teamLogos";
  * A server-rendered image can fail before hydration attaches onError, so the ref also checks for an already-failed image.
  */
 export default function TeamLogo({ abbrev, teamId, season = null, size = 20, label, className = "", monogram = true, phoneGrow = true }: { abbrev: string | null | undefined; teamId?: string | null; season?: number | null; size?: number; label?: string; className?: string; monogram?: boolean; phoneGrow?: boolean }) {
-  const src = teamLogo({ abbrev, teamId, season });
+  const src = teamLogo({ abbrev, teamId, season, use: "badge" });
   const [failed, setFailed] = useState<string | null>(null);
   const ab = (abbrev ?? "").toUpperCase();
   const a11y = label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true as const };

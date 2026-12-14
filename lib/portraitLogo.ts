@@ -45,7 +45,7 @@ export function portraitLogo(o: { team?: string | null; teamId?: string | null; 
   const team = o.team.toUpperCase();
   const tier = portraitLogoTier(o.size);
   if (!tier) return null;
-  const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season });
+  const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season, use: "backdrop" });
   if (!src) return null;
   // Evened out per logo: a weak mark on its own color (Rockets, Jazz) is lifted, a strong one (Timberwolves) toned down.
   const st = LOGO_STYLE[tier];
