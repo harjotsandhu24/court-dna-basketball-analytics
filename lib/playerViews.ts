@@ -6,6 +6,32 @@
 import { SEASON_MAX, seasonLabel } from "./config";
 import { playerSeasonOptions, resolvePlayerSeason } from "./playerSeasons";
 import type { PlayersIndexEntry } from "./types";
+import { parsePlayerSeasonKey } from "./similarity";
+import { surname } from "./names";
+
+/**
+ * A two-player comparison carried into another view (?compare=jamesle01_2009,wadedw01_2009), so that view can offer
+ * the way back to it (Dec 14 navigation audit). Both sides must be well-formed player-season keys; anything else is
+ * ignored.
+ */
+export type CompareContext = { a: { id: string; season: number }; b: { id: string; season: number }; raw: string };
+export function parseCompareContext(raw: string | null | undefined): CompareContext | null {
+  const parts = (raw ?? "").split(",");
+  if (parts.length !== 2) return null;
+  const a = parsePlayerSeasonKey(parts[0]), b = parsePlayerSeasonKey(parts[1]);
+  return a && b ? { a, b, raw: `${parts[0]},${parts[1]}` } : null;
+}
+export function compareContextParam(a: { player_id: string; season: number }, b: { player_id: string; season: number }): string {
+  return `${a.player_id}_${a.season},${b.player_id}_${b.season}`;
+}
+/** "Back to James vs. Wade, 2008-09" (seasons named once when equal; full names when the surnames are the same). */
+export function compareBackLabel(ctx: CompareContext, nameA: string, nameB: string): string {
+  const same = surname(nameA) === surname(nameB);
+  const na = same ? nameA : surname(nameA), nb = same ? nameB : surname(nameB);
+  return ctx.a.season === ctx.b.season
+    ? `Back to ${na} vs. ${nb}, ${seasonLabel(ctx.a.season)}`
+    : `Back to ${na} ${seasonLabel(ctx.a.season)} vs. ${nb} ${seasonLabel(ctx.b.season)}`;
+}
 
 export type PlayerView = "dna" | "career" | "shots" | "compare" | "games";
 export const VIEW_ORDER: PlayerView[] = ["dna", "career", "shots", "compare", "games"];
