@@ -56,6 +56,9 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Closest historical season when none qualifies [108]:** shown as "Closest historical season — not a close match"
   (weak-match checks: Davis → O'Quinn, Young → Billups, Kyshawn George → Pokusevski); matching model unchanged.
 - **Desktop Standout wrap [109]:** the no-match reason wraps inside its column.
+- **Navigation handoffs [114, 115] (independent navigation audit, Dec 14):** Back from a season opened in Game DNA's
+  "Who did they play like?" returns to the same player and match; Shot Profiles opened from a two-player Compare links
+  back to that exact pair. Model, rankings and layouts unchanged.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
@@ -104,6 +107,11 @@ Carried out independently of the work being reviewed. Required investigation:
   Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
   models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
   locations without changing the rankings. Research record: `docs/daily-dna-match.md`, "Shot-location research".
+- Deferred navigation improvements (independent navigation audit, Dec 14; recorded, not implemented):
+  - contextual Compare → Player Map links;
+  - exact-season player links from Build a Five results;
+  - Shot Chart links near Career insights;
+  - direct date navigation for older scores.
 - Fan-first audit items, recorded only (ISSUES.md, Dec 10):
   - Compare's paired bars still say "50 · middle";
   - Player Map wording;

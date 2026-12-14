@@ -87,3 +87,22 @@ describe("current-season games", () => {
     expect(Math.max(...idx.goberru01.seasons)).toBe(SEASON_MAX);
   });
 });
+
+describe("a comparison carried into Shot Profiles (Dec 14 navigation audit)", async () => {
+  const { parseCompareContext, compareContextParam, compareBackLabel } = await import("@/lib/playerViews");
+  it("round-trips the exact pair and seasons", () => {
+    const raw = compareContextParam({ player_id: "jamesle01", season: 2009 }, { player_id: "wadedw01", season: 2009 });
+    expect(raw).toBe("jamesle01_2009,wadedw01_2009");
+    expect(parseCompareContext(raw)).toEqual({ a: { id: "jamesle01", season: 2009 }, b: { id: "wadedw01", season: 2009 }, raw });
+  });
+  it("ignores anything that isn't two valid player-seasons", () => {
+    for (const bad of [null, "", "jamesle01_2009", "jamesle01_2009,", "jamesle01_2009,wadedw01_1900", "a,b", "jamesle01_2009,wadedw01_2009,x"]) expect(parseCompareContext(bad), String(bad)).toBeNull();
+  });
+  it("names the way back with surnames, the season once when shared, and full names when surnames match", () => {
+    const same = parseCompareContext("jamesle01_2009,wadedw01_2009")!;
+    expect(compareBackLabel(same, "LeBron James", "Dwyane Wade")).toBe("Back to James vs. Wade, 2008-09");
+    const diff = parseCompareContext("jamesle01_2009,wadedw01_2011")!;
+    expect(compareBackLabel(diff, "LeBron James", "Dwyane Wade")).toBe("Back to James 2008-09 vs. Wade 2010-11");
+    expect(compareBackLabel(parseCompareContext("jamesle01_2009,jamesmi01_2009")!, "LeBron James", "Mike James")).toBe("Back to LeBron James vs. Mike James, 2008-09");
+  });
+});

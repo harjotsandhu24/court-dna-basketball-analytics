@@ -30,6 +30,7 @@ import { useLoad } from "@/lib/useLoad";
 import { DataError, type LoadState } from "@/lib/loadState";
 import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
+import { compareContextParam } from "@/lib/playerViews";
 import { surname } from "@/lib/names";
 
 const SELECT_CLASS =
@@ -560,15 +561,15 @@ function CourtPair({ a, b }: { a: PlayerSeasonRecord; b: PlayerSeasonRecord }) {
         <button type="button" className="seg min-w-0 flex-1" aria-pressed={side === "b"} onClick={() => setSide("b")}><span className="truncate">{b.player} {b.season_label}</span></button>
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className={side === "a" ? "" : "hidden lg:block"}><ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} /><ShotsLink r={a} /></div>
-        <div className={side === "b" ? "" : "hidden lg:block"}><ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} /><ShotsLink r={b} /></div>
+        <div className={side === "a" ? "" : "hidden lg:block"}><ShotDna data={a.shot_dna} season={a.season} playerId={a.player_id} /><ShotsLink r={a} pair={compareContextParam(a, b)} /></div>
+        <div className={side === "b" ? "" : "hidden lg:block"}><ShotDna data={b.shot_dna} season={b.season} playerId={b.player_id} /><ShotsLink r={b} pair={compareContextParam(a, b)} /></div>
       </div>
     </div>
   );
 }
 
-function ShotsLink({ r }: { r: PlayerSeasonRecord }) {
-  return <Link href={`/shots?player=${r.player_id}&season=${r.season}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>{surname(r.player)}&rsquo;s full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>;
+function ShotsLink({ r, pair }: { r: PlayerSeasonRecord; pair: string }) {
+  return <Link href={`/shots?player=${r.player_id}&season=${r.season}&compare=${pair}`} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>{surname(r.player)}&rsquo;s full shot profile <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>;
 }
 
 function RowStat({ label, a, b }: { label: string; a: number | null; b: number | null }) {
@@ -666,7 +667,7 @@ function CompareViews({ a, b }: { a: PlayerSeasonRecord | null; b: PlayerSeasonR
     <div className="mb-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
       {sides.map(({ r, side }) => (
         <div key={side} className="min-w-0" data-compare-views-side={side}>
-          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${same ? r.player : lastOfRec(r)}:`} />
+          <PlayerViews playerId={r.player_id} name={r.player} season={r.season} latestSeason={latest(r)} current={null} live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} omit={["compare"]} label={`${same ? r.player : lastOfRec(r)}:`} shotsCompare={a && b ? compareContextParam(a, b) : undefined} />
         </div>
       ))}
     </div>

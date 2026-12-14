@@ -49,8 +49,23 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
     if (p && usable.some((e) => e.playerId === p)) setSel(p);
     else if (p) setMissing(true);
     setMatchKey(q.get("match"));
+    // Arriving at this section on purpose (a "#played-like" link, or Back after leaving from here): land on it once the
+    // section has rendered. A plain game link has no hash and never scrolls here (Dec 14 navigation audit).
+    if (window.location.hash === "#played-like") {
+      const id = window.setTimeout(() => document.getElementById("played-like")?.scrollIntoView({ block: "start" }), 0);
+      return () => window.clearTimeout(id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Keep the chosen player, match and this section in the address (replacing the entry, not adding one), so Back from a
+  // season opened here returns to the same comparison instead of the top of the page or the box score.
+  const remember = (playerId: string, key: string | null) => {
+    const q = new URLSearchParams(window.location.search);
+    q.set("player", playerId);
+    if (key) q.set("match", key);
+    else q.delete("match");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q.toString()}#played-like`);
+  };
   const cur = usable.find((e) => e.playerId === sel) ?? first;
   const missingNote = missing ? <p className="mt-3 rounded-xl bg-arena-panel/60 px-4 py-3 text-sm text-stone-light" data-match-missing>This player&rsquo;s game has no historical match: it was either too small a sample (a match needs 20 minutes and 8 shots) or no qualified season was close enough.</p> : null;
   if (!cur || (cur.view.status !== "ok" && cur.view.status !== "nearest")) {
@@ -73,14 +88,15 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
       {usable.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Player">
           {usable.map((e) => (
-            <button key={e.playerId} type="button" aria-pressed={e.playerId === cur.playerId} onClick={() => { setSel(e.playerId); setMatchKey(null); }} className={`seg ${e.playerId === cur.playerId ? "seg-on" : ""}`}>
+            <button key={e.playerId} type="button" aria-pressed={e.playerId === cur.playerId} onClick={() => { setSel(e.playerId); setMatchKey(null); remember(e.playerId, null); }} className={`seg ${e.playerId === cur.playerId ? "seg-on" : ""}`}>
               {surname(e.name)} <span className="ml-1 text-xs opacity-70 tabular">{e.team} · {e.pts ?? "—"}</span>
             </button>
           ))}
         </div>
       )}
-      <div className="mt-4 rounded-3xl bg-arena-panel/70 p-4 sm:p-5">
-        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact allowNearest playerName={cur.name} initialPick={mi} onPick={(i) => setMatchKey(`${view.matches[i].id}_${view.matches[i].season}`)} detailLink={false} />
+      {/* Opening a season from here records this comparison first (see remember), so Back lands on it. */}
+      <div className="mt-4 rounded-3xl bg-arena-panel/70 p-4 sm:p-5" onClickCapture={(ev) => { if ((ev.target as HTMLElement).closest("a[href]")) remember(cur.playerId, `${m.id}_${m.season}`); }}>
+        <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact allowNearest playerName={cur.name} initialPick={mi} onPick={(i) => { const k = `${view.matches[i].id}_${view.matches[i].season}`; setMatchKey(k); remember(cur.playerId, k); }} detailLink={false} />
       </div>
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
