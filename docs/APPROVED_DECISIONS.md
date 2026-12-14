@@ -56,6 +56,8 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Closest historical season when none qualifies [108]:** shown as "Closest historical season — not a close match"
   (weak-match checks: Davis → O'Quinn, Young → Billups, Kyshawn George → Pokusevski); matching model unchanged.
 - **Desktop Standout wrap [109]:** the no-match reason wraps inside its column.
+- **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
+  title once the night is complete. Ranking unchanged.
 
 ## Implemented, awaiting owner's final visual approval (Phase 3 Task 2, Dec 12-14)
 - **Background logos about 45% [110]** (replaces ~85% from #43); small cards keep badges; phones unchanged.
@@ -90,6 +92,10 @@ Carried out independently of the work being reviewed. Required investigation:
   free-throw attempts per 10 shots 2.4 (average 2.6, 190th); Rim Pressure rating 37.7.
 - **Similar mismatches across other player-seasons:** at minimum the 646 seasons (602 eligible) classified by that
   fallback rule, and any other season whose archetype name implies a skill its measurements don't support.
+- **Standout ranking: rarity vs overall quality (owner, Dec 14; recorded, not changed):** rarity counts only categories
+  that reach 10 (PTS/REB/AST) or 5 (STL/BLK), so near-misses (Wembanyama's 8 assists, 3 steals, 3 blocks) don't count,
+  and single-category defensive lines can outrank big scoring games (Dec 13: 9 points and 5 blocks ranked 5th, a
+  36-point game 10th). Question: should the ranking balance statistical rarity against overall performance?
 - Outcome to bring to the owner: findings and options only. Changes to classifications or rules need his decision.
 
 ## Planned / future (not started; needs authorization)

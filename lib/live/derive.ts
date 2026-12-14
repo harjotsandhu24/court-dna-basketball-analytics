@@ -256,9 +256,14 @@ export function standoutRarityShort(p: StandoutPerformance): string {
 }
 
 /** How many of a date's competitive games are final (postponed and cancelled games aren't counted). */
-export function slateProgress(s: LiveSeason, date: string): { final: number; total: number } {
+export function slateProgress(s: LiveSeason, date: string): { final: number; total: number; awaitingBox: number } {
   const gs = gamesOn(s, date).filter((g) => COMPETITIVE.includes(g.type) && g.status !== "postponed" && g.status !== "cancelled");
-  return { final: gs.filter(hasFinalScore).length, total: gs.length };
+  // A game counts as final for the rankings only once its player box score is in (the source can publish a final
+  // score before the player lines); until then its lines can't be ranked.
+  const idx = seasonIndex(s);
+  const scored = gs.filter(hasFinalScore);
+  const final = scored.filter((g) => (idx.linesByGame.get(g.id)?.length ?? 0) > 0).length;
+  return { final, total: gs.length, awaitingBox: scored.length - final };
 }
 
 export interface FeaturedStory {

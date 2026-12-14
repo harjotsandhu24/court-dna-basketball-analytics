@@ -122,13 +122,22 @@ describe("standout performances: partial nights and limited data", () => {
       [...history, nightGames[0], { id: "0022609002", date: night, home: T.BOS, away: T.NYK, status: "in_progress", statusText: "Q3" }, { id: "0022609003", date: night, home: T.GSW, away: T.LAL, status: "scheduled" }],
       [...historyLines, ...nightLines.filter((l) => l.game === "0022609001")],
     );
-    expect(slateProgress(partial, night)).toEqual({ final: 1, total: 3 });
+    expect(slateProgress(partial, night)).toEqual({ final: 1, total: 3, awaitingBox: 0 });
     expect(standoutPerformancesOn(partial, night, 5).every((p) => p.line.gameId === "0022609001")).toBe(true);
-    expect(slateProgress(season, night)).toEqual({ final: 2, total: 2 });
+    expect(slateProgress(season, night)).toEqual({ final: 2, total: 2, awaitingBox: 0 });
   });
   it("doesn't count postponed games as unfinished", () => {
     const ppd = buildSeason([...nightGames, { id: "0022609004", date: night, home: T.GSW, away: T.NYK, status: "scheduled", statusText: "PPD" }], nightLines);
-    expect(slateProgress(ppd, night)).toEqual({ final: 2, total: 2 });
+    expect(slateProgress(ppd, night)).toEqual({ final: 2, total: 2, awaitingBox: 0 });
+  });
+  it("a cancelled game doesn't hold the night open either", () => {
+    const off = buildSeason([...nightGames, { id: "0022609005", date: night, home: T.BOS, away: T.LAL, status: "scheduled", statusText: "Cancelled" }], nightLines);
+    expect(slateProgress(off, night)).toEqual({ final: 2, total: 2, awaitingBox: 0 });
+  });
+  it("a final score without its box score isn't final for the rankings yet (Dec 14)", () => {
+    // The second game is final on the scoreboard, but the source hasn't published its player lines yet.
+    const noBox = buildSeason([...history, ...nightGames], [...historyLines, ...nightLines.filter((l) => l.game === "0022609001")]);
+    expect(slateProgress(noBox, night)).toEqual({ final: 1, total: 2, awaitingBox: 1 });
   });
   it("works on opening night, comparing only with that night's games", () => {
     const opening = buildSeason(nightGames, nightLines);
