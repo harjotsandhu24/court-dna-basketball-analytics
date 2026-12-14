@@ -104,6 +104,8 @@ async def main():
             pts: r.children[3].innerText, reb: r.children[4].innerText, ast: r.children[5].innerText,
             pct: [...r.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
         ok("every standout row has a one-line reason", all(x["reason"] for x in rr), rr)
+        spill = await rows.evaluate_all("els => els.flatMap(r => [...r.children].filter(c => getComputedStyle(c).display !== 'none' && c.scrollWidth > c.clientWidth + 1).map(c => c.innerText.slice(0, 60)))")
+        ok("no standout cell spills into the next column (e.g. 'Too small a sample' over Game)", not spill, spill)
         ok("each reason ends with this season's count of games that reached those numbers", all(re.search(r"\d[\d,]* of [\d,]+ player games this season reached", x["reason"]) for x in rr), [x["reason"] for x in rr])
         def agrees(x):
             for v, word in ((x["pts"], "point"), (x["reb"], "rebound"), (x["ast"], "assist")):
