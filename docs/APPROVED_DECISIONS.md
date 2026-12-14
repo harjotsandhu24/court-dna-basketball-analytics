@@ -81,6 +81,7 @@ Carried out independently of the work being reviewed. Required investigation:
 
 ## Planned / future (not started; needs authorization)
 - Phase 3 Task 2 onward.
+- **Phase 3 Task 2 (homepage imagery), in progress (owner, Dec 12):** background logos ~45% (ISSUES #110, replaces ~85% from #43); small cards keep badges; phones unchanged; era-correct logos for every franchise scoped at 69 marks, awaiting approval (#111).
 - **Shot-aware Game DNA, deferred (owner, Dec 11):** current matching model, cutoff, calibration and rankings kept.
   Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
   models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot

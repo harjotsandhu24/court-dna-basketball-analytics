@@ -269,7 +269,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                             </span>
                           </span>
                         ) : (
-                          <span className="text-stone">{none}</span>
+                          <span className="block whitespace-normal text-stone" data-standout-match-none-desktop>{none}</span>
                         )}
                       </td>
                       <td className="hidden text-stone sm:table-cell">{game}</td>

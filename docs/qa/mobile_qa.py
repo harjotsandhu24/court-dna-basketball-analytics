@@ -477,7 +477,7 @@ async def main():
                 else:
                     ok(f"[logos {w}] {r}: every logo sits in its frame's upper corner on its side, and only in frames 200px+", all(x["inStrip"] for x in res), [x for x in res if not x["inStrip"]][:4])
                     ops = await pg.evaluate("() => [...document.querySelectorAll('[data-portrait-logo], .story-watermark')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width).map(e => +getComputedStyle(e).opacity)")
-                    ok(f"[logos {w}] {r}: desktop logos are clear, about 85% (0.78-0.90)", all(0.78 <= o <= 0.9 for o in ops), ops[:6])
+                    ok(f"[logos {w}] {r}: desktop logos about 45% visible (0.40-0.50)", all(0.4 <= o <= 0.5 for o in ops), ops[:6])
                     bs = await pg.evaluate("() => [...document.querySelectorAll('.team-badge')].filter(e => e.getBoundingClientRect().width).map(e => [parseFloat(getComputedStyle(e).getPropertyValue('--logo-size')), e.getBoundingClientRect().width])")
                     ok(f"[logos {w}] {r}: badges keep their own size on wider screens", all(abs(n - wd) < 0.6 for n, wd in bs), bs[:4])
                     ok(f"[logos {w}] {r}: small avatars (< 96px) carry no logo behind them", not any(x["behind"] and x["size"] < 96 for x in res), [x for x in res if x["behind"] and x["size"] < 96][:4])
