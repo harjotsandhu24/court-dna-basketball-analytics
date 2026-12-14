@@ -1,3 +1,4 @@
+import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
 import Link from "next/link";
 import PlayerPhoto from "./PlayerPhoto";
@@ -40,11 +41,11 @@ export default function PlayerCard({ record, similarity, reasons, showCourtPrint
 
       <div className="flex items-center gap-4">
         {showCourtPrint && (
-          <CourtPrint traits={record.traits} posGroup={record.pos_group} archetype={record.archetype} size={80} animate={false} />
+          <CourtPrint traits={record.traits} posGroup={record.pos_group} archetype={displayArchetype(record)} size={80} animate={false} />
         )}
         <div className="flex-1 text-xs">
           <p className="mb-1 inline-block rounded-full border border-line-strong px-2 py-0.5 text-[11px] font-medium text-ink-light">
-            {record.archetype}
+            {displayArchetype(record)}
           </p>
         </div>
       </div>
