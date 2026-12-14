@@ -61,11 +61,11 @@ describe("portrait logos", async () => {
     const { LOGO_WEIGHT, logoKey } = await import("../lib/logoWeight");
     const cases: [string, number][] = [["HOU", 2020], ["MIN", 2020], ["UTA", 2020], ["NJN", 2002], ["SEA", 2008], ["WSB", 1997], ["LAL", 2020], ["BOS", 2020], ["VAN", 2000]];
     const logos = cases.map(([t, s]) => portraitLogo({ team: t, season: s, size: 160 })!);
-    // Before: a 7x spread at the same opacity. After: within 2.5x. Marks that barely show on their own field (the thin
-    // Bullets wordmark; since Dec 2026 also the 2016-22 Jazz note, navy on the navy field) are lifted only to the
-    // opacity ceiling, which keeps every logo a background element.
+    // Before: a 7x spread at the same opacity. After: within 2.5x. A mark that barely shows on its own field (the thin
+    // Bullets wordmark) is lifted only to the opacity ceiling, which keeps every logo a background element. (The 2016-22
+    // Jazz now use the team's "on dark" version behind portraits, Dec 2026, so they are no longer held at the ceiling.)
     const capped = logos.filter((l) => l.opacity >= 0.36);
-    expect(capped.map((l) => logoKey(l.src))).toEqual(["UTA-2017", "WSB-1988"]);
+    expect(capped.map((l) => logoKey(l.src))).toEqual(["WSB-1988"]);
     const shown = logos.filter((l) => l.opacity < 0.36).map((l) => l.opacity * LOGO_WEIGHT[logoKey(l.src)!]);
     expect(Math.max(...shown) / Math.min(...shown)).toBeLessThan(2.5);
     // The Rockets' red ball on a red field is lifted; the Timberwolves' bright mark is toned down.
@@ -176,5 +176,57 @@ describe("era-correct logos for every current franchise (Dec 2026)", async () =>
   it("current-season views still use the NBA's official logo", () => {
     for (const [ab, id] of Object.entries(CURRENT_TEAM_IDS)) expect(teamLogo({ abbrev: ab }), ab).toBe(`https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`);
     expect(teamLogo({ teamId: "1610612745" })).toContain("/1610612745/");
+  });
+});
+
+describe("legibility versions for four eras (Dec 2026)", async () => {
+  const fs = await import("fs");
+  const { HISTORICAL_LOGOS, historicalLogoUrl } = await import("../lib/teamLogos");
+  const { LOGO_WEIGHT } = await import("../lib/logoWeight");
+  const { portraitLogo } = await import("../lib/portraitLogo");
+  const cases: [string, number, string, string, string][] = [
+    // team, a season in the era, primary, badge, backdrop
+    ["UTA", 2018, "UTA-2017", "UTA-2017-note", "UTA-2017-dark"],
+    ["UTA", 2024, "UTA-2023", "UTA-2023-note", "UTA-2023-white"],
+    ["HOU", 2018, "HOU-2004", "HOU-2004-r", "HOU-2004-r-white"],
+    ["POR", 2000, "POR-1991", "POR-1991-pin", "POR-1991"],
+  ];
+  const url = (f: string) => `/logos/historical/${f}.webp`;
+  it("badges and portrait backdrops get the legible version of that same era; the primary stays the default", () => {
+    for (const [ab, season, primary, badge, backdrop] of cases) {
+      expect(teamLogo({ abbrev: ab, season }), `${ab} ${season}`).toBe(url(primary));
+      expect(teamLogo({ abbrev: ab, season, use: "badge" }), `${ab} ${season} badge`).toBe(url(badge));
+      expect(teamLogo({ abbrev: ab, season, use: "backdrop" }), `${ab} ${season} backdrop`).toBe(url(backdrop));
+      expect(portraitLogo({ team: ab, season, size: 280 })?.src, `${ab} ${season} portrait`).toBe(url(backdrop));
+    }
+  });
+  it("the versions cover exactly those eras' seasons", () => {
+    for (const [ab, s, from] of [["UTA", 2017, "UTA-2017-note"], ["UTA", 2022, "UTA-2017-note"], ["UTA", 2023, "UTA-2023-note"], ["UTA", 2025, "UTA-2023-note"],
+      ["HOU", 2004, "HOU-2004-r"], ["HOU", 2019, "HOU-2004-r"], ["POR", 1997, "POR-1991-pin"], ["POR", 2002, "POR-1991-pin"]] as [string, number, string][])
+      expect(teamLogo({ abbrev: ab, season: s, use: "badge" }), `${ab} ${s}`).toBe(url(from));
+    expect(teamLogo({ abbrev: "UTA", season: 2016, use: "badge" })).toBe(url("UTA-2011"));
+    expect(teamLogo({ abbrev: "HOU", season: 2020, use: "badge" })).toBe(url("HOU-2020"));
+    expect(teamLogo({ abbrev: "POR", season: 2003, use: "badge" })).toBe(url("POR-2003"));
+    expect(teamLogo({ abbrev: "UTA", season: 2026, use: "badge" })).toContain("/1610612762/"); // today's mark
+  });
+  it("no other era changes: badge and backdrop are its primary file", () => {
+    const fixed = new Set(cases.map((c) => c[2]));
+    for (const [ab, eras] of Object.entries(HISTORICAL_LOGOS)) for (const e of eras) {
+      if (fixed.has(e.file)) continue;
+      expect(e.badge ?? e.backdrop, e.file).toBeUndefined();
+      expect(teamLogo({ abbrev: ab, season: Math.max(e.from, 1997), use: "badge" }), e.file).toBe(historicalLogoUrl(e.file));
+    }
+  });
+  it("every version file exists, is small and has a measured weight", () => {
+    for (const [, , , badge, backdrop] of cases) for (const f of [badge, backdrop]) {
+      const p = `public${url(f)}`;
+      expect(fs.existsSync(p), f).toBe(true);
+      expect(fs.statSync(p).size, f).toBeLessThan(50 * 1024);
+      expect(LOGO_WEIGHT[f], f).toBeGreaterThan(0);
+    }
+  });
+  it("current-season badges are unaffected", () => {
+    expect(teamLogo({ abbrev: "UTA", use: "badge" })).toContain("/1610612762/");
+    expect(teamLogo({ teamId: "1610612745", use: "badge" })).toContain("/1610612745/");
   });
 });
