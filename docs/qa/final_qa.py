@@ -119,6 +119,8 @@ async def main():
         ok("the Played-like text stays inside its column (the longer match-strength label wraps)", all(ov), ov)
         final_cards = await pg.locator("[data-standouts-incomplete]").count()
         ok("an incomplete night says so; a complete one doesn't", final_cards in (0, 1))
+        sh = await pg.locator("#standouts-h").inner_text()
+        ok("provisional nights are titled 'Standouts so far', complete ones 'Standout performances' (Dec 14)", ("so far" in sh.lower()) == (final_cards == 1), sh)
         row = rows.nth(1)
         await row.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(200)
         b0 = await row.evaluate("e => getComputedStyle(e).backgroundColor")

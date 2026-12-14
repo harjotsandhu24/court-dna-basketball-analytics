@@ -190,10 +190,11 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {/* Standouts: the full night's leaderboard, kept compact */}
       {storyDate && (
         <section aria-labelledby="standouts-h" className="mt-10 min-w-0 max-w-4xl">
-          <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>Standout performances</SectionHeading>
+          <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
           {incomplete && slate && (
-            <p className="mt-2 text-sm text-ink-light" data-standouts-incomplete>
-              Incomplete: {slate.final} of {plural(slate.total, "game")} final. Games still to finish aren&rsquo;t included yet.
+            <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-standouts-incomplete>
+              <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
+              These rankings may change as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.
             </p>
           )}
           {/* "relative" here and the row transform below: WebKit (iPhone Safari) doesn't let a table row contain the row link's
