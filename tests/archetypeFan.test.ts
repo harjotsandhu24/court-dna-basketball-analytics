@@ -1,3 +1,4 @@
+import { displayArchetype } from "@/lib/archetypeRules";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ARCHETYPE_LEAD, EVIDENCE_MAX, EVIDENCE_MAX_RANK, INTERIOR_SECOND_RULE, NOT_PRIMARY, PER_GAME_FOR, RATING_VERB, STANDOUT_VERB, BALANCED_TAIL, NEAR_AVG, NEAR_VERB, THAN_AVG, TENDENCY_MAX_SHARE, TENDENCY_MIN_GAP, TENDENCY_VERB, archetypeLead, balancedLead, evenLead, isNearAverage, isTendency, fanArchetype, fanContext } from "@/lib/archetypeFan";
@@ -258,7 +259,8 @@ describe("role changes: every sentence is a real rule-line crossing, inputs as m
       for (let i = 1; i < recs.length; i++) {
         const [p, c] = [recs[i - 1], recs[i]];
         const t = fanContext(p, c, explainFor(c.player_id))!;
-        if (t.same !== (p.archetype === c.archetype) || !t.text.includes(p.season_label)) problems.push(`${c.player} ${c.season_label}: header`);
+        // Roles compare as shown (Dec 14: Interior Scorer and Scoring Big are different roles).
+        if (t.same !== (displayArchetype(p) === displayArchetype(c)) || !t.text.includes(p.season_label)) problems.push(`${c.player} ${c.season_label}: header`);
         if (t.same) continue;
         changes++;
         if (/listed as a/.test(t.text) && p.pos_group === c.pos_group) problems.push(`${c.player} ${c.season_label}: position`);
@@ -267,7 +269,7 @@ describe("role changes: every sentence is a real rule-line crossing, inputs as m
           const dim = labelToDim[m[1]];
           const before = p.traits[dim] as number, after = c.traits[dim] as number;
           const arch = m[3] ?? m[4] ?? m[5] ?? m[6];
-          const rule = ARCHETYPE_RULES.find((r) => r.archetype === arch && (!r.groups || r.groups.includes(c.pos_group as "Guard")));
+          const rule = ARCHETYPE_RULES.find((r) => (r.display ?? r.archetype) === arch && (!r.groups || r.groups.includes(c.pos_group as "Guard")));
           const cond = rule?.conds.find((x) => x.dim === dim);
           if (!cond) { problems.push(`${c.player} ${c.season_label}: no such condition "${m[0]}"`); continue; }
           const ok = m[3] ? before < cond.at && after >= cond.at
@@ -285,7 +287,7 @@ describe("role changes: every sentence is a real rule-line crossing, inputs as m
         if (/\b(increased|improved|grew|more often)\b/.test(t.text)) problems.push(`${c.player} ${c.season_label}: claims an increase`);
       }
     }
-    expect(changes).toBe(3934);
+    expect(changes).toBe(4043); // 3934 + 109 strict Interior Scorer <-> Scoring Big changes, now named (Dec 14)
     expect(crossings).toBeGreaterThan(2000);
     expect(inputs).toBeGreaterThan(2000);
     expect(problems.slice(0, 20)).toEqual([]);
@@ -458,9 +460,10 @@ describe("evidence hierarchy (CLAUDE.md): tier 2 observations when no top-15 sta
     expect(s.observations).toEqual([]);
     expect(fan(find(2026, "Rudy Gobert")).observations).toEqual([]);
   });
-  it("ordinary specialist: Tobias Harris 2025-26 (Interior Scorer, Scoring only just over its line) is described as about average, with the number", () => {
+  it("ordinary specialist: Tobias Harris 2025-26 (Scoring Big, Scoring only just over its line) is described as about average, with the number", () => {
     const f = fan(find(2026, "Tobias Harris"));
-    expect(f.archetype).toBe("Interior Scorer");
+    expect(f.archetype).toBe("Scoring Big"); // stored "Interior Scorer" via the scoring-based fallback (audit, Dec 14)
+    expect(f.details.map((d) => `${d.label} ${d.value} ${d.met}`)).toEqual(["Scoring 55 true", "Attacking the Basket (for Interior Scorer) 38 false"]);
     expect(f.lead).toBe("A big man who scores about as much per possession as the average eligible player.");
     expect(f.observations.map((o) => `${o.name} ${o.value} · ${o.avg}`)).toEqual(["Points per 100 possessions 23.2 · Eligible-player average: 22.5"]);
   });

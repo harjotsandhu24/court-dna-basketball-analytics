@@ -1,5 +1,6 @@
 "use client";
 
+import { displayArchetype } from "@/lib/archetypeRules";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { usePairSelection, type Pair } from "@/lib/usePairSelection";
@@ -639,7 +640,7 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
             <span className="whitespace-nowrap tabular">{record.season_label}</span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={record.team} season={record.season} size={20} />{teamLabel(record.team)}</span>
           </p>
-          <p className="mt-0.5 text-xs leading-snug text-stone sm:text-sm"><span className="whitespace-nowrap">{record.pos}</span><span className="hidden sm:inline"> · </span><br className="sm:hidden" />{record.archetype}</p>
+          <p className="mt-0.5 text-xs leading-snug text-stone sm:text-sm"><span className="whitespace-nowrap">{record.pos}</span><span className="hidden sm:inline"> · </span><br className="sm:hidden" />{displayArchetype(record)}</p>
           <span className={`ix-arrow mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-stone-light group-hover/side:text-court-orange-bright sm:min-h-8 sm:text-xs`} aria-hidden="true">Season profile →</span>
         </div>
         {/* Phones (owner's iPhone, Dec 8 2026: White vs Hendricks sat at different heights and Hendricks was cut off at

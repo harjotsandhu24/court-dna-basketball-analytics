@@ -60,12 +60,13 @@ const condText = (dim: TraitDimension, from: number, to: number, c: CondResult) 
 /** How this season's archetype relates to his previous analytics season: same, or which rule input moved. */
 export function archetypeContext(prev: PlayerSeasonRecord | null, cur: PlayerSeasonRecord): ArchetypeContext | null {
   if (!prev) return null;
-  const same = prev.archetype === cur.archetype;
-  const ctx: ArchetypeContext = { fromLabel: prev.season_label, fromArchetype: prev.archetype, same, reasons: [] };
-  if (same) return ctx;
-  if (prev.pos_group !== cur.pos_group) ctx.reasons.push(`Listed as a ${cur.pos_group.toLowerCase()} this season (a ${prev.pos_group.toLowerCase()} in ${prev.season_label}), which changes the rules that apply.`);
+  // Compared and named as shown: an Interior Scorer and a Scoring Big are different roles (display only).
   const now = explainArchetype(cur.traits, cur.pos_group, cur.archetype);
   const before = explainArchetype(prev.traits, prev.pos_group, prev.archetype);
+  const same = before.display === now.display;
+  const ctx: ArchetypeContext = { fromLabel: prev.season_label, fromArchetype: before.display, same, reasons: [] };
+  if (same) return ctx;
+  if (prev.pos_group !== cur.pos_group) ctx.reasons.push(`Listed as a ${cur.pos_group.toLowerCase()} this season (a ${prev.pos_group.toLowerCase()} in ${prev.season_label}), which changes the rules that apply.`);
   // Up: conditions of this season's rule that weren't met last time.
   for (const c of now.evidence) {
     const was = prev.traits[c.dim];
@@ -76,7 +77,7 @@ export function archetypeContext(prev: PlayerSeasonRecord | null, cur: PlayerSea
   }
   // Down: if nothing in the new rule moved, the old rule must have stopped holding (rules are checked in order).
   if (!ctx.reasons.length && before.rule) {
-    const oldRule = ruleFor(prev.archetype, cur.pos_group) ?? before.rule;
+    const oldRule = before.rule ?? ruleFor(prev.archetype, cur.pos_group);
     for (const cond of oldRule.conds) {
       const v = cur.traits[cond.dim];
       const was = prev.traits[cond.dim];
@@ -84,7 +85,7 @@ export function archetypeContext(prev: PlayerSeasonRecord | null, cur: PlayerSea
       const holdsNow = cond.op === ">=" ? v >= cond.at : v < cond.at;
       if (!holdsNow) {
         const need = cond.op === ">=" ? `${cond.at}th or higher` : `below the ${cond.at}th`;
-        ctx.reasons.push(`${DIMENSION_DISPLAY_LABEL[cond.dim]} ${shownAgainst(was, cond.at)}th \u2192 ${shownAgainst(v, cond.at)}th, so ${prev.archetype} (needs ${need}) no longer applies`);
+        ctx.reasons.push(`${DIMENSION_DISPLAY_LABEL[cond.dim]} ${shownAgainst(was, cond.at)}th \u2192 ${shownAgainst(v, cond.at)}th, so ${before.display} (needs ${need}) no longer applies`);
       }
     }
   }

@@ -35,8 +35,10 @@ export const ARCHETYPE_LEAD: Record<string, string> = {
   "Two-Way Scorer": "A scorer who also gets steals and blocks.",
   "3-and-D Wing": "A wing who shoots from the outside and gets steals and blocks, without a leading scoring role.",
   Connector: "He sets up teammates and gets steals and blocks, without a leading scoring role.",
+  "Scoring Big": "A big man with a real scoring role, without the rim pressure of an Interior Scorer.",
 };
-export const INTERIOR_SECOND_RULE = "A big man with a real scoring role.";
+/** The scoring-based Big fallback's lead (shown as "Scoring Big"); kept as a name for existing callers and tests. */
+export const INTERIOR_SECOND_RULE = ARCHETYPE_LEAD["Scoring Big"];
 
 /** What a standout component says about him (top quarter of eligible players). */
 export const STANDOUT_VERB: Partial<Record<ExplainStatKey, string>> = {
@@ -188,7 +190,7 @@ export function archetypeLead(rec: Pick<PlayerSeasonRecord, "archetype" | "pos_g
   }
   const ex = explainArchetype(traits, posGroup, archetype);
   if (!ex.rule) return ARCHETYPE_LEAD[archetype] ?? `${archetype}.`;
-  if (!st) return archetype === "Interior Scorer" && ex.rule.conds.length === 1 ? INTERIOR_SECOND_RULE : (ARCHETYPE_LEAD[archetype] ?? `${archetype}.`);
+  if (!st) return ARCHETYPE_LEAD[ex.display] ?? `${ex.display}.`;
   const strong: string[] = [], more: string[] = [], near: string[] = [], plain: string[] = [];
   let tail = "";
   for (const c of ex.rule.conds) {
@@ -358,13 +360,16 @@ export function fanArchetype(rec: PlayerSeasonRecord, explain: CareerExplain | n
         .sort((a, b) => (rec.traits[b] as number) - (rec.traits[a] as number))
         .slice(0, 2);
   const reasons = dims.map((d) => ({ dim: d, label: DIMENSION_DISPLAY_LABEL[d], measures: measuresFor(d, st, avg), context: perGameContext(rec, d, st) }));
+  // A rule shown under its own name (Scoring Big) also lists the line it didn't reach for the stored role it shares a
+  // label with (Interior Scorer's rim pressure), so "How this was decided" explains the role actually applied.
   const details: FanDetail[] = ex.rule
-    ? ex.evidence.map((c) => ({ label: c.label, value: c.value, need: c.need, met: c.met }))
+    ? [...ex.evidence.map((c) => ({ label: c.label, value: c.value, need: c.need, met: c.met })),
+       ...(ex.rule.display ? ex.nearMisses.filter((m) => m.archetype === ex.archetype).map((m) => ({ label: `${m.missed.label} (for ${m.archetype})`, value: m.missed.value, need: m.missed.need, met: false })) : [])]
     : ex.nearMisses.map((m) => ({ label: `${m.missed.label} (for ${m.archetype})`, value: m.missed.value, need: m.missed.need, met: false }));
   const near = !ex.rule && ex.reproduced ? ex.nearMisses[0] : undefined;
   const evidence = cardEvidence(rec, st);
   return {
-    archetype: rec.archetype,
+    archetype: ex.display,
     lead: archetypeLead(rec, st, avg),
     evidence,
     observations: evidence.length ? [] : cardObservations(rec, st, avg),
@@ -393,27 +398,30 @@ function inputChanges(dim: TraitDimension, prev: SeasonStats | null, cur: Season
  */
 export function fanContext(prev: PlayerSeasonRecord | null, cur: PlayerSeasonRecord, explain: CareerExplain | null = null): { same: boolean; text: string; short: string } | null {
   if (!prev) return null;
-  if (prev.archetype === cur.archetype) return { same: true, text: `Same role as in ${prev.season_label}.`, short: `Same role as in ${prev.season_label}.` };
+  // Roles are compared and named as shown (an Interior Scorer and a Scoring Big are different roles).
+  const prevEx = explainArchetype(prev.traits, prev.pos_group, prev.archetype), curEx = explainArchetype(cur.traits, cur.pos_group, cur.archetype);
+  const prevName = prevEx.display, curName = curEx.display;
+  if (prevName === curName) return { same: true, text: `Same role as in ${prev.season_label}.`, short: `Same role as in ${prev.season_label}.` };
   const ps = explain?.[String(prev.season)] ?? null, cs = explain?.[String(cur.season)] ?? null;
   const why: string[] = [];
   if (prev.pos_group !== cur.pos_group) {
     why.push(`he was listed as a ${cur.pos_group.toLowerCase()} (a ${prev.pos_group.toLowerCase()} in ${prev.season_label}), so different roles apply`);
   } else {
-    const now = explainArchetype(cur.traits, cur.pos_group, cur.archetype);
+    const now = curEx;
     const crossed = (now.rule?.conds ?? []).filter((c) => {
       const was = prev.traits[c.dim];
       return was != null && (c.op === ">=" ? was < c.at : was >= c.at);
     });
-    for (const c of crossed) why.push(`his ${DIMENSION_DISPLAY_LABEL[c.dim]} rating ${c.op === ">=" ? `reached the ${cur.archetype} line` : `fell under the ${cur.archetype} limit`}${inputChanges(c.dim, ps, cs)}`);
+    for (const c of crossed) why.push(`his ${DIMENSION_DISPLAY_LABEL[c.dim]} rating ${c.op === ">=" ? `reached the ${curName} line` : `fell under the ${curName} limit`}${inputChanges(c.dim, ps, cs)}`);
     if (!crossed.length) {
-      const old = ARCHETYPE_RULES.find((r) => r.archetype === prev.archetype && (!r.groups || r.groups.includes(cur.pos_group as "Guard")));
+      const old = prevEx.rule ?? ARCHETYPE_RULES.find((r) => r.archetype === prev.archetype && (!r.groups || r.groups.includes(cur.pos_group as "Guard")));
       const fell = (old?.conds ?? []).filter((c) => { const v = cur.traits[c.dim]; return v != null && (c.op === ">=" ? v < c.at : v >= c.at); });
-      for (const c of fell) why.push(`his ${DIMENSION_DISPLAY_LABEL[c.dim]} rating ${c.op === ">=" ? `fell below the ${prev.archetype} line` : `rose above the ${prev.archetype} limit`}${inputChanges(c.dim, ps, cs)}`);
+      for (const c of fell) why.push(`his ${DIMENSION_DISPLAY_LABEL[c.dim]} rating ${c.op === ">=" ? `fell below the ${prevName} line` : `rose above the ${prevName} limit`}${inputChanges(c.dim, ps, cs)}`);
     }
   }
   return {
     same: false,
-    text: `New role: ${prev.archetype} in ${prev.season_label}${why.length ? `. This season ${why.join("; and ")}.` : ". The underlying numbers moved only slightly."}`,
-    short: `New role: he was ${/^[AEIOU]/.test(prev.archetype) ? "an" : "a"} ${prev.archetype} in ${prev.season_label}.`,
+    text: `New role: ${prevName} in ${prev.season_label}${why.length ? `. This season ${why.join("; and ")}.` : ". The underlying numbers moved only slightly."}`,
+    short: `New role: he was ${/^[AEIOU]/.test(prevName) ? "an" : "a"} ${prevName} in ${prev.season_label}.`,
   };
 }

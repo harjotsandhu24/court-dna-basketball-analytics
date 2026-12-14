@@ -59,6 +59,9 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Navigation handoffs [114, 115] (independent navigation audit, Dec 14):** Back from a season opened in Game DNA's
   "Who did they play like?" returns to the same player and match; Shot Profiles opened from a two-player Compare links
   back to that exact pair. Model, rankings and layouts unchanged.
+- **Audit corrections (independent audit, Dec 14) [116, 117]:** the scoring-based Big fallback is shown as "Scoring
+  Big" (strict, rim-pressure-backed seasons stay "Interior Scorer"); ineligible seasons' Playing Style numbers are
+  labelled reference placements, without rank badges. Display only; classifications, percentiles and data unchanged.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
@@ -77,7 +80,7 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - Listing weak or ordinary components as evidence because the combined rating is high (Gobert's steal rate, Dec 10).
 
 ## Known issues / open questions
-- **Unresolved: user-facing classification/explanation mismatch (Tobias Harris 2025-26, Interior Scorer) [105].** The
+- **Addressed for display (Dec 14, [116]): classification/explanation mismatch (Tobias Harris 2025-26, now shown as Scoring Big) [105].** The
   card is mathematically accurate ("scores about as much per possession as the average eligible player", 23.2 vs 22.5)
   but doesn't establish why the role is about interior scoring. Owner, Dec 11: no change to classifications,
   calculations, wording or UI for now; investigate in the pre-release audit.
@@ -87,7 +90,7 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - Historical player photos can show a jersey from another season or team (source-photo limitation, documented in
   `docs/photo-system.md` and under matchup portraits); no automatic replacements.
 
-## Required before release: independent pre-release audit (not started)
+## Required before release: independent pre-release audit (completed Dec 14: corrections [116, 117] approved and implemented; other findings deferred)
 Carried out independently of the work being reviewed. Required investigation:
 - **Interior Scorer support [105]:** is the classification supported by interior-scoring measurements? Tobias Harris
   2025-26 meets only the fallback rule (Big, Scoring rating 55th+; his is 55.4), which has no Rim Pressure condition. His
@@ -107,6 +110,8 @@ Carried out independently of the work being reviewed. Required investigation:
   Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
   models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
   locations without changing the rankings. Research record: `docs/daily-dna-match.md`, "Shot-location research".
+- Remaining P2 findings of the independent audit (Dec 14): deferred, not implemented. The findings list itself wasn't
+  provided in the working session; add it here from the audit report.
 - Deferred navigation improvements (independent navigation audit, Dec 14; recorded, not implemented):
   - contextual Compare → Player Map links;
   - exact-season player links from Build a Five results;

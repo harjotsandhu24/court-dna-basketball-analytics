@@ -9,6 +9,7 @@
  *
  * Higher means "more of this", not "better": a low Three-Point Style is a player who rarely shoots from deep.
  */
+import { displayArchetype } from "./archetypeRules";
 import type { TraitDimension } from "./config";
 import { DIMENSION_DISPLAY_LABEL, traitTagLabel } from "./courtPrint";
 import { fmt1 } from "./format";
@@ -87,11 +88,12 @@ export function ordinal(n: number): string {
 }
 
 /** The season in a few words, from its archetype and its top trait tags (both derived from the same percentiles). */
-export function seasonSummary(r: Pick<PlayerSeasonRecord, "archetype" | "trait_tags">): string {
+export function seasonSummary(r: Pick<PlayerSeasonRecord, "archetype" | "trait_tags"> & Partial<Pick<PlayerSeasonRecord, "player_id" | "season" | "traits" | "pos_group">>): string {
+  const name = r.player_id && r.season ? displayArchetype({ ...r, player_id: r.player_id, season: r.season }) : r.archetype;
   const tags = (r.trait_tags ?? []).map((t) => traitTagLabel(t).toLowerCase());
-  if (!tags.length) return `${r.archetype}.`;
+  if (!tags.length) return `${name}.`;
   const list = tags.length === 1 ? tags[0] : `${tags.slice(0, -1).join(", ")} and ${tags[tags.length - 1]}`;
-  return `${r.archetype}: ${list} for that season.`;
+  return `${name}: ${list} for that season.`;
 }
 
 export interface SeasonChange {

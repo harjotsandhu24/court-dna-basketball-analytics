@@ -14,7 +14,7 @@ import { parseCareerRoute } from "@/lib/routes";
 import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
 import { baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/lib/careerTimeline";
-import { explainArchetype } from "@/lib/archetypeRules";
+import { displayArchetype, explainArchetype } from "@/lib/archetypeRules";
 import { eligibleSeason, fanArchetype, fanContext } from "@/lib/archetypeFan";
 import StatCompareTable, { StatCompareHead } from "@/components/StatCompareTable";
 import { ordinal } from "@/lib/playingStyle";
@@ -179,7 +179,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
                   <tr key={s.season} className={`border-b border-line/50 ${i === activeIdx ? "bg-arena-panel" : ""}`}>
                     <th scope="row" className={`sticky left-0 z-10 py-2 pr-4 text-left font-normal tabular text-ink-light ${i === activeIdx ? "bg-arena-panel" : "bg-arena-bg"}`}>{s.season_label}</th>
                     <td className="py-2 pr-4 text-stone">{teamLabel(s.team)}</td>
-                    <td className="py-2 pr-4 text-stone">{s.rec ? s.rec.archetype : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
+                    <td className="py-2 pr-4 text-stone">{s.rec ? displayArchetype(s.rec) : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
                     <Num v={b.pts} />
                     <Num v={b.trb} />
                     <Num v={b.ast} />
@@ -273,7 +273,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                 absolute rank among eligible players; none if none qualifies), a one-line role note. Every measurement,
                 average, rank, the rule and the role-change detail live in "How this was decided". */}
             <p className="text-eyebrow text-court-orange-bright">Archetype</p>
-            <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{rec.archetype}</p>
+            <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{displayArchetype(rec)}</p>
             <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why>{fan!.lead}</p>
             {fan!.evidence.length > 0 && (
               <ul className="mt-3 space-y-2" data-career-archetype-evidence>
