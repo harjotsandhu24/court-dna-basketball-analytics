@@ -11,6 +11,7 @@ import SearchContext from "@/components/nav/SearchContext";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotDna from "@/components/ShotDna";
+import ShootingDna from "@/components/ShootingDna";
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { seasonLabel } from "@/lib/config";
 import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
@@ -110,8 +111,14 @@ function ShotsInner() {
       )}
 
       {/* Step 3: the shots */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5" data-shots-court>
+      {/* Shooting DNA sits above the court on phones and beside it (under the player card) on wide screens. */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        {rec?.shot_dna.locations && (
+          <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
+            <ShootingDna key={key!} playerId={rec.player_id} season={rec.season} seasonLabel={rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
+          </div>
+        )}
+        <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-shots-court>
           {!linked && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-shots-example>Example · pick any player above</p>}
           {cur?.error ? (
             <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>
@@ -124,7 +131,7 @@ function ShotsInner() {
           )}
         </div>
 
-        <aside className="min-w-0" aria-label="Player-season">
+        <aside className="min-w-0 lg:col-start-2 lg:row-start-1" aria-label="Player-season">
           <div className="rounded-3xl bg-arena-panel/60 p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="w-20 shrink-0"><PlayerPhoto playerId={playerId} name={rec?.player ?? entry?.name ?? ""} team={rec?.team} season={rec?.season ?? null} size={80} rounded="lg" decorative fluid /></div>

@@ -68,6 +68,15 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   1,000 player games, = the night's highest Game Score alone. Points above average is context only. Featured players
   stay eligible for Standouts (the old exclusion is removed). Stacked cards with a name list on multi-card nights;
   charts on cards 2-3 start collapsed below the xl breakpoint. Standout rarity method and matching model unchanged.
+- **Shooting DNA V1 [121] (owner-approved Dec 14):** a summary beside the Shot Profiles court (above it on phones):
+  one headline and 2-4 observations from the located shots: shot mix by distance (within 10 ft / mid-range 10 ft to
+  the 3-point line / threes), unusual tendencies at the 90th/10th percentile of the same season's 300+ shot players,
+  where his field-goal points come from (free throws excluded), corner share of threes (50+ threes, only when
+  unusual), and one positive accuracy note at 75+ zone attempts and 2.5+ standard errors over the league zone rate
+  (30+ ft threes excluded). No summary under 100 located shots; no comparisons under 300 or past a 2% location gap.
+  Benchmarks: `public/data/shooting_dna/<season>.json` from `scripts/build_shooting_dna_benchmarks.py`. Court, zones,
+  tooltip, matching, similarity and archetypes unchanged. Deferred: career evolution, shooting-style matching,
+  long-range comparisons.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
