@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SEASON_MIN, seasonLabel } from "@/lib/config";
 import PlayedLike from "./PlayedLike";
 import type { MatchView } from "@/lib/gameMatch/live";
 import { surname } from "@/lib/names";
@@ -104,7 +105,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
             The match strength is on the card above, so it isn't repeated here; the ranking is. */}
         <h3 className="text-base font-semibold text-ink">How their numbers compare</h3>
         <p className="mt-1 text-sm text-ink-light" data-match-why-selected>
-          Of {view.pool.toLocaleString("en-US")} NBA player seasons since 1996-97, {m.name}&rsquo;s {m.seasonLabel} is the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to {surname(cur.name)}&rsquo;s game.
+          Of {view.pool.toLocaleString("en-US")} NBA player seasons since {seasonLabel(SEASON_MIN)}, {m.name}&rsquo;s {m.seasonLabel} is the {m.rank === 1 ? "closest" : `#${m.rank} closest`} to {surname(cur.name)}&rsquo;s game.
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" data-match-legend>
           <span className="text-ink-light"><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-court-orange-bright align-middle" />{surname(cur.name)}&rsquo;s game (orange dot)</span>

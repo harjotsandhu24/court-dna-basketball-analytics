@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEASON_COUNT, SEASON_RANGE } from "@/lib/config";
 import DailyEdition from "@/components/live/DailyEdition";
 import { LiveUnavailable } from "@/components/live/parts";
 import { leagueDateOf } from "@/lib/live/dates";
@@ -13,13 +14,13 @@ export function generateMetadata(): Metadata {
   if (!liveEnabled()) {
     return {
       title: "COURT DNA — Basketball Player Style Explorer",
-      description: "Compare NBA players by how they play: style, similarity, shot profiles, career evolution and lineups, 1996-97 to 2025-26.",
+      description: `Compare NBA players by how they play: style, similarity, shot profiles, career evolution and lineups, ${SEASON_RANGE}.`,
       alternates: { canonical: "/" },
     };
   }
   return {
     title: "DNA Daily — COURT DNA",
-    description: "Today's NBA games, last night's results and the performances that broke from a player's own pattern, plus 30 seasons of player style comparisons.",
+    description: `Today's NBA games, last night's results, the night's most impressive and rarest performances, and ${SEASON_COUNT} seasons of player style comparisons.`,
     alternates: { canonical: "/" },
   };
 }

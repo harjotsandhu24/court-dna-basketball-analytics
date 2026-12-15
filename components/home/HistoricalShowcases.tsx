@@ -1,4 +1,5 @@
 import FeaturedMatchup from "@/components/FeaturedMatchup";
+import { SEASON_COUNT, SEASON_RANGE } from "@/lib/config";
 import MapShowcase from "./MapShowcase";
 import CareerShowcase from "./CareerShowcase";
 import LineupShowcase from "./LineupShowcase";
@@ -13,8 +14,8 @@ export default function HistoricalShowcases({ heading = true }: { heading?: bool
     <div className="mt-12">
       {heading && (
         <div className="mb-5 border-t border-white/5 pt-8">
-          <p className="masthead font-display text-3xl leading-none text-ink sm:text-4xl">30 seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></p>
-          <p className="mt-1 text-sm text-stone">Every NBA season from 1996-97 to 2025-26, five ways in.</p>
+          <p className="masthead font-display text-3xl leading-none text-ink sm:text-4xl">{SEASON_COUNT} seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></p>
+          <p className="mt-1 text-sm text-stone">Every NBA season from {SEASON_RANGE}, five ways in.</p>
         </div>
       )}
       <div className="flex flex-col gap-8">

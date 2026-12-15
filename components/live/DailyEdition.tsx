@@ -104,7 +104,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               </p>
             )}
             <p className="mt-1 text-sm text-stone" data-featured-count>
-              {stories.length === 1 ? (stories[0].kind === "fallback" ? "The night\u2019s top performance by Game Score." : "One performance stood out.") : `${stories.length} performances stood out${incomplete ? " so far" : ""}, strongest first.`}
+              {stories.length === 1 ? "The night\u2019s most impressive all-around game." : `The night\u2019s ${stories.length} most impressive all-around games${incomplete ? " so far" : ""}, best first.`}
             </p>
             <div className={`mt-3 grid gap-3 sm:gap-4 ${stories.length === 3 ? "lg:grid-cols-3" : stories.length === 2 ? "md:grid-cols-2" : "lg:max-w-[46rem]"}`} data-featured-grid={stories.length}>
               {stories.map((f, i) => (
@@ -129,6 +129,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section aria-labelledby="standouts-h" className="group/so min-w-0">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
+          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s rarest stat lines, ranked by how few games this season matched them. A featured player can appear here too.</p>
           {incomplete && slate && (
             <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-standouts-incomplete>
               <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
@@ -347,7 +348,7 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
   const [c1, c2] = teamColors(spTeam.abbrev);
   return (
     <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className="story relative flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-arena-panel/90 ring-1 ring-white/5" style={{ ["--team" as string]: c1 }} data-story data-featured-kind={story.kind}>
-      <div className="relative grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 48%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 55%, transparent 92%)" }}>
+      <div className="relative grid grid-cols-[4.5rem_minmax(0,1fr)] min-[360px]:grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 48%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 55%, transparent 92%)" }}>
         <div className="relative min-h-[7rem] overflow-hidden sm:min-h-[10.5rem] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block" style={{ background: `linear-gradient(115deg, transparent 55%, color-mix(in srgb, ${c2} 22%, transparent) 55%, transparent 72%)` }} />
           <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[6%] aspect-square w-[62%]" />
@@ -357,7 +358,7 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
         </div>
         <div className="min-w-0 py-2 pr-3 sm:py-4 sm:pr-4">
           {/* Full name, up to two balanced lines (owner, Dec 14). */}
-          <h3 id={`story-h-${index}`} className="masthead line-clamp-2 font-display text-[1.25rem] leading-[0.95] text-ink sm:text-[1.65rem]" data-featured-name>
+          <h3 id={`story-h-${index}`} className="masthead font-display text-[1.25rem] leading-none text-ink sm:text-[1.65rem]" data-featured-name>
             <Link href={gameHref} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{spName}</Link>
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-light">
@@ -371,14 +372,15 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
               <span key={l} className="whitespace-nowrap"><span className="text-[1.4rem] text-court-orange-bright sm:text-[1.9rem]">{v ?? "—"}</span><span className="ml-0.5 text-xs text-ink-light sm:text-sm">{l}</span></span>
             ))}
           </p>
-          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-light sm:mt-1.5 sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
+          <p className="mt-1 text-[13px] leading-snug text-ink-light sm:mt-1.5 sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
           {/* Secondary links: his season, his career, and the full reason (Game DNA is the primary action, below). */}
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] sm:mt-1" data-featured-secondary>
-            <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="-ml-1.5 inline-flex min-h-7 items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink">Season</Link>
-            {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="inline-flex min-h-7 items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink" data-featured-career>Career</Link>}
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-0.5 text-[13px] sm:mt-1" data-featured-secondary>
+            <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="-ml-2 inline-flex min-h-9 items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink">This season</Link>
+            {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="inline-flex min-h-9 items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink" data-featured-career>Career</Link>}
             <details className="text-stone [&[open]]:basis-full" data-featured-details>
-              <summary className="inline-flex min-h-7 cursor-pointer items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink">Why featured?</summary>
+              <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink"><span className="sm:hidden">Why?</span><span className="hidden sm:inline">Why featured?</span></summary>
               <p className="pb-1 pt-0.5 text-xs leading-relaxed text-ink-light">{featuredWhy(story)}</p>
+              <p className="pb-1 text-xs leading-relaxed text-stone-light">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him.</p>
               {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
                 <p className="pb-1 text-xs leading-relaxed" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
               )}
@@ -391,9 +393,9 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
           {top ? (
             <Link href={`/player/${top.id}/${top.season}`} className="ix-row group -mx-1.5 block rounded-lg px-1.5 py-0.5" data-featured-match>
               <span className={`block text-[10.5px] font-semibold uppercase leading-tight tracking-[0.05em] sm:text-[11px] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
-              <span className="block text-sm font-semibold leading-snug text-ink sm:truncate sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="font-normal text-stone tabular sm:hidden"> · {ordinal(top.resemblance)}</span>}</span>
+              <span className="block text-sm font-semibold leading-snug text-ink sm:truncate sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span></span>
               {top.resemblance != null && (
-                <span className="hidden text-xs text-stone tabular sm:block">{ordinal(top.resemblance)} percentile{!weak && strength ? ` · ${STRENGTH_LABEL[strength]}` : ""}</span>
+                <span className="block text-xs text-stone-light tabular" data-featured-strength>{!weak && strength ? `${STRENGTH_LABEL[strength]} · ` : ""}match strength {ordinal(top.resemblance)} percentile</span>
               )}
             </Link>
           ) : (

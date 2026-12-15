@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SEASON_COUNT, SEASON_RANGE } from "@/lib/config";
 
 /**
  * DNA Daily's bridge from tonight to 30 seasons (owner, Dec 14): one compact band with the five historical tools and,
@@ -20,8 +21,8 @@ export default function ExploreBand({ players = [] }: { players?: Array<{ id: st
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-court-orange-bright">Go deeper</p>
-          <h2 id="explore-h" className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl">30 seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></h2>
-          <p className="mt-1.5 max-w-xl text-sm text-stone-light">Every NBA season from 1996-97 to 2025-26. See how tonight&rsquo;s players compare with anyone since then.</p>
+          <h2 id="explore-h" className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl">{SEASON_COUNT} seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></h2>
+          <p className="mt-1.5 max-w-xl text-sm text-stone-light">Every NBA season from {SEASON_RANGE}. See how tonight&rsquo;s players compare with anyone since then.</p>
         </div>
         {players.length > 0 && (
           <div className="min-w-0" data-explore-players>
