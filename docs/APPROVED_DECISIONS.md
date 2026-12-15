@@ -66,8 +66,8 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   completed date, chosen by Game Score: top 0.5% of the season's player games through the date (A), or top 2.5% with a
   Standout line reached by at most 0.1% of them (B); ordered by Game Score, then rarer line; no qualifier, or under
   1,000 player games, = the night's highest Game Score alone. Points above average is context only. Featured players
-  stay eligible for Standouts (the old exclusion is removed). Stacked cards with a name list on multi-card nights;
-  charts on cards 2-3 start collapsed below the xl breakpoint. Standout rarity method and matching model unchanged.
+  stay eligible for Standouts (the old exclusion is removed). Layout superseded by [123]. Standout rarity method and
+  matching model unchanged.
 - **Shooting DNA V1 [121] (owner-approved Dec 14):** a summary beside the Shot Profiles court (above it on phones):
   one headline and 2-4 observations from the located shots: shot mix by distance (within 10 ft / mid-range 10 ft to
   the 3-point line / threes), unusual tendencies at the 90th/10th percentile of the same season's 300+ shot players,
@@ -77,6 +77,13 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   Benchmarks: `public/data/shooting_dna/<season>.json` from `scripts/build_shooting_dna_benchmarks.py`. Court, zones,
   tooltip, matching, similarity and archetypes unchanged. Deferred: career evolution, shooting-style matching,
   long-range comparisons.
+- **DNA Daily layout pass [123] (owner, Dec 14):** featured performances as one compact section of equal cards (3, 2 or 1
+  across; stacked on phones): portrait and team colours, surname, stat line, a one-line takeaway from the rule's own
+  numbers, the closest historical season (honest weak-match wording), Game DNA / His season / Career links and a "Why
+  featured" disclosure; the chart and alternative matches stay in His season and Game DNA; a Provisional chip plus the
+  Standouts-style note on unfinished nights. Standouts and Trending side by side from xl; matchups up to 3 columns; the
+  large historical previews on DNA Daily replaced by a compact "30 seasons" band with tool links and career links for
+  tonight's featured players (the historical home page keeps HistoricalShowcases). Rules, data and links unchanged.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

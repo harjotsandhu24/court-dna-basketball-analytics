@@ -383,6 +383,18 @@ export function featuredWhy(f: FeaturedStory): string {
   return base;
 }
 
+/** The one-line takeaway on a compact featured card (display text, from the selection's own numbers). */
+export function featuredTakeaway(f: FeaturedStory): string {
+  if (f.kind === "rare" && f.standout) {
+    const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
+    const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+    const m = f.standout.matching;
+    return m === 1 ? `The only player game this season with ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`;
+  }
+  if (f.kind === "exceptional") return `Game Score ${f.gameScore.toFixed(1)}: higher than ${percentText(f.percentile)} of this season's player games.`;
+  return `The night's highest Game Score (${f.gameScore.toFixed(1)}).`;
+}
+
 export interface TrendRow {
   playerId: string;
   teamId: string;

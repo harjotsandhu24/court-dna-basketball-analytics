@@ -4,17 +4,14 @@ import { espnLogoOpacity, portraitLogo } from "@/lib/portraitLogo";
 
 // DNA Daily's story column is a stage of its own (TeamWatermark + stage layer): the same approved composition as
 // PlayerPhoto (owner, Dec 8 2026), with the headshot kept at its own 1040x760 shape (Scottie Barnes, Dec 2026).
-describe("DNA Daily story portrait", () => {
+describe("DNA Daily featured card portrait (compact cards, owner Dec 14)", () => {
   const src = readFileSync("components/live/DailyEdition.tsx", "utf8");
-  it("uses the headshot's own proportions; phones at the column's width, wider screens 1.32x, shifted 16% toward the text", () => {
-    expect(src).toContain("aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none sm:translate-x-[calc(-50%+16cqi)]");
-    expect(src).toContain("sm:[container-type:size]");
+  it("the headshot keeps its own proportions and stands on the card's lower edge", () => {
+    expect(src).toContain('aspect-[1040/760] w-[150%] -translate-x-[18%]');
+    expect(src).toContain("[&_[data-photo-player]>div]:!rounded-b-none");
   });
-  it("large logo in the upper left, half the column wide", () => expect(src).toContain('className="left-[3%] top-[5%] aspect-square w-[50%]"'));
-  it("16% keeps even very wide hair (half the photo's width) inside the column", () => {
-    const photo = 1.32, hairHalf = 0.25 * photo, centre = 0.5 + 0.16; // in column widths
-    expect(centre + hairHalf).toBeLessThanOrEqual(1);
-  });
+  it("team logo in the upper left of the portrait (hidden on phones by .story-watermark)", () => expect(src).toContain('className="left-[4%] top-[6%] aspect-square w-[62%]"'));
+  it("the team-colour stripe is drawn only from 640px", () => expect(src).toMatch(/pointer-events-none absolute inset-0 hidden sm:block/));
 });
 
 describe("logo strength and phone badges", () => {
