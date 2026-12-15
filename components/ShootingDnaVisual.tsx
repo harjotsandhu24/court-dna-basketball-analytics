@@ -47,7 +47,7 @@ export default function ShootingDnaVisual({ summary, profile, compact = false }:
     <div className="min-w-0" data-shooting-visual>
       {summary.kicker && <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-shooting-kicker>{summary.kicker}</p>}
       <div className="mt-1 flex items-start gap-3" data-shooting-insight>
-        {figure && <span aria-hidden="true" className={`shrink-0 font-display uppercase italic leading-[0.85] text-court-orange-bright tabular ${compact ? "text-[2.6rem]" : "text-5xl"}`} data-shooting-figure>{figure}</span>}
+        {figure && <span aria-hidden="true" className={`shrink-0 font-display uppercase italic leading-[0.85] text-court-orange-bright tabular ${figure.length > 3 ? (compact ? "text-[2rem]" : "text-[2.35rem]") : compact ? "text-[2.6rem]" : "text-5xl"}`} data-shooting-figure>{figure}</span>}
         <p className={`font-semibold leading-snug text-ink ${compact ? "text-[15px]" : "text-[1.05rem]"}`} data-shooting-headline>{summary.headline}</p>
       </div>
 
