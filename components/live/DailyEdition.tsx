@@ -202,7 +202,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                           <span className="flex min-w-0 items-center gap-2" data-standout-match data-standout-weak={weak ? "true" : undefined}>
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0">
-                              <span className="block truncate text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
+                              <span className="block leading-snug text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
                               {weak ? (
                                 <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance ?? undefined}>{NOT_CLOSE_HEADING}{top.resemblance != null && <> · match strength {ordinal(top.resemblance)} percentile</>}</span>
                               ) : top.resemblance != null && <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
@@ -393,7 +393,7 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
           {top ? (
             <Link href={`/player/${top.id}/${top.season}`} className="ix-row group -mx-1.5 block rounded-lg px-1.5 py-0.5" data-featured-match>
               <span className={`block text-[10.5px] font-semibold uppercase leading-tight tracking-[0.05em] sm:text-[11px] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
-              <span className="block text-sm font-semibold leading-snug text-ink sm:truncate sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span></span>
+              <span className="block text-sm font-semibold leading-snug text-ink sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span></span>
               {top.resemblance != null && (
                 <span className="block text-xs text-stone-light tabular" data-featured-strength>{!weak && strength ? `${STRENGTH_LABEL[strength]} · ` : ""}match strength {ordinal(top.resemblance)} percentile</span>
               )}
