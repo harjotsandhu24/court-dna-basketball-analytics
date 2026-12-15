@@ -18,6 +18,10 @@ export function seasonLabel(seasonEndYear: number): string {
   return `${start}-${String(seasonEndYear).slice(-2)}`;
 }
 
+/** The archive's span in words, derived from SEASON_MIN/SEASON_MAX so copy updates when a season is added. */
+export const SEASON_COUNT = SEASON_MAX - SEASON_MIN + 1;
+export const SEASON_RANGE = `${seasonLabel(SEASON_MIN)} to ${seasonLabel(SEASON_MAX)}`;
+
 export const GALAXY_MIN_MINUTES = 500;
 export const GALAXY_MIN_GAMES = 20;
 export const CAREER_DISPLAY_MIN_MINUTES = 250;

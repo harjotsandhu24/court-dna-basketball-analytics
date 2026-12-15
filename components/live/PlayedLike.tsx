@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SEASON_MIN, seasonLabel } from "@/lib/config";
 import { useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
@@ -190,7 +191,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
       <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,19rem)] xl:items-start xl:gap-5">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "His game played most like"}</p>
-          <p className="mt-1 text-[11.5px] leading-snug text-stone">One game against full-season averages since 1996-97.</p>
+          <p className="mt-1 text-[11.5px] leading-snug text-stone">One game against full-season averages since {seasonLabel(SEASON_MIN)}.</p>
           <details className="mt-2 text-[11.5px] leading-snug text-stone" data-resemblance-help>
             <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How the match works</summary>
             <p className="mt-1">We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>

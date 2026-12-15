@@ -128,7 +128,7 @@ describe("featured cards: honest status in the page source", () => {
   it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
     expect(src).toContain("data-featured-incomplete");
     expect(src).toContain("data-featured-provisional");
-    expect(src).toMatch(/performances stood out\$\{incomplete \? " so far" : ""\}/);
+    expect(src).toMatch(/most impressive all-around games\$\{incomplete \? " so far" : ""\}/);
   });
 });
 
@@ -148,9 +148,19 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
 });
 
 describe("featured cards: one-line takeaway", () => {
+  it("counts the games rated higher, and says it in plain words", () => {
+    const four = [L("0022609001", "Q1", T.LAL, 52, 4), L("0022609001", "Q2", T.GSW, 48, 4), L("0022609002", "Q3", T.NYK, 46, 4)];
+    const x = featuredPerformances(buildSeason([...history, ...nightGames], [...historyLines, ...four]), night);
+    expect(x.map((y) => y.higher)).toEqual([0, 1, 2]);
+    expect(featuredTakeaway(x[1])).toBe("Only one of 1,013 player games this season rated higher all-around.");
+    expect(featuredTakeaway(x[2])).toBe("Only 2 of 1,013 player games this season rated higher all-around.");
+    for (const y of x) expect(featuredTakeaway(y)).not.toMatch(/Game Score/);
+  });
   const f = featuredPerformances(season, night);
   it("states the rule's own number in one sentence", () => {
-    expect(featuredTakeaway(f[0])).toMatch(/^Game Score 47\.3: higher than 99\.\d% of player games this season\.$/);
+    // MONSTER's 47.3 is the highest Game Score in the pool: no technical term on the card, the count instead
+    expect(f[0].higher).toBe(0);
+    expect(featuredTakeaway(f[0])).toBe("The highest-rated all-around game of the season so far, out of 1,015.");
     expect(featuredTakeaway(f[1])).toBe("The only player game this season with 28 points and 13 assists.");
   });
 });

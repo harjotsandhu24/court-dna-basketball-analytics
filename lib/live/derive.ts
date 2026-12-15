@@ -297,6 +297,8 @@ export interface FeaturedStory {
   gameScore: number;
   /** Share (0-100) of this season's player games through the date with a lower Game Score. */
   percentile: number;
+  /** This season's player games through the date with a strictly higher Game Score (0 = the season's best so far). */
+  higher: number;
   /** The line's Standout entry (rarity count) when it reached a Standout threshold, else null. */
   standout: StandoutPerformance | null;
   /** Player games this season through the date (the comparison pool for the percentile). */
@@ -329,14 +331,16 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
   }
   scores.sort((a, b) => a - b);
   const below = (x: number) => { let lo = 0, hi = scores.length; while (lo < hi) { const m = (lo + hi) >> 1; if (scores[m] < x) lo = m + 1; else hi = m; } return lo; };
+  const above = (x: number) => { let lo = 0, hi = scores.length; while (lo < hi) { const m = (lo + hi) >> 1; if (scores[m] <= x) lo = m + 1; else hi = m; } return lo; };
   const rarity = new Map(standoutPerformancesOn(s, date, Infinity).map((p) => [`${p.line.gameId}|${p.line.playerId}`, p]));
   const rows = candidates.map((p) => {
     const gs = gameScore(p.line)!;
     const percentile = (100 * below(gs)) / scores.length;
+    const higher = scores.length - above(gs);
     const standout = rarity.get(`${p.line.gameId}|${p.line.playerId}`) ?? null;
     const a = percentile >= FEATURED_RULE.exceptionalPercentile;
     const b = percentile >= FEATURED_RULE.strongPercentile && !!standout && standout.matching / standout.pool <= FEATURED_RULE.rareShare;
-    return { p, gs, percentile, standout, kind: (a ? "exceptional" : b ? "rare" : null) as FeaturedStory["kind"] | null };
+    return { p, gs, percentile, higher, standout, kind: (a ? "exceptional" : b ? "rare" : null) as FeaturedStory["kind"] | null };
   });
   const order = (x: (typeof rows)[number], y: (typeof rows)[number]) =>
     (y.gs - x.gs) || ((x.standout?.matching ?? Infinity) - (y.standout?.matching ?? Infinity)) || x.p.line.playerId.localeCompare(y.p.line.playerId);
@@ -351,7 +355,7 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
     const series = (seasonIndex(s).linesByPlayer.get(r.p.line.playerId) ?? [])
       .filter((l) => l.type === r.p.line.type && l.date <= date)
       .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === r.p.line.gameId, oppTeamId: l.oppTeamId ?? null, home: l.home ?? null }));
-    return { kind: r.kind!, performance: r.p, gameScore: r.gs, percentile: r.percentile, standout: r.standout, pool: scores.length, baseline: base, delta, series };
+    return { kind: r.kind!, performance: r.p, gameScore: r.gs, percentile: r.percentile, higher: r.higher, standout: r.standout, pool: scores.length, baseline: base, delta, series };
   });
 }
 
@@ -383,7 +387,10 @@ export function featuredWhy(f: FeaturedStory): string {
   return base;
 }
 
-/** The one-line takeaway on a compact featured card (display text, from the selection's own numbers). */
+/**
+ * The one-line takeaway on a compact featured card, in plain words from the selection's own counts (display text).
+ * Game Score itself is named only in "Why featured?" (featuredWhy).
+ */
 export function featuredTakeaway(f: FeaturedStory): string {
   if (f.kind === "rare" && f.standout) {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
@@ -391,8 +398,11 @@ export function featuredTakeaway(f: FeaturedStory): string {
     const m = f.standout.matching;
     return m === 1 ? `The only player game this season with ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`;
   }
-  if (f.kind === "exceptional") return `Game Score ${f.gameScore.toFixed(1)}: higher than ${percentText(f.percentile)} of player games this season.`;
-  return `The night's highest Game Score (${f.gameScore.toFixed(1)}).`;
+  if (f.kind === "exceptional") {
+    if (f.higher === 0) return `The highest-rated all-around game of the season so far, out of ${fmtInt(f.pool)}.`;
+    return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of ${fmtInt(f.pool)} player games this season rated higher all-around.`;
+  }
+  return f.higher === 0 ? "The night's top all-around game, and the season's highest-rated so far." : "The night's top all-around game.";
 }
 
 export interface TrendRow {
