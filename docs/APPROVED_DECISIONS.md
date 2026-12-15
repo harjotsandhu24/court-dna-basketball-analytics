@@ -123,6 +123,11 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   width (portrait, name and matchup, stat line, one rarity line, closest historical season, whole row to Game DNA) with
   "Show more" and a "Show stat details" toggle for the full reason. Phone rule unchanged: no logo behind portraits
   under 640 px.
+- **Historical match reveal [130] (owner, Dec 15; presentation only):** in the lead and supporting stories the closest
+  season is a band in its own team colour with a larger portrait, a headline-size name, season and team, and the
+  percentile badge attached at the right; labels "Played most like" or, past the quality bound, "Closest historical
+  season" with a grey badge that says "Not a close match". Next closest stay a quiet list; Standouts rows add the
+  matched player's small portrait. Game DNA's own comparison layout is unchanged.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
