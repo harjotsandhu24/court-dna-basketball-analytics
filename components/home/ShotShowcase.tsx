@@ -8,7 +8,8 @@ import ShotCourtPreview from "@/components/ShotCourtPreview";
 import { MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 import { findPlayerSeason, loadShotBaselines } from "@/lib/dataLoader";
 import { loadBenchmark } from "@/components/ShootingDna";
-import { shootingDnaSummary, type ShootingDnaSummary } from "@/lib/shootingDna";
+import { shootingDnaSummary, shootingProfile, type ShootingDnaSummary } from "@/lib/shootingDna";
+import ShootingDnaVisual from "@/components/ShootingDnaVisual";
 import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
 import { seasonLabel } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
@@ -79,11 +80,11 @@ export default function ShotShowcase() {
               <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={SHOT_FEATURE.team} season={SHOT_FEATURE.season} size={18} /><span className="tabular">{seasonLabel(SHOT_FEATURE.season)}</span> · {teamLabel(SHOT_FEATURE.team)}</p>
             </div>
           </div>
-          {dna && (
-            <div className="mt-5 border-l-2 border-court-orange pl-3" data-showcase-shooting-dna>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shooting DNA{dna.kicker ? <span className="text-stone-light"> · {dna.kicker}</span> : null}</p>
-              <p className="mt-1 text-[15px] font-semibold leading-snug text-ink sm:text-base" data-showcase-shooting-headline>{dna.headline}</p>
-              <Link href={`${href}#shooting-dna`} className="ix-above link-accent mt-1 inline-flex min-h-11 items-center text-sm font-semibold" data-showcase-shooting-link>Explore his full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+          {dna && ok && (
+            <div className="mt-5 rounded-2xl bg-arena-bg/50 p-4 ring-1 ring-white/5" data-showcase-shooting-dna>
+              <p className="font-display text-xl uppercase italic tracking-wide text-ink">Shooting DNA<span aria-hidden="true" className="ml-1.5 text-court-orange">/</span></p>
+              <div className="mt-2"><ShootingDnaVisual summary={dna} profile={shootingProfile(ok.shots)} compact /></div>
+              <Link href={`${href}#shooting-dna`} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             </div>
           )}
           {/* Every number below is counted from the same shot file the court draws. */}

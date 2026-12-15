@@ -169,6 +169,10 @@ button {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+.photo-fade-shoulders {
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
 .photo-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
