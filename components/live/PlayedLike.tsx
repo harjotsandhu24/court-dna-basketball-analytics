@@ -206,7 +206,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
           </div>
           <Link href={`/player/${m.id}/${m.season}`} className="ix-row group -mx-2 mt-2 flex min-w-0 items-center gap-4 rounded-xl px-2 py-2" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: #1 closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
             <span className="w-20 shrink-0 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
-            <span className="min-w-0 flex-1 sm:flex-none">
+            <span className="min-w-0 flex-1 sm:max-w-md">
               <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={1}>{`#1 of ${view.pool.toLocaleString("en-US")} seasons${!explainable ? " (overall)" : ""}`}</span>
               <span className="name-fit-box ix-title masthead mt-0.5 block font-display text-[1.6rem] leading-none text-ink sm:text-4xl" data-match-name><FitName name={m.name} /></span>
               <span className="mt-1 flex flex-wrap items-center gap-x-1.5 whitespace-nowrap text-sm text-ink-light">
