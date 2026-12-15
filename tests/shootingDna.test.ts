@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { decodeShots, type ShotBaseline, type ShotFile } from "@/lib/shotLocations";
-import { ACCURACY_Z, MIN_COMPARE_FGA, rank, shootingDnaSummary, shootingProfile, type SeasonBenchmark } from "@/lib/shootingDna";
+import { ACCURACY_Z, MIN_COMPARE_FGA, rank, shootingDnaSummary, shootingProfile, ZONE_LABEL, type SeasonBenchmark } from "@/lib/shootingDna";
 
 /**
  * Shooting DNA V1 (owner-approved Dec 14, 2026). Real shot files only; every displayed number is re-derived here from
@@ -47,51 +47,58 @@ describe("Shooting DNA: counts", () => {
 
 describe("Shooting DNA: representative seasons", () => {
   const s = Object.fromEntries(CASES.map(([id, season, who]) => [who, summary(season, id)]));
-  it("Curry 2015-16: a three-point shooter, accurate at the rim", () => {
-    expect(s.Curry.status).toBe("ok");
-    expect(s.Curry.headline).toMatch(/^Three-point shooter: 55% of his shots were three-pointers, a higher share than 9\d% of 2015-16 players with 300\+ shots\.$/);
+  const rows = (who: string) => s[who].observations.map((o) => o.text);
+  it("leads with the most distinctive supported fact, in one short sentence", () => {
+    expect(s.Curry.headline).toBe("He made 45.3% of his threes from inside 30 feet. The league made 35.9%.");
+    expect(s.Lillard.headline).toBe("Only 4% of his threes came from the corners.");
+    expect(s.DeRozan.headline).toBe("55% of his shots came from mid-range (10 ft to the 3-point line).");
+    expect(s.Shaq.headline).toBe("91% of his shots came within 10 ft of the basket.");
+    expect(s.Durant.headline).toBe("He made 79.8% of his shots at the rim (0–3 ft). The league made 63.5%.");
+    expect(s.Giannis.headline).toBe("He made 77.7% of his shots at the rim (0–3 ft). The league made 66.7%.");
+    expect(s.LeBron.headline).toBe("He made 77.6% of his shots at the rim (0–3 ft). The league made 63.1%.");
+    expect(s.DeRozan.kicker).toBe("Unusual for 2016-17");
+    expect(s.Curry.kicker).toBe("Well above the 2015-16 league rate");
   });
-  it("DeRozan 2016-17: a mid-range shooter, accurate from 10-16 ft", () => {
-    expect(s.DeRozan.headline).toMatch(/^Mid-range shooter: 55% of his shots came from mid-range \(10 ft to the 3-point line\), a higher share than 9\d% of 2016-17 players with 300\+ shots\.$/);
-    expect(s.DeRozan.observations.find((o) => o.kind === "accuracy")?.text).toBe("49.3% from 10–16 ft on 365 attempts; the league made 41.2% from there in 2016-17.");
+  it("never repeats the headline's number in the rows, and keeps at most 3 short rows", () => {
+    for (const x of Object.values(s)) {
+      const nums = x.headline.match(/\d+(\.\d)?%/g) ?? [];
+      expect(x.observations.length).toBeGreaterThanOrEqual(2);
+      expect(x.observations.length).toBeLessThanOrEqual(3);
+      for (const o of x.observations) {
+        for (const n of nums) expect(o.text.includes(n), `${x.headline} / ${o.text}`).toBe(false);
+        expect(o.text.length).toBeLessThanOrEqual(90);
+      }
+    }
+    expect(rows("DeRozan")[0]).toBe("37% within 10 ft · 8% threes");
+    expect(rows("Curry")[0]).toBe("55% threes, unusually high · 31% within 10 ft · 14% mid-range (10 ft–3-pt line)");
   });
-  it("Lillard 2019-20: few corner threes", () => {
-    expect(s.Lillard.observations.find((o) => o.kind === "threes")?.text).toMatch(/^4% of his threes came from the corners \(\d+ of \d+\), a lower share than 9\d% of 2019-20 players with 50\+ threes\.$/);
-  });
-  it("Giannis 2019-20 and Shaq 1999-2000: close to the basket", () => {
-    // 64% within 10 ft is the 86th percentile: high, but under the 90th, so it isn't called unusual
-    expect(s.Giannis.headline).toBe("64% of his shots came within 10 ft of the basket, his most common shot area; none of his shot areas is unusual for 2019-20.");
-    expect(s.Giannis.observations.find((o) => o.kind === "scoring")?.text).toBe("73% of his field-goal points came within 10 ft of the basket (1,066 of 1,459; free throws not included).");
-    expect(s.Shaq.headline).toMatch(/^Lives close to the basket: 91% of his shots came within 10 ft of the basket, a higher share than 9\d%/);
-  });
-  it("LeBron 2012-13: no shot area unusual", () => {
-    expect(s.LeBron.headline).toBe("51% of his shots came within 10 ft of the basket, his most common shot area; none of his shot areas is unusual for 2012-13.");
+  it("keeps the full comparisons for the details, re-derived from the raw shots", () => {
+    expect(s.DeRozan.details[0]).toMatch(/^55% of his shots came from mid-range \(10 ft to the 3-point line\) \(843 of 1,545\), a higher share than 9\d% of 2016-17 players with 300\+ shots\.$/);
+    expect(s.Lillard.details).toContain("Corner threes: 27 of 674 (4%), a lower share than 97% of 2019-20 players with 50+ threes.");
+    expect(s.Curry.details.find((d) => d.startsWith("Accuracy"))).toMatch(/^Accuracy: 380 of 839 \(45\.3%\) on threes inside 30 ft; the league made 35\.9%/);
+    expect(s.Giannis.details).toContain("Field-goal points: 1,066 of 1,459 (73%) came within 10 ft of the basket; free throws aren't included.");
   });
   it("never states 100%: he is part of the comparison group", () => {
-    const d = summary(2025, "derozde01");
-    expect(d.headline).toMatch(/a higher share than 99% of 2024-25/);
+    expect(summary(2025, "derozde01").details[0]).toMatch(/a higher share than 99% of 2024-25/);
   });
   it("leaves 30+ ft threes out of accuracy notes (heaves can't be separated)", () => {
     for (const [id, season] of CASES) expect(summary(season, id).observations.find((o) => o.kind === "accuracy")?.zones[0]).not.toBe("x3d");
   });
-  it("every accuracy note clears 2.5 standard errors on 75+ attempts, and is positive", () => {
+  it("every accuracy fact clears 2.5 standard errors on 75+ attempts, and is positive", () => {
     for (const [id, season] of CASES) {
-      const p = shootingProfile(decodeShots(file(season, id)));
-      const o = summary(season, id).observations.find((x) => x.kind === "accuracy");
-      if (!o) continue;
-      const z = o.zones[0];
-      const { attempts: a, makes: m } = p.zones[z];
+      const x = summary(season, id);
+      const d = x.details.find((t) => t.startsWith("Accuracy"));
+      if (!d) continue;
+      const [, made, att] = d.match(/^Accuracy: ([\d,]+) of ([\d,]+)/)!;
+      const a = Number(att.replace(",", "")), m = Number(made.replace(",", ""));
+      const z = (Object.keys(ZONE_LABEL) as (keyof typeof ZONE_LABEL)[]).find((k) => shootingProfile(decodeShots(file(season, id))).zones[k].attempts === a)!;
       const lg = league(season).zones[z].fg_pct!;
       expect(a).toBeGreaterThanOrEqual(75);
       expect((m / a - lg) / Math.sqrt((lg * (1 - lg)) / a)).toBeGreaterThanOrEqual(ACCURACY_Z);
     }
   });
-  it("keeps 2-4 observations and never states defense, difficulty or intent", () => {
-    for (const x of Object.values(s)) {
-      expect(x.observations.length).toBeGreaterThanOrEqual(2);
-      expect(x.observations.length).toBeLessThanOrEqual(4);
-      for (const t of [x.headline, ...x.observations.map((o) => o.text)]) expect(t).not.toMatch(/contest|difficult|tough|defen|pressure|wants|prefers|likes|loves|elite|best/i);
-    }
+  it("never states defense, difficulty or intent", () => {
+    for (const x of Object.values(s)) for (const t of [x.headline, ...x.observations.map((o) => o.text), ...x.details]) expect(t).not.toMatch(/contest|difficult|tough|defen|pressure|wants|prefers|likes|loves|elite|best/i);
   });
 });
 

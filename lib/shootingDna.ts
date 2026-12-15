@@ -102,8 +102,14 @@ export interface Observation {
 
 export interface ShootingDnaSummary {
   status: "ok" | "limited" | "too_few";
+  /** One short sentence: the most interesting supported fact for the season. */
   headline: string;
+  /** "Unusual for 2016-17" when the headline is a same-season tendency; the full comparison is in `details`. */
+  kicker: string | null;
+  /** Up to 3 short rows; none repeats the headline's number. */
   observations: Observation[];
+  /** The full comparisons behind the headline and rows (counts, percentiles, league rates), for "How this is calculated". */
+  details: string[];
   /** Why some comparisons are not shown (small sample, incomplete locations), for the details section. */
   withheld: string[];
   /** Disclosure when the located attempts don't exactly match the season total. */
@@ -146,7 +152,7 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
     : null;
 
   if (p.n < MIN_SUMMARY_FGA) {
-    return { status: "too_few", headline: `Only ${fmt(p.n)} located shots in ${seasonLabel}: too few for a Shooting DNA summary (it needs ${MIN_SUMMARY_FGA}).`, observations: [], withheld: [], coverageNote, compareGroup: null };
+    return { status: "too_few", headline: `Only ${fmt(p.n)} located shots in ${seasonLabel}: too few for a Shooting DNA summary (it needs ${MIN_SUMMARY_FGA}).`, kicker: null, observations: [], details: [], withheld: [], coverageNote, compareGroup: null };
   }
 
   const share = (g: GroupKey) => p.groups[g].attempts / p.n;
@@ -166,40 +172,10 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
       }).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.strength - a.strength)
     : [];
   const vsSeason = `${seasonLabel} players with ${MIN_COMPARE_FGA}+ shots`;
-  const tendency = (u: (typeof unusual)[number]) => `${pct(share(u.g))} of his shots ${GROUPS[u.g].shots}, ${compare(u.r, u.high)} ${vsSeason}.`;
-  const TITLE: Record<GroupKey, [string, string]> = {
-    close: ["Lives close to the basket", "Rarely shoots close to the basket"],
-    mid: ["Mid-range shooter", "Rarely shoots from mid-range"],
-    three: ["Three-point shooter", "Rarely shoots threes"],
-  };
 
-  const ordered = [...GROUP_ORDER].sort((a, b) => share(b) - share(a));
-  let headline: string;
-  if (unusual.length) {
-    const u = unusual[0];
-    headline = `${TITLE[u.g][u.high ? 0 : 1]}: ${tendency(u)}`;
-  } else if (canCompare) {
-    headline = `${pct(share(ordered[0]))} of his shots ${GROUPS[ordered[0]].shots}, his most common shot area; none of his shot areas is unusual for ${seasonLabel}.`;
-  } else {
-    const top = ordered[0];
-    headline = `${pct(share(top))} of his shots ${GROUPS[top].shots}, his most common shot area.`;
-  }
-
-  const obs: Observation[] = [];
-  // 1. Where the shots come from (always: a count, not a claim).
-  obs.push({ kind: "selection", tag: "Shot mix", text: ordered.map((g) => `${pct(share(g))} ${GROUPS[g].label.toLowerCase().replace("three-pointers", "threes")}`).join(" · "), zones: [] });
-  // 2. A second unusual tendency, if there is one.
-  if (unusual[1]) obs.push({ kind: "selection", tag: "Also unusual", text: tendency(unusual[1]), zones: GROUPS[unusual[1].g].zones });
-  // 3. Where the field-goal points come from (free throws excluded).
-  if (p.points > 0) {
-    const topPts = [...GROUP_ORDER].sort((a, b) => p.groups[b].points - p.groups[a].points)[0];
-    const sp = p.groups[topPts].points / p.points;
-    obs.push({ kind: "scoring", tag: "Scoring", text: `${pct(sp)} of his field-goal points ${GROUPS[topPts].points} (${fmt(p.groups[topPts].points)} of ${fmt(p.points)}; free throws not included).`, zones: GROUPS[topPts].zones });
-  }
-  // 4. Accuracy: the zone furthest above the league rate, only past 2.5 standard errors with 75+ attempts.
-  let accuracy: Observation | null = null;
+  // Accuracy: the zone furthest above the league rate, only past 2.5 standard errors with 75+ attempts.
+  let best: { z: ShotZoneKey; zScore: number; fg: number; lg: number; a: number } | null = null;
   if (canCompare && league?.exact_counts) {
-    let best: { z: ShotZoneKey; zScore: number; fg: number; lg: number; a: number } | null = null;
     // Threes from 30+ ft are left out: the league rate there includes end-of-quarter heaves the data can't separate.
     for (const z of ZONE_KEYS.filter((k) => k !== "x3d")) {
       const { attempts: a, makes: m } = p.zones[z];
@@ -208,30 +184,87 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
       const zScore = (m / a - lg) / Math.sqrt((lg * (1 - lg)) / a);
       if (zScore >= ACCURACY_Z && (!best || zScore > best.zScore)) best = { z, zScore, fg: m / a, lg, a };
     }
-    if (best) {
-      accuracy = { kind: "accuracy", tag: "Accuracy", text: `${(best.fg * 100).toFixed(1)}% ${ACCURACY_LABEL[best.z]} on ${fmt(best.a)} attempts; the league made ${(best.lg * 100).toFixed(1)}% from there in ${seasonLabel}.`, zones: [best.z] };
-    }
   } else if (canCompare) {
     withheld.push("Accuracy notes need exact league totals for this season.");
   }
-  // 5. Corner threes, only when unusual for the season.
-  let corner: Observation | null = null;
+
+  // Corner threes, only when unusual for the season.
+  let cornerFact: { cs: number; high: boolean; r: { below: number; above: number }; strength: number } | null = null;
   if (canCompare && p.threes >= MIN_THREES && bench!.corner.length) {
     const cs = p.corner / p.threes;
     const r = rank(bench!.corner, r4(cs));
-    if (r.below >= UNUSUAL || r.above >= UNUSUAL) {
-      const high = r.below >= UNUSUAL;
-      corner = { kind: "threes", tag: "Threes", text: `${pct(cs)} of his threes came from the corners (${fmt(p.corner)} of ${fmt(p.threes)}), ${compare(r, high)} ${seasonLabel} players with ${MIN_THREES}+ threes.`, zones: ["x3p"] };
-    }
+    if (r.below >= UNUSUAL || r.above >= UNUSUAL) cornerFact = { cs, high: r.below >= UNUSUAL, r, strength: Math.max(r.below, r.above) };
   } else if (canCompare && p.threes < MIN_THREES) {
     withheld.push(`His corner-three share isn't compared: it needs ${MIN_THREES}+ threes (he has ${fmt(p.threes)}).`);
   }
-  for (const o of [accuracy, corner]) if (o && obs.length < 4) obs.push(o);
+
+  // Plain sentences (headline form) and their full comparisons (details form).
+  const SHOT_SENTENCE: Record<GroupKey, [string, string]> = {
+    close: ["came within 10 ft of the basket", "came within 10 ft of the basket"],
+    mid: ["came from mid-range (10 ft to the 3-point line)", "came from mid-range (10 ft to the 3-point line)"],
+    three: ["were threes", "were threes"],
+  };
+  const tendencyShort = (u: (typeof unusual)[number]) => `${u.high ? "" : "Only "}${pct(share(u.g))} of his shots ${SHOT_SENTENCE[u.g][u.high ? 0 : 1]}.`;
+  const tendencyDetail = (u: (typeof unusual)[number]) => `${pct(share(u.g))} of his shots ${GROUPS[u.g].shots} (${fmt(p.groups[u.g].attempts)} of ${fmt(p.n)}), ${compare(u.r, u.high)} ${vsSeason}.`;
+  const ACC_SENTENCE: Record<ShotZoneKey, string> = {
+    x0_3: "of his shots at the rim (0–3 ft)", x3_10: "of his shots from 3–10 ft", x10_16: "of his shots from 10–16 ft", x16_3p: "of his long twos (16 ft to the 3-point line)", x3p: "of his threes from inside 30 feet", x3d: "of his threes from 30+ feet",
+  };
+  const accHeadline = best ? `He made ${(best.fg * 100).toFixed(1)}% ${ACC_SENTENCE[best.z]}. The league made ${(best.lg * 100).toFixed(1)}%.` : "";
+  const accRow = best ? `Made ${(best.fg * 100).toFixed(1)}% ${ACCURACY_LABEL[best.z]} (league ${(best.lg * 100).toFixed(1)}%)` : "";
+  const accDetail = best ? `Accuracy: ${fmt(p.zones[best.z].makes)} of ${fmt(best.a)} (${(best.fg * 100).toFixed(1)}%) ${ACCURACY_LABEL[best.z]}; the league made ${(best.lg * 100).toFixed(1)}% from there in ${seasonLabel}. His rate is ${best.zScore.toFixed(1)} standard errors above the league's (the bar is ${ACCURACY_Z}).` : "";
+  const cornerShort = cornerFact ? `${cornerFact.high ? "" : "Only "}${pct(cornerFact.cs)} of his threes came from the corners.` : "";
+  const cornerRow = cornerFact ? `${cornerFact.high ? "" : "Only "}${pct(cornerFact.cs)} of his threes from the corners` : "";
+  const cornerDetail = cornerFact ? `Corner threes: ${fmt(p.corner)} of ${fmt(p.threes)} (${pct(cornerFact.cs)}), ${compare(cornerFact.r, cornerFact.high)} ${seasonLabel} players with ${MIN_THREES}+ threes.` : "";
+
+  // Headline: a same-season tendency at the 95th percentile or beyond comes first; then an accuracy note; then an
+  // unusual corner share; then a weaker tendency (90th-94th); otherwise his most common shot area.
+  type Lead = "tendency" | "accuracy" | "corner" | "common";
+  const strong = unusual[0] && unusual[0].strength >= 95;
+  const lead: Lead = strong ? "tendency" : best ? "accuracy" : cornerFact && cornerFact.strength >= 95 ? "corner" : unusual[0] ? "tendency" : cornerFact ? "corner" : "common";
+  const ordered = [...GROUP_ORDER].sort((a, b) => share(b) - share(a));
+  const headline =
+    lead === "tendency" ? tendencyShort(unusual[0])
+    : lead === "accuracy" ? accHeadline
+    : lead === "corner" ? cornerShort
+    : `${pct(share(ordered[0]))} of his shots ${SHOT_SENTENCE[ordered[0]][0]}.`;
+  const kicker = lead === "tendency" || lead === "corner" ? `Unusual for ${seasonLabel}` : lead === "accuracy" ? `Well above the ${seasonLabel} league rate` : canCompare ? `Nothing unusual in his shot mix for ${seasonLabel}` : null;
+  const headGroup = lead === "tendency" ? unusual[0].g : lead === "common" ? ordered[0] : null;
+
+  const obs: Observation[] = [];
+  const short = (g: GroupKey) => (g === "mid" ? "mid-range (10 ft–3-pt line)" : g === "close" ? "within 10 ft" : "threes");
+  // An unusual share is marked inside the mix row instead of repeating its number in a row of its own.
+  const mark = (g: GroupKey) => { const u = unusual.find((x) => x.g === g); return u ? `, unusually ${u.high ? "high" : "low"}` : ""; };
+  // 1. The rest of the shot mix (the headline's group is left out, so its number isn't repeated).
+  const mix = ordered.filter((g) => g !== headGroup);
+  obs.push({ kind: "selection", tag: headGroup ? "Rest of his shots" : "Shot mix", text: mix.map((g) => `${pct(share(g))} ${short(g)}${mark(g)}`).join(" · "), zones: [] });
+  // 2. Where the field-goal points come from (free throws excluded).
+  let ptsDetail = "";
+  if (p.points > 0) {
+    const topPts = [...GROUP_ORDER].sort((a, b) => p.groups[b].points - p.groups[a].points)[0];
+    const sp = p.groups[topPts].points / p.points;
+    obs.push({ kind: "scoring", tag: "Points", text: `${pct(sp)} of his field-goal points from ${short(topPts)}`, zones: GROUPS[topPts].zones });
+    ptsDetail = `Field-goal points: ${fmt(p.groups[topPts].points)} of ${fmt(p.points)} (${pct(sp)}) ${GROUPS[topPts].points}; free throws aren't included.`;
+  }
+  // 3. One more supported fact that isn't the headline.
+  const extras: Observation[] = [];
+  if (lead !== "accuracy" && best) extras.push({ kind: "accuracy", tag: "Accuracy", text: accRow, zones: [best.z] });
+  if (lead !== "corner" && cornerFact) extras.push({ kind: "threes", tag: "Threes", text: cornerRow, zones: ["x3p"] });
+  if (extras[0]) obs.push(extras[0]);
+
+  const details = [
+    ...unusual.map(tendencyDetail),
+    ...(best ? [accDetail] : []),
+    ...(cornerFact ? [cornerDetail] : []),
+    ...(ptsDetail ? [ptsDetail] : []),
+    `Shot mix: ${ordered.map((g) => `${pct(share(g))} ${short(g)} (${fmt(p.groups[g].attempts)})`).join(" · ")}, of ${fmt(p.n)} located shots.`,
+  ];
 
   return {
     status: canCompare ? "ok" : "limited",
     headline,
-    observations: obs.slice(0, 4),
+    kicker,
+    observations: obs.slice(0, 3),
+    details,
     withheld,
     coverageNote,
     compareGroup: bench && canCompare ? { players: bench.players, cornerPlayers: bench.corner_players, minFga: bench.min_fga, minThrees: bench.min_threes } : null,
