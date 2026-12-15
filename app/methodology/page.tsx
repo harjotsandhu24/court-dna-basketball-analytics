@@ -399,6 +399,7 @@ export default function MethodologyPage() {
       </Section>
       )}
 
+      {LIVE && (
       <Section id="pregame-trends" title="Pregame: who is producing more or less lately">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
@@ -420,6 +421,7 @@ export default function MethodologyPage() {
           </li>
         </ul>
       </Section>
+      )}
 
       <Section id="limitations" title="Limitations">
         <LimitationsNote className="mb-4" />

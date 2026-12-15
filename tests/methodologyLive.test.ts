@@ -19,11 +19,12 @@ const HISTORICAL = ["data-source", "canonical", "thresholds", "features", "simil
   "playing-style", "shooting-profile", "player-map", "lineup-scores", "simulate", "limitations"];
 
 describe("Methodology and current-season data", () => {
-  it("off: no current-season section, contents entry, Daily DNA Match section or DNA Daily reference", async () => {
+  it("off: no current-season section, contents entry, Daily DNA Match or Pregame section, or DNA Daily reference", async () => {
     const h = await render("0");
     expect(ids(h).has("current-season")).toBe(false);
     expect(ids(h).has("daily-dna-match")).toBe(false);
-    expect(h).not.toMatch(/DNA Daily|Daily DNA Match|Game DNA|Player Evolution/);
+    expect(ids(h).has("pregame-trends")).toBe(false);
+    expect(h).not.toMatch(/DNA Daily|Daily DNA Match|Game DNA|Player Evolution|Pregame/);
     expect(h).toContain("The score itself is unchanged.</p>");
   });
 
@@ -33,9 +34,9 @@ describe("Methodology and current-season data", () => {
     for (const a of anchors(h)) expect(ids(h).has(a), a).toBe(true);
   });
 
-  it("on: the current-season method, Daily DNA Match and the Compare reference are all present", async () => {
+  it("on: the current-season method, Daily DNA Match, Pregame and the Compare reference are all present", async () => {
     const h = await render("1");
-    for (const id of ["current-season", "daily-dna-match", ...HISTORICAL]) expect(ids(h).has(id), id).toBe(true);
+    for (const id of ["current-season", "daily-dna-match", "pregame-trends", ...HISTORICAL]) expect(ids(h).has(id), id).toBe(true);
     for (const a of anchors(h)) expect(ids(h).has(a), a).toBe(true);
     expect(h).toContain("The score itself is unchanged. It is a different measure from DNA Daily’s game match (below), which ranks a single game against past seasons.");
   });
