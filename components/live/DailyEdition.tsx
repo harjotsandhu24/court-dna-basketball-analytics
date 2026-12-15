@@ -1,7 +1,6 @@
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
-import FitName from "@/components/FitName";
 import { liveGameMatch } from "@/lib/gameMatch/live";
 import { matchStrength, NOT_CLOSE_HEADING, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
@@ -17,7 +16,6 @@ import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
 import type { FeaturedStory } from "@/lib/live/derive";
-import { surname } from "@/lib/names";
 
 /**
  * One edition of DNA Daily for a league date. The scoreboard is that date's games; the story, standouts and
@@ -25,6 +23,7 @@ import { surname } from "@/lib/names";
  * with final games (and say which date). Nothing here is written by hand: every sentence is filled in from
  * verified numbers by a disclosed rule.
  */
+const STANDOUTS_SHOWN = 5;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default async function DailyEdition({ s, date, today, home = false }: { s: AssembledSeason; date: string; today: string; home?: boolean }) {
@@ -42,8 +41,10 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
   const fresh = freshnessView(s.freshness);
 
   // Featured players stay eligible for Standouts (owner, Dec 14): the two sections are complementary.
-  const standouts = storyDate ? standoutPerformancesOn(s, storyDate, 5) : [];
+  // Ten ranked lines; five shown at first, the rest one tap away (owner, Dec 14). Ranking unchanged.
+  const standouts = storyDate ? standoutPerformancesOn(s, storyDate, 10) : [];
   const slate = storyDate ? slateProgress(s, storyDate) : null;
+  const hasTrends = trends.risers.length > 0 || trends.fallers.length > 0;
   const incomplete = !!slate && slate.final < slate.total;
   const standoutMatches = await Promise.all(standouts.map((p) => liveGameMatch(s, p.line).catch(() => null)));
 
@@ -123,10 +124,10 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       </section>
 
       {/* Standouts and Trending side by side on wide screens (owner, Dec 14): the night's other lines, then who is hot. */}
-      <div className="mt-10 grid gap-10 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] xl:gap-8" data-daily-columns>
+      <div className={`mt-10 grid gap-10 ${hasTrends ? "xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] xl:gap-8" : ""}`} data-daily-columns={hasTrends ? "2" : "1"}>
       {/* Standouts: the full night's leaderboard, kept compact */}
       {storyDate && (
-        <section aria-labelledby="standouts-h" className="min-w-0">
+        <section aria-labelledby="standouts-h" className="group/so min-w-0">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
           {incomplete && slate && (
             <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-standouts-incomplete>
@@ -151,7 +152,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               const pn = name(p.line.playerId);
               const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
               return (
-                <li key={p.line.gameId + p.line.playerId} className="ix-row group relative border-b border-line px-1 py-4 [transform:translateZ(0)]" data-standout-card>
+                <li key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:block " : ""}ix-row group relative border-b border-line px-1 py-3.5 [transform:translateZ(0)]`} data-standout-card>
                   <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center justify-between gap-3 text-base font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>
                     <span className="ix-title min-w-0 truncate">{pn}</span><span aria-hidden="true" className="ix-arrow shrink-0 text-stone">→</span>
                   </Link>
@@ -185,7 +186,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                   const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
                   const none = playedLikeUnavailable(m);
                   return (
-                    <tr key={p.line.gameId + p.line.playerId} className="ix-row group relative [transform:translateZ(0)]" data-standout-row>
+                    <tr key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:table-row " : ""}ix-row group relative [transform:translateZ(0)]`} data-standout-row>
                       <th scope="row" className="min-w-0">
                         <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit flex items-center gap-1.5 font-semibold text-ink" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>
                           <span className="ix-title group-hover:text-white">{pn}</span><span aria-hidden="true" className="ix-arrow ml-1.5 text-stone">→</span>
@@ -221,6 +222,14 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               </tbody>
             </table>
           </div>
+          {standouts.length > STANDOUTS_SHOWN && (
+            <label className="mt-2 inline-flex min-h-11 cursor-pointer select-none items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-court-orange-bright hover:bg-white/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-court-orange" data-standouts-more>
+              <input id="standouts-more" type="checkbox" className="sr-only" aria-label={`Show all ${standouts.length} standout performances`} />
+              <span className="group-has-[#standouts-more:checked]/so:hidden">Show {standouts.length - STANDOUTS_SHOWN} more</span>
+              <span className="hidden group-has-[#standouts-more:checked]/so:inline">Show fewer</span>
+              <span aria-hidden="true" className="transition-transform group-has-[#standouts-more:checked]/so:rotate-180">⌄</span>
+            </label>
+          )}
           </>
           )}
           <RuleNote>Final games that day. A performance qualifies with 10 or more points, rebounds or assists, or 5 or more steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its qualifying numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more qualifying categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
@@ -229,7 +238,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {/* Trending players: faces first, the change in one number */}
       {storyDate && (
         <section aria-labelledby="trends-h" className="min-w-0">
-          <SectionHeading id="trends-h" aside={<span className="text-xs text-stone">Last {TREND_RECENT} games vs. all earlier games</span>}>Trending players</SectionHeading>
+          <SectionHeading id="trends-h" aside={<span className="text-sm text-stone">Last {TREND_RECENT} games vs. all earlier</span>}>Trending players</SectionHeading>
           <TrendRow rows={trends.risers} name={name} abbrev={abbrev} direction="up" column />
           {trends.fallers.length > 0 && (
             <>
@@ -246,7 +255,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Tonight's matchups */}
       {upcoming.length > 0 && (
-        <section aria-labelledby="matchups-h" className="mt-12">
+        <section aria-labelledby="matchups-h" className="mt-10">
           <SectionHeading id="matchups-h" aside={<span className="text-sm text-stone">Records before tip-off</span>}>{isToday ? "Tonight's matchups" : "Matchups"}</SectionHeading>
           <ul className="mt-3 grid gap-x-8 border-t border-line md:grid-cols-2 xl:grid-cols-3">
             {upcoming.map((g) => (
@@ -316,7 +325,6 @@ function TrendRow({ rows, name, abbrev, direction, column = false }: { rows: Ret
   );
 }
 
-const lastName = surname;
 
 /**
  * One compact featured card (owner, Dec 14): portrait and team colours, surname, stat line, a one-line takeaway from
@@ -338,20 +346,19 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
   const gameHref = `/game/${sp.game.id}?player=${sp.line.playerId}`;
   const [c1, c2] = teamColors(spTeam.abbrev);
   return (
-    <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className="story relative flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-arena-panel/90" style={{ ["--team" as string]: c1 }} data-story data-featured-kind={story.kind}>
-      <div className="relative grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 45%, transparent) 0%, color-mix(in srgb, var(--team) 12%, transparent) 55%, transparent 90%)" }}>
-        <div className="relative min-h-[8.5rem] overflow-hidden sm:min-h-[10rem] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
+    <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className="story relative flex min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl bg-arena-panel/90 ring-1 ring-white/5" style={{ ["--team" as string]: c1 }} data-story data-featured-kind={story.kind}>
+      <div className="relative grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 48%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 55%, transparent 92%)" }}>
+        <div className="relative min-h-[7rem] overflow-hidden sm:min-h-[10.5rem] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block" style={{ background: `linear-gradient(115deg, transparent 55%, color-mix(in srgb, ${c2} 22%, transparent) 55%, transparent 72%)` }} />
           <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[6%] aspect-square w-[62%]" />
           <div className="absolute inset-x-0 bottom-0 z-10 aspect-[1040/760] w-[150%] -translate-x-[18%]">
             <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={260} shape="wide" rounded="lg" priority={index === 0} bare fill />
           </div>
         </div>
-        <div className="min-w-0 py-3 pr-3 sm:py-4 sm:pr-4">
-          <h3 id={`story-h-${index}`} className="name-fit-box masthead font-display text-[1.7rem] leading-[0.92] text-ink sm:text-[2rem]">
-            <FitName name={lastName(spName)}>
-              <Link href={gameHref} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link>
-            </FitName>
+        <div className="min-w-0 py-2 pr-3 sm:py-4 sm:pr-4">
+          {/* Full name, up to two balanced lines (owner, Dec 14). */}
+          <h3 id={`story-h-${index}`} className="masthead line-clamp-2 font-display text-[1.25rem] leading-[0.95] text-ink sm:text-[1.65rem]" data-featured-name>
+            <Link href={gameHref} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{spName}</Link>
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-stone-light">
             <TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={16} />
@@ -359,43 +366,42 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
             <span aria-hidden="true">·</span>
             <span data-story-date>{resultPhrase(sp.game, sp.line.teamId).replace(/^(\w)/, (m) => m.toUpperCase())}</span>
           </p>
-          <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 font-display leading-none text-ink tabular" data-statline>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 font-display leading-none text-ink tabular sm:mt-2" data-statline>
             {stats.map(([v, l]) => (
-              <span key={l} className="whitespace-nowrap"><span className="text-[1.65rem] text-court-orange-bright sm:text-3xl">{v ?? "—"}</span><span className="ml-0.5 text-sm text-ink-light">{l}</span></span>
+              <span key={l} className="whitespace-nowrap"><span className="text-[1.4rem] text-court-orange-bright sm:text-[1.9rem]">{v ?? "—"}</span><span className="ml-0.5 text-xs text-ink-light sm:text-sm">{l}</span></span>
             ))}
           </p>
-          <p className="mt-2 text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
+          <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-light sm:mt-1.5 sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
+          {/* Secondary links: his season, his career, and the full reason (Game DNA is the primary action, below). */}
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] sm:mt-1" data-featured-secondary>
+            <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="-ml-1.5 inline-flex min-h-7 items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink">Season</Link>
+            {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="inline-flex min-h-7 items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink" data-featured-career>Career</Link>}
+            <details className="text-stone [&[open]]:basis-full" data-featured-details>
+              <summary className="inline-flex min-h-7 cursor-pointer items-center rounded px-1.5 text-stone-light underline decoration-white/20 underline-offset-4 hover:text-ink">Why featured?</summary>
+              <p className="pb-1 pt-0.5 text-xs leading-relaxed text-ink-light">{featuredWhy(story)}</p>
+              {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
+                <p className="pb-1 text-xs leading-relaxed" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
+              )}
+            </details>
+          </div>
         </div>
       </div>
-      <div className="mt-auto border-t border-white/5 px-3 py-2.5 sm:px-4" data-played-like data-match-weak={weak ? "true" : undefined}>
-        {top ? (
-          <Link href={`/player/${top.id}/${top.season}`} className="ix-row group -mx-1.5 flex items-center justify-between gap-3 rounded-lg px-1.5 py-1" data-featured-match>
-            <span className="min-w-0">
-              <span className={`block text-[11px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
-              <span className="block truncate text-[15px] font-semibold text-ink">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span></span>
-            </span>
-            {top.resemblance != null && (
-              <span className="shrink-0 text-right leading-tight">
-                <span className="block font-display text-xl text-ink tabular">{ordinal(top.resemblance)}</span>
-                <span className="block text-[11px] text-stone">{weak ? "percentile" : strength ? STRENGTH_LABEL[strength] : "percentile"}</span>
-              </span>
-            )}
-          </Link>
-        ) : (
-          <p className="py-1 text-sm text-stone">Played like: <span className="text-ink-light">{playedLikeUnavailable(match)}</span></p>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-0.5 border-t border-white/5 px-1.5 py-0.5 text-sm sm:gap-x-1 sm:px-3 sm:py-1">
-        <Link href={gameHref} className="story-cta inline-flex min-h-11 items-center rounded-lg px-1.5 font-semibold sm:px-2 text-court-orange-bright hover:bg-white/5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-        <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-ink-light hover:bg-white/5 sm:px-2">His season</Link>
-        {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="inline-flex min-h-11 items-center rounded-lg px-1.5 text-ink-light hover:bg-white/5 sm:px-2" data-featured-career>Career</Link>}
-        <details className="ml-auto text-xs text-stone [&[open]]:basis-full" data-featured-details>
-          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-stone-light hover:bg-white/5"><span className="sm:hidden">Why?</span><span className="hidden sm:inline">Why featured</span></summary>
-          <p className="px-2 pb-2 leading-relaxed text-ink-light">{featuredWhy(story)}</p>
-          {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-            <p className="px-2 pb-2 leading-relaxed" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
+      <div className="mt-auto flex items-center gap-2 border-t border-white/5 px-3 py-1.5 sm:px-4 sm:py-2" data-played-like data-match-weak={weak ? "true" : undefined}>
+        <div className="min-w-0 flex-1">
+          {top ? (
+            <Link href={`/player/${top.id}/${top.season}`} className="ix-row group -mx-1.5 block rounded-lg px-1.5 py-0.5" data-featured-match>
+              <span className={`block text-[10.5px] font-semibold uppercase leading-tight tracking-[0.05em] sm:text-[11px] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
+              <span className="block text-sm font-semibold leading-snug text-ink sm:truncate sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="font-normal text-stone tabular sm:hidden"> · {ordinal(top.resemblance)}</span>}</span>
+              {top.resemblance != null && (
+                <span className="hidden text-xs text-stone tabular sm:block">{ordinal(top.resemblance)} percentile{!weak && strength ? ` · ${STRENGTH_LABEL[strength]}` : ""}</span>
+              )}
+            </Link>
+          ) : (
+            <p className="text-sm text-stone">Played like: <span className="text-ink-light">{playedLikeUnavailable(match)}</span></p>
           )}
-        </details>
+        </div>
+        {/* Game DNA is the primary action. */}
+        <Link href={gameHref} className="story-cta btn btn-primary inline-flex min-h-11 shrink-0 items-center px-3 text-sm font-semibold sm:px-3.5" data-featured-primary>Game DNA <span aria-hidden="true" className="hidden min-[420px]:inline"><span className="ix-arrow ml-1">→</span></span></Link>
       </div>
     </article>
   );

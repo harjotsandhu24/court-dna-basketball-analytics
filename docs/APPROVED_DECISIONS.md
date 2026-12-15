@@ -84,6 +84,11 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   Standouts-style note on unfinished nights. Standouts and Trending side by side from xl; matchups up to 3 columns; the
   large historical previews on DNA Daily replaced by a compact "30 seasons" band with tool links and career links for
   tonight's featured players (the historical home page keeps HistoricalShowcases). Rules, data and links unchanged.
+- **DNA Daily refinement [124] (owner, Dec 14):** featured cards use full names, Game DNA as the primary button beside the
+  historical match, and Season / Career / "Why featured?" as secondary links (phone cards 216-227 px at 390 px wide);
+  Standouts rank 10 and show 5 with "Show 5 more"; Standouts take the full width when Trending has no rows; the
+  "30 seasons" band gets a "Go deeper" lead, career chips for tonight's featured players and icon tiles (compact on
+  phones). Phone portraits keep the approved rule: no logo behind the portrait under 640 px (team badge beside the team line).
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

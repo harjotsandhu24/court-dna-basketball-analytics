@@ -132,10 +132,25 @@ describe("featured cards: honest status in the page source", () => {
   });
 });
 
+describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
+  const src = fs.readFileSync("components/live/DailyEdition.tsx", "utf8");
+  it("Game DNA is the featured card's primary action; season, career and the reason are secondary", () => {
+    expect(src).toMatch(/btn btn-primary[^"]*" data-featured-primary>Game DNA/);
+    expect(src).toContain("data-featured-secondary");
+  });
+  it("cards use the full player name", () => expect(src).toMatch(/data-featured-name>\s*<Link href=\{gameHref\}[^>]*>\{spName\}<\/Link>/));
+  it("ranks ten Standouts, shows five, and reveals the rest on request", () => {
+    expect(src).toContain("standoutPerformancesOn(s, storyDate, 10)");
+    expect(src).toContain("const STANDOUTS_SHOWN = 5;");
+    expect(src).toContain('id="standouts-more" type="checkbox"');
+  });
+  it("Standouts take the full width when Trending has nothing to show", () => expect(src).toMatch(/hasTrends \? "xl:grid-cols-\[minmax\(0,1\.75fr\)_minmax\(0,1fr\)\] xl:gap-8" : ""/));
+});
+
 describe("featured cards: one-line takeaway", () => {
   const f = featuredPerformances(season, night);
   it("states the rule's own number in one sentence", () => {
-    expect(featuredTakeaway(f[0])).toMatch(/^Game Score 47\.3: higher than 99\.\d% of this season's player games\.$/);
+    expect(featuredTakeaway(f[0])).toMatch(/^Game Score 47\.3: higher than 99\.\d% of player games this season\.$/);
     expect(featuredTakeaway(f[1])).toBe("The only player game this season with 28 points and 13 assists.");
   });
 });
