@@ -78,6 +78,13 @@ function ShotsInner() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader title="Shot Profiles" eyebrow="Where players take their shots" sub="See where NBA players shoot, make and miss." />
+      {/* Shooting DNA is below the player and season pickers; this link makes it findable from the top (owner, Dec 15). */}
+      {rec?.shot_dna.locations && (
+        <a href="#shooting-dna" className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-court-orange-bright hover:underline" data-shots-dna-jump>
+          <span className="rounded bg-court-orange/15 px-1.5 py-0.5 text-[10.5px] uppercase tracking-[0.08em]">Shooting DNA</span>
+          {rec.player}&rsquo;s {rec.season_label} shooting summary <span aria-hidden="true">↓</span>
+        </a>
+      )}
 
       {/* Step 1 and 2: the player and the season */}
       <div className="grid gap-3 rounded-3xl bg-arena-panel/60 p-4 sm:p-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" data-shots-controls>

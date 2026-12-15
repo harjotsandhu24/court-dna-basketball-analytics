@@ -217,12 +217,15 @@ function bandStyle(team: string, strength: number): React.CSSProperties {
   return { backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${c} ${strength}%, transparent) 0%, color-mix(in srgb, ${c} ${Math.round(strength / 3)}%, transparent) 55%, transparent 95%)` };
 }
 
-/** Portrait over the matched season's own team logo (faded behind it). */
-function MatchPortrait({ x, size }: { x: MatchCard; size: number }) {
+/**
+ * Portrait over the matched season's own team logo, with no box of its own: the cut-out stands on the band's lower edge
+ * and fades into the team colour, the logo sits behind the head (owner, Dec 15; the featured portraits are the model).
+ */
+function MatchPortrait({ x, size, logo = true }: { x: MatchCard; size: number; logo?: boolean }) {
   return (
-    <span className="relative block w-full">
-      <span aria-hidden="true" className="pointer-events-none absolute -left-[18%] top-1/2 -translate-y-1/2 opacity-20 [&_img]:!h-auto [&_img]:!w-full" style={{ width: "95%" }}><TeamLogo abbrev={x.team} season={x.season} size={size} monogram={false} phoneGrow={false} /></span>
-      <span className="relative block"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={size} rounded="lg" decorative fluid /></span>
+    <span className="relative block w-full self-end">
+      {logo && <span aria-hidden="true" className="pointer-events-none absolute left-[-6%] top-[2%] w-[78%] opacity-35 [&_img]:!h-auto [&_img]:!w-full [&_span]:!h-auto [&_span]:!w-full" data-match-logo><TeamLogo abbrev={x.team} season={x.season} size={size} monogram={false} phoneGrow={false} /></span>}
+      <span className="photo-fade-bottom relative block"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={size} rounded="lg" decorative fluid bare preferCutout /></span>
     </span>
   );
 }
@@ -258,7 +261,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
   return (
     <div className="overflow-hidden rounded-2xl ring-1 ring-white/10" data-match-primary data-match-weak={weak ? "true" : undefined} data-match-distance={m.distance}>
       <Link href={`/player/${m.id}/${m.season}`} className={`ix-row group relative grid min-w-0 items-center ${lead ? "grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 px-3 py-3 min-[400px]:grid-cols-[7rem_minmax(0,1fr)] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:px-5 sm:py-4 lg:grid-cols-[10rem_minmax(0,1fr)_auto_auto]" : "grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 px-2.5 py-2.5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-3.5"}`} style={bandStyle(m.team, weak ? 18 : 40)} aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: #1 closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link data-featured-match data-match-reveal>
-        <MatchPortrait x={m} size={lead ? 160 : 96} />
+        <span className={`self-end ${lead ? "-mb-3 sm:-mb-4" : "-mb-2.5"}`}><MatchPortrait x={m} size={lead ? 160 : 96} /></span>
         <span className="min-w-0">
           <span className={`block font-display uppercase italic tracking-wide ${lead ? "text-base sm:text-xl" : "text-[13px] sm:text-[15px]"} ${tone}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
           <span className={`name-fit-box ix-title masthead mt-0.5 block font-display leading-[0.92] text-ink ${lead ? "text-[1.9rem] sm:text-5xl lg:text-6xl" : "text-[1.55rem] sm:text-[2.1rem]"}`} data-match-name><FitName name={m.name} /></span>
@@ -307,7 +310,7 @@ function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: bo
           return (
             <li key={`${x.id}_${x.season}`} className="min-w-0">
               <Link href={`/player/${x.id}/${x.season}`} className="ix-row group relative grid min-w-0 grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-xl px-2.5 py-2 ring-1 ring-white/10 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto]" style={bandStyle(x.team, 22)} aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} closest to this game${x.resemblance != null && s ? `, ${ordinal(x.resemblance)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}` : ""}. Open his season.`} data-match-option={i + 1}>
-                <MatchPortrait x={x} size={56} />
+                <span className="-mb-2 self-end"><MatchPortrait x={x} size={56} /></span>
                 <span className="min-w-0">
                   <span className="ix-title block truncate font-display text-base italic leading-tight text-ink-light sm:text-lg">{x.name}</span>
                   <span className="flex items-center gap-x-1 whitespace-nowrap text-xs text-stone tabular"><span>{RANK_LABEL[i + 1]} ·</span><TeamLogo abbrev={x.team} season={x.season} size={13} /><span>{x.seasonLabel} · {x.team}</span></span>

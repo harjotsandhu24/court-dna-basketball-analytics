@@ -6,7 +6,9 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
 import { MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
-import { findPlayerSeason } from "@/lib/dataLoader";
+import { findPlayerSeason, loadShotBaselines } from "@/lib/dataLoader";
+import { loadBenchmark } from "@/components/ShootingDna";
+import { shootingDnaSummary, type ShootingDnaSummary } from "@/lib/shootingDna";
 import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
 import { seasonLabel } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
@@ -26,6 +28,22 @@ export default function ShotShowcase() {
       .then(([rec, f]) => setData({ rec, shots: decodeShots(f) }))
       .catch(() => setData("error"));
   }, [near, data]);
+
+  // Shooting DNA's headline for the same season (the Shot Profiles summary, same rules and data; nothing recalculated
+  // differently here). Shown only when the season qualifies ("ok"); otherwise the preview simply leaves it out.
+  const [dna, setDna] = useState<ShootingDnaSummary | null>(null);
+  useEffect(() => {
+    if (!data || data === "error" || !data.rec) return;
+    const rec = data.rec;
+    let live = true;
+    Promise.all([loadBenchmark(SHOT_FEATURE.season).catch(() => null), loadShotBaselines().catch(() => null)]).then(([bench, baselines]) => {
+      if (!live) return;
+      const league = baselines?.seasons[String(SHOT_FEATURE.season)]?.shots ?? null;
+      const s = shootingDnaSummary({ shots: data.shots, seasonLabel: seasonLabel(SHOT_FEATURE.season), trustedFga: rec.shot_dna.locations?.trusted_fga ?? null, bench, league });
+      if (s.status === "ok") setDna(s);
+    });
+    return () => { live = false; };
+  }, [data]);
 
   const ok = data && data !== "error" ? data : null;
   const name = ok?.rec?.player ?? "Damian Lillard";
@@ -53,14 +71,21 @@ export default function ShotShowcase() {
           <h2 id="shot-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Where players take their shots</h2>
           <p className="mt-1 text-sm text-stone">See where NBA players shoot, make and miss.</p>
           <div className="mt-5 flex items-center gap-3">
-            <div className="relative w-20 shrink-0">
-              <PlayerPhoto playerId={SHOT_FEATURE.id} name={name} team={SHOT_FEATURE.team} season={SHOT_FEATURE.season} size={80} rounded="lg" decorative fluid preferCutout />
+            <div className="photo-fade-bottom relative w-20 shrink-0">
+              <PlayerPhoto playerId={SHOT_FEATURE.id} name={name} team={SHOT_FEATURE.team} season={SHOT_FEATURE.season} size={80} rounded="lg" decorative fluid preferCutout bare />
             </div>
             <div className="min-w-0">
               <p className="masthead font-display text-3xl leading-none text-ink">{name}</p>
               <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={SHOT_FEATURE.team} season={SHOT_FEATURE.season} size={18} /><span className="tabular">{seasonLabel(SHOT_FEATURE.season)}</span> · {teamLabel(SHOT_FEATURE.team)}</p>
             </div>
           </div>
+          {dna && (
+            <div className="mt-5 border-l-2 border-court-orange pl-3" data-showcase-shooting-dna>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shooting DNA{dna.kicker ? <span className="text-stone-light"> · {dna.kicker}</span> : null}</p>
+              <p className="mt-1 text-[15px] font-semibold leading-snug text-ink sm:text-base" data-showcase-shooting-headline>{dna.headline}</p>
+              <Link href={`${href}#shooting-dna`} className="ix-above link-accent mt-1 inline-flex min-h-11 items-center text-sm font-semibold" data-showcase-shooting-link>Explore his full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+            </div>
+          )}
           {/* Every number below is counted from the same shot file the court draws. */}
           <dl className="mt-5 grid grid-cols-3 gap-3 text-center" data-shot-stats>
             <div className="rounded-xl bg-arena-bg/60 px-2 py-2.5"><dt className="text-[11px] text-stone">Shots</dt><dd className="font-display text-2xl text-ink tabular">{shots ? att.toLocaleString("en-US") : " "}</dd></div>

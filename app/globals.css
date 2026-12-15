@@ -154,6 +154,25 @@ button {
   font-weight: 600;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--ease-enter);
 }
+/* Portrait blending (owner, Dec 15): a player photo with no box of its own fades into whatever is behind it (team band,
+   row, card) instead of ending on a hard edge. photo-blend fades all four sides a little and the bottom more (bands,
+   matchup halves); photo-fade-bottom only fades the bottom (thumbnails standing on a row). */
+.photo-blend {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.photo-blend-sides {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%);
+  mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.photo-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
 /* Quiet secondary action (DNA Daily stories, Dec 15): same height and corners as the primary button, no fill colour,
    so Game DNA stays the one orange action. Links to other pages. */
 .btn-quiet {

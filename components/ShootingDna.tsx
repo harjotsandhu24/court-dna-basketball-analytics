@@ -11,7 +11,7 @@ import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES,
  * loader is cached, so nothing is fetched twice) and never changes the court, its zones or its tooltip.
  */
 const benchCache = new Map<number, Promise<SeasonBenchmark>>();
-function loadBenchmark(season: number): Promise<SeasonBenchmark> {
+export function loadBenchmark(season: number): Promise<SeasonBenchmark> {
   const hit = benchCache.get(season);
   if (hit) return hit;
   const p = fetch(`/data/shooting_dna/${season}.json`).then((r) => {
@@ -47,11 +47,17 @@ export default function ShootingDna({ playerId, season, seasonLabel, trustedFga 
   }, [key, playerId, season, seasonLabel, trustedFga]);
 
   const cur = state?.key === key ? state : null;
+  // Arriving from a "Shooting DNA" link (homepage, #shooting-dna): the section only exists once its data loads, so the
+  // browser's own jump can miss it; scroll once when it appears.
+  const ready = !!cur?.summary;
+  useEffect(() => {
+    if (ready && typeof window !== "undefined" && window.location.hash === "#shooting-dna") document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
+  }, [ready]);
   if (cur?.failed) return null; // the court shows its own load error; a second message adds nothing
   const s = cur?.summary;
 
   return (
-    <section className="rounded-3xl bg-arena-panel/60 px-4 pb-2 pt-3.5 sm:p-5 sm:pb-3" aria-labelledby="shooting-dna-h" data-shooting-dna data-status={s?.status ?? "loading"}>
+    <section id="shooting-dna" className="scroll-mt-24 rounded-3xl bg-arena-panel/60 px-4 pb-2 pt-3.5 sm:p-5 sm:pb-3" aria-labelledby="shooting-dna-h" data-shooting-dna data-status={s?.status ?? "loading"}>
       <h2 id="shooting-dna-h" className="flex items-baseline justify-between gap-3">
         <span className="font-display text-xl tracking-wide text-ink">Shooting DNA</span>
         <span className="text-xs text-stone tabular">{seasonLabel}</span>
