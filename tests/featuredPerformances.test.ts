@@ -134,7 +134,7 @@ describe("featured cards: honest status in the page source", () => {
     expect(src).toMatch(/<PlayedLike allowNearest view=\{match\}/);
     expect(src).toMatch(/<PlayedLikeStrip view=\{match\}/);
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
-    expect(pl.slice(pl.indexOf("export function PlayedLikeStrip"))).toContain('{weak ? NOT_CLOSE_HEADING : "His game played most like"}');
+    expect(pl.slice(pl.indexOf("export function PlayedLikeStrip"))).toContain('{weak ? NOT_CLOSE_HEADING : "Played most like"}');
   });
   it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
     expect(src).toContain("data-featured-incomplete");
@@ -158,6 +158,13 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toMatch(/className=\{`btn-quiet [^`]*`\} data-featured-season>This season/);
     expect(src).toMatch(/className="btn-quiet" data-featured-career>Career/);
     expect(src).toMatch(/<summary className="disclosure-toggle">Why featured\?<\/summary>/);
+  });
+  it("the historical match is a reveal: big name, team band, percentile attached; weak matches stay grey (owner, Dec 15)", () => {
+    const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
+    expect(pl.match(/data-match-reveal>/g)?.length).toBe(2); // lead story and supporting stories
+    expect(pl).toContain('<Resemblance value={m.resemblance} size="feature" weak={weak} />');
+    expect(pl).toContain('<Resemblance value={m.resemblance} size="md" weak={weak} />');
+    expect(pl).toMatch(/weak \? "border border-line-strong bg-arena-bg\/50" : "border border-court-orange\/60 bg-court-orange\/15"/);
   });
   it("supporting stories line up across the three-story spread (subgrid rows)", () => {
     expect(src).toContain("lg:grid-rows-[auto_1fr]");

@@ -198,10 +198,14 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                       <span className="font-semibold text-court-orange-bright">{p.matching === 1 ? "The only" : `Only ${n}`}</span> {p.matching === 1 ? "matching player-game this season" : "matching player-games this season"}
                     </p>
                     {top ? (
-                      <p className="min-w-0 text-[13px] leading-snug text-stone" data-standout-match data-standout-weak={weak ? "true" : undefined}>
-                        <span className="text-stone-light">{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}</span><span className="font-semibold text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>
-                        <span className="block text-xs tabular" data-standout-pct={top.resemblance ?? undefined}>{strengthLine(top.resemblance, weak)}</span>
-                      </p>
+                      <div className="flex min-w-0 items-center gap-2.5 text-[13px] leading-snug text-stone" data-standout-match data-standout-weak={weak ? "true" : undefined}>
+                        <span className="w-9 shrink-0 sm:w-10"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={40} rounded="lg" decorative fluid /></span>
+                        <p className="min-w-0">
+                          <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
+                          <span className="font-semibold text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>
+                          <span className={`block text-xs font-semibold tabular ${weak ? "text-stone" : "text-ink-light"}`} data-standout-pct={top.resemblance ?? undefined}>{strengthLine(top.resemblance, weak)}</span>
+                        </p>
+                      </div>
                     ) : (
                       <p className="text-[13px] leading-snug text-stone" data-standout-match-none>Played like: <span className="text-ink-light">{playedLikeUnavailable(m)}</span></p>
                     )}
