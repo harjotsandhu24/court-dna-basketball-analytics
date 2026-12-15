@@ -14,10 +14,11 @@ import PointsSeries from "./PointsSeries";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { featuredStory, gamesOn, latestCompletedDate, MIN_BASELINE_GAMES, scheduleDates, slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredPerformances, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
+import type { FeaturedStory } from "@/lib/live/derive";
 import { surname } from "@/lib/names";
 
 /**
@@ -31,7 +32,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export default async function DailyEdition({ s, date, today, home = false }: { s: AssembledSeason; date: string; today: string; home?: boolean }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
-  const story = storyDate ? featuredStory(s, storyDate) : null;
+  const stories = storyDate ? featuredPerformances(s, storyDate) : [];
   const trends = storyDate ? trendingAsOf(s, storyDate, 5) : { risers: [], fallers: [] };
   const upcoming = games.filter((g) => g.status === "scheduled");
   const dates = scheduleDates(s);
@@ -42,14 +43,8 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
   const abbrev = (id: string | null) => teamView(s.teams, id).abbrev;
   const fresh = freshnessView(s.freshness);
 
-  const sp = story?.performance;
-  const spName = sp ? name(sp.line.playerId) : "";
-  const spTeam = sp ? teamView(s.teams, sp.line.teamId) : null;
-  const spOpp = sp ? teamView(s.teams, sp.line.oppTeamId) : null;
-  const match = sp ? await liveGameMatch(s, sp.line) : null;
-  // The featured performance appears once, in the story: it is left out before ranking, so the next eligible performance
-  // takes the place (fewer rows if there aren't enough). Played like uses the same engine as the story.
-  const standouts = storyDate ? standoutPerformancesOn(s, storyDate, 5, sp ? { gameId: sp.line.gameId, playerId: sp.line.playerId } : null) : [];
+  // Featured players stay eligible for Standouts (owner, Dec 14): the two sections are complementary.
+  const standouts = storyDate ? standoutPerformancesOn(s, storyDate, 5) : [];
   const slate = storyDate ? slateProgress(s, storyDate) : null;
   const incomplete = !!slate && slate.final < slate.total;
   const standoutMatches = await Promise.all(standouts.map((p) => liveGameMatch(s, p.line).catch(() => null)));
@@ -89,82 +84,32 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       </div>
 
       {/* The featured story: the one thing on the page. Photo, headline and number on the left, his season on the right. */}
-      <section className="mt-6 min-w-0" aria-labelledby="story-h">
-        {story && sp && spTeam && spOpp ? (
-          <article className="story relative overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }} data-story>
-            <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-              <div className="order-1 flex min-w-0 flex-col">
-              <div
-                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
-                style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
-              >
-                {/* Phones (approved framing): the headshot at the column's width, its lower edge faded into the card, badge in
-                    the stat line. Wider screens (owner, Dec 8 2026, approved ESPN-style mockups): the column is a stage -- a
-                    team-colour wash and diagonal stripe, a large clear logo in the upper left, and the headshot drawn 1.32x the
-                    column's width (head higher, never taller than the column), standing on the card's edge and shifted 16% of the
-                    column toward the text so the logo stays in open space. 16% is the most that keeps even very wide hair (half
-                    the photo's width) inside the column; only the outer shoulder passes its edge. */}
-                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5 sm:[container-type:size] sm:[mask-image:linear-gradient(to_right,#000_90%,transparent)]">
-                  <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${teamColors(spTeam.abbrev)[0]} 55%, transparent) 0%, transparent 70%)` }} data-portrait-stage="" />
-                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[3%] top-[5%] aspect-square w-[50%]" />
-                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none sm:translate-x-[calc(-50%+16cqi)]" data-story-scale="1.32">
-                    <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority bare fill /></div>
-                </div>
-                <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
-                  {/* No label above the headline (owner, Dec 8: redundant); the game's date sits quietly in the matchup line. */}
-                  <h2 id="story-h" className="name-fit-box masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
-                    {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
-                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
-                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
-                    </FitName>
-                  </h2>
-                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
-                    {/* One unbreakable group, and the matchup on its own line on phones: the line count can't change when the display font arrives. */}
-                    <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
-                      <span>{sp.line.pts} PTS</span>
-                      {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
-                      {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
-                    </span>
-                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}<span aria-hidden="true" className="text-stone">·</span><span className="font-normal text-stone" data-story-date>{formatLeagueDate(storyDate!, { weekday: true })}</span></span>
-                  </p>
-                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
-                    {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
-                  </p>
-                  <p className="mt-3 text-sm text-stone">
-                    {story.kind === "above_average" && story.delta != null && story.baseline.values.pts != null ? (
-                      <><strong className="font-semibold text-ink tabular">+{story.delta.toFixed(1)} points</strong> over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games</>
-                    ) : (
-                      <>Most points on the slate. Averages start after {MIN_BASELINE_GAMES} games.</>
-                    )}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
-                  </div>
-                </div>
-                {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
-                    marked. The chart and the historical matches are outside it; the buttons and his name sit above it. */}
-                <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
-              </div>
-              </div>
-              {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
-              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>}
-              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
-                <p className="text-sm font-semibold text-ink">Points, game by game</p>
-                <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
-                <div className="mt-3 max-w-2xl xl:max-w-none">
-                  <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
-                </div>
-                <RuleNote>
-                  The night&rsquo;s biggest scoring breakout: the player who scored the most points above his own average from earlier games (at least {MIN_BASELINE_GAMES} of them). It isn&rsquo;t always the best all-around game; Standout performances below lists the night&rsquo;s top lines. Ties go to more points.
-                </RuleNote>
-              </div>
+      <section className="mt-6 min-w-0" aria-label="Featured performances">
+        {stories.length > 0 && storyDate ? (
+          <>
+            {stories.length > 1 && (
+              <nav aria-label="Featured performances" className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone" data-featured-list>
+                <span>{stories.length} featured performances:</span>
+                {stories.map((f, i) => (
+                  <span key={f.performance.line.gameId + f.performance.line.playerId} className="inline-flex items-baseline gap-x-2">
+                    {i > 0 && <span aria-hidden="true">·</span>}
+                    <a href={`#featured-${i + 1}`} className="inline-flex min-h-9 items-center font-semibold text-ink underline decoration-white/25 underline-offset-4 hover:text-court-orange-bright">{lastName(name(f.performance.line.playerId))}</a>
+                  </span>
+                ))}
+              </nav>
+            )}
+            <div className="space-y-6">
+              {stories.map((f, i) => (
+                <FeaturedCard key={f.performance.line.gameId + f.performance.line.playerId} s={s} story={f} index={i} storyDate={storyDate} name={name} />
+              ))}
             </div>
-          </article>
+            <RuleNote>
+              Featured performances use Game Score, a standard box-score formula that adds up points, rebounds, assists, steals and blocks and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is in the top 0.5% of this season&rsquo;s player games, or in the top 2.5% with a stat line that no more than 0.1% of this season&rsquo;s player games have reached (the Standout count below). Up to {FEATURED_RULE.maxCards}, highest Game Score first. When nobody qualifies, or early in the season, the night&rsquo;s highest Game Score is featured alone. Points above his average are shown for context and don&rsquo;t affect the choice.
+            </RuleNote>
+          </>
         ) : (
           <div className="rounded-3xl bg-arena-panel/60 px-6 py-8">
-            <h2 id="story-h" className="section-label">No completed games yet</h2>
+            <h2 className="section-label">No completed games yet</h2>
             <p className="mt-2 text-sm text-stone">The featured story starts with the season&rsquo;s first final score.</p>
           </div>
         )}
@@ -364,6 +309,105 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
 }
 
 const lastName = surname;
+
+/** One featured card: the approved story treatment, repeated for each featured performance (owner, Dec 14). */
+async function FeaturedCard({ s, story, index, storyDate, name }: { s: AssembledSeason; story: FeaturedStory; index: number; storyDate: string; name: (id: string) => string }) {
+  const sp = story.performance;
+  const spName = name(sp.line.playerId);
+  const spTeam = teamView(s.teams, sp.line.teamId);
+  const spOpp = teamView(s.teams, sp.line.oppTeamId);
+  const match = await liveGameMatch(s, sp.line);
+  // Steals and blocks join the stat line when they helped the line reach a Standout threshold (as in Standouts).
+  const extra = (story.standout?.reached ?? []).filter((r) => r.key === "stl" || r.key === "blk").map((r) => ({ key: r.key, value: r.value, label: r.key === "stl" ? "STL" : "BLK" }));
+  return (
+          <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className="story relative scroll-mt-24 overflow-hidden rounded-3xl bg-arena-panel/80" style={{ ["--team" as string]: teamColors(spTeam.abbrev)[0] }} data-story data-featured-kind={story.kind}>
+            <div className="grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              <div className="order-1 flex min-w-0 flex-col">
+              <div
+                className="story-main relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+                style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 45%, transparent 75%)" }}
+              >
+                {/* Phones (approved framing): the headshot at the column's width, its lower edge faded into the card, badge in
+                    the stat line. Wider screens (owner, Dec 8 2026, approved ESPN-style mockups): the column is a stage -- a
+                    team-colour wash and diagonal stripe, a large clear logo in the upper left, and the headshot drawn 1.32x the
+                    column's width (head higher, never taller than the column), standing on the card's edge and shifted 16% of the
+                    column toward the text so the logo stays in open space. 16% is the most that keeps even very wide hair (half
+                    the photo's width) inside the column; only the outer shoulder passes its edge. */}
+                <div className="story-photo relative flex h-[15rem] items-end justify-center overflow-hidden px-5 pt-4 sm:h-auto sm:min-h-[20rem] sm:justify-start sm:px-0 sm:pt-5 sm:[container-type:size] sm:[mask-image:linear-gradient(to_right,#000_90%,transparent)]">
+                  <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${teamColors(spTeam.abbrev)[0]} 55%, transparent) 0%, transparent 70%)` }} data-portrait-stage="" />
+                  <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[3%] top-[5%] aspect-square w-[50%]" />
+                  <div className="absolute bottom-0 left-1/2 z-10 aspect-[1040/760] max-h-full w-full max-w-[19rem] -translate-x-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:max-h-none sm:max-w-none sm:translate-x-[calc(-50%+16cqi)]" data-story-scale="1.32">
+                    <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={400} shape="wide" rounded="lg" priority={index === 0} bare fill /></div>
+                </div>
+                <div className="min-w-0 self-center px-5 pb-6 pt-4 sm:py-9 sm:pr-6 sm:pl-4">
+                  {/* No label above the headline (owner, Dec 8: redundant); the game's date sits quietly in the matchup line. */}
+                  <h2 id={`story-h-${index}`} className="name-fit-box masthead font-display text-[2.8rem] leading-[0.9] text-ink sm:text-6xl">
+                    {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
+                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
+                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
+                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                    </FitName>
+                  </h2>
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg leading-none tracking-wide text-ink tabular sm:text-xl" data-statline>
+                    {/* One unbreakable group, and the matchup on its own line on phones: the line count can't change when the display font arrives. */}
+                    <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
+                      <span>{sp.line.pts} PTS</span>
+                      {sp.line.reb != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.reb} REB</span></>}
+                      {sp.line.ast != null && <><span aria-hidden="true" className="text-stone">·</span><span>{sp.line.ast} AST</span></>}
+                      {extra.map((x) => <span key={x.key} className="contents"><span aria-hidden="true" className="text-stone">·</span><span>{x.value} {x.label}</span></span>)}
+                    </span>
+                    <span className="inline-flex w-full sm:ml-1 sm:w-auto items-center gap-1.5 font-sans text-sm font-medium tracking-normal text-stone-light"><TeamLogo abbrev={spTeam.abbrev} teamId={spTeam.id} size={20} />{spTeam.abbrev} {sp.line.home ? "vs" : "at"} {spOpp.abbrev}<span aria-hidden="true" className="text-stone">·</span><span className="font-normal text-stone" data-story-date>{formatLeagueDate(storyDate!, { weekday: true })}</span></span>
+                  </p>
+                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
+                    {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
+                  </p>
+                  <p className="mt-3 text-sm text-ink-light" data-featured-why>{featuredWhy(story)}</p>
+                  {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
+                    <p className="mt-1.5 text-sm text-stone" data-featured-delta>
+                      <strong className="font-semibold text-ink tabular">+{story.delta.toFixed(1)} points</strong> over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games
+                    </p>
+                  )}
+                  <div className="mt-5 flex flex-wrap gap-2 text-sm">
+                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-5">Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">His season</Link>
+                  </div>
+                </div>
+                {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
+                    marked. The chart and the historical matches are outside it; the buttons and his name sit above it. */}
+                <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
+              </div>
+              </div>
+              {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
+              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>}
+              <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
+                {/* Cards 2 and 3 on phones and tablets: the chart starts collapsed to keep the page short. On wide screens it sits
+                    beside the story and adds no length, so it is always shown there. */}
+                <div className={index === 0 ? undefined : "hidden xl:block"}>
+                  <p className="text-sm font-semibold text-ink">Points, game by game</p>
+                <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
+                <div className="mt-3 max-w-2xl xl:max-w-none">
+                  <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
+                </div>
+                </div>
+                {index > 0 && (
+                  <details className="group xl:hidden" data-story-chart-toggle>
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink">
+                      <span>Points, game by game</span>
+                      <span className="text-xs font-normal text-stone group-open:hidden">Show chart</span>
+                      <span className="hidden text-xs font-normal text-stone group-open:inline">Hide chart</span>
+                    </summary>
+                    <p className="text-xs text-stone">{seasonText(s.season)} season so far</p>
+                <div className="mt-3 max-w-2xl xl:max-w-none">
+                  <PointsSeries series={story.series.map((g) => ({ ...g, opp: g.oppTeamId && s.teams.get(g.oppTeamId) ? teamView(s.teams, g.oppTeamId).name : null }))} average={story.baseline.values.pts ?? null} playerName={spName} />
+                </div>
+                  </details>
+                )}
+              </div>
+            </div>
+          </article>
+  );
+}
+
 
 function resultPhrase(g: LiveGame, teamId: string): string {
   if (g.homeScore == null || g.awayScore == null) return "final";
