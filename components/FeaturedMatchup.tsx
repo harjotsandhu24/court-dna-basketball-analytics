@@ -109,7 +109,7 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
           {/* Phones: the portrait fills its half of the card (never wider), so the pair never overlaps. */}
           {/* No box behind the portrait (Dec 15): the half's own team colour is the backdrop, so the frame's wash is dropped; the
               logo stays behind the head, and the frame's edges fade (photo-blend-sides). */}
-          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:hidden" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
+          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
             <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} logoSide={right ? "right" : "left"} />
           </div>
         </div>
