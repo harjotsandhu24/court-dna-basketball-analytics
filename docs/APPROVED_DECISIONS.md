@@ -84,6 +84,11 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   card is mathematically accurate ("scores about as much per possession as the average eligible player", 23.2 vs 22.5)
   but doesn't establish why the role is about interior scoring. Owner, Dec 11: no change to classifications,
   calculations, wording or UI for now; investigate in the pre-release audit.
+- **Raw archetype data keeps the original fallback label (Dec 14, [116]; by design):** the 646 fallback seasons are
+  still stored as "Interior Scorer" in the data files; the UI shows "Scoring Big" through `displayArchetype()`
+  (`lib/archetypeRules.ts`, with `lib/scoringBigSeasons.json` for views without traits). Anything that reads the raw
+  data directly (exports, scripts, the Player Map URL filter `archetype=Interior Scorer`, which now matches strict
+  seasons only) sees the original label.
 - **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
   to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
 - Physical-iPhone verification is outstanding for the items awaiting review.
@@ -110,13 +115,16 @@ Carried out independently of the work being reviewed. Required investigation:
   Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
   models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
   locations without changing the rankings. Research record: `docs/daily-dna-match.md`, "Shot-location research".
-- Remaining P2 findings of the independent audit (Dec 14): deferred, not implemented. The findings list itself wasn't
-  provided in the working session; add it here from the audit report.
-- Deferred navigation improvements (independent navigation audit, Dec 14; recorded, not implemented):
-  - contextual Compare → Player Map links;
-  - exact-season player links from Build a Five results;
-  - Shot Chart links near Career insights;
-  - direct date navigation for older scores.
+- **Deferred P2 findings, both independent audits (pre-release audit and connected-experience audit, Dec 14;
+  consolidated by the owner Dec 14; recorded, not implemented, need authorization):**
+  - Compare → Player Map: contextual links that open the Map on the compared player and season.
+  - Build a Five: exact-season player links from results, and restoring the simulation result when returning.
+  - Career → Shot Chart: contextual navigation from Career insights to that season's Shot Chart.
+  - Direct date navigation for older games (scores).
+  - Standouts: duplicate accessibility announcements.
+  - "Why he fits" linking directly to the archetype card.
+  - Optional: a visible rarity explanation in Standouts.
+  - Optional: a per-game evidence caption on archetype cards.
 - Fan-first audit items, recorded only (ISSUES.md, Dec 10):
   - Compare's paired bars still say "50 · middle";
   - Player Map wording;
