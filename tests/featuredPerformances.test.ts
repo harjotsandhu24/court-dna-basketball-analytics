@@ -122,8 +122,11 @@ describe("featured cards: honest status in the page source", () => {
   // DailyEdition is an async server component (not rendered in unit tests); these pin the Dec 14 consistency rules.
   const src = fs.readFileSync("components/live/DailyEdition.tsx", "utf8");
   it("shows the closest historical season, marked not a close match, like Game DNA and Standouts", () => {
-    expect(src).toMatch(/match\.status === "ok" \|\| match\.status === "nearest"\) \? match\.matches\[0\] : null/);
-    expect(src).toContain('{weak ? NOT_CLOSE_HEADING : "Played most like"}');
+    // Lead story: the full comparison with allowNearest; supporting stories: the strip, which keeps the weak heading.
+    expect(src).toMatch(/<PlayedLike allowNearest view=\{match\}/);
+    expect(src).toMatch(/<PlayedLikeStrip view=\{match\}/);
+    const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
+    expect(pl.slice(pl.indexOf("export function PlayedLikeStrip"))).toContain('{weak ? NOT_CLOSE_HEADING : "His game played most like"}');
   });
   it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
     expect(src).toContain("data-featured-incomplete");
@@ -138,13 +141,31 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toMatch(/btn btn-primary[^"]*" data-featured-primary>Game DNA/);
     expect(src).toContain("data-featured-secondary");
   });
-  it("cards use the full player name", () => expect(src).toMatch(/data-featured-name>\s*<Link href=\{gameHref\}[^>]*>\{spName\}<\/Link>/));
+  it("every story names the player in full: the lead in its sentence, the supporting stories under the headline", () => {
+    expect(src).toMatch(/\{spName\} had \{plural\(sp\.line\.pts/);
+    expect(src).toContain('<p className="mt-1 text-xs text-stone-light">{spName}</p>');
+  });
   it("ranks ten Standouts, shows five, and reveals the rest on request", () => {
     expect(src).toContain("standoutPerformancesOn(s, storyDate, 10)");
     expect(src).toContain("const STANDOUTS_SHOWN = 5;");
     expect(src).toContain('id="standouts-more" type="checkbox"');
   });
-  it("Standouts take the full width when Trending has nothing to show", () => expect(src).toMatch(/hasTrends \? "xl:grid-cols-\[minmax\(0,1\.75fr\)_minmax\(0,1fr\)\] xl:gap-8" : ""/));
+  it("restored section order (owner, Dec 15): featured, Trending, Standouts, matchups, then the full previews", () => {
+    const at = (x: string) => src.indexOf(x);
+    expect(at('aria-labelledby="featured-h"')).toBeLessThan(at('aria-labelledby="trends-h"'));
+    expect(at('aria-labelledby="trends-h"')).toBeLessThan(at('aria-labelledby="standouts-h"'));
+    expect(at('aria-labelledby="standouts-h"')).toBeLessThan(at('aria-labelledby="matchups-h"'));
+    expect(at('aria-labelledby="matchups-h"')).toBeLessThan(at("<HistoricalShowcases />"));
+    expect(src).not.toContain("ExploreBand");
+    expect(src).not.toContain("data-daily-columns");
+  });
+  it("featured performances are one spread: the lead story, then smaller supporting stories, no rank badges", () => {
+    expect(src).toContain("<LeadStory s={s} story={stories[0]}");
+    expect(src).toContain("stories.slice(1).map(");
+    expect(src).toMatch(/stories\.length === 3 \? "lg:grid-cols-2 lg:divide-x lg:divide-y-0" : ""/);
+    expect(src).toContain("data-featured-supporting={stories.length - 1}");
+    expect(src).toContain("data-story-chart-toggle");
+  });
 });
 
 describe("featured cards: one-line takeaway", () => {

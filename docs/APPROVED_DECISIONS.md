@@ -89,12 +89,23 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   Standouts rank 10 and show 5 with "Show 5 more"; Standouts take the full width when Trending has no rows; the
   "30 seasons" band gets a "Go deeper" lead, career chips for tonight's featured players and icon tiles (compact on
   phones). Phone portraits keep the approved rule: no logo behind the portrait under 640 px (team badge beside the team line).
-- **DNA Daily layout [123-125]: approved by the owner (Dec 14), pending his physical-iPhone check.**
+- **DNA Daily layout [123-125]: approved by the owner (Dec 14), pending his physical-iPhone check.** Its layout parts were
+  superseded by [127] on Dec 15; its wording and accessibility changes stay.
 - **Final pre-release consistency pass [126] (owner, Dec 14):** natural featured wording, rule-B takeaways state both
   qualifying parts, one match line form ("Very close match · 99th percentile"; weak: "Closest historical season" /
   "Not a close match · 74th percentile"), archive ranges read from `public/data/meta.json` and labelled completed
   seasons, methodology three-point claim corrected (about doubled, not tripled), one name per concept. No features,
   calculations or layouts changed.
+- **DNA Daily restored [127] (owner, Dec 15) — supersedes the layout parts of [123] and [124]:** the owner's approved
+  visual foundation is the Dec 14 9:35 PM recording (commit `f1a81f4`). Restored: section order (featured, Trending
+  rows, Standouts, matchups, full "30 Seasons of Player DNA" previews), the editorial lead story and horizontal Trending
+  cards; the compact card grid, Standouts/Trending columns and the "30 seasons" band are removed. Featured performances
+  are one lead-plus-two spread: the strongest is the full lead story (chart beside it from xl, full historical
+  comparison); the others are smaller versions (portrait stage, "<surname> scores N", chart, closest season with
+  portrait) side by side from 1024 px, one per row with 2 stories, collapsed chart on phones. No rank badges. Kept
+  from [123]-[125]: plain takeaways, Game Score in "Why featured?", provisional chip and note, weak-match wording, This
+  season / Career links, Standouts 10 ranked with 5 shown, season ranges from config. Going forward: no adding,
+  removing or substantially redesigning sections without the owner's explicit request.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
