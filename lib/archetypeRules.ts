@@ -10,6 +10,7 @@
  */
 import type { TraitDimension } from "./config";
 import { DIMENSION_DISPLAY_LABEL } from "./courtPrint";
+import scoringBig from "./scoringBigSeasons.json";
 
 export const ARCHETYPE_HIGH = 75;
 export const ARCHETYPE_MID = 55;
@@ -23,6 +24,8 @@ export interface ArchetypeRule {
   conds: Cond[];
   /** One plain sentence: what the rule describes, in basketball terms. */
   plain: string;
+  /** The name shown for seasons this rule assigns, when it differs from the stored label (display only). */
+  display?: string;
 }
 
 const hi = (dim: TraitDimension): Cond => ({ dim, op: ">=", at: ARCHETYPE_HIGH });
@@ -41,7 +44,9 @@ export const ARCHETYPE_RULES: ArchetypeRule[] = [
   { archetype: "Two-Way Scorer", conds: [hi("Scoring"), mid("Defensive Activity")], plain: "A high-volume scorer who also piles up steals and blocks." },
   { archetype: "3-and-D Wing", groups: ["Wing"], conds: [mid("Perimeter Profile"), hi("Defensive Activity"), belowHi("Scoring")], plain: "A wing who spaces the floor from three and is very active on defense, without a big scoring role." },
   { archetype: "Connector", conds: [mid("Playmaking"), belowMid("Scoring"), mid("Defensive Activity")], plain: "He moves the ball and defends without needing shots: he links the lineup together." },
-  { archetype: "Interior Scorer", groups: ["Big"], conds: [mid("Scoring")], plain: "A big with an above-middle scoring role." },
+  // The scoring-based Big fallback. The pipeline stores it as "Interior Scorer"; it is shown as "Scoring Big" because it
+  // has no rim-pressure condition (independent audit, Dec 14: 646 seasons, 602 eligible, e.g. Tobias Harris 2025-26).
+  { archetype: "Interior Scorer", display: "Scoring Big", groups: ["Big"], conds: [mid("Scoring")], plain: "A big with an above-middle scoring role who doesn't reach the Interior Scorer's rim-pressure line (75th percentile)." },
 ];
 
 const holds = (t: T, c: Cond) => (c.op === ">=" ? t[c.dim] >= c.at : t[c.dim] < c.at);
@@ -57,6 +62,8 @@ export interface CondResult {
 
 export interface ArchetypeExplanation {
   archetype: string;
+  /** The name shown for this season: the matching rule's display name, else the stored label. */
+  display: string;
   /** True when replaying the rules on the stored percentiles gives the stored label. */
   reproduced: boolean;
   /** The rule that matched (null for the fallback). */
@@ -83,7 +90,7 @@ function describe(t: T, c: Cond): CondResult {
 export function explainArchetype(traits: Record<string, number | null | undefined>, posGroup: string, stored: string): ArchetypeExplanation {
   const complete = Object.values(DIMENSION_DISPLAY_LABEL).length && (Object.keys(DIMENSION_DISPLAY_LABEL) as TraitDimension[]).every((d) => traits[d] != null && Number.isFinite(traits[d]));
   if (!complete) {
-    return { archetype: stored, reproduced: false, rule: null, plain: "Some of this season’s Playing Style numbers are missing, so the rule behind the label can’t be shown.", evidence: [], nearMisses: [] };
+    return { archetype: stored, display: stored, reproduced: false, rule: null, plain: "Some of this season’s Playing Style numbers are missing, so the rule behind the label can’t be shown.", evidence: [], nearMisses: [] };
   }
   const t = traits as T;
   const nearMisses: ArchetypeExplanation["nearMisses"] = [];
@@ -92,22 +99,43 @@ export function explainArchetype(traits: Record<string, number | null | undefine
     const results = rule.conds.map((c) => describe(t, c));
     const failed = results.filter((r) => !r.met);
     if (!failed.length) {
-      return { archetype: stored, reproduced: rule.archetype === stored, rule, plain: rule.plain, evidence: results, nearMisses: dedupe(nearMisses) };
+      const display = rule.display ?? stored;
+      // A near miss is any earlier role he didn't reach, named as shown: for a Scoring Big that includes Interior
+      // Scorer (same stored label, but he missed its rim-pressure line).
+      return { archetype: stored, display, reproduced: rule.archetype === stored, rule, plain: rule.plain, evidence: results, nearMisses: dedupe(nearMisses.filter((m) => m.archetype !== display)) };
     }
-    if (failed.length === 1 && rule.archetype !== stored) nearMisses.push({ archetype: rule.archetype, missed: failed[0] });
+    if (failed.length === 1) nearMisses.push({ archetype: rule.display ?? rule.archetype, missed: failed[0] });
   }
   const fallback = `Balanced ${posGroup}`;
   return {
     archetype: stored,
+    display: stored,
     reproduced: fallback === stored,
     rule: null,
     plain: `No specialist rule fits: his percentiles don’t combine into one of the defined roles, so he’s a balanced ${posGroup.toLowerCase()}.`,
     evidence: [],
-    nearMisses: dedupe(nearMisses),
+    nearMisses: dedupe(nearMisses.filter((m) => m.archetype !== stored)),
   };
 }
 
 function dedupe(xs: ArchetypeExplanation["nearMisses"]) {
   const seen = new Set<string>();
   return xs.filter((x) => (seen.has(x.archetype) ? false : (seen.add(x.archetype), true))).slice(0, 2);
+}
+
+export const SCORING_BIG = "Scoring Big";
+const SCORING_BIG_KEYS = new Set<string>(scoringBig.keys);
+
+/**
+ * The archetype name to show for a season (display only; the stored label, rules and data are unchanged). Seasons the
+ * rules assign through the scoring-based Big fallback are shown as "Scoring Big"; every other label as stored. With
+ * the season's percentiles the rules are replayed; without them (map and similarity pool) the derived list is used.
+ */
+export function displayArchetype(r: { player_id: string; season: number; archetype: string; traits?: Record<string, number | null | undefined>; pos_group?: string }): string {
+  if (r.archetype !== "Interior Scorer") return r.archetype;
+  if (r.traits && r.pos_group) {
+    const ex = explainArchetype(r.traits, r.pos_group, r.archetype);
+    if (ex.reproduced) return ex.display;
+  }
+  return SCORING_BIG_KEYS.has(`${r.player_id}_${r.season}`) ? SCORING_BIG : r.archetype;
 }

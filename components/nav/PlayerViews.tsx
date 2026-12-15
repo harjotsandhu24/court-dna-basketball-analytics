@@ -15,7 +15,7 @@ const SHORT: Record<PlayerView, string> = { dna: "DNA", career: "Career", shots:
  * page, so nothing jumps vertically). Short labels on phones, full names from 640px; the accessible name is always the
  * full one.
  */
-export default function PlayerViews({ playerId, name, season, latestSeason, current, live, selfHref, omit = [], label }: {
+export default function PlayerViews({ playerId, name, season, latestSeason, current, live, selfHref, omit = [], label, shotsCompare }: {
   playerId: string;
   name: string;
   /** The season on screen (kept by every view that has seasons). */
@@ -31,10 +31,13 @@ export default function PlayerViews({ playerId, name, season, latestSeason, curr
   omit?: PlayerView[];
   /** Visible label before the tabs (e.g. the player's name on Compare, where two strips sit side by side). */
   label?: string;
+  /** On a two-player Compare: the pair, carried by the Shot Chart link so Shot Profiles can link back (compareContextParam). */
+  shotsCompare?: string;
 }) {
   const entry = { seasons: [...new Set([season, latestSeason])] };
   const items = VIEW_ORDER.filter((v) => !omit.includes(v))
     .map((v) => ({ v, t: viewTarget(v, playerId, name, entry, season, { live, current: { id: playerId, season } }) }))
+    .map((x) => (shotsCompare && x.v === "shots" && x.t.ok ? { ...x, t: { ok: true as const, href: `${x.t.href}&compare=${shotsCompare}` } } : x))
     .filter((x) => x.t.ok || x.v === current);
 
   const scroller = useRef<HTMLDivElement>(null);

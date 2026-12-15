@@ -180,7 +180,10 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
   if (!incomplete) {
     for (const l of [...lines].filter((l) => l.min != null && l.min >= 20).sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || a.playerId.localeCompare(b.playerId)).slice(0, 10)) {
       const view = await liveGameMatch(s, l);
-      if (view.status === "ok" && matchEntries.length < 8) matchEntries.push({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), pts: l.pts, view });
+      // Up to eight qualifying matches as before; eligible players whose closest season isn't a close match are added
+      // too (marked as such) without taking a qualifying player's place.
+      if (view.status === "ok" && matchEntries.filter((e) => e.view.status === "ok").length < 8) matchEntries.push({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), pts: l.pts, view });
+      else if (view.status === "nearest") matchEntries.push({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), pts: l.pts, view });
     }
   }
 

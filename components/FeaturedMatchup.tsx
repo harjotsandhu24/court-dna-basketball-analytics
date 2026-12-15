@@ -1,5 +1,6 @@
 "use client";
 
+import { displayArchetype } from "@/lib/archetypeRules";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -102,7 +103,7 @@ function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boo
         <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
           <p className={`name-fit-box masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}><FitName name={r.player} /></p>
           <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span></span><span className="whitespace-nowrap">· {teamLabel(r.team)}</span></p>
-          <p className="text-[11px] text-stone sm:text-sm">{r.archetype}</p>
+          <p className="text-[11px] text-stone sm:text-sm">{displayArchetype(r)}</p>
         </div>
         <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
           {/* Phones: the portrait fills its half of the card (never wider), so the pair never overlaps. */}

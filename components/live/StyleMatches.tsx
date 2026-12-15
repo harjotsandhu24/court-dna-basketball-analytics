@@ -1,5 +1,6 @@
 "use client";
 
+import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -205,7 +206,7 @@ function PrimaryMatch({ name, vector, top, compareHref }: { name: string; vector
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" data-testid="style-top">
       <div key={`${top.player_id}_${top.season}`} className="arrive" aria-live="polite">
         <p className="text-sm font-semibold text-ink">Why they match</p>
-        <p className="mt-1 text-sm text-stone">{top.player} {top.season_label} · {top.archetype}</p>
+        <p className="mt-1 text-sm text-stone">{top.player} {top.season_label} · {displayArchetype(top)}</p>
         <ul className="mt-4 space-y-1 text-sm text-ink-light">
           {similarities.slice(0, 2).map((s) => <li key={s}><span aria-hidden="true" className="mr-2 text-stone">✓</span>{s}</li>)}
           {differences.slice(0, 2).map((d) => <li key={d}><span aria-hidden="true" className="mr-2 text-stone">↔</span>{d}</li>)}

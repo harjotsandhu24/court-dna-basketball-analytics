@@ -168,7 +168,7 @@ export default function MethodologyPage() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
           {ARCHETYPE_RULES.map((r, i) => (
             <li key={i}>
-              <span className="font-semibold text-ink">{r.archetype}</span>{r.groups ? ` (${r.groups.join(" or ")} only)` : ""}: {r.conds.map((c) => `${DIMENSION_DISPLAY_LABEL[c.dim]} ${c.op === ">=" ? `${c.at}th or higher` : `below the ${c.at}th`}`).join(", ")}.
+              <span className="font-semibold text-ink">{r.display ?? r.archetype}</span>{r.groups ? ` (${r.groups.join(" or ")} only)` : ""}: {r.conds.map((c) => `${DIMENSION_DISPLAY_LABEL[c.dim]} ${c.op === ">=" ? `${c.at}th or higher` : `below the ${c.at}th`}`).join(", ")}.
             </li>
           ))}
           <li><span className="font-semibold text-ink">Balanced Guard / Wing / Big</span>: none of the above.</li>

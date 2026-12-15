@@ -45,7 +45,7 @@ export function portraitLogo(o: { team?: string | null; teamId?: string | null; 
   const team = o.team.toUpperCase();
   const tier = portraitLogoTier(o.size);
   if (!tier) return null;
-  const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season });
+  const src = o.season === "current" ? teamLogo({ abbrev: team, teamId: o.teamId ?? null }) : teamLogo({ abbrev: team, season: o.season, use: "backdrop" });
   if (!src) return null;
   // Evened out per logo: a weak mark on its own color (Rockets, Jazz) is lifted, a strong one (Timberwolves) toned down.
   const st = LOGO_STYLE[tier];
@@ -114,7 +114,7 @@ export function portraitPlacement(face: [number, number, number, number], imageA
  */
 export const ESPN_SHIFT = 0.14;
 export const ESPN_MIN_FRAME = 200;
-export const ESPN_LOGO_OPACITY = 0.85;
+export const ESPN_LOGO_OPACITY = 0.45; // owner, Dec 12 2026: about 45% visible (was 0.85, Dec 8)
 export function espnLogoBox(frameAspect: number, side: "left" | "right") {
   const size = Math.min(0.5, 0.66 / frameAspect); // frame widths
   const pct = (v: number) => Math.round(v * 1000) / 10;
@@ -129,5 +129,5 @@ export function espnLogoClear(frameAspect: number, headWidth: number): number {
 /** The per-logo weight from portraitLogo() kept (heavy marks a touch lighter), around ESPN_LOGO_OPACITY. */
 export function espnLogoOpacity(weighted: number): number {
   const scaled = weighted * (ESPN_LOGO_OPACITY / LOGO_STYLE.hero.opacity);
-  return Math.round(Math.max(0.78, Math.min(0.9, scaled)) * 100) / 100;
+  return Math.round(Math.max(0.4, Math.min(0.5, scaled)) * 100) / 100;
 }

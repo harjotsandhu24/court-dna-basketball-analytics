@@ -155,12 +155,115 @@ function finalLinesOn(s: LiveSeason, date: string): Performance[] {
   return out;
 }
 
-/** Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. */
+/**
+ * Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. Used by the featured
+ * story's early-season fallback (the top scorer); the Standout performances section uses standoutPerformancesOn.
+ */
 export function standoutsOn(s: LiveSeason, date: string, limit = 5): Performance[] {
   return finalLinesOn(s, date)
     .filter((p) => p.line.pts != null)
     .sort((a, b) => (b.line.pts! - a.line.pts!) || ((b.line.ast ?? -1) - (a.line.ast ?? -1)) || a.line.playerId.localeCompare(b.line.playerId))
     .slice(0, limit);
+}
+
+/** The box-score categories a standout can qualify in. */
+export const STANDOUT_CATEGORIES = ["pts", "reb", "ast", "stl", "blk"] as const;
+export type StandoutCategory = (typeof STANDOUT_CATEGORIES)[number];
+/**
+ * Qualifying numbers. Points, rebounds and assists use double figures (the double-double convention). Steals and blocks
+ * use 5: no player reached 10 of either in 2026-27 through Dec 10 (7,843 player games; highs 7 and 8), while 5+ steals
+ * (0.43% of games) and 5+ blocks (0.31%) are rarer than 10+ assists (1.98%), the rarest double-figure threshold. 4 was
+ * rejected: 4+ steals is 1.94% of games and let routine pairings ("20 points and 4 steals") into the top five.
+ */
+export const STANDOUT_THRESHOLD: Record<StandoutCategory, number> = { pts: 10, reb: 10, ast: 10, stl: 5, blk: 5 };
+
+export interface StandoutPerformance extends Performance {
+  /** The categories this line reached its qualifying number in (STANDOUT_THRESHOLD), with its values, in STANDOUT_CATEGORIES order. */
+  reached: Array<{ key: StandoutCategory; value: number }>;
+  /** Player games this season (final games through the date, this one included) that reached every one of those values. */
+  matching: number;
+  /** All player games played this season through the date (the comparison pool). */
+  pool: number;
+}
+
+const played = (l: PlayerGameLine) => l.min != null && l.min > 0;
+
+/**
+ * Standout performances rule (DNA Daily). Candidates: player lines from the date's final competitive games.
+ * A line is eligible when it reached 10+ points, rebounds or assists, or 5+ steals or blocks (STANDOUT_THRESHOLD). For each, count this season's player games (final competitive games through the date, this one
+ * included) that reached ALL of its qualifying numbers at once; fewer = rarer. No category is weighted: rarity
+ * is the common scale. Ranking: fewest matching games; ties by more qualifying categories, then the larger
+ * total of those numbers, then player id. `exclude` leaves one line out (the featured story) before ranking.
+ */
+export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | null): StandoutPerformance[] {
+  const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && !(exclude && p.line.gameId === exclude.gameId && p.line.playerId === exclude.playerId));
+  if (!candidates.length) return [];
+  const pool: PlayerGameLine[] = [];
+  for (const g of s.games) {
+    if (g.date > date || !hasFinalScore(g) || !COMPETITIVE.includes(g.type)) continue;
+    for (const l of seasonIndex(s).linesByGame.get(g.id) ?? []) if (played(l)) pool.push(l);
+  }
+  const out: StandoutPerformance[] = [];
+  for (const p of candidates) {
+    const reached = STANDOUT_CATEGORIES.flatMap((key) => {
+      const v = p.line[key];
+      return v != null && v >= STANDOUT_THRESHOLD[key] ? [{ key, value: v }] : [];
+    });
+    if (!reached.length) continue;
+    let matching = 0;
+    for (const l of pool) if (reached.every((r) => (l[r.key] ?? -1) >= r.value)) matching++;
+    out.push({ ...p, reached, matching, pool: pool.length });
+  }
+  const total = (x: StandoutPerformance) => x.reached.reduce((a, r) => a + r.value, 0);
+  return out
+    .sort((a, b) => (a.matching - b.matching) || (b.reached.length - a.reached.length) || (total(b) - total(a)) || a.line.playerId.localeCompare(b.line.playerId))
+    .slice(0, limit);
+}
+
+const CATEGORY_WORD: Record<StandoutCategory, [string, string]> = { pts: ["point", "points"], reb: ["rebound", "rebounds"], ast: ["assist", "assists"], stl: ["steal", "steals"], blk: ["block", "blocks"] };
+const MULTI = ["", "", "Double-double", "Triple-double", "Quadruple-double", "Quintuple-double"];
+
+/**
+ * The one-line reason shown for a standout, built only from its own box score and the counts above, e.g.
+ * "Triple-double: 21 points, 10 rebounds and 11 assists. 5 of 8,412 player games this season reached all three."
+ */
+export function standoutReason(p: StandoutPerformance): string {
+  const parts = p.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  const n = p.reached.length;
+  // Double- and triple-double count only categories in double figures, so a 5-block game is never called one.
+  const tens = p.reached.filter((r) => r.value >= 10).length;
+  const head = tens >= 2 ? `${MULTI[tens]}: ${list}` : list.charAt(0).toUpperCase() + list.slice(1);
+  const which = n === 1 ? "that many" : n === 2 ? "both" : `all ${["", "", "", "three", "four", "five"][n]}`;
+  const fmt = (x: number) => x.toLocaleString("en-US");
+  return `${head}. ${fmt(p.matching)} of ${fmt(p.pool)} player games this season reached ${which}.`;
+}
+
+const STAT_ABBR: Record<StandoutCategory, string> = { pts: "PTS", reb: "REB", ast: "AST", stl: "STL", blk: "BLK" };
+
+/**
+ * The compact stat line for the phone layout (display only): points, rebounds and assists always, then steals and
+ * blocks only when they helped select the line. `key` marks the categories it qualified in, for emphasis.
+ */
+export function standoutStatLine(p: StandoutPerformance): Array<{ key: StandoutCategory; label: string; value: number | null; selected: boolean }> {
+  const reached = new Set(p.reached.map((r) => r.key));
+  return STANDOUT_CATEGORIES.filter((k) => k === "pts" || k === "reb" || k === "ast" || reached.has(k)).map((k) => ({ key: k, label: STAT_ABBR[k], value: p.line[k] ?? null, selected: reached.has(k) }));
+}
+
+/** The short rarity line for the phone layout: the same count as the reason, without restating the numbers. */
+export function standoutRarityShort(p: StandoutPerformance): string {
+  return p.matching === 1 ? "The only matching player-game this season" : `Only ${p.matching.toLocaleString("en-US")} matching player-games this season`;
+}
+
+/** How many of a date's competitive games are final (postponed and cancelled games aren't counted). */
+export function slateProgress(s: LiveSeason, date: string): { final: number; total: number; awaitingBox: number } {
+  const gs = gamesOn(s, date).filter((g) => COMPETITIVE.includes(g.type) && g.status !== "postponed" && g.status !== "cancelled");
+  // A game counts as final for the rankings only once its player box score is in (the source can publish a final
+  // score before the player lines); until then its lines can't be ranked.
+  const idx = seasonIndex(s);
+  const scored = gs.filter(hasFinalScore);
+  const final = scored.filter((g) => (idx.linesByGame.get(g.id)?.length ?? 0) > 0).length;
+  return { final, total: gs.length, awaitingBox: scored.length - final };
 }
 
 export interface FeaturedStory {

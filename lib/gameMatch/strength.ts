@@ -1,3 +1,15 @@
+import type { MatchView } from "./live";
+
+/** The reason given when the game was eligible but no qualified season was close enough (shown as such on Daily). */
+export const NO_CONVINCING_MATCH = "no historical season is a convincing match for this game";
+
+/**
+ * Wording for an eligible game whose closest season is past the quality bound (MatchView status "nearest"): the season
+ * is shown, but never with a strength word, because it is not a close match.
+ */
+export const NOT_CLOSE_HEADING = "Closest historical season \u2014 not a close match";
+export const NOT_CLOSE_SHORT = "Not a close match";
+
 /**
  * Honest strength wording for a Style Resemblance percentile, the same bands wherever a match is shown. Kept apart from
  * the model so client components can use it without bundling the calibration.
@@ -29,4 +41,12 @@ export function closenessSentence(p: number, matchWho: string, withLabel = true)
 export function ordinal(n: number): string {
   const t = n % 100;
   return `${n}${t >= 11 && t <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th"}`;
+}
+/**
+ * What Standout performances says when there is no Played-like match, by the model's actual reason (never "sample too
+ * small" for a game the model did run): no close season, a game too small to match, or data not ready.
+ */
+export function playedLikeUnavailable(m: MatchView | null): string {
+  if (m?.status === "ineligible") return m.reason === NO_CONVINCING_MATCH ? "No past season close enough" : "Too small a sample (needs 20 min, 8 shots)";
+  return "Not available yet";
 }
