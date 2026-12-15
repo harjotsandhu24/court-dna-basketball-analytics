@@ -98,6 +98,29 @@ async def main():
         n = await rows.count()
         ok("Standout performances lists rows", n >= 3, n)
         ok("eligible standouts show a 'Played like' season with a photo", await pg.locator("[data-standout-match]").count() >= 1)
+        # Phase 3 Task 1: every row says why it stands out, with numbers that match its own box-score cells, and the
+        # Played-like percentile is labelled as match strength (similarity), never as a bare performance percentile.
+        rr = await rows.evaluate_all("""els => els.map(r => ({reason: r.querySelector('[data-standout-reason]')?.innerText || '',
+            pts: r.children[3].innerText, reb: r.children[4].innerText, ast: r.children[5].innerText,
+            pct: [...r.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
+        ok("every standout row has a one-line reason", all(x["reason"] for x in rr), rr)
+        spill = await rows.evaluate_all("els => els.flatMap(r => [...r.children].filter(c => getComputedStyle(c).display !== 'none' && c.scrollWidth > c.clientWidth + 1).map(c => c.innerText.slice(0, 60)))")
+        ok("no standout cell spills into the next column (e.g. 'Too small a sample' over Game)", not spill, spill)
+        ok("each reason ends with this season's count of games that reached those numbers", all(re.search(r"\d[\d,]* of [\d,]+ player games this season reached", x["reason"]) for x in rr), [x["reason"] for x in rr])
+        def agrees(x):
+            for v, word in ((x["pts"], "point"), (x["reb"], "rebound"), (x["ast"], "assist")):
+                m = re.search(r"(\d+) " + word, x["reason"])
+                if m and m.group(1) != v.strip(): return False
+            return True
+        ok("each reason's numbers match the row's PTS/REB/AST cells", all(agrees(x) for x in rr), rr)
+        ok("every Played-like percentile is labelled as match strength", all(all(re.search(r"match strength", t, re.I) for t in x["pct"]) for x in rr), [x["pct"] for x in rr])
+        ov = await rows.evaluate_all("""els => els.map(r => { const td = r.children[1], g = r.children[2]; if (getComputedStyle(td).display === 'none') return true;
+            const right = Math.max(...[...td.querySelectorAll('span')].map(e => e.getBoundingClientRect().right)); return right <= g.getBoundingClientRect().left + 1; })""")
+        ok("the Played-like text stays inside its column (the longer match-strength label wraps)", all(ov), ov)
+        final_cards = await pg.locator("[data-standouts-incomplete]").count()
+        ok("an incomplete night says so; a complete one doesn't", final_cards in (0, 1))
+        sh = await pg.locator("#standouts-h").inner_text()
+        ok("provisional nights are titled 'Standouts so far', complete ones 'Standout performances' (Dec 14)", ("so far" in sh.lower()) == (final_cards == 1), sh)
         row = rows.nth(1)
         await row.scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(200)
         b0 = await row.evaluate("e => getComputedStyle(e).backgroundColor")
@@ -112,6 +135,9 @@ async def main():
         ok("clicking anywhere on the row opens that player's game in Game DNA", pid is not None and f"player={pid.group(1)}" in pg.url, pg.url)
         await pg.locator("#played-like").wait_for(timeout=15000); await settle(pg)
         sel = await pg.locator('[role=group][aria-label=Player] button[aria-pressed=true]').count()
+        # Owner, Dec 11: the selector showed Kelly Oubre Jr. as "Jr.". A button never starts with a suffix.
+        btns = await pg.locator('[role=group][aria-label=Player] button').all_inner_texts()
+        ok("Game DNA player selector shows surnames, never a bare suffix (Jr., Sr., III)", not any(re.match(r"^(jr|sr|ii|iii|iv|v)\.?\b", t.strip(), re.I) for t in btns), btns)
         miss = await pg.locator("[data-match-missing]").count()
         ok("Game DNA opens on that player's match, or says why there is none", sel == 1 or miss == 1 or await pg.locator("[data-match-name]").count() >= 1)
         ok("no page errors (Daily, Game DNA)", not errs, errs[:2])
@@ -119,8 +145,19 @@ async def main():
 
         ctx, pg, errs = await page(b, w=390, touch=True)
         await pg.goto(B + "/"); await scroll_all(pg)
-        ok("phone: the 'Played like' column is hidden, the match shows under the name", await pg.locator("[data-standout-match]").first.is_hidden() and await pg.locator("[data-standout-match-mobile]").count() >= 1)
+        # Phone layout (owner's iPhone review, Dec 11): the table is replaced by one stacked entry per player.
+        ok("phone: the standouts table is hidden; stacked entries show instead", await pg.locator("[data-standouts]").is_hidden() and await pg.locator("[data-standout-card]").count() >= 1)
         ok("phone: standouts fit without sideways scrolling", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        cards = await pg.locator("[data-standout-card]").evaluate_all("""els => els.map(c => ({stat: c.querySelector('[data-standout-statline]')?.innerText.replace(/\\s+/g, ' ') || '',
+            rare: c.querySelector('[data-standout-rarity]')?.innerText || '', reason: c.querySelector('[data-standout-reason]') ? 'present' : '',
+            clip: [...c.querySelectorAll('p, a')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis'),
+            pct: [...c.querySelectorAll('[data-standout-pct]')].map(e => e.innerText)}))""")
+        ok("phone: every entry has one stat line and one short rarity line, without the long reason sentence", all(re.match(r"^\d+ PTS · \d+ REB · \d+ AST( · \d+ (STL|BLK))*$", x["stat"]) and re.match(r"^(Only [\d,]+ matching player-games|The only matching player-game) this season$", x["rare"]) and not x["reason"] for x in cards), cards)
+        ok("phone: nothing in an entry is clipped", not any(x["clip"] for x in cards), cards)
+        pl = await pg.locator("[data-standout-card]").evaluate_all("els => els.map(c => { const m = c.querySelector('[data-standout-match-card]'); return m ? (m.dataset.standoutWeak ? 'weak:' : 'match:') + m.innerText : (c.querySelector('[data-standout-match-none]')?.innerText || '') })")
+        ok("phone: every entry shows Played like: the match, the nearest season marked not close, or the honest reason there is none", all(x.startswith("match:Played like ") or x.startswith("weak:Closest historical season \u2014 not a close match: ") or re.match(r"^Played like: (No past season close enough|Too small a sample \(needs 20 min, 8 shots\)|Not available yet)$", x) for x in pl), pl)
+        ok("phone: a nearest season that isn't close never carries a strength word", all(not re.search(r"(Very close|Close|Fair|Looser) match", x) for x in pl if x.startswith("weak:")), pl)
+        ok("phone: Played-like percentiles say match strength", all(all("match strength" in t for t in x["pct"]) for x in cards), cards)
         await ctx.close()
 
         # ---------- Homepage showcases ----------

@@ -14,7 +14,7 @@ import { parseCareerRoute } from "@/lib/routes";
 import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
 import { baselineFor, buildTimeline, vsBaseline, type TimelineSeason } from "@/lib/careerTimeline";
-import { explainArchetype } from "@/lib/archetypeRules";
+import { displayArchetype, explainArchetype } from "@/lib/archetypeRules";
 import { eligibleSeason, fanArchetype, fanContext } from "@/lib/archetypeFan";
 import StatCompareTable, { StatCompareHead } from "@/components/StatCompareTable";
 import { ordinal } from "@/lib/playingStyle";
@@ -25,6 +25,7 @@ import { teamColors } from "@/lib/teamColors";
 import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
 import SearchContext from "@/components/nav/SearchContext";
+import { surname } from "@/lib/names";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -178,7 +179,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
                   <tr key={s.season} className={`border-b border-line/50 ${i === activeIdx ? "bg-arena-panel" : ""}`}>
                     <th scope="row" className={`sticky left-0 z-10 py-2 pr-4 text-left font-normal tabular text-ink-light ${i === activeIdx ? "bg-arena-panel" : "bg-arena-bg"}`}>{s.season_label}</th>
                     <td className="py-2 pr-4 text-stone">{teamLabel(s.team)}</td>
-                    <td className="py-2 pr-4 text-stone">{s.rec ? s.rec.archetype : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
+                    <td className="py-2 pr-4 text-stone">{s.rec ? displayArchetype(s.rec) : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
                     <Num v={b.pts} />
                     <Num v={b.trb} />
                     <Num v={b.ast} />
@@ -238,7 +239,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                   difference between the two numbers shown. */}
               <div className="mt-4 space-y-2" data-career-vs-bars>
                 <div className="grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)_auto] items-center gap-2 text-xs">
-                  <span className="truncate text-ink-light">{rec ? rec.player.split(" ").slice(-1)[0] : "He"}</span>
+                  <span className="truncate text-ink-light">{rec ? surname(rec.player) : "He"}</span>
                   <span aria-hidden="true" className="h-2.5 rounded-full bg-arena-panel-strong"><span className="block h-full rounded-full bg-court-orange-bright" style={{ width: `${(pts / top) * 100}%` }} /></span>
                   <span className="text-right tabular text-ink" data-career-vs-player>{fmt1(pts)}</span>
                 </div>
@@ -272,7 +273,7 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                 absolute rank among eligible players; none if none qualifies), a one-line role note. Every measurement,
                 average, rank, the rule and the role-change detail live in "How this was decided". */}
             <p className="text-eyebrow text-court-orange-bright">Archetype</p>
-            <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{rec.archetype}</p>
+            <p className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl" data-career-archetype-name>{displayArchetype(rec)}</p>
             <p className="mt-3 text-[15px] leading-snug text-ink" data-career-archetype-why>{fan!.lead}</p>
             {fan!.evidence.length > 0 && (
               <ul className="mt-3 space-y-2" data-career-archetype-evidence>
@@ -281,6 +282,18 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
                     <span className="text-ink-light">{e.name}</span> <span className="font-semibold text-ink">{e.value}</span>
                     <span className="sr-only">, </span>
                     <span className="block text-[13px] font-semibold text-court-orange-bright" data-fan-evidence-rank>{e.rank}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {/* Tier 2 (no top-15 standout): up to two tendencies beside the eligible-player average, same markup. */}
+            {fan!.observations.length > 0 && (
+              <ul className="mt-3 space-y-2" data-career-archetype-observations>
+                {fan!.observations.map((o) => (
+                  <li key={o.key} className="text-sm leading-snug tabular" data-fan-observation={o.key}>
+                    <span className="text-ink-light">{o.name}</span> <span className="font-semibold text-ink">{o.value}</span>
+                    <span className="sr-only">, </span>
+                    <span className="block text-[13px] font-semibold text-court-orange-bright" data-fan-observation-avg>{o.avg}</span>
                   </li>
                 ))}
               </ul>

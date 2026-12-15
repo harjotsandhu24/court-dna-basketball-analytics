@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { compareBackLabel, parseCompareContext } from "@/lib/playerViews";
 import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete from "@/components/PlayerAutocomplete";
 import PlayerViews from "@/components/nav/PlayerViews";
@@ -31,6 +33,9 @@ function ShotsInner() {
   const qp = params.get("player");
   const qs = seasonParam(params.get("season"));
   const linked = !!(qp && ID_RE.test(qp));
+  // Opened from a two-player Compare (?compare=a_season,b_season): kept while exploring here, with a link back to it.
+  const pair = parseCompareContext(params.get("compare"));
+  const keep = pair ? `&compare=${pair.raw}` : "";
   const playerId = linked ? qp! : SHOT_FEATURE.id;
   const [index, setIndex] = useState<PlayersIndex | null>(null);
   useEffect(() => {
@@ -42,8 +47,8 @@ function ShotsInner() {
   const seasons = useMemo(() => [...playerSeasonOptions(entry, "shots")].reverse(), [entry]);
   const season = linked ? resolvePlayerSeason(seasons, qs).season : SHOT_FEATURE.season;
   useEffect(() => {
-    if (linked && entry && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}`, { scroll: false });
-  }, [linked, entry, season, qs, playerId, router]);
+    if (linked && entry && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}${keep}`, { scroll: false });
+  }, [linked, entry, season, qs, playerId, router, keep]);
 
   const key = season ? `${playerId}_${season}` : null;
   const [state, setState] = useState<{ key: string; rec: PlayerSeasonRecord | null; error?: boolean } | null>(null);
@@ -62,7 +67,11 @@ function ShotsInner() {
   const rec = cur?.rec ?? null;
   const unknown = index && linked && !entry;
 
-  const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}`, { scroll: false });
+  const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}${keep}`, { scroll: false });
+  // The way back, while the player on screen is one of the pair (names from the players index).
+  const back = pair && index && (pair.a.id === playerId || pair.b.id === playerId) && index[pair.a.id] && index[pair.b.id]
+    ? { href: `/compare?a=${pair.a.id}_${pair.a.season}&b=${pair.b.id}_${pair.b.season}`, label: compareBackLabel(pair, index[pair.a.id].name, index[pair.b.id].name) }
+    : null;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
@@ -90,6 +99,11 @@ function ShotsInner() {
       {/* The same player's other views, keeping this season (replaces "Open his season" / "Compare him"). */}
       {entry && season != null && (
         <div className="mt-3" data-shots-views>
+          {back && (
+            <Link href={back.href} className="link-accent mb-2 inline-flex min-h-11 items-center text-sm font-semibold" data-shots-back-compare>
+              <span aria-hidden="true" className="mr-1.5">←</span>{back.label}
+            </Link>
+          )}
           <PlayerViews playerId={playerId} name={entry.name} season={season} latestSeason={Math.max(...entry.seasons)} current="shots" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
           <SearchContext current={{ id: playerId, season }} />
         </div>

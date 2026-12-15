@@ -9,6 +9,7 @@
  * plain language from a fixed lookup table.
  */
 import { featureDiffs, type FeatureVector } from "./similarity";
+import { surname } from "@/lib/names";
 
 interface Templates {
   similar: string;
@@ -131,7 +132,7 @@ export function shortNames(a: string, b: string, aSeason?: string, bSeason?: str
   const pb = parts(b);
   if (a === b) return [`${pa[0]} (${aSeason ?? "A"})`, `${pb[0]} (${bSeason ?? "B"})`];
   if (pa[0] && pb[0] && pa[0].toLowerCase() !== pb[0].toLowerCase()) return [pa[0], pb[0]];
-  const la = pa[pa.length - 1];
-  const lb = pb[pb.length - 1];
+  const la = surname(a);
+  const lb = surname(b);
   return la.toLowerCase() !== lb.toLowerCase() ? [la, lb] : [a, b];
 }

@@ -44,6 +44,9 @@ export default function PlayingStyleBars({
   numbers?: boolean;
 }) {
   const reduce = useReducedMotion();
+  // Not ranking-eligible (under 500 minutes or 20 games): the numbers are reference placements on that season's scale,
+  // not ranks among eligible players, so no rank badges (independent audit, Dec 14: Gobert 2013-14 showed "Top 10%").
+  const reference = !eligible || smallSample;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const rows = styleRows(traits);
   const measures = (dim: string): Compared[] =>
@@ -55,7 +58,13 @@ export default function PlayingStyleBars({
     <div data-testid={testId}>
       {/* A compact key: the numbers first (his, the eligible-player average, his rank), then what the bar is. */}
       <div className="text-xs leading-snug" data-style-reference>
-        <p className="text-stone-light">Percentile vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.{numbers ? " Tap a category for his numbers." : ""}</p>
+        {reference ? (
+          <p className="text-ink-light" data-style-reference-only>
+            <strong className="font-semibold text-ink">Reference placement, not a rank.</strong> He played under 500 minutes or 20 games in {seasonLabel}, so each number shows where his rate would sit on that season&rsquo;s percentile scale; he isn&rsquo;t ranked among eligible players.{numbers ? " Tap a category for his numbers." : ""}
+          </p>
+        ) : (
+          <p className="text-stone-light">Percentile vs. {seasonLabel} eligible players <span className="text-stone">(500+ min, 20+ games)</span>.{numbers ? " Tap a category for his numbers." : ""}</p>
+        )}
         <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>Tendencies, not quality: higher means more of it, not better.</p>
       </div>
       {/* The bar scale, aligned with the bars: 0, 50, 100. */}
@@ -80,7 +89,7 @@ export default function PlayingStyleBars({
             data-style-row={r.dim}
             data-style-value={r.value ?? ""}
           >
-            <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} rating among ${seasonLabel} eligible players.`}</span>
+            <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : reference ? `${r.label}: ${ordinal(r.shown!)} percentile, a reference placement on the ${seasonLabel} scale (not ranked).` : `${r.label}: ${ordinal(r.shown!)} percentile, ${r.band!.label.toLowerCase()} rating among ${seasonLabel} eligible players.`}</span>
             {stats && measures(r.dim).length ? (
               // Tap the category for his numbers (owner, Dec 10: available, not forced on everyone).
               <button
@@ -103,7 +112,7 @@ export default function PlayingStyleBars({
             {/* Phones: value and band share the label's line; the bar runs full width below. */}
             <span className="flex items-center gap-2 justify-self-end sm:hidden" aria-hidden="true">
               {r.shown == null ? <span className="text-xs text-stone">Unavailable</span> : <span className="font-display text-lg leading-none text-ink tabular"><Ord n={r.shown} /></span>}
-              {r.band && <span className="rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span>}
+              {r.band && <span className="rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light" data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span>}
             </span>
             <span className="relative col-span-2 h-3 sm:col-span-1" aria-hidden="true" data-style-track data-testid={r.value == null ? "trait-bar-missing" : undefined}>
               <span className={`absolute inset-0 rounded-full bg-arena-panel-strong ${r.value == null ? "border border-dashed border-line-strong bg-transparent" : ""}`} />
@@ -121,7 +130,7 @@ export default function PlayingStyleBars({
             </span>
             <span className="hidden text-right font-display text-xl leading-none text-ink tabular sm:block" aria-hidden="true">{r.shown == null ? "—" : <Ord n={r.shown} />}</span>
             <span className="hidden sm:block" aria-hidden="true">
-              {r.band ? <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light">{r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
+              {r.band ? <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light" data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
             </span>
             {inlineMeans && <span className="hidden text-xs leading-snug text-stone xl:block" aria-hidden="true">{r.means}</span>}
             {stats && open[r.dim] && (
@@ -147,7 +156,6 @@ export default function PlayingStyleBars({
           ))}
         </dl>
       </details>
-      {smallSample && <p className="mt-2 text-xs text-stone-light">Under 500 minutes this season: placed on the same scale, but not part of the group it&rsquo;s compared with, so not ranked.</p>}
     </div>
   );
 }

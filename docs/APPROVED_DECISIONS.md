@@ -1,0 +1,133 @@
+# COURT DNA — approved decisions and status
+
+The settled product decisions and the review status of recent work. "Approved" means the owner said so; nothing is
+promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
+numbers in brackets). Working rules: `CLAUDE.md`.
+
+Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
+
+**Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
+[105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
+
+## Approved and complete (do not change without a verified reason)
+- **Player portraits and headers:** the owner's approved portrait design (Pass 8, Dec 8).
+- **Career Explorer scoring chart** (Dec 10):
+  - vertical PPG bars on a zero-based axis;
+  - limited-minute seasons as horizontal stripes, kept distinct from the benchmark;
+  - one short benchmark marker per bar, confined to its bar, never joined into a line, visible above short bars;
+  - season selection and mobile swiping;
+  - subtitle "Select a season to explore the numbers and playing style.", kept short.
+- **Scoring benchmark = eligible-player average** (Dec 10): the arithmetic mean PPG of that season's eligible players
+  (500+ minutes, 20+ games). Not the median; the median is no longer stored [91].
+- **Eligible-player averages and verified ranks** (Dec 10) as the calculation standard: per-season arithmetic means;
+  ranks among the same players, ties shared, turnover rate fewest-first. Checked from raw CSVs by
+  `docs/qa/verify_stats.py` [90].
+- **Playing Style bars** (Dec 10): the horizontal percentile bars with category name and short description; the
+  percentile model stays.
+- **Archetype classifications and rules:** unchanged since the pipeline; `lib/archetypeRules.ts` replays them exactly.
+- **Archetype cards, direction:** actual statistics with independently verified rankings ("12th of 377 eligible
+  players"); the "How this was decided" expandable section; no vague praise. Jokić's card was the reference the owner
+  fully approved (Dec 10).
+- **Context-preserving search** (Dec 10): a pick opens the searched player in the current section, the "Open in"
+  choices, and graceful unavailable-view messages [88].
+- **Archetype wording standard:** every claim verified against data; leads name only measurements that stand out;
+  role-change sentences show measured values, never invented increases [94, 95].
+
+## Implemented, awaiting owner review (Dec 10 evening)
+- **Archetype card simplification [98, 99]:** name, one sentence, at most two standout statistics, one-line role note;
+  full numbers under "How this was decided". Evidence rule: absolute rank 15th or better among eligible players; the
+  per-game number for the same activity only when no rating input qualifies; otherwise none.
+- **Playing Style numbers on demand [100]:** tap a category for value, eligible-player average and rank.
+- **Player view strip [89, 96]:** under every player header; one row that scrolls sideways on phones.
+- **Compare navigation [97, 101]:** a strip per selected player in the one- and two-player states. Current-season
+  Compare keeps its own mode in search.
+- **Compare season-repair note fix [102].**
+- **Evidence hierarchy tiers 2–3 [103, 104]** (Dec 11): with no top-15 standout, up to two tendencies beside the
+  eligible-player average (10%+ better than the average and top half by rank); a specialist condition with neither is
+  stated as about average (within 10%) with the number. Balanced never means "all-around": verified top-15 inputs are
+  shown with ranks, else tendencies, else no strength named. Tier 1 and Gobert unchanged. Owner's physical-iPhone
+  review (Dec 11): Quentin Grimes, Lonzo Ball and Rudy Gobert passed; Tobias Harris did not [105].
+
+## Implemented, awaiting owner's physical-iPhone sign-off (Phase 3 Task 1, Dec 11-12)
+- **Standout performances [106]:** lines with 10+ PTS, REB or AST or 5+ STL or BLK, ranked by how few player games this
+  season reached all of those numbers; one box-score reason per row; Played-like percentile labelled
+  "match strength"; incomplete-night note; stacked entries on phones. Featured story unchanged.
+- **Surnames [107]:** one shared helper; suffixes (Jr., Sr., II-V) never shown as the surname.
+- **Closest historical season when none qualifies [108]:** shown as "Closest historical season — not a close match"
+  (weak-match checks: Davis → O'Quinn, Young → Billups, Kyshawn George → Pokusevski); matching model unchanged.
+- **Desktop Standout wrap [109]:** the no-match reason wraps inside its column.
+- **Navigation handoffs [114, 115] (independent navigation audit, Dec 14):** Back from a season opened in Game DNA's
+  "Who did they play like?" returns to the same player and match; Shot Profiles opened from a two-player Compare links
+  back to that exact pair. Model, rankings and layouts unchanged.
+- **Audit corrections (independent audit, Dec 14) [116, 117]:** the scoring-based Big fallback is shown as "Scoring
+  Big" (strict, rim-pressure-backed seasons stay "Interior Scorer"); ineligible seasons' Playing Style numbers are
+  labelled reference placements, without rank badges. Display only; classifications, percentiles and data unchanged.
+- **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
+  title once the night is complete. Ranking unchanged.
+
+## Implemented, awaiting owner's final visual approval (Phase 3 Task 2, Dec 12-14)
+- **Background logos about 45% [110]** (replaces ~85% from #43); small cards keep badges; phones unchanged.
+- **Historical team logos: complete (owner accepted Dec 14) [111, 112].** Every season since 1996-97 shows that
+  franchise's logo for the season (71 eras, 66 files, SportsLogos.net, credited on /credits); four eras use legible
+  badge/backdrop versions of the same era's artwork. Accepted limitation: the 2016-22 Jazz note's outline is faint in
+  14px desktop badges (the team stays identifiable). No further logo or portrait changes without a demonstrated defect.
+
+## Rejected (do not reintroduce)
+- Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
+- Navigation tabs wrapping onto two rows on mobile (Dec 10).
+- Standalone intensity wording without data ("a lot", "almost anyone", "one of the biggest") (Dec 10).
+- "50 · middle" as the primary Playing Style benchmark (Dec 10).
+- Listing weak or ordinary components as evidence because the combined rating is high (Gobert's steal rate, Dec 10).
+
+## Known issues / open questions
+- **Addressed for display (Dec 14, [116]): classification/explanation mismatch (Tobias Harris 2025-26, now shown as Scoring Big) [105].** The
+  card is mathematically accurate ("scores about as much per possession as the average eligible player", 23.2 vs 22.5)
+  but doesn't establish why the role is about interior scoring. Owner, Dec 11: no change to classifications,
+  calculations, wording or UI for now; investigate in the pre-release audit.
+- **Raw archetype data keeps the original fallback label (Dec 14, [116]; by design):** the 646 fallback seasons are
+  still stored as "Interior Scorer" in the data files; the UI shows "Scoring Big" through `displayArchetype()`
+  (`lib/archetypeRules.ts`, with `lib/scoringBigSeasons.json` for views without traits). Anything that reads the raw
+  data directly (exports, scripts, the Player Map URL filter `archetype=Interior Scorer`, which now matches strict
+  seasons only) sees the original label.
+- **Per-game fallback for card evidence (Gobert) awaits a decision:** it can conflict with the earlier instruction not
+  to substitute per-game numbers for rate-based measures. Removing it is a one-line change.
+- Physical-iPhone verification is outstanding for the items awaiting review.
+- Historical player photos can show a jersey from another season or team (source-photo limitation, documented in
+  `docs/photo-system.md` and under matchup portraits); no automatic replacements.
+
+## Required before release: independent pre-release audit (completed Dec 14: corrections [116, 117] approved and implemented; other findings deferred)
+Carried out independently of the work being reviewed. Required investigation:
+- **Interior Scorer support [105]:** is the classification supported by interior-scoring measurements? Tobias Harris
+  2025-26 meets only the fallback rule (Big, Scoring rating 55th+; his is 55.4), which has no Rim Pressure condition. His
+  interior measures sit below the eligible-player average: shots within 3 feet 16% (average 25%, T-259th of 377),
+  free-throw attempts per 10 shots 2.4 (average 2.6, 190th); Rim Pressure rating 37.7.
+- **Similar mismatches across other player-seasons:** at minimum the 646 seasons (602 eligible) classified by that
+  fallback rule, and any other season whose archetype name implies a skill its measurements don't support.
+- **Standout ranking: rarity vs overall quality (owner, Dec 14; recorded, not changed):** rarity counts only categories
+  that reach 10 (PTS/REB/AST) or 5 (STL/BLK), so near-misses (Wembanyama's 8 assists, 3 steals, 3 blocks) don't count,
+  and single-category defensive lines can outrank big scoring games (Dec 13: 9 points and 5 blocks ranked 5th, a
+  36-point game 10th). Question: should the ranking balance statistical rarity against overall performance?
+- Outcome to bring to the owner: findings and options only. Changes to classifications or rules need his decision.
+
+## Planned / future (not started; needs authorization)
+- Phase 3 tasks after Task 2 (none defined in these records yet).
+- **Shot-aware Game DNA, deferred (owner, Dec 11):** current matching model, cutoff, calibration and rankings kept.
+  Safeguarded half-weight retained as a possible future improvement, not an approved replacement (both experimental
+  models failed two original safety criteria). Also kept as an idea: explaining a match with the game's actual shot
+  locations without changing the rankings. Research record: `docs/daily-dna-match.md`, "Shot-location research".
+- **Deferred P2 findings, both independent audits (pre-release audit and connected-experience audit, Dec 14;
+  consolidated by the owner Dec 14; recorded, not implemented, need authorization):**
+  - Compare → Player Map: contextual links that open the Map on the compared player and season.
+  - Build a Five: exact-season player links from results, and restoring the simulation result when returning.
+  - Career → Shot Chart: contextual navigation from Career insights to that season's Shot Chart.
+  - Direct date navigation for older games (scores).
+  - Standouts: duplicate accessibility announcements.
+  - "Why he fits" linking directly to the archetype card.
+  - Optional: a visible rarity explanation in Standouts.
+  - Optional: a per-game evidence caption on archetype cards.
+- Fan-first audit items, recorded only (ISSUES.md, Dec 10):
+  - Compare's paired bars still say "50 · middle";
+  - Player Map wording;
+  - averages for current-season pages;
+  - DNA Daily / Game DNA badges;
+  - Build a Five score explanations.

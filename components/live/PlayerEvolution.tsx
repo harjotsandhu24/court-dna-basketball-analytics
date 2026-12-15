@@ -127,7 +127,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {matchEligible(selLine) && (
                 <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}#played-like`} className="link-accent inline-flex min-h-11 items-center text-sm" data-evolution-match-link>
-                  Who did he play like? <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+                  See who he played like <span aria-hidden="true" className="ix-arrow ml-1">→</span>
                 </Link>
               )}
               <Link href={`/game/${selLine.gameId}?player=${selLine.playerId}`} className="btn btn-secondary ix-cta inline-flex min-h-11 items-center px-4 text-sm font-semibold" data-evolution-game-link>

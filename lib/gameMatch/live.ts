@@ -1,4 +1,5 @@
 import "server-only";
+import { NO_CONVINCING_MATCH } from "./strength";
 /**
  * Daily DNA Match on live data: turns a verified box score from the current season into the model's input, runs the
  * game-to-season match and returns a small, serializable view for the pages.
@@ -13,7 +14,7 @@ import "server-only";
  */
 import { unstable_cache } from "next/cache";
 import poolJson from "./pool.json";
-import { candidatesFrom, explain, featureRows, gameProfile, matchGame, reasons, styleResemblance, surname, GAME_MATCH_MODEL_VERSION, type Box, type Candidate, type GameInput, type MatchPoint, type Pool } from "./model";
+import { candidatesFrom, explain, featureRows, gameProfile, matchGame, reasons, styleResemblance, surname, GAME_MATCH_MODEL_VERSION, MAX_DISTANCE, type RankedMatch, type Box, type Candidate, type GameInput, type MatchPoint, type Pool } from "./model";
 import bridge from "../live/data/historical-bridge.json";
 import type { AssembledSeason } from "../live/assemble";
 import type { BoxCounts, PlayerGameLine, TeamGameLine } from "../live/types";
@@ -44,6 +45,9 @@ export interface MatchCard {
 
 export type MatchView =
   | { status: "ok"; version: string; revision: string; gameId: string; playerId: string; pool: number; matches: MatchCard[]; nextExcluded: { distance: number; rank: number } | null }
+  // Eligible game, but even the closest season is past the quality bound (MAX_DISTANCE): that one season, shown only as
+  // "closest historical season, not a close match". Never alternatives.
+  | { status: "nearest"; version: string; revision: string; gameId: string; playerId: string; pool: number; matches: [MatchCard]; maxDistance: number }
   | { status: "ineligible"; version: string; gameId: string; playerId: string; reason: string }
   | { status: "unavailable"; version: string; gameId: string; playerId: string; reason: string };
 
@@ -91,7 +95,24 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
   const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery" });
-  if (res.matches.length === 0) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: "no historical season is a convincing match for this game" };
+  const card = (m: RankedMatch): MatchCard => ({
+    id: m.candidate.playerId,
+    season: m.candidate.season,
+    seasonLabel: label(m.candidate.season),
+    team: m.candidate.team,
+    name: m.candidate.name,
+    archetype: m.candidate.archetype,
+    rank: m.rank,
+    distance: Math.round(m.distance * 1000) / 1000,
+    resemblance: styleResemblance(m.distance),
+    reasons: reasons(prof, m.candidate),
+    ...explain(prof, m.candidate, { game: playerName, season: surname(m.candidate.name) }),
+    rows: featureRows(prof, m.candidate),
+  });
+  if (res.matches.length === 0) {
+    if (!res.nearest) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: NO_CONVINCING_MATCH };
+    return { status: "nearest", version: GAME_MATCH_MODEL_VERSION, revision: revisionOf(input), gameId, playerId, pool: res.pool, matches: [card(res.nearest)], maxDistance: MAX_DISTANCE };
+  }
   return {
     status: "ok",
     version: GAME_MATCH_MODEL_VERSION,
@@ -100,20 +121,7 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     playerId,
     pool: res.pool,
     nextExcluded: res.nextExcluded,
-    matches: res.matches.map((m) => ({
-      id: m.candidate.playerId,
-      season: m.candidate.season,
-      seasonLabel: label(m.candidate.season),
-      team: m.candidate.team,
-      name: m.candidate.name,
-      archetype: m.candidate.archetype,
-      rank: m.rank,
-      distance: Math.round(m.distance * 1000) / 1000,
-      resemblance: styleResemblance(m.distance),
-      reasons: reasons(prof, m.candidate),
-      ...explain(prof, m.candidate, { game: playerName, season: surname(m.candidate.name) }),
-      rows: featureRows(prof, m.candidate),
-    })),
+    matches: res.matches.map(card),
   };
 }
 
@@ -124,7 +132,7 @@ export async function liveGameMatch(s: AssembledSeason, line: PlayerGameLine): P
   if ("reason" in got) return { status: "unavailable", version: GAME_MATCH_MODEL_VERSION, gameId: line.gameId, playerId: line.playerId, reason: got.reason };
   const rev = revisionOf(got.input);
   const exclude = BRIDGE[line.playerId]?.[0] ?? null;
-  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last), ["game-match", GAME_MATCH_MODEL_VERSION, line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
+  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last), ["game-match", GAME_MATCH_MODEL_VERSION, "view-nearest-1", line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
   try {
     return await run();
   } catch {

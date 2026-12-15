@@ -1,5 +1,6 @@
 "use client";
 
+import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
 import { use } from "react";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export default function PlayerDnaPage({
           <SeasonHonors key={`${record.player_id}-${record.season}`} playerId={record.player_id} season={record.season} />
 
           <p className="mt-4 inline-block rounded-full border border-line-strong px-3 py-1 text-sm font-medium text-ink-light">
-            {record.archetype}
+            {displayArchetype(record)}
           </p>
           <span className="ml-2 text-sm text-stone-light">{record.trait_tags.map(traitTagLabel).join(" · ")}</span>
           {/* Phase 2 review: the archetype says why, from the rule that produced it (lib/archetypeRules.ts). */}

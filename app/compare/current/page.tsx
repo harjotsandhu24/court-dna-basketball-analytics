@@ -12,6 +12,7 @@ import { freshnessView, seasonText, teamView } from "@/lib/live/view";
 import PlayerViews from "@/components/nav/PlayerViews";
 import SearchContext from "@/components/nav/SearchContext";
 import LATEST_PROFILE_JSON from "@/lib/live/data/latest-profile-season.json";
+import { surname } from "@/lib/names";
 const LATEST_PROFILE = LATEST_PROFILE_JSON as Record<string, number>;
 
 export function generateMetadata(): Metadata {
@@ -80,7 +81,7 @@ export default async function CompareCurrentPage({ searchParams }: { searchParam
         <div className="mt-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
           {[pick(a), pick(b)].map((p, i) => p?.historicalId && LATEST_PROFILE[p.historicalId] ? (
             <div key={i} className="min-w-0" data-compare-views-side={i ? "b" : "a"}>
-              <PlayerViews playerId={p.historicalId} name={p.name} season={LATEST_PROFILE[p.historicalId]} latestSeason={LATEST_PROFILE[p.historicalId]} current={null} live omit={["compare"]} label={`${p.name.split(" ").slice(-1)[0]}:`} />
+              <PlayerViews playerId={p.historicalId} name={p.name} season={LATEST_PROFILE[p.historicalId]} latestSeason={LATEST_PROFILE[p.historicalId]} current={null} live omit={["compare"]} label={`${surname(p.name)}:`} />
             </div>
           ) : <div key={i} />)}
         </div>

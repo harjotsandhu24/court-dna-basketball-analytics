@@ -112,7 +112,9 @@ These are owner decisions, not code defects. Each has a working fallback.
 1. **Current-season data rights.** Unresolved; production defaults to off (above).
 2. **Shot-location redistribution.** Unresolved, carried over from Phase 7 (item 1 below).
 3. **Team logos.** Current logos load from the NBA's CDN; former identities (e.g. Sonics, Grizzlies
-   in Vancouver, New Jersey Nets) are copies of SportsLogos.net files stored in `public/logos/historical/`.
+   in Vancouver, New Jersey Nets) and, since Dec 2026, every current franchise's earlier primary logos
+   (66 files for 71 eras, 1996-97 on) are copies of SportsLogos.net files stored in `public/logos/historical/`,
+   credited and linked on /credits as SportsLogos.net asks.
    No licence to any of these marks has been granted; they're used to identify teams. *Options:*
    accept the risk with owner sign-off, ask for permission, or turn historical logos off (the
    card falls back to the plain team-colour field and team code) while keeping current-team logos.

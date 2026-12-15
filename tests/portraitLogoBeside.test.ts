@@ -18,19 +18,19 @@ describe("DNA Daily story portrait", () => {
 });
 
 describe("logo strength and phone badges", () => {
-  it("desktop logos are clear (about 85%) for every team and era, weighted per logo inside 0.78-0.90", () => {
+  it("desktop logos are about 45% visible for every team and era, weighted per logo inside 0.40-0.50", () => {
     const teams: Array<[string, number]> = [["MIA", 2013], ["OKC", 2014], ["TOR", 2026], ["CHI", 2022], ["SAS", 2009], ["LAC", 2015], ["SEA", 2005], ["NJN", 2002], ["WSB", 1997], ["HOU", 2020], ["MIN", 2020], ["DET", 2026], ["CHA", 2026], ["MEM", 2026]];
     for (const [t, s] of teams) {
       const l = portraitLogo({ team: t, season: s, size: 400 });
       if (!l) continue;
       const o = espnLogoOpacity(l.opacity);
-      expect(o).toBeGreaterThanOrEqual(0.78);
-      expect(o).toBeLessThanOrEqual(0.9);
+      expect(o).toBeGreaterThanOrEqual(0.4);
+      expect(o).toBeLessThanOrEqual(0.5);
     }
-    expect(espnLogoOpacity(0.2)).toBe(0.85);
+    expect(espnLogoOpacity(0.2)).toBe(0.45);
   });
   const css = readFileSync("app/globals.css", "utf8");
-  it("story logo matches", () => expect(css).toMatch(/\.story-watermark \{[^}]*opacity: 0\.85/));
+  it("story logo matches", () => expect(css).toMatch(/\.story-watermark \{[^}]*opacity: 0\.45/));
   it("the composition is drawn only on screens 640px+ and in frames 200px+", () => {
     expect(css).toMatch(/\.portrait-logo, \.portrait-stage \{ display: none; \}/);
     expect(css).toMatch(/@media \(min-width: 640px\) \{\s*@container \(min-width: 200px\)/);
@@ -65,6 +65,6 @@ describe("ESPN-style desktop composition", () => {
     expect(0.5 + ESPN_SHIFT + 0.5 / 2).toBeLessThanOrEqual(1);
   });
   it("logos are clear, not watermarks, but the per-logo weight is kept", () => {
-    for (const w of [0.1, 0.2, 0.3]) { const o = espnLogoOpacity(w); expect(o).toBeGreaterThanOrEqual(0.78); expect(o).toBeLessThanOrEqual(0.9); }
+    for (const w of [0.1, 0.2, 0.3]) { const o = espnLogoOpacity(w); expect(o).toBeGreaterThanOrEqual(0.4); expect(o).toBeLessThanOrEqual(0.5); }
   });
 });

@@ -13,6 +13,7 @@
  * same failure forever. Without this, one transient network blip would
  * permanently break that piece of data until a full page reload.
  */
+import { displayArchetype } from "./archetypeRules";
 import type {
   PlayerSeasonRecord,
   PlayersIndex,
@@ -160,8 +161,16 @@ export function loadPlayersIndex(): Promise<PlayersIndex> {
   return cachedSingleton(() => playersIndexPromise, (p) => { playersIndexPromise = p; }, "/data/players_index.json");
 }
 
+let shownPoolPromise: Promise<SimilarityPoolEntry[]> | null = null;
+/** The similarity pool with each season's archetype as shown ("Scoring Big" for the scoring-based Big fallback; see
+ *  displayArchetype). Display only: vectors and every other field are untouched, so similarity is unchanged. */
 export function loadSimilarityPool(): Promise<SimilarityPoolEntry[]> {
-  return cachedSingleton(() => similarityPoolPromise, (p) => { similarityPoolPromise = p; }, "/data/similarity_pool.json");
+  const raw = cachedSingleton(() => similarityPoolPromise, (p) => { similarityPoolPromise = p; }, "/data/similarity_pool.json");
+  if (!shownPoolPromise) {
+    shownPoolPromise = raw.then((pool) => pool.map((e) => (e.archetype === "Interior Scorer" ? { ...e, archetype: displayArchetype(e) } : e)));
+    shownPoolPromise.catch(() => { shownPoolPromise = null; });
+  }
+  return shownPoolPromise;
 }
 
 export function loadMeta(): Promise<DatasetMeta> {
