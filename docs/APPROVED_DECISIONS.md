@@ -128,6 +128,13 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   percentile badge attached at the right; labels "Played most like" or, past the quality bound, "Closest historical
   season" with a grey badge that says "Not a close match". Next closest stay a quiet list; Standouts rows add the
   matched player's small portrait. Game DNA's own comparison layout is unchanged.
+- **Approved match design [131] (owner, Dec 15; supersedes the [130] layout):** the closest season spans the width as one
+  card: team-colour band (portrait over the season's own logo, headline-size name, season and team), a broadcast-style
+  percentile (large number, "percentile", strength pill; grey with "Not a close match" past the quality bound) and, on
+  the lead, "#1 of N seasons"; In common / Biggest difference underneath. The next-closest sidebar is gone: the next
+  closest are two smaller team-colour cards beneath (side by side on the lead from 768 px, stacked in supporting stories
+  and on phones). Same treatment at a smaller scale in every supporting story. "Explore full comparison" stays a quiet
+  button so Game DNA remains the one orange action.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

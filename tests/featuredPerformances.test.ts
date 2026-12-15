@@ -134,7 +134,7 @@ describe("featured cards: honest status in the page source", () => {
     expect(src).toMatch(/<PlayedLike allowNearest view=\{match\}/);
     expect(src).toMatch(/<PlayedLikeStrip view=\{match\}/);
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
-    expect(pl.slice(pl.indexOf("export function PlayedLikeStrip"))).toContain('{weak ? NOT_CLOSE_HEADING : "Played most like"}');
+    expect(pl.slice(pl.indexOf("function MatchReveal"))).toContain('{weak ? NOT_CLOSE_HEADING : "Played most like"}');
   });
   it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
     expect(src).toContain("data-featured-incomplete");
@@ -159,12 +159,17 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toMatch(/className="btn-quiet" data-featured-career>Career/);
     expect(src).toMatch(/<summary className="disclosure-toggle">Why featured\?<\/summary>/);
   });
-  it("the historical match is a reveal: big name, team band, percentile attached; weak matches stay grey (owner, Dec 15)", () => {
+  it("the historical match is a reveal: full-width band, broadcast percentile, next closest as cards (owner, Dec 15)", () => {
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
-    expect(pl.match(/data-match-reveal>/g)?.length).toBe(2); // lead story and supporting stories
-    expect(pl).toContain('<Resemblance value={m.resemblance} size="feature" weak={weak} />');
-    expect(pl).toContain('<Resemblance value={m.resemblance} size="md" weak={weak} />');
-    expect(pl).toMatch(/weak \? "border border-line-strong bg-arena-bg\/50" : "border border-court-orange\/60 bg-court-orange\/15"/);
+    expect(pl.match(/<MatchReveal pool=\{view\.pool\}/g)?.length).toBe(2); // lead story and supporting stories
+    expect(pl).toContain('scale="lead"');
+    expect(pl).toContain('scale="story"');
+    expect(pl.match(/<AltMatches matches=\{view\.matches\.slice\(1\)\}/g)?.length).toBe(2);
+    expect(pl).not.toContain("xl:grid-cols-[minmax(0,1fr)_17rem]"); // the old sidebar is gone
+    // Strong and weak matches never look alike: orange graphic and pill vs grey with "Not a close match".
+    expect(pl).toMatch(/weak \? "text-ink-light" : "text-court-orange-bright"/);
+    expect(pl).toMatch(/weak \? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange\/10 text-court-orange-bright"/);
+    expect(pl).toContain("const word = weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[s];");
   });
   it("supporting stories line up across the three-story spread (subgrid rows)", () => {
     expect(src).toContain("lg:grid-rows-[auto_1fr]");
