@@ -38,7 +38,7 @@ with sync_playwright() as p:
             settle_sync(pg)
             if name == "build":
                 pg.wait_for_selector("[data-testid=sim-results]", timeout=60000) if pg.locator("[data-testid=sim-results]").count() else None
-            pg.wait_for_function("document.getAnimations().every(a=>a.playState!=='running')", timeout=10000)  # let CSS transitions finish; axe would read mid-fade colours
+            pg.wait_for_function("document.getAnimations().every(a=>a.playState!=='running' || a.effect?.getComputedTiming().iterations === Infinity)", timeout=10000)  # let CSS transitions finish; axe would read mid-fade colours
             pg.evaluate(AXE)
             r = pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']})")
             v = [(x["id"], x["impact"], len(x["nodes"])) for x in r["violations"]]

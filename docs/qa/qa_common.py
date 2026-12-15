@@ -71,7 +71,7 @@ async def settle(pg, allow=0, timeout=15000):
       requestAnimationFrame(tick);
     })""")
 
-EXTERNAL = re.compile(r"upload\.wikimedia\.org|wikimedia\.org|wikipedia\.org|fonts\.googleapis\.com|fonts\.gstatic\.com", re.I)
+EXTERNAL = re.compile(r"cdn\.nba\.com|espncdn\.com|basketball-reference\.com|upload\.wikimedia\.org|wikimedia\.org|wikipedia\.org|fonts\.googleapis\.com|fonts\.gstatic\.com", re.I)
 
 class Errors:
     """Collects page errors and console errors for one page, classified."""

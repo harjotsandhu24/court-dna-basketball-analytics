@@ -1,0 +1,70 @@
+{
+ "base_commit": "281cdfa479fb0735d02651525984b1a205195b2f",
+ "public_data": {
+  "files": 13857,
+  "tree_sha256": "c41d5b48fc024320892602dcb4ed67cb99148bd54f6457252d7cbbbc70c36a4f",
+  "subtrees": {
+   "public/data/career": {
+    "files": 2093,
+    "sha256": "aa75cbd4b318871c017ab06bb17c43dc4adb85fd98822b8449667a5d29c60537"
+   },
+   "public/data/galaxy": {
+    "files": 30,
+    "sha256": "70d0fd3c27b0bfee00d3fb17d6d26e3150768016c738738a35c608c388e9c121"
+   },
+   "public/data/honors.json": {
+    "files": 1,
+    "sha256": "3530c7177c2c656d97d5747c11ff065d286860de159ef31f8d58fd9667a9872e"
+   },
+   "public/data/meta.json": {
+    "files": 1,
+    "sha256": "42849f1b10ba03272bb0c515ca8bc7082c09c186e98e196305fc8de8330cf420"
+   },
+   "public/data/photo_manifest.json": {
+    "files": 1,
+    "sha256": "f3197aeeb3a588188663687ff06f9a0281599e46c2dfa072b6f6a7a5e3f4ae9d"
+   },
+   "public/data/players_index.json": {
+    "files": 1,
+    "sha256": "39d6e18589290c09108e3d861d4bc4ec3d318ee80998166765b359ef976c05fd"
+   },
+   "public/data/seasons": {
+    "files": 30,
+    "sha256": "df0d03c56ffdef8d068b15c7cdfedacb74db19ba1feda7d4b9043c28881414e0"
+   },
+   "public/data/shot_baselines.json": {
+    "files": 1,
+    "sha256": "6f1496ac1cb8a8bf5a729c8a6ccd0f9ff274eeb7c213526ed4ba68ba8ff1de5c"
+   },
+   "public/data/shots": {
+    "files": 11636,
+    "sha256": "c43d89bb5076eb82a2b103901183a292fdaee2e3aa2f852234c47223a25697e2"
+   },
+   "public/data/sim": {
+    "files": 62,
+    "sha256": "602706b2cd088b1b25256d816d40bde89404817d0124d8c95496fa79ab87fc66"
+   },
+   "public/data/similarity_pool.json": {
+    "files": 1,
+    "sha256": "ddb6a9c0a4790571ee8b6788c5058eba665ea5aaf1b51a074ccc326af354941d"
+   }
+  },
+  "representative": {
+   "public/data/galaxy/2026.json": "ebc7a8e30e36d542e509e556f4d8f3a5ce21a9f44bc9366286bc9bfaafb11d48",
+   "public/data/honors.json": "bcc8f98aa6e012e0429757c552e8951c174d78b007bf0c7bcfc59e86c7adfef3",
+   "public/data/meta.json": "fee345de3ec13c3b5ebf8fc61fc65488e5461561d292b40331ab2489e00db9c7",
+   "public/data/players_index.json": "9746e53edd27e849f1067fbc8bd80f97941ed17e9ca1584d0f308de06ca9cac3",
+   "public/data/seasons/2009.json": "b80bd91cabce0301765356cb7186aecc58f798af572da2718a8c4fdb52d2dce2",
+   "public/data/seasons/2026.json": "1cdcd089dbf8f781bf31833f1eefad1fc5cdfcb4337b97e7a95227ba42a6e286",
+   "public/data/shot_baselines.json": "da1f03949d0f212f3432f940058b9074e7aa42a3aae669534d18a6b9e799cff3",
+   "public/data/shots/2026/doncilu01.json": "629e41b87a77d47f1d378069f60f2bff96f0592b69d240fab7b2cd8f3b1865ab",
+   "public/data/shots/manifest.json": "9b74d48a48b51b6c059f12b4e984595c7f749d98c7f79475110a3b6b12fa3632",
+   "public/data/similarity_pool.json": "b1d16cfaf9feb60974adb4f28dabd8d3b927c29d4c52a066f15ca92ca26c3b2e"
+  }
+ },
+ "analysis_raw_fixtures": {
+  "files": 59,
+  "tree_sha256": "131ca7415fa6e4425dce99b55d5056988e075704c35ea64e0f459451d855a9fd"
+ },
+ "method": "sha256sum of every file, sorted by path; tree hash = sha256 of that listing. Identical before and after the branch."
+}

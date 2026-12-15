@@ -10,7 +10,9 @@
     "license_name": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "attribution_text": "Photo by Erik Drost, licensed under CC BY 2.0",
-    "verification_status": "usable"
+    "verification_status": "usable",
+    "width": 5504,
+    "height": 8256
   },
   "curryst01": {
     "player_id": "curryst01",
@@ -23,7 +25,9 @@
     "license_name": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "attribution_text": "Photo by Erik Drost, licensed under CC BY 2.0",
-    "verification_status": "usable"
+    "verification_status": "usable",
+    "width": 2432,
+    "height": 5070
   },
   "duranke01": {
     "player_id": "duranke01",
@@ -36,7 +40,9 @@
     "license_name": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "attribution_text": "Photo by Clément Bardot, licensed under CC BY-SA 4.0",
-    "verification_status": "usable"
+    "verification_status": "usable",
+    "width": 1143,
+    "height": 1524
   },
   "antetgi01": {
     "player_id": "antetgi01",
@@ -49,7 +55,9 @@
     "license_name": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "attribution_text": "Photo by Erik Drost, licensed under CC BY 2.0",
-    "verification_status": "usable"
+    "verification_status": "usable",
+    "width": 5504,
+    "height": 8256
   },
   "doncilu01": {
     "player_id": "doncilu01",
@@ -62,6 +70,8 @@
     "license_name": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "attribution_text": "Photo by Erik Drost, licensed under CC BY 2.0",
-    "verification_status": "usable"
+    "verification_status": "usable",
+    "width": 1866,
+    "height": 3910
   }
 }

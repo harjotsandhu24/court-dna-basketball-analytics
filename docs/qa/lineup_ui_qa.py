@@ -3,7 +3,7 @@ Chromium only (Playwright): real mouse, keyboard and touch input.
 Needs `npm run build && npx next start -p 3100` and `pip install playwright`.
 Usage: QA_BASE=http://localhost:3100 python3 docs/qa/lineup_ui_qa.py
 Writes screenshots to docs/screenshots/phase9/. Exit code 1 if any check fails."""
-import asyncio, json, math, os, sys
+import asyncio, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.async_api import async_playwright
 from qa_common import settle, new_context
@@ -46,7 +46,9 @@ SEARCH = {"Matisse Thybulle": "thybulle", "LeBron James": "lebron james", "Steph
 def spot(pg, code): return pg.locator(f'button[data-slot="{code}"]')
 async def stext(pg, code):
     import re
-    t = (await spot(pg, code).inner_text()).replace("\n", " | ")
+    # The team mark is a logo image or, when the logo can't load (offline QA), its monogram text: drop it so a logo
+    # that fails a moment later doesn't count as a changed spot. The team still shows on screen either way.
+    t = (await spot(pg, code).evaluate("b => { const c = b.cloneNode(true); c.querySelectorAll('[data-team-logo], [data-portrait-logo]').forEach(e => e.remove()); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; }")).replace("\n", " | ")
     return re.sub(r"^(PG|SG|SF|PF|C) \| ", "", t)  # drop the position chip so spots can be compared
 def sfrag(season_end): return f"{season_end - 1}-{str(season_end)[-2:]}"
 async def season_of(pg, code):
@@ -59,7 +61,8 @@ async def scores(pg):
     for l in LABELS:
         row = pg.locator(f"xpath=//span[text()='{l}']/..")
         if await row.count() == 0: return None
-        out.append(await row.locator("span").nth(1).inner_text())
+        # text_content: the six scores live in the "All six scores" disclosure, which may be closed.
+        out.append(((await row.locator("span").nth(1).text_content()) or "").strip())
     return out
 async def goto(pg, path="/build-a-five"):
     await pg.goto(B + path); await pg.wait_for_selector('button[data-slot="PG"]' if "build" in path else "body"); await settle(pg)
@@ -333,7 +336,7 @@ async def main():
         same = [r["player"] for r in groups[gname][:5]]
         pg = await new_page(ctx); await goto(pg)
         OBS = "xpath=//p[text()='Observations']/following-sibling::ul//li"
-        async def obs_text(): return [t.lstrip("• ").strip() for t in await pg.locator(OBS).all_inner_texts()]
+        async def obs_text(): return [t.lstrip("• ").strip() for t in await pg.locator(OBS).all_text_contents()]
         for n, code in zip([1, 2, 3, 4, 5], CODES):
             await add_to(pg, code, same[n - 1], same[n - 1])
             if n >= 3:
@@ -347,6 +350,9 @@ async def main():
 
         # ---------- "How this is calculated" link ----------
         pg = await new_page(ctx); await goto(pg); await add_to(pg, "PG", "Matisse Thybulle")
+        # The six scores, the link and the observations sit in the "All six scores" disclosure: open it first.
+        if not await pg.locator("details.lineup-more").evaluate("d => d.open"): await pg.locator("details.lineup-more > summary").click(); await settle(pg)
+        ok("the lineup card leads with its three strongest scores", await pg.get_by_text("What this group does most").count() == 1)
         link = pg.get_by_role("link", name="How this is calculated", exact=True)
         card_box = await pg.locator("xpath=//p[text()='Lineup Identity Card']/..").bounding_box(); lb = await link.bounding_box()
         last_bar = await pg.locator("xpath=//span[text()='How Much They Handle the Ball']/../..").bounding_box()
@@ -379,7 +385,11 @@ async def main():
         await spot(pg, "C").click(); await pg.locator("section[aria-label='Controls for C'] select").select_option("2024"); await settle(pg)
         await pg.keyboard.press("Escape")
         snap = {c: await stext(pg, c) for c in CODES}; sc0 = await scores(pg)
-        await pg.reload(); await pg.wait_for_selector('button[data-slot="PG"]'); await settle(pg)
+        await pg.reload(); await pg.wait_for_selector('button[data-slot="PG"]')
+        # Root cause of the old intermittent failure: the saved lineup is restored after the page renders (it is
+        # validated and its season files are fetched), so the spots were sometimes read while still empty.
+        await pg.wait_for_function("(() => { const b = document.querySelector('button[data-slot=PG]'); return b && !b.getAttribute('aria-label').includes('empty') && !document.body.innerText.includes('Restoring your saved lineup'); })()", timeout=15000)
+        await settle(pg)
         ok("refresh keeps the lineup: same positions, players and seasons", {c: await stext(pg, c) for c in CODES} == snap, {c: await stext(pg, c) for c in CODES})
         ok("refresh keeps the scores", await scores(pg) == sc0)
         # clear lineup: confirm / cancel
@@ -480,7 +490,7 @@ async def main():
             pg = await ctx.new_page(); await pg.add_init_script("try{if(!sessionStorage.getItem('qa_init')){localStorage.clear();sessionStorage.setItem('qa_init','1')}}catch(e){}")
             await pg.route("**/upload.wikimedia.org/**", slow_fail)
             await goto(pg); await add_to(pg, "PG", uname, uname)
-            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("img").count()
+            box1 = await spot(pg, "PG").bounding_box(); has_img = await spot(pg, "PG").locator("[data-photo-player] [data-photo-fit] img").count()
             await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").wait_for(timeout=15000)
             box2 = await spot(pg, "PG").bounding_box(); has_init = await spot(pg, "PG").locator("[data-photo-player] div[aria-hidden='true']").count()
             ok(f"photo loading then failing for {uname}: initials appear, card size unchanged", has_img == 1 and has_init == 1 and box1["width"] == box2["width"] and box1["height"] == box2["height"], (box1, box2, has_img, has_init))
@@ -570,6 +580,8 @@ async def main():
         # small samples labelled); the Player Map keeps the stricter qualified pool.
         for path, q in [("/", "thybulle"), ("/galaxy?season=2026", "thybulle"), ("/compare", "thybulle")]:
             await pg.goto(B + path)
+            if path == "/":  # COURT DNA 2.0: home search lives in the header's Search panel
+                await pg.get_by_role("button", name=re.compile("search", re.I)).first.click()
             inp = pg.get_by_role("combobox").first; await inp.wait_for(); await inp.click(); await inp.fill(q)
             await pg.get_by_role("option").first.wait_for()
             row = await pg.get_by_role("option").first.inner_text()
@@ -586,10 +598,10 @@ async def main():
         pg = await new_page(ctx)
         await pg.goto(B + "/"); await settle(pg)
         links = await pg.locator("nav[aria-label='Primary'] a").all_inner_texts()
-        ok("desktop top menu has exactly the four links in order", links == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], links)
+        ok("desktop top menu has exactly the six links in order", links == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], links)
         await pg.screenshot(path=f"{SHOTS}/desktop-home-nav-footer.png", full_page=False)
         hrefs = await pg.locator("nav[aria-label='Primary'] a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
-        ok("top menu hrefs", hrefs == ["/", "/galaxy", "/compare", "/build-a-five"], hrefs)
+        ok("top menu hrefs", hrefs == ["/", "/compare", "/galaxy", "/career", "/shots", "/build-a-five"], hrefs)
         pages = ["/", "/galaxy", "/compare", "/build-a-five", "/methodology", "/credits", f"/player/{pid('Matisse Thybulle')}/2024", f"/career/{pid('Matisse Thybulle')}"]
         for path in pages:
             r = await pg.goto(B + path); await settle(pg)
@@ -597,17 +609,24 @@ async def main():
             fb = await pg.evaluate("(()=>{const f=document.querySelector('footer').getBoundingClientRect();const m=document.querySelector('main').getBoundingClientRect();return {ft:f.top+scrollY,mb:m.bottom+scrollY}})()")
             ok(f"{path.split('/')[1] or 'home'}: loads (HTTP {r.status}), footer has How It Works + Credits, footer sits below the content", r.status == 200 and foot[:2] == ["How It Works", "Credits"] and fb["ft"] >= fb["mb"] - 1, (r.status, foot, fb))
         # active styles
-        for path, label in [("/", "Discover"), ("/galaxy", "Player Map"), ("/compare", "Compare Players"), ("/build-a-five", "Build a Lineup")]:
+        for path, label in [("/", "Daily"), ("/galaxy", "Player Map"), ("/compare", "Compare"), ("/build-a-five", "Build a Five")]:
             await pg.goto(B + path); await settle(pg)
             cur = await pg.locator("nav[aria-label='Primary'] a[aria-current=page]").all_inner_texts()
             ok(f"active nav link on {path}", cur == [label], cur)
         # every link works
         await pg.goto(B + "/"); 
-        for label, href in [("Player Map", "/galaxy"), ("Compare Players", "/compare"), ("Build a Lineup", "/build-a-five"), ("Discover", "/")]:
-            await pg.locator("nav[aria-label='Primary']").get_by_role("link", name=label, exact=True).click(); await settle(pg)
+        for label, href in [("Player Map", "/galaxy"), ("Compare", "/compare"), ("Build a Five", "/build-a-five"), ("Daily", "/")]:
+            await pg.locator("nav[aria-label='Primary']").get_by_role("link", name=label, exact=True).click()
+            # Root cause of a rare failure: settle() can return before Next's client-side navigation commits the URL.
+            try: await pg.wait_for_url(B + href, timeout=10000)
+            except Exception: pass
+            await settle(pg)
             ok(f"top link '{label}' navigates to {href}", pg.url == B + href, pg.url)
         for label, href in [("How It Works", "/methodology"), ("Credits", "/credits")]:
-            await pg.locator("footer").get_by_role("link", name=label, exact=True).click(); await settle(pg)
+            await pg.locator("footer").get_by_role("link", name=label, exact=True).click()
+            try: await pg.wait_for_url(B + href, timeout=10000)
+            except Exception: pass
+            await settle(pg)
             ok(f"footer link '{label}' navigates to {href}", pg.url == B + href, pg.url)
             ok(f"footer marks '{label}' as the current page", await pg.locator(f"footer a[aria-current=page]").all_inner_texts() == [label])
         # hover state on a nav link
@@ -618,9 +637,9 @@ async def main():
         # keyboard access: tab through nav
         await pg.goto(B + "/"); await pg.keyboard.press("Tab")
         seen = []
-        for _ in range(6):
+        for _ in range(8):
             seen.append(await pg.evaluate("document.activeElement?.textContent?.trim()")); await pg.keyboard.press("Tab")
-        ok("keyboard Tab reaches the four nav links in order", [x for x in seen if x in ("Discover", "Player Map", "Compare Players", "Build a Lineup")][:4] == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], seen)
+        ok("keyboard Tab reaches the six nav links in order", [x for x in seen if x in ("Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five")][:6] == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], seen)
         await pg.close()
         # mobile nav
         mctx = await new_context(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -628,8 +647,8 @@ async def main():
         ok("phone: inline desktop menu is hidden", not await pg.locator("nav[aria-label='Primary']").is_visible())
         await pg.get_by_role("button", name="Toggle navigation menu").tap(); await settle(pg)
         mlinks = await pg.locator("nav[aria-label='Primary mobile'] a").all_inner_texts()
-        ok("phone menu has exactly the four links in order", mlinks == ["Discover", "Player Map", "Compare Players", "Build a Lineup"], mlinks)
-        ok("phone menu marks the active page", await pg.locator("nav[aria-label='Primary mobile'] a[aria-current=page]").all_inner_texts() == ["Build a Lineup"])
+        ok("phone menu has exactly the six links in order", mlinks == ["Daily", "Compare", "Player Map", "Career", "Shot Profiles", "Build a Five"], mlinks)
+        ok("phone menu marks the active page", await pg.locator("nav[aria-label='Primary mobile'] a[aria-current=page]").all_inner_texts() == ["Build a Five"])
         await pg.screenshot(path=f"{SHOTS}/phone-menu.png")
         await pg.keyboard.press("Escape"); await settle(pg)
         ok("phone menu closes with Escape", await pg.locator("nav[aria-label='Primary mobile']").count() == 0)

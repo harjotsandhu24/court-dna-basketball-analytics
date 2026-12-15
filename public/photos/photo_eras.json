@@ -1,0 +1,29 @@
+{
+  "note": "Era metadata for the headshot resolver (lib/photoManifest.ts). Every entry was checked by eye on 2026-11-29: post_career_nba lists NBA person ids whose cdn.nba.com 'latest' headshot shows the player after his playing career (coach or team-staff portrait in a polo, jacket or tee; all 890 retired players with a verified NBA headshot were reviewed). Those images are never used for a player-season. post_career_bbref / placeholder_bbref are Basketball-Reference headshots that show a staff portrait or the generic silhouette (all 461 Basketball-Reference headshots in use were reviewed). espn_playing maps a Basketball-Reference id to the ESPN athlete id of the same player (exact normalized name, ESPN debut year no later than the player's first COURT DNA season, ESPN headshot reviewed by eye and showing a playing-career photo). image_team records the team jersey visible in a reviewed image ('source:playerId' -> team abbreviation as used by the season data); it is only used to rank images, never as a label. nba:willide01 (Cavaliers) and nba:abdursh01 (Kings) were added on 2026-12-03 after checking the featured seasons by eye.",
+  "verified": "2026-11-29",
+  "post_career_nba": [17, 57, 422, 699, 722, 959, 1497, 1563, 1891, 2571, 2757, 2763, 101198, 101249, 200755, 200756, 201147, 201168, 201582, 201960, 201975, 202066, 202328, 202689, 203112, 203143, 203488],
+  "post_career_bbref": ["splitti01", "breweco01", "templga01"],
+  "placeholder_bbref": ["baglema02"],
+  "espn_playing": {
+    "billuch01": 63, "bynumwi01": 2816, "nashst01": 592, "lucasjo02": 2866, "prigipa01": 4182, "ajincal01": 3410,
+    "barbole01": 2166, "acyqu01": 6576, "terryja01": 841, "breweco01": 3191, "monrogr01": 4260, "carrode01": 3970,
+    "redicjj01": 3024, "walkeke02": 6479, "muscami01": 2490089, "templga01": 4023, "kiddja01": 429
+  },
+  "bbref_playing_fallback": ["drexlcl01", "johnsav01", "chrisdo01", "willico02", "barrybr01", "ollieke01", "armsthi01", "udrihbe01", "meeksjo01", "billuch01", "bynumwi01", "nashst01", "lucasjo02", "prigipa01", "ajincal01", "barbole01", "acyqu01", "terryja01", "monrogr01", "carrode01", "redicjj01", "walkeke02", "muscami01"],
+  "jersey_unmarked_note": "Headshots whose jersey shows no team name, logo or number (checked by eye), so they never read as another team: Hakeem Olajuwon's NBA headshot is a plain white jersey with red and navy trim from his last season.",
+  "jersey_unmarked": ["nba:olajuha01"],
+  "espn_head_top_note": "Top of the head in each ESPN cut-out in use (fraction of the 600x436 image: first row with 6+ opaque pixels in the middle half), measured 2026-12-03. Caps the lift that aligns ESPN faces with NBA ones so no head is cropped (lib/portraitLogo.ts espnTransform).",
+  "espn_head_top": {"45": 0.032, "49": 0.018, "63": 0.034, "429": 0.039, "592": 0.037, "841": 0.11, "1731": 0.073, "1821": 0.05, "1828": 0.044, "1980": 0.021, "1998": 0.05, "1999": 0.039, "2166": 0.023, "2172": 0.037, "2173": 0.034, "2188": 0.021, "2377": 0.073, "2387": 0.078, "2417": 0.046, "2510": 0.023, "2748": 0.039, "2755": 0.048, "2770": 0.044, "2775": 0.078, "2780": 0.041, "2782": 0.08, "2816": 0.071, "2850": 0.005, "2866": 0.101, "2991": 0.025, "3009": 0.05, "3024": 0.071, "3032": 0.05, "3045": 0.03, "3053": 0.021, "3191": 0.138, "3196": 0.06, "3200": 0.037, "3205": 0.071, "3219": 0.037, "3246": 0.06, "3410": 0.071, "3421": 0.057, "3432": 0.032, "3440": 0.057, "3882": 0.032, "3963": 0.005, "3969": 0.053, "3970": 0.025, "3971": 0.064, "3972": 0.05, "3977": 0.06, "3984": 0.044, "3985": 0.044, "4001": 0.057, "4005": 0.071, "4016": 0.018, "4020": 0.044, "4023": 0.099, "4165": 0.05, "4182": 0.108, "4205": 0.007, "4218": 0.034, "4231": 0.046, "4241": 0.048, "4246": 0.016, "4252": 0.039, "4260": 0.096, "4263": 0.014, "4266": 0.048, "4274": 0.041, "4276": 0.032, "4277": 0.03, "4279": 0.057, "4283": 0.087, "4327": 0.039, "4360": 0.021, "6436": 0.05, "6444": 0.03, "6449": 0.048, "6470": 0.092, "6471": 0.053, "6479": 0.117, "6490": 0.071, "6544": 0.037, "6576": 0.089, "6586": 0.009, "6593": 0.06, "6604": 0.055, "6625": 0.03, "6626": 0.044, "2490089": 0.057, "2490144": 0.048, "2585616": 0.06},
+  "image_team": {
+    "nba:willide01": "CLE",
+    "nba:abdursh01": "SAC",
+    "nba:jamesle01": "PHI",
+    "wikimedia:jamesle01": "LAL",
+    "nba:rosede01": "MEM",
+    "nba:robinda01": "SAS", "nba:mingya01": "HOU", "nba:paulch01": "LAC", "nba:wadedw01": "MIA", "nba:iversal01": "PHI", "nba:duncati01": "SAS", "nba:bryanko01": "LAL", "nba:garneke01": "MIN",
+    "nba:nowitdi01": "DAL", "nba:curryst01": "GSW", "nba:olajuha01": "TOR", "nba:onealsh01": "LAL", "nba:mcgratr01": "HOU",
+    "nba:duranke01": "HOU",
+    "bbref:nashst01": "PHO", "bbref:kiddja01": "NJN", "bbref:olajuha01": "HOU", "bbref:mcgratr01": "TOR",
+    "espn:nashst01": "LAL", "espn:kiddja01": "NYK"
+  }
+}

@@ -5,6 +5,7 @@
  * Similarity rankings and qualification rules are not touched here.
  */
 import { zToApproxPercentile } from "./stats";
+import { playerSeasonOptions } from "./playerSeasons";
 import type { PlayerSeasonRecord, PlayersIndexEntry } from "./types";
 
 export const SMALL_SAMPLE_LABEL = "Small sample";
@@ -12,7 +13,7 @@ export const SMALL_SAMPLE_NOTE = "Limited playing time. These stats may be less 
 
 /** Every season Explore offers for this player, oldest first. */
 export function lineupSeasons(entry: Pick<PlayersIndexEntry, "seasons">): number[] {
-  return [...entry.seasons].sort((a, b) => a - b);
+  return playerSeasonOptions(entry, "lineup");
 }
 
 /** Latest available season: the default when no season is specified. */

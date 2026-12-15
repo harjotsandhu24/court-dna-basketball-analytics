@@ -1,0 +1,1870 @@
+{
+ "season": 2026,
+ "source": "llimllib/nba_data season=2026 files read 2026-11-29; Basketball-Reference season pages read the same day",
+ "boxKeys": [
+  "min",
+  "fgm",
+  "fga",
+  "fg3m",
+  "fg3a",
+  "ftm",
+  "fta",
+  "oreb",
+  "dreb",
+  "reb",
+  "ast",
+  "tov",
+  "stl",
+  "blk",
+  "pts"
+ ],
+ "reference": {
+  "pts_per_100_poss": {
+   "lo": 10.576,
+   "hi": 42.464,
+   "mean": 22.435968,
+   "std": 6.74652,
+   "n": 377
+  },
+  "usg_percent": {
+   "lo": 9.676,
+   "hi": 33.5,
+   "mean": 19.36818,
+   "std": 5.426855,
+   "n": 377
+  },
+  "ts_percent": {
+   "lo": 0.45576,
+   "hi": 0.70528,
+   "mean": 0.578669,
+   "std": 0.050379,
+   "n": 377
+  },
+  "f_tr": {
+   "lo": 0.04676,
+   "hi": 0.60132,
+   "mean": 0.254449,
+   "std": 0.118694,
+   "n": 377
+  },
+  "avg_dist_fga": {
+   "lo": 2.276,
+   "hi": 22.62,
+   "mean": 14.037358,
+   "std": 4.59153,
+   "n": 377
+  },
+  "percent_fga_from_x0_3_range": {
+   "lo": 0.04076,
+   "hi": 0.78416,
+   "mean": 0.25097,
+   "std": 0.154129,
+   "n": 377
+  },
+  "percent_fga_from_x3p_range": {
+   "lo": 0,
+   "hi": 0.83272,
+   "mean": 0.420366,
+   "std": 0.197045,
+   "n": 377
+  },
+  "ast_percent": {
+   "lo": 3.932,
+   "hi": 43.148,
+   "mean": 15.597666,
+   "std": 8.512269,
+   "n": 377
+  },
+  "tov_percent": {
+   "lo": 5.628,
+   "hi": 21.52,
+   "mean": 12.317485,
+   "std": 3.190138,
+   "n": 377
+  },
+  "trb_percent": {
+   "lo": 4.376,
+   "hi": 21.768,
+   "mean": 10.005507,
+   "std": 4.248963,
+   "n": 377
+  },
+  "stl_percent": {
+   "lo": 0.7,
+   "hi": 3.424,
+   "mean": 1.682748,
+   "std": 0.56811,
+   "n": 377
+  },
+  "blk_percent": {
+   "lo": 0.2,
+   "hi": 7.248,
+   "mean": 1.892552,
+   "std": 1.514548,
+   "n": 377
+  }
+ },
+ "teams": {
+  "1610612737": {
+   "team": [
+    19755,
+    3575,
+    7541,
+    1201,
+    3237,
+    1363,
+    1762,
+    900,
+    2670,
+    3570,
+    2471,
+    1162,
+    768,
+    384,
+    9714
+   ],
+   "opp": [
+    19755,
+    3473,
+    7334,
+    1056,
+    2973,
+    1514,
+    1906,
+    914,
+    2796,
+    3710,
+    2185,
+    1317,
+    695,
+    402,
+    9516
+   ]
+  },
+  "1610612738": {
+   "team": [
+    19730,
+    3456,
+    7398,
+    1268,
+    3456,
+    1238,
+    1534,
+    1025,
+    2777,
+    3802,
+    2021,
+    1014,
+    585,
+    410,
+    9418
+   ],
+   "opp": [
+    19730,
+    3145,
+    7115,
+    1149,
+    3208,
+    1348,
+    1740,
+    890,
+    2489,
+    3379,
+    2029,
+    1018,
+    505,
+    339,
+    8787
+   ]
+  },
+  "1610612741": {
+   "team": [
+    19755,
+    3476,
+    7417,
+    1169,
+    3287,
+    1416,
+    1824,
+    849,
+    2845,
+    3694,
+    2335,
+    1257,
+    627,
+    410,
+    9537
+   ],
+   "opp": [
+    19755,
+    3676,
+    7687,
+    1153,
+    3133,
+    1459,
+    1884,
+    925,
+    2824,
+    3749,
+    2358,
+    1063,
+    747,
+    457,
+    9964
+   ]
+  },
+  "1610612743": {
+   "team": [
+    19930,
+    3570,
+    7196,
+    1161,
+    2934,
+    1709,
+    2116,
+    801,
+    2805,
+    3606,
+    2375,
+    1057,
+    560,
+    325,
+    10010
+   ],
+   "opp": [
+    19930,
+    3503,
+    7481,
+    1119,
+    3208,
+    1463,
+    1898,
+    922,
+    2590,
+    3512,
+    2254,
+    966,
+    642,
+    380,
+    9588
+   ]
+  },
+  "1610612744": {
+   "team": [
+    19805,
+    3357,
+    7280,
+    1286,
+    3616,
+    1398,
+    1732,
+    932,
+    2540,
+    3472,
+    2369,
+    1284,
+    796,
+    346,
+    9398
+   ],
+   "opp": [
+    19805,
+    3474,
+    7240,
+    1060,
+    2942,
+    1436,
+    1790,
+    944,
+    2684,
+    3628,
+    2220,
+    1304,
+    722,
+    342,
+    9444
+   ]
+  },
+  "1610612745": {
+   "team": [
+    19905,
+    3523,
+    7362,
+    940,
+    2580,
+    1463,
+    1917,
+    1233,
+    2713,
+    3946,
+    2083,
+    1261,
+    701,
+    473,
+    9449
+   ],
+   "opp": [
+    19905,
+    3320,
+    7217,
+    1014,
+    2892,
+    1367,
+    1809,
+    928,
+    2309,
+    3237,
+    2011,
+    1102,
+    738,
+    386,
+    9021
+   ]
+  },
+  "1610612747": {
+   "team": [
+    19705,
+    3448,
+    6863,
+    970,
+    2701,
+    1674,
+    2194,
+    774,
+    2587,
+    3361,
+    2122,
+    1188,
+    701,
+    351,
+    9540
+   ],
+   "opp": [
+    19705,
+    3485,
+    7221,
+    1050,
+    2982,
+    1376,
+    1737,
+    893,
+    2467,
+    3360,
+    2250,
+    1198,
+    731,
+    283,
+    9396
+   ]
+  },
+  "1610612749": {
+   "team": [
+    19755,
+    3345,
+    7012,
+    1240,
+    3205,
+    1142,
+    1564,
+    731,
+    2610,
+    3341,
+    2116,
+    1247,
+    607,
+    326,
+    9072
+   ],
+   "opp": [
+    19755,
+    3407,
+    7198,
+    1216,
+    3241,
+    1551,
+    1975,
+    910,
+    2736,
+    3646,
+    2284,
+    1071,
+    712,
+    340,
+    9581
+   ]
+  },
+  "1610612750": {
+   "team": [
+    19780,
+    3495,
+    7260,
+    1128,
+    3049,
+    1558,
+    2072,
+    907,
+    2708,
+    3615,
+    2138,
+    1214,
+    717,
+    476,
+    9676
+   ],
+   "opp": [
+    19780,
+    3395,
+    7352,
+    990,
+    2786,
+    1621,
+    2076,
+    964,
+    2623,
+    3587,
+    2136,
+    1232,
+    683,
+    337,
+    9401
+   ]
+  },
+  "1610612752": {
+   "team": [
+    19755,
+    3500,
+    7328,
+    1168,
+    3133,
+    1381,
+    1743,
+    1040,
+    2700,
+    3740,
+    2250,
+    1119,
+    666,
+    322,
+    9549
+   ],
+   "opp": [
+    19755,
+    3223,
+    7014,
+    1138,
+    3145,
+    1446,
+    1859,
+    819,
+    2505,
+    3324,
+    2050,
+    1180,
+    596,
+    355,
+    9030
+   ]
+  },
+  "1610612759": {
+   "team": [
+    19730,
+    3562,
+    7371,
+    1116,
+    3108,
+    1586,
+    2016,
+    935,
+    2921,
+    3856,
+    2302,
+    1103,
+    617,
+    447,
+    9826
+   ],
+   "opp": [
+    19730,
+    3366,
+    7469,
+    1066,
+    3028,
+    1347,
+    1705,
+    856,
+    2635,
+    3491,
+    2148,
+    1064,
+    628,
+    374,
+    9145
+   ]
+  },
+  "1610612760": {
+   "team": [
+    19855,
+    3534,
+    7307,
+    1135,
+    3111,
+    1557,
+    1905,
+    784,
+    2834,
+    3618,
+    2113,
+    1031,
+    796,
+    449,
+    9760
+   ],
+   "opp": [
+    19855,
+    3170,
+    7247,
+    1176,
+    3189,
+    1330,
+    1798,
+    973,
+    2732,
+    3705,
+    2046,
+    1372,
+    622,
+    358,
+    8846
+   ]
+  },
+  "1610612761": {
+   "team": [
+    19779.9167,
+    3495,
+    7250,
+    932,
+    2633,
+    1478,
+    1922,
+    895,
+    2557,
+    3452,
+    2417,
+    1121,
+    722,
+    395,
+    9400
+   ],
+   "opp": [
+    19779.9167,
+    3289,
+    7047,
+    1029,
+    2945,
+    1561,
+    1968,
+    898,
+    2619,
+    3517,
+    2006,
+    1318,
+    641,
+    411,
+    9168
+   ]
+  },
+  "1610612762": {
+   "team": [
+    19830,
+    3489,
+    7469,
+    1036,
+    3006,
+    1628,
+    2071,
+    984,
+    2609,
+    3593,
+    2429,
+    1272,
+    729,
+    309,
+    9642
+   ],
+   "opp": [
+    19830,
+    3692,
+    7478,
+    1255,
+    3372,
+    1694,
+    2181,
+    971,
+    2778,
+    3749,
+    2519,
+    1197,
+    761,
+    477,
+    10333
+   ]
+  },
+  "1610612763": {
+   "team": [
+    19730,
+    3390,
+    7431,
+    1143,
+    3241,
+    1480,
+    1867,
+    916,
+    2538,
+    3454,
+    2283,
+    1236,
+    723,
+    393,
+    9403
+   ],
+   "opp": [
+    19730,
+    3615,
+    7458,
+    1151,
+    3162,
+    1515,
+    1954,
+    1044,
+    2792,
+    3836,
+    2314,
+    1272,
+    724,
+    434,
+    9896
+   ]
+  },
+  "1610612766": {
+   "team": [
+    19755,
+    3357,
+    7292,
+    1343,
+    3549,
+    1456,
+    1780,
+    1048,
+    2730,
+    3778,
+    2160,
+    1264,
+    577,
+    370,
+    9513
+   ],
+   "opp": [
+    19755,
+    3364,
+    7208,
+    1051,
+    2924,
+    1338,
+    1671,
+    835,
+    2386,
+    3221,
+    2126,
+    1041,
+    672,
+    364,
+    9117
+   ]
+  }
+ },
+ "players": [
+  {
+   "id": "doncilu01",
+   "nba": "1629029",
+   "name": "Luka Dončić",
+   "g": 64,
+   "bbref": {
+    "team": "LAL",
+    "g": 64,
+    "mp": 2289,
+    "v": {
+     "pts_per_100_poss": 45.7,
+     "usg_percent": 38.1,
+     "ts_percent": 0.616,
+     "f_tr": 0.443,
+     "avg_dist_fga": 17.8,
+     "percent_fga_from_x0_3_range": 0.076,
+     "percent_fga_from_x3p_range": 0.476,
+     "x3par_adv": 0.476,
+     "ast_percent": 40.5,
+     "tov_percent": 12.8,
+     "trb_percent": 12.7,
+     "stl_percent": 2.2,
+     "blk_percent": 1.4
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612747",
+     "games": 64,
+     "box": [
+      2288.6017,
+      693,
+      1457,
+      254,
+      694,
+      503,
+      645,
+      41,
+      454,
+      495,
+      530,
+      255,
+      105,
+      34,
+      2143
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1457,
+    "located": 1457,
+    "distanceSum": 25925.233,
+    "rim": 113,
+    "threes": 694
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.9699,
+    "usg_percent": 2.6033,
+    "ts_percent": 0.741,
+    "f_tr": 1.5885,
+    "avg_dist_fga": 0.8178,
+    "percent_fga_from_x0_3_range": -1.1324,
+    "percent_fga_from_x3p_range": 0.2823,
+    "ast_percent": 2.9248,
+    "tov_percent": 0.1511,
+    "trb_percent": 0.6342,
+    "stl_percent": 0.9105,
+    "blk_percent": -0.3257
+   }
+  },
+  {
+   "id": "gilgesh01",
+   "nba": "1628983",
+   "name": "Shai Gilgeous-Alexander",
+   "g": 68,
+   "bbref": {
+    "team": "OKC",
+    "g": 68,
+    "mp": 2259,
+    "v": {
+     "pts_per_100_poss": 45.3,
+     "usg_percent": 33.4,
+     "ts_percent": 0.665,
+     "f_tr": 0.465,
+     "avg_dist_fga": 12.6,
+     "percent_fga_from_x0_3_range": 0.228,
+     "percent_fga_from_x3p_range": 0.226,
+     "x3par_adv": 0.226,
+     "ast_percent": 35,
+     "tov_percent": 8.7,
+     "trb_percent": 7,
+     "stl_percent": 2,
+     "blk_percent": 2.3
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612760",
+     "games": 68,
+     "box": [
+      2258.9467,
+      731,
+      1321,
+      115,
+      298,
+      540,
+      614,
+      38,
+      254,
+      292,
+      448,
+      151,
+      95,
+      52,
+      2117
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1321,
+    "located": 1321,
+    "distanceSum": 16670.705,
+    "rim": 299,
+    "threes": 298
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.9699,
+    "usg_percent": 2.5849,
+    "ts_percent": 1.7136,
+    "f_tr": 1.7739,
+    "avg_dist_fga": -0.3158,
+    "percent_fga_from_x0_3_range": -0.1473,
+    "percent_fga_from_x3p_range": -0.9864,
+    "ast_percent": 2.2788,
+    "tov_percent": -1.1343,
+    "trb_percent": -0.7075,
+    "stl_percent": 0.5584,
+    "blk_percent": 0.2685
+   }
+  },
+  {
+   "id": "curryst01",
+   "nba": "201939",
+   "name": "Stephen Curry",
+   "g": 43,
+   "bbref": {
+    "team": "GSW",
+    "g": 43,
+    "mp": 1329,
+    "v": {
+     "pts_per_100_poss": 41.7,
+     "usg_percent": 32.5,
+     "ts_percent": 0.637,
+     "f_tr": 0.277,
+     "avg_dist_fga": 19.6,
+     "percent_fga_from_x0_3_range": 0.108,
+     "percent_fga_from_x3p_range": 0.606,
+     "x3par_adv": 0.606,
+     "ast_percent": 27,
+     "tov_percent": 11.9,
+     "trb_percent": 6.5,
+     "stl_percent": 1.8,
+     "blk_percent": 1.2
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612744",
+     "games": 43,
+     "box": [
+      1328.7283,
+      374,
+      799,
+      190,
+      484,
+      204,
+      221,
+      17,
+      137,
+      154,
+      203,
+      121,
+      49,
+      17,
+      1142
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 799,
+    "located": 799,
+    "distanceSum": 15652.228,
+    "rim": 86,
+    "threes": 484
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.8567,
+    "usg_percent": 2.4191,
+    "ts_percent": 1.1578,
+    "f_tr": 0.19,
+    "avg_dist_fga": 1.2102,
+    "percent_fga_from_x0_3_range": -0.925,
+    "percent_fga_from_x3p_range": 0.9421,
+    "ast_percent": 1.3392,
+    "tov_percent": -0.1311,
+    "trb_percent": -0.8251,
+    "stl_percent": 0.2064,
+    "blk_percent": -0.4577
+   }
+  },
+  {
+   "id": "jokicni01",
+   "nba": "203999",
+   "name": "Nikola Jokić",
+   "g": 65,
+   "bbref": {
+    "team": "DEN",
+    "g": 65,
+    "mp": 2265,
+    "v": {
+     "pts_per_100_poss": 38.8,
+     "usg_percent": 30.4,
+     "ts_percent": 0.67,
+     "f_tr": 0.424,
+     "avg_dist_fga": 11.5,
+     "percent_fga_from_x0_3_range": 0.216,
+     "percent_fga_from_x3p_range": 0.261,
+     "x3par_adv": 0.261,
+     "ast_percent": 50.3,
+     "tov_percent": 15.3,
+     "trb_percent": 20.7,
+     "stl_percent": 2,
+     "blk_percent": 2.2
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612743",
+     "games": 65,
+     "box": [
+      2264.855,
+      644,
+      1132,
+      112,
+      295,
+      399,
+      480,
+      192,
+      644,
+      836,
+      697,
+      243,
+      92,
+      53,
+      1799
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1132,
+    "located": 1132,
+    "distanceSum": 13019.022,
+    "rim": 246,
+    "threes": 295
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.4267,
+    "usg_percent": 2.0322,
+    "ts_percent": 1.8128,
+    "f_tr": 1.4285,
+    "avg_dist_fga": -0.5555,
+    "percent_fga_from_x0_3_range": -0.2251,
+    "percent_fga_from_x3p_range": -0.8088,
+    "ast_percent": 3.2419,
+    "tov_percent": 0.9349,
+    "trb_percent": 2.5173,
+    "stl_percent": 0.5584,
+    "blk_percent": 0.2025
+   }
+  },
+  {
+   "id": "goberru01",
+   "nba": "203497",
+   "name": "Rudy Gobert",
+   "g": 76,
+   "bbref": {
+    "team": "MIN",
+    "g": 76,
+    "mp": 2380,
+    "v": {
+     "pts_per_100_poss": 16.6,
+     "usg_percent": 12.9,
+     "ts_percent": 0.664,
+     "f_tr": 0.615,
+     "avg_dist_fga": 2.3,
+     "percent_fga_from_x0_3_range": 0.78,
+     "percent_fga_from_x3p_range": 0.01,
+     "x3par_adv": 0.01,
+     "ast_percent": 7.2,
+     "tov_percent": 14.5,
+     "trb_percent": 20.1,
+     "stl_percent": 1.2,
+     "blk_percent": 4.5
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612750",
+     "games": 76,
+     "box": [
+      2380.0467,
+      335,
+      491,
+      0,
+      5,
+      159,
+      302,
+      299,
+      573,
+      872,
+      128,
+      106,
+      58,
+      124,
+      829
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 491,
+    "located": 491,
+    "distanceSum": 1108.21,
+    "rim": 384,
+    "threes": 5
+   },
+   "storedZ": {
+    "pts_per_100_poss": -0.8651,
+    "usg_percent": -1.1917,
+    "ts_percent": 1.6937,
+    "f_tr": 2.9224,
+    "avg_dist_fga": -2.561,
+    "percent_fga_from_x0_3_range": 3.4302,
+    "percent_fga_from_x3p_range": -2.0826,
+    "ast_percent": -0.9863,
+    "tov_percent": 0.6841,
+    "trb_percent": 2.3761,
+    "stl_percent": -0.8497,
+    "blk_percent": 1.7209
+   }
+  },
+  {
+   "id": "wembavi01",
+   "nba": "1641705",
+   "name": "Victor Wembanyama",
+   "g": 64,
+   "bbref": {
+    "team": "SAS",
+    "g": 64,
+    "mp": 1866,
+    "v": {
+     "pts_per_100_poss": 41.2,
+     "usg_percent": 32.4,
+     "ts_percent": 0.626,
+     "f_tr": 0.417,
+     "avg_dist_fga": 12.8,
+     "percent_fga_from_x0_3_range": 0.328,
+     "percent_fga_from_x3p_range": 0.324,
+     "x3par_adv": 0.324,
+     "ast_percent": 17.6,
+     "tov_percent": 10.8,
+     "trb_percent": 21.2,
+     "stl_percent": 1.7,
+     "blk_percent": 9.4
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612759",
+     "games": 64,
+     "box": [
+      1865.6483,
+      553,
+      1080,
+      122,
+      350,
+      372,
+      450,
+      130,
+      606,
+      736,
+      199,
+      155,
+      66,
+      197,
+      1600
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1080,
+    "located": 1080,
+    "distanceSum": 13825.839,
+    "rim": 354,
+    "threes": 350
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.7825,
+    "usg_percent": 2.4007,
+    "ts_percent": 0.9395,
+    "f_tr": 1.3695,
+    "avg_dist_fga": -0.2722,
+    "percent_fga_from_x0_3_range": 0.5008,
+    "percent_fga_from_x3p_range": -0.4891,
+    "ast_percent": 0.2352,
+    "tov_percent": -0.4759,
+    "trb_percent": 2.635,
+    "stl_percent": 0.0304,
+    "blk_percent": 3.5351
+   }
+  },
+  {
+   "id": "antetgi01",
+   "nba": "203507",
+   "name": "Giannis Antetokounmpo",
+   "g": 36,
+   "bbref": {
+    "team": "MIL",
+    "g": 36,
+    "mp": 1039,
+    "v": {
+     "pts_per_100_poss": 47,
+     "usg_percent": 37,
+     "ts_percent": 0.658,
+     "f_tr": 0.597,
+     "avg_dist_fga": 6.1,
+     "percent_fga_from_x0_3_range": 0.61,
+     "percent_fga_from_x3p_range": 0.075,
+     "x3par_adv": 0.075,
+     "ast_percent": 38.7,
+     "tov_percent": 13.2,
+     "trb_percent": 19.2,
+     "stl_percent": 1.6,
+     "blk_percent": 2.3
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612749",
+     "games": 36,
+     "box": [
+      1039.23,
+      373,
+      598,
+      15,
+      45,
+      232,
+      357,
+      98,
+      254,
+      352,
+      196,
+      115,
+      34,
+      24,
+      993
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 598,
+    "located": 598,
+    "distanceSum": 3639.388,
+    "rim": 365,
+    "threes": 45
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.9699,
+    "usg_percent": 2.6033,
+    "ts_percent": 1.5746,
+    "f_tr": 2.886,
+    "avg_dist_fga": -1.7327,
+    "percent_fga_from_x0_3_range": 2.3285,
+    "percent_fga_from_x3p_range": -1.7527,
+    "ast_percent": 2.7134,
+    "tov_percent": 0.2765,
+    "trb_percent": 2.1642,
+    "stl_percent": -0.1457,
+    "blk_percent": 0.2685
+   }
+  },
+  {
+   "id": "whiteco01",
+   "nba": "1629632",
+   "name": "Coby White",
+   "g": 50,
+   "bbref": {
+    "team": "2TM",
+    "g": 50,
+    "mp": 1249,
+    "v": {
+     "pts_per_100_poss": 33.1,
+     "usg_percent": 28.8,
+     "ts_percent": 0.595,
+     "f_tr": 0.387,
+     "avg_dist_fga": 16.3,
+     "percent_fga_from_x0_3_range": 0.238,
+     "percent_fga_from_x3p_range": 0.51,
+     "x3par_adv": 0.51,
+     "ast_percent": 24.8,
+     "tov_percent": 14.9,
+     "trb_percent": 7.4,
+     "stl_percent": 0.9,
+     "blk_percent": 0.4
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612741",
+     "games": 29,
+     "box": [
+      843.4267,
+      172,
+      393,
+      72,
+      208,
+      124,
+      154,
+      7,
+      101,
+      108,
+      136,
+      88,
+      20,
+      2,
+      540
+     ]
+    },
+    {
+     "team": "1610612766",
+     "games": 21,
+     "box": [
+      406.3617,
+      106,
+      230,
+      43,
+      110,
+      73,
+      87,
+      10,
+      52,
+      62,
+      64,
+      40,
+      5,
+      3,
+      328
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 623,
+    "located": 623,
+    "distanceSum": 10160.607,
+    "rim": 148,
+    "threes": 318
+   },
+   "storedZ": {
+    "pts_per_100_poss": 1.5815,
+    "usg_percent": 1.7375,
+    "ts_percent": 0.3241,
+    "f_tr": 1.1167,
+    "avg_dist_fga": 0.4908,
+    "percent_fga_from_x0_3_range": -0.0825,
+    "percent_fga_from_x3p_range": 0.4549,
+    "ast_percent": 1.0808,
+    "tov_percent": 0.8095,
+    "trb_percent": -0.6133,
+    "stl_percent": -1.3778,
+    "blk_percent": -0.9859
+   }
+  },
+  {
+   "id": "anderky01",
+   "nba": "203937",
+   "name": "Kyle Anderson",
+   "g": 43,
+   "bbref": {
+    "team": "3TM",
+    "g": 43,
+    "mp": 853,
+    "v": {
+     "pts_per_100_poss": 14.8,
+     "usg_percent": 13.2,
+     "ts_percent": 0.573,
+     "f_tr": 0.337,
+     "avg_dist_fga": 7.7,
+     "percent_fga_from_x0_3_range": 0.243,
+     "percent_fga_from_x3p_range": 0.054,
+     "x3par_adv": 0.054,
+     "ast_percent": 19.4,
+     "tov_percent": 14.4,
+     "trb_percent": 9.6,
+     "stl_percent": 2.5,
+     "blk_percent": 2.8
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612762",
+     "games": 20,
+     "box": [
+      401.2717,
+      57,
+      109,
+      3,
+      5,
+      25,
+      38,
+      19,
+      47,
+      66,
+      61,
+      17,
+      23,
+      10,
+      142
+     ]
+    },
+    {
+     "team": "1610612763",
+     "games": 4,
+     "box": [
+      89.255,
+      15,
+      19,
+      1,
+      1,
+      6,
+      8,
+      3,
+      11,
+      14,
+      3,
+      7,
+      6,
+      4,
+      37
+     ]
+    },
+    {
+     "team": "1610612750",
+     "games": 19,
+     "box": [
+      362.71,
+      35,
+      74,
+      0,
+      5,
+      17,
+      22,
+      20,
+      50,
+      70,
+      62,
+      15,
+      16,
+      12,
+      87
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 202,
+    "located": 202,
+    "distanceSum": 1443.082,
+    "rim": 48,
+    "threes": 11
+   },
+   "storedZ": {
+    "pts_per_100_poss": -1.132,
+    "usg_percent": -1.1364,
+    "ts_percent": -0.1126,
+    "f_tr": 0.6955,
+    "avg_dist_fga": -1.3839,
+    "percent_fga_from_x0_3_range": -0.0501,
+    "percent_fga_from_x3p_range": -1.8593,
+    "ast_percent": 0.4466,
+    "tov_percent": 0.6527,
+    "trb_percent": -0.0955,
+    "stl_percent": 1.4385,
+    "blk_percent": 0.5986
+   }
+  },
+  {
+   "id": "carusal01",
+   "nba": "1627936",
+   "name": "Alex Caruso",
+   "g": 56,
+   "bbref": {
+    "team": "OKC",
+    "g": 56,
+    "mp": 1020,
+    "v": {
+     "pts_per_100_poss": 16.5,
+     "usg_percent": 15.7,
+     "ts_percent": 0.54,
+     "f_tr": 0.17,
+     "avg_dist_fga": 16.4,
+     "percent_fga_from_x0_3_range": 0.23,
+     "percent_fga_from_x3p_range": 0.603,
+     "x3par_adv": 0.603,
+     "ast_percent": 14.1,
+     "tov_percent": 13,
+     "trb_percent": 8.2,
+     "stl_percent": 3.4,
+     "blk_percent": 1.6
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612760",
+     "games": 56,
+     "box": [
+      1020.3467,
+      127,
+      300,
+      53,
+      181,
+      41,
+      51,
+      28,
+      127,
+      155,
+      110,
+      48,
+      72,
+      17,
+      348
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 300,
+    "located": 300,
+    "distanceSum": 4932.059,
+    "rim": 70,
+    "threes": 181
+   },
+   "storedZ": {
+    "pts_per_100_poss": -0.8799,
+    "usg_percent": -0.6759,
+    "ts_percent": -0.7676,
+    "f_tr": -0.7115,
+    "avg_dist_fga": 0.5126,
+    "percent_fga_from_x0_3_range": -0.1343,
+    "percent_fga_from_x3p_range": 0.9269,
+    "ast_percent": -0.1759,
+    "tov_percent": 0.2138,
+    "trb_percent": -0.425,
+    "stl_percent": 3.0227,
+    "blk_percent": -0.1937
+   }
+  },
+  {
+   "id": "whitede01",
+   "nba": "1628401",
+   "name": "Derrick White",
+   "g": 77,
+   "bbref": {
+    "team": "BOS",
+    "g": 77,
+    "mp": 2625,
+    "v": {
+     "pts_per_100_poss": 24.4,
+     "usg_percent": 22,
+     "ts_percent": 0.529,
+     "f_tr": 0.184,
+     "avg_dist_fga": 19.2,
+     "percent_fga_from_x0_3_range": 0.073,
+     "percent_fga_from_x3p_range": 0.578,
+     "x3par_adv": 0.578,
+     "ast_percent": 22.2,
+     "tov_percent": 10.1,
+     "trb_percent": 7.1,
+     "stl_percent": 1.7,
+     "blk_percent": 3.8
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612738",
+     "games": 77,
+     "box": [
+      2624.9567,
+      437,
+      1108,
+      209,
+      640,
+      184,
+      204,
+      86,
+      253,
+      339,
+      414,
+      134,
+      88,
+      98,
+      1267
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1108,
+    "located": 1108,
+    "distanceSum": 21308.446,
+    "rim": 82,
+    "threes": 640
+   },
+   "storedZ": {
+    "pts_per_100_poss": 0.2915,
+    "usg_percent": 0.4847,
+    "ts_percent": -0.986,
+    "f_tr": -0.5936,
+    "avg_dist_fga": 1.123,
+    "percent_fga_from_x0_3_range": -1.1519,
+    "percent_fga_from_x3p_range": 0.8,
+    "ast_percent": 0.7754,
+    "tov_percent": -0.6954,
+    "trb_percent": -0.6839,
+    "stl_percent": 0.0304,
+    "blk_percent": 1.2588
+   }
+  },
+  {
+   "id": "bridgmi01",
+   "nba": "1628969",
+   "name": "Mikal Bridges",
+   "g": 82,
+   "bbref": {
+    "team": "NYK",
+    "g": 82,
+    "mp": 2692,
+    "v": {
+     "pts_per_100_poss": 21.8,
+     "usg_percent": 17.3,
+     "ts_percent": 0.587,
+     "f_tr": 0.102,
+     "avg_dist_fga": 15,
+     "percent_fga_from_x0_3_range": 0.202,
+     "percent_fga_from_x3p_range": 0.436,
+     "x3par_adv": 0.436,
+     "ast_percent": 15.9,
+     "tov_percent": 7.6,
+     "trb_percent": 6.5,
+     "stl_percent": 2,
+     "blk_percent": 2.4
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612752",
+     "games": 82,
+     "box": [
+      2691.935,
+      472,
+      963,
+      156,
+      420,
+      81,
+      98,
+      79,
+      233,
+      312,
+      304,
+      83,
+      107,
+      62,
+      1181
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 963,
+    "located": 963,
+    "distanceSum": 14406.229,
+    "rim": 195,
+    "threes": 420
+   },
+   "storedZ": {
+    "pts_per_100_poss": -0.0941,
+    "usg_percent": -0.3811,
+    "ts_percent": 0.1653,
+    "f_tr": -1.2844,
+    "avg_dist_fga": 0.2074,
+    "percent_fga_from_x0_3_range": -0.3158,
+    "percent_fga_from_x3p_range": 0.0793,
+    "ast_percent": 0.0355,
+    "tov_percent": -1.4792,
+    "trb_percent": -0.8251,
+    "stl_percent": 0.5584,
+    "blk_percent": 0.3345
+   }
+  },
+  {
+   "id": "newelas01",
+   "nba": "1642854",
+   "name": "Asa Newell",
+   "g": 44,
+   "bbref": {
+    "team": "ATL",
+    "g": 44,
+    "mp": 500,
+    "v": {
+     "pts_per_100_poss": 21.4,
+     "usg_percent": 17.1,
+     "ts_percent": 0.624,
+     "f_tr": 0.172,
+     "avg_dist_fga": 12.1,
+     "percent_fga_from_x0_3_range": 0.402,
+     "percent_fga_from_x3p_range": 0.444,
+     "x3par_adv": 0.444,
+     "ast_percent": 7.2,
+     "tov_percent": 11.2,
+     "trb_percent": 10.4,
+     "stl_percent": 1.5,
+     "blk_percent": 2.7
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612737",
+     "games": 44,
+     "box": [
+      499.9083,
+      91,
+      169,
+      29,
+      75,
+      16,
+      29,
+      44,
+      52,
+      96,
+      26,
+      23,
+      16,
+      15,
+      227
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 169,
+    "located": 169,
+    "distanceSum": 2041.331,
+    "rim": 68,
+    "threes": 75
+   },
+   "storedZ": {
+    "pts_per_100_poss": -0.1534,
+    "usg_percent": -0.4179,
+    "ts_percent": 0.8998,
+    "f_tr": -0.6947,
+    "avg_dist_fga": -0.4248,
+    "percent_fga_from_x0_3_range": 0.9804,
+    "percent_fga_from_x3p_range": 0.1199,
+    "ast_percent": -0.9863,
+    "tov_percent": -0.3505,
+    "trb_percent": 0.0929,
+    "stl_percent": -0.3217,
+    "blk_percent": 0.5325
+   }
+  },
+  {
+   "id": "adamsst01",
+   "nba": "203500",
+   "name": "Steven Adams",
+   "g": 32,
+   "bbref": {
+    "team": "HOU",
+    "g": 32,
+    "mp": 730,
+    "v": {
+     "pts_per_100_poss": 12.8,
+     "usg_percent": 12.1,
+     "ts_percent": 0.535,
+     "f_tr": 0.583,
+     "avg_dist_fga": 2.6,
+     "percent_fga_from_x0_3_range": 0.655,
+     "percent_fga_from_x3p_range": 0,
+     "x3par_adv": 0,
+     "ast_percent": 8.3,
+     "tov_percent": 16.7,
+     "trb_percent": 21,
+     "stl_percent": 1.5,
+     "blk_percent": 2.5
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612745",
+     "games": 32,
+     "box": [
+      730.365,
+      70,
+      139,
+      0,
+      0,
+      47,
+      81,
+      145,
+      131,
+      276,
+      48,
+      35,
+      22,
+      20,
+      187
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 139,
+    "located": 139,
+    "distanceSum": 364.826,
+    "rim": 89,
+    "threes": 0
+   },
+   "storedZ": {
+    "pts_per_100_poss": -1.4286,
+    "usg_percent": -1.3391,
+    "ts_percent": -0.8669,
+    "f_tr": 2.7681,
+    "avg_dist_fga": -2.4957,
+    "percent_fga_from_x0_3_range": 2.6201,
+    "percent_fga_from_x3p_range": -2.1333,
+    "ast_percent": -0.8571,
+    "tov_percent": 1.3738,
+    "trb_percent": 2.5879,
+    "stl_percent": -0.3217,
+    "blk_percent": 0.4005
+   }
+  },
+  {
+   "id": "dickgr01",
+   "nba": "1641711",
+   "name": "Gradey Dick",
+   "g": 76,
+   "bbref": {
+    "team": "TOR",
+    "g": 76,
+    "mp": 1067,
+    "v": {
+     "pts_per_100_poss": 20.8,
+     "usg_percent": 18.7,
+     "ts_percent": 0.538,
+     "f_tr": 0.229,
+     "avg_dist_fga": 15.5,
+     "percent_fga_from_x0_3_range": 0.24,
+     "percent_fga_from_x3p_range": 0.484,
+     "x3par_adv": 0.484,
+     "ast_percent": 6.5,
+     "tov_percent": 9.2,
+     "trb_percent": 7.8,
+     "stl_percent": 2.1,
+     "blk_percent": 0.6
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612761",
+     "games": 76,
+     "box": [
+      1066.6883,
+      161,
+      384,
+      56,
+      186,
+      77,
+      88,
+      42,
+      105,
+      147,
+      51,
+      42,
+      45,
+      7,
+      455
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 384,
+    "located": 384,
+    "distanceSum": 5937.739,
+    "rim": 92,
+    "threes": 186
+   },
+   "storedZ": {
+    "pts_per_100_poss": -0.2423,
+    "usg_percent": -0.1232,
+    "ts_percent": -0.8073,
+    "f_tr": -0.2144,
+    "avg_dist_fga": 0.3164,
+    "percent_fga_from_x0_3_range": -0.0695,
+    "percent_fga_from_x3p_range": 0.3229,
+    "ast_percent": -1.0685,
+    "tov_percent": -0.9776,
+    "trb_percent": -0.5191,
+    "stl_percent": 0.7345,
+    "blk_percent": -0.8539
+   }
+  },
+  {
+   "id": "brownja02",
+   "nba": "1627759",
+   "name": "Jaylen Brown",
+   "g": 71,
+   "bbref": {
+    "team": "BOS",
+    "g": 71,
+    "mp": 2443,
+    "v": {
+     "pts_per_100_poss": 42.2,
+     "usg_percent": 36.2,
+     "ts_percent": 0.573,
+     "f_tr": 0.347,
+     "avg_dist_fga": 13.6,
+     "percent_fga_from_x0_3_range": 0.16,
+     "percent_fga_from_x3p_range": 0.262,
+     "x3par_adv": 0.262,
+     "ast_percent": 25.9,
+     "tov_percent": 12.7,
+     "trb_percent": 11.1,
+     "stl_percent": 1.5,
+     "blk_percent": 1.1
+    }
+   },
+   "stints": [
+    {
+     "team": "1610612738",
+     "games": 71,
+     "box": [
+      2442.8383,
+      736,
+      1543,
+      140,
+      404,
+      426,
+      536,
+      81,
+      411,
+      492,
+      364,
+      259,
+      72,
+      27,
+      2038
+     ]
+    }
+   ],
+   "shots": {
+    "attempts": 1543,
+    "located": 1543,
+    "distanceSum": 20965.577,
+    "rim": 246,
+    "threes": 404
+   },
+   "storedZ": {
+    "pts_per_100_poss": 2.9308,
+    "usg_percent": 2.6033,
+    "ts_percent": -0.1126,
+    "f_tr": 0.7797,
+    "avg_dist_fga": -0.0978,
+    "percent_fga_from_x0_3_range": -0.588,
+    "percent_fga_from_x3p_range": -0.8037,
+    "ast_percent": 1.21,
+    "tov_percent": 0.1198,
+    "trb_percent": 0.2576,
+    "stl_percent": -0.3217,
+    "blk_percent": -0.5238
+   }
+  }
+ ]
+}

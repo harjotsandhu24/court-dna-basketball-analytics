@@ -188,8 +188,10 @@ export default function CourtPrint({
     );
   }
 
+  // A chart keeps its drawn size (its labels are placed in px); on a page narrowed by very large text or zoom it
+  // scrolls sideways inside its own box instead of widening the page.
   return (
-    <div className="inline-flex w-full flex-col items-center gap-3">
+    <div className="inline-flex w-full flex-col items-center gap-3 [@media(max-width:17.5em)]:items-start [@media(max-width:17.5em)]:overflow-x-auto">
       {showHeading && (
         <div className="w-full max-w-[320px] text-center">
           <p className="font-display text-lg tracking-wide text-ink">Playing Style</p>
@@ -211,6 +213,8 @@ export default function CourtPrint({
             <div className="absolute" style={{ left: (outerBoxSize - size) / 2, top: (outerBoxSize - size) / 2 }}>
               {renderChart("desktop")}
             </div>
+            {/* Label positions are fixed pixels around the chart, so label text grows with the reader's text setting only
+                up to 150% (18px); past that they would collide. Browser zoom still scales chart and labels together. */}
             {labelPositions.map((lp) => {
               const spoke = spokes.find((s) => s.dimension === lp.dimension)!;
               const textAlign = lp.align === "center" ? "center" : lp.align === "left" ? "left" : "right";
@@ -218,7 +222,7 @@ export default function CourtPrint({
               return (
                 <div
                   key={lp.dimension}
-                  className="pointer-events-none absolute w-[108px] text-xs leading-tight"
+                  className="pointer-events-none absolute w-max max-w-[108px] text-[min(0.75rem,18px)] leading-tight"
                   style={{
                     left: `${lp.leftPct}%`,
                     top: `${lp.topPct}%`,

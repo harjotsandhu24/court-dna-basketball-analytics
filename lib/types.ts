@@ -119,3 +119,29 @@ export interface DatasetMeta {
   };
   source_checksums: Record<string, string>;
 }
+
+/** A season he played under the analytics' 250-minute floor: per-game box score only (no percentiles or archetype). */
+export interface BasicSeason {
+  season: number;
+  season_label: string;
+  team: string;
+  teams: string[];
+  g: number;
+  mpg: number | null;
+  basic: { pts: number | null; trb: number | null; ast: number | null; stl: number | null; blk: number | null; fg_percent: number | null; x3p_percent: number | null; ft_percent: number | null };
+  coverage: "basic";
+}
+
+/** One measured stat for a season: [value, rank, of, tied] — rank among that season's eligible players (500+ min,
+ *  20+ games), highest first (turnover rate: lowest first); rank/of/tied are null when he isn't in that group
+ *  (scripts/build_career_explain.py). */
+export type ExplainStat = [number, number | null, number | null, boolean | null];
+export type ExplainStatKey = "pts" | "ast" | "trb" | "stl" | "blk" | "pts100" | "usg" | "ts" | "ast_pct" | "tov_pct" | "trb_pct" | "stl_pct" | "blk_pct" | "ftr" | "rim" | "three" | "dist";
+/** Per season label (e.g. "2026"), the measured stats a player's archetype explanation may cite. */
+export type CareerExplain = Record<string, Partial<Record<ExplainStatKey, ExplainStat>>>;
+/** Season scoring baseline: AVERAGE (arithmetic mean) PPG of that season's eligible players (500+ min, 20+ games);
+ *  scripts/build_season_benchmarks.py. */
+export type SeasonBenchmarks = Record<string, { mean_ppg: number; mean_ppg_exact: number; n: number; rule: string }>;
+/** Per season, the arithmetic mean of each measured stat over the eligible players, plus their count
+ *  (scripts/build_career_explain.py). */
+export type SeasonAverages = Record<string, { n: number } & Partial<Record<ExplainStatKey, number>>>;

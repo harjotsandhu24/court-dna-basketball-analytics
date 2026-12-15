@@ -7,13 +7,25 @@
 
 **Live app: [court-dna-basketball-analytics.vercel.app](https://court-dna-basketball-analytics.vercel.app/)**
 
-COURT DNA is an interactive NBA player comparison tool covering the
-advanced-stat era, 1996-97 to present, with one consistent 12-feature model.
-Search players, compare playing styles, find
-similar players, explore career changes, and build lineups.
+COURT DNA is a basketball analytics site with two halves:
+
+- **DNA Daily (the homepage):** today's NBA games, last night's results, the performance that
+  broke furthest from a player's own pattern, standout and trending players, and links into
+  Game DNA (box score, quarter scores, each player vs their pregame average) and Player
+  Evolution (last 5/10/20/season windows, one metric at a time, a keyboard- and touch-driven DNA
+  Timeline, current-season shot charts). Free data source, no API key, refreshed overnight. See
+  [`docs/live-data.md`](docs/live-data.md).
+- **The historical explorer:** an interactive NBA player comparison tool covering the
+  advanced-stat era, 1996-97 to 2025-26, with one consistent 12-feature model. Search players,
+  compare playing styles, find similar players, explore career changes, and build lineups.
 
 ## What it does
 
+- See today's games and last night's results, with a verified featured story (DNA Daily).
+- Open any game for its box score and how each player compared with their own average (Game DNA).
+- Follow how a current player's scoring, efficiency, playmaking and shot selection change (Player Evolution).
+- See a current player's closest historical player-seasons with the original Style Match, and how they change through the season (provisional; opens once 265 players qualify; see `docs/style-match-current.md`).
+- Compare two current players on the same metrics and windows (Compare this season).
 - Compare two NBA players side by side.
 - Find players with similar playing styles.
 - Explore how a player's game changed across their career.
@@ -37,9 +49,35 @@ formula and methodology: [`docs/methodology.md`](docs/methodology.md).
 Kaggle NBA Stats dataset (CC0). Full detail and reproduction steps:
 [`docs/data.md`](docs/data.md).
 
+## Routes
+
+| Route | What it is |
+|---|---|
+| `/` | DNA Daily, today's edition (league date in US Eastern time) |
+| `/daily/YYYY-MM-DD` | Any edition in the current season |
+| `/game/[gameId]` | Game DNA (NBA game id, e.g. `0022600298`) |
+| `/players/[nbaPlayerId]/current` | Player Evolution; `?metric=ts_pct&window=5&game=…` is shareable |
+| `/compare/history?a=<nbaPlayerId>&b=<id>_<season>` | This season vs history: a current player's provisional profile against a historical player-season |
+| `/compare/current?a=&b=` | Current-season comparison (NBA ids) |
+| `/compare?a=jamesle01_2009&b=wadedw01_2009` | Historical comparison (unchanged) |
+| `/galaxy`, `/career/[id]`, `/player/[id]/[season]`, `/build-a-five`, `/methodology`, `/credits` | Historical tools (unchanged URLs and query strings) |
+
 ## Tech
 
-Next.js · React · TypeScript · D3 · Python · Pandas · NumPy · scikit-learn
+Next.js · React · TypeScript · D3 · Python · Pandas · NumPy · scikit-learn · hyparquet (current-season parquet reads, server-side)
+
+No database, scheduler or paid service is used. Environment variables (all optional):
+
+| Variable | Default | Effect |
+|---|---|---|
+| `LIVE_DATA_PROVIDER` | **Production (`VERCEL_ENV=production`): `off`.** Everywhere else: `llimllib` | `llimllib` turns on current-season pages (DNA Daily, Game DNA, Player Evolution, current comparisons); `off` turns them off and the site serves the historical tools only. Production stays off until the owner accepts the data-usage terms ([`docs/live-data.md#rights`](docs/live-data.md#rights)). |
+| `LIVE_SHOTS` | on | `off` hides current-season shot charts only. |
+| `LIVE_DATA_BASE_URL` | `https://basketball-data.billmill.org/nba` (llimllib/nba_data's published files) | Points current-season reads at a mirror. |
+| `STYLE_CACHE_SECONDS` | 21600 (6 hours) | How long a current-season style profile is cached. |
+| `SITE_URL` | `https://courtdna.harjotsandhu.com` | Absolute base for share cards and metadata. |
+| `STYLE_REPLAY` | unset | Test-only replay date; ignored in production. |
+
+`NEXT_PUBLIC_LIVE_ENABLED` is set by `next.config.ts` from the rule above — don't set it by hand.
 
 ## Run locally
 
@@ -62,7 +100,7 @@ npm run build
 
 ## QA
 
-Current run: 119 Python tests, 190 TypeScript tests and 111 Chromium browser checks pass, along with lint, typecheck and the production build. Full results and what could not be tested: [`docs/qa.md`](docs/qa.md).
+Release audit (Dec 2026): 583 TypeScript tests, the Chromium browser suites in `docs/qa/` (including `release_qa.py`, which walks six complete user journeys at desktop and phone widths and sweeps 8 widths from 320 to 1920 px for overflow), a WebKit pass (`webkit_qa.py`), axe on desktop and phone, plus lint, typecheck, data verification and both production builds (current-season data on and off). Historical data is byte-identical (SHA-256 manifest in `docs/qa/court-dna-2/`). See [`docs/qa/court-dna-2/README.md`](docs/qa/court-dna-2/README.md) and, for the earlier phases, [`docs/qa.md`](docs/qa.md).
 
 ## Known limitations
 
@@ -70,13 +108,15 @@ Current run: 119 Python tests, 190 TypeScript tests and 111 Chromium browser che
   off-ball impact and full defensive quality.
 - The Player Map is a 2D view of a larger statistical model and is not
   used for the actual similarity ranking.
-- Only five player photos are included in this build; other players use
-  the fallback graphic.
+- Not every player has a photo; players without a verified one get a
+  team-colour initials tile. Photo and logo sources and their permission
+  status are listed on `/credits` and in [`docs/deployment.md`](docs/deployment.md#launch-concerns).
 
 Full list: [`docs/limitations.md`](docs/limitations.md).
 
 ## Documentation
 
+- [Current-season data, sources and rollback](docs/live-data.md)
 - [Methodology](docs/methodology.md)
 - [Data & reproduction](docs/data.md)
 - [QA](docs/qa.md)

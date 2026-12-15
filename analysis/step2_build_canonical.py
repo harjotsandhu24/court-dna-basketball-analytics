@@ -80,6 +80,8 @@ def main():
     base = adv_c[["player_id", "season", "player", "team", "pos", "age", "g", "gs", "mp",
                   "ts_percent", "f_tr", "orb_percent", "drb_percent", "trb_percent",
                   "ast_percent", "stl_percent", "blk_percent", "tov_percent", "usg_percent"]]
+    # Mixed-script names (a Cyrillic look-alike inside a Latin name, e.g. "Egor Dёmin") become plain Latin (Dec 2026).
+    base = base.assign(player=base["player"].map(utils.latin_homoglyphs))
 
     per100_cols = per100_c[["player_id", "season", "pts_per_100_poss", "fga_per_100_poss",
                              "x3pa_per_100_poss", "ast_per_100_poss", "trb_per_100_poss",
