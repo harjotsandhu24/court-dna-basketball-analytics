@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
 import { FEATURED_RULE, featuredPerformances, featuredWhy, gameScore, standoutPerformancesOn } from "@/lib/live/derive";
 import { buildSeason, series, T, type FixtureGame, type FixtureLine } from "./helpers/liveFixture";
 
@@ -114,5 +115,19 @@ describe("featured performances: count, fallback and edge cases", () => {
   });
   it("returns nothing when the date has no final games", () => {
     expect(featuredPerformances(season, "2027-03-01")).toEqual([]);
+  });
+});
+
+describe("featured cards: honest status in the page source", () => {
+  // DailyEdition is an async server component (not rendered in unit tests); these pin the two Dec 14 consistency rules.
+  const src = fs.readFileSync("components/live/DailyEdition.tsx", "utf8");
+  it("shows the closest historical season, marked not a close match, like Game DNA and Standouts", () => {
+    expect(src).toMatch(/match\.status === "ok" \|\| match\.status === "nearest"\) && <div[^>]*><PlayedLike allowNearest view=\{match\}/);
+    const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
+    expect(pl).toContain('{weak ? NOT_CLOSE_HEADING : "His game played most like"}');
+  });
+  it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
+    expect(src).toContain("data-featured-incomplete");
+    expect(src).toMatch(/featured performances\{incomplete \? " so far" : ""\}/);
   });
 });
