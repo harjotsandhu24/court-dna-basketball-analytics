@@ -391,7 +391,7 @@ export function featuredTakeaway(f: FeaturedStory): string {
     const m = f.standout.matching;
     return m === 1 ? `The only player game this season with ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`;
   }
-  if (f.kind === "exceptional") return `Game Score ${f.gameScore.toFixed(1)}: higher than ${percentText(f.percentile)} of this season's player games.`;
+  if (f.kind === "exceptional") return `Game Score ${f.gameScore.toFixed(1)}: higher than ${percentText(f.percentile)} of player games this season.`;
   return `The night's highest Game Score (${f.gameScore.toFixed(1)}).`;
 }
 

@@ -15,31 +15,40 @@ const TOOLS: Array<{ href: string; title: string; text: string; icon: React.Reac
 
 export default function ExploreBand({ players = [] }: { players?: Array<{ id: string; name: string }> }) {
   return (
-    <section aria-labelledby="explore-h" className="mt-12 rounded-3xl border border-white/5 bg-arena-panel/40 p-4 sm:p-6" data-explore-band>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div>
-          <h2 id="explore-h" className="masthead font-display text-3xl leading-none text-ink sm:text-4xl">30 seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></h2>
-          <p className="mt-1.5 text-sm text-stone-light">Every NBA season from 1996-97 to 2025-26: compare players, study shot profiles and follow careers.</p>
+    <section aria-labelledby="explore-h" className="relative mt-10 overflow-hidden rounded-3xl border border-white/5 bg-arena-panel/50 p-4 sm:p-6" data-explore-band>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60rem 18rem at 0% 0%, color-mix(in srgb, var(--court-orange) 14%, transparent), transparent 70%)" }} />
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-court-orange-bright">Go deeper</p>
+          <h2 id="explore-h" className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl">30 seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></h2>
+          <p className="mt-1.5 max-w-xl text-sm text-stone-light">Every NBA season from 1996-97 to 2025-26. See how tonight&rsquo;s players compare with anyone since then.</p>
         </div>
         {players.length > 0 && (
-          <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm text-stone" data-explore-players>
-            <span className="mr-1">Tonight&rsquo;s featured players through history:</span>
-            {players.map((p) => (
-              <Link key={p.id} href={`/career/${p.id}`} className="inline-flex min-h-11 items-center rounded-full bg-white/5 px-3 font-semibold text-ink hover:bg-white/10">
-                {p.name}<span aria-hidden="true" className="ml-1.5 text-court-orange-bright">→</span>
-              </Link>
-            ))}
-          </p>
+          <div className="min-w-0" data-explore-players>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-stone">From tonight</p>
+            <p className="mt-1 flex flex-wrap gap-2">
+              {players.map((p) => (
+                <Link key={p.id} href={`/career/${p.id}`} className="inline-flex min-h-11 items-center rounded-full border border-court-orange/40 bg-court-orange/10 px-3.5 text-sm font-semibold text-ink hover:bg-court-orange/20">
+                  {p.name}&rsquo;s career<span aria-hidden="true" className="ml-1.5 text-court-orange-bright">→</span>
+                </Link>
+              ))}
+            </p>
+          </div>
         )}
       </div>
-      <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3">
-        {TOOLS.map((t) => (
-          <li key={t.href}>
-            <Link href={t.href} className="ix-card group flex h-full items-center gap-3 rounded-2xl bg-arena-panel/80 p-3 sm:p-4" data-explore-tool>
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-7 w-7 shrink-0 text-court-orange-bright" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
+      <ul className="relative mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        {TOOLS.map((t, i) => (
+          <li key={t.href} className={i === 0 ? "col-span-2 sm:col-span-1" : undefined}>
+            <Link href={t.href} className="ix-card group flex h-full items-center gap-3 rounded-2xl border border-white/5 bg-arena-bg/60 p-2.5 transition-colors hover:border-court-orange/40 sm:flex-col sm:items-stretch sm:gap-2 sm:p-4" data-explore-tool>
+              <span className="flex shrink-0 items-center justify-between">
+                <span className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl bg-gradient-to-br from-court-orange/30 to-court-orange/5 text-court-orange-bright">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline"><span className="ix-arrow text-stone transition-colors group-hover:text-court-orange-bright">→</span></span>
+              </span>
               <span className="min-w-0">
                 <span className="ix-title block text-[15px] font-semibold leading-tight text-ink">{t.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-stone-light">{t.text}</span>
+                <span className="mt-0.5 hidden text-[13px] leading-snug text-stone-light sm:block">{t.text}</span>
               </span>
             </Link>
           </li>
