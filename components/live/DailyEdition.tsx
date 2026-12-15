@@ -114,7 +114,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
             <div className="mt-3 overflow-hidden rounded-3xl bg-arena-panel/80 ring-1 ring-white/5" data-featured-grid={stories.length}>
               <LeadStory s={s} story={stories[0]} storyDate={storyDate} name={name} />
               {stories.length > 1 && (
-                <div className={`grid divide-y divide-white/10 border-t border-white/10 ${stories.length === 3 ? "lg:grid-cols-2 lg:divide-x lg:divide-y-0" : ""}`} data-featured-supporting={stories.length - 1}>
+                <div className={`grid divide-y divide-white/10 border-t border-white/10 ${stories.length === 3 ? "lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:divide-x lg:divide-y-0" : ""}`} data-featured-supporting={stories.length - 1}>
                   {stories.slice(1).map((f, i) => (
                     <SupportingStory key={f.performance.line.gameId + f.performance.line.playerId} s={s} story={f} index={i + 1} storyDate={storyDate} wide={stories.length === 2} name={name} />
                   ))}
@@ -135,7 +135,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Trending players: faces first, the change in one number */}
       {storyDate && (
-        <section aria-labelledby="trends-h" className="mt-10 min-w-0">
+        <section aria-labelledby="trends-h" className="mt-12 min-w-0">
           <SectionHeading id="trends-h" aside={<span className="text-sm text-stone">Last {TREND_RECENT} games vs. all earlier games</span>}>Trending players</SectionHeading>
           <TrendRow rows={trends.risers} name={name} abbrev={abbrev} direction="up" />
           {trends.fallers.length > 0 && (
@@ -152,7 +152,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Standouts: the full night's leaderboard, kept compact */}
       {storyDate && (
-        <section aria-labelledby="standouts-h" className="group/so mt-10 min-w-0 max-w-4xl">
+        <section aria-labelledby="standouts-h" className="group/so mt-12 min-w-0">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
           <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s rarest stat lines, ranked by how few games this season matched them. A featured player can appear here too.</p>
           {incomplete && slate && (
@@ -346,26 +346,36 @@ function chartSeries(s: AssembledSeason, story: FeaturedStory) {
 }
 
 /**
- * Career link and "Why featured?" (Game Score, its definition and points over his average, context only). Game DNA is
- * the primary action and This season the secondary button beside it.
+ * One action group for every story (owner, Dec 15): Game DNA is the one orange action; This season and Career are quiet
+ * buttons of the same height; "Why featured?" is a disclosure (chevron, no box), so links and expanders look different.
+ * Inside it: Game Score, its definition and points over his average (context only).
  */
-function StoryMore({ story, playerId, playerName, seasonHref }: { story: FeaturedStory; playerId: string; playerName: string; seasonHref?: string }) {
-  const hist = historicalLink(playerId, playerName);
+function StoryActions({ story, sp, playerName, className = "" }: { story: FeaturedStory; sp: FeaturedStory["performance"]; playerName: string; className?: string }) {
+  const hist = historicalLink(sp.line.playerId, playerName);
   return (
-    <div className="-ml-2 mt-2 flex flex-wrap items-center gap-x-0.5 text-[13px]" data-featured-secondary>
-      {/* Supporting stories on phones: This season is a link here rather than a second button. */}
-      {seasonHref && <span className="sm:hidden"><Link href={seasonHref} className="ix-above inline-flex min-h-9 items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink">This season</Link></span>}
-      {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className={`ix-above inline-flex min-h-9 items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink`} data-featured-career>Career</Link>}
-      <details className="ix-above text-stone [&[open]]:basis-full" data-featured-details>
-        <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-2 text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink">Why featured?</summary>
-        <p className="max-w-md px-2 pb-1 pt-0.5 text-xs leading-relaxed text-ink-light">{featuredWhy(story)}</p>
-        <p className="max-w-md px-2 pb-1 text-xs leading-relaxed text-stone-light">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him.</p>
+    <div className={`ix-above min-w-0 ${className}`} data-featured-actions>
+      {/* Phones: one row from 380px (Game DNA, then two equal quiet buttons); narrower, Game DNA takes its own row. */}
+      <div className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:flex sm:flex-wrap sm:items-center" data-featured-secondary>
+        <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="story-cta btn btn-primary col-span-2 inline-flex min-h-11 items-center px-4 text-sm min-[380px]:col-span-1 sm:px-5" data-featured-primary>Game DNA <span aria-hidden="true" className="hidden sm:inline"><span className="ix-arrow">→</span></span></Link>
+        <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className={`btn-quiet ${hist.status === "linked" ? "" : "col-span-2"}`} data-featured-season>This season</Link>
+        {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="btn-quiet" data-featured-career>Career</Link>}
+      </div>
+      <details className="mt-1 max-w-md text-xs leading-relaxed text-ink-light" data-featured-details>
+        <summary className="disclosure-toggle">Why featured?</summary>
+        <p>{featuredWhy(story)}</p>
+        <p className="mt-1 text-stone-light">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him.</p>
         {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-          <p className="max-w-md px-2 pb-1 text-xs leading-relaxed" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
+          <p className="mt-1 text-stone-light" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
         )}
       </details>
     </div>
   );
+}
+
+/** Full name and result under the headline (the stat line carries the box score, so nothing is said twice). */
+function Byline({ sp, name }: { sp: FeaturedStory["performance"]; name: string }) {
+  const r = resultPhrase(sp.game, sp.line.teamId);
+  return <p className="mt-2 text-sm text-ink-light" data-featured-byline><span className="font-semibold text-ink">{name}</span><span aria-hidden="true" className="mx-1.5 text-stone">·</span>{r.charAt(0).toUpperCase() + r.slice(1)}</p>;
 }
 
 /**
@@ -407,16 +417,10 @@ async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; st
                       <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
                     </FitName>
                   </h3>
+                  <Byline sp={sp} name={spName} />
                   <StatLine sp={sp} extra={extra} team={spTeam} opp={spOpp} storyDate={storyDate} />
-                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light">
-                    {spName} had {plural(sp.line.pts ?? 0, "point")}{sp.line.reb != null ? `, ${plural(sp.line.reb, "rebound")}` : ""}{sp.line.ast != null ? ` and ${plural(sp.line.ast, "assist")}` : ""} in a {resultPhrase(sp.game, sp.line.teamId)} {sp.line.home ? "against" : "at"} {spOpp.name}.
-                  </p>
-                  <p className="mt-3 max-w-md text-sm text-ink-light" data-featured-why>{featuredTakeaway(story)}</p>
-                  <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                    <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-5" data-featured-primary>Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-                    <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-5">This season</Link>
-                  </div>
-                  <StoryMore story={story} playerId={sp.line.playerId} playerName={spName} />
+                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-light" data-featured-why>{featuredTakeaway(story)}</p>
+                  <StoryActions story={story} sp={sp} playerName={spName} className="mt-5" />
                 </div>
                 {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
                     marked. The chart and the historical matches are outside it; the buttons and his name sit above it. */}
@@ -476,31 +480,28 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
     </>
   );
   return (
-    <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className="story relative flex min-w-0 scroll-mt-24 flex-col" style={{ ["--team" as string]: c1 }} data-story data-featured-supporting-story data-featured-kind={story.kind}>
+    <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className={`story relative flex min-w-0 scroll-mt-24 flex-col ${wide ? "" : "lg:row-span-2 lg:grid lg:grid-rows-subgrid"}`} style={{ ["--team" as string]: c1 }} data-story data-featured-supporting-story data-featured-kind={story.kind}>
       <div className={`story-main relative grid grid-cols-[6.5rem_minmax(0,1fr)] min-[400px]:grid-cols-[8rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)] ${wide ? "lg:grid-cols-[16rem_minmax(0,1fr)]" : ""}`} style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 50%, transparent 85%)" }}>
-        <div className="relative min-h-[9.5rem] overflow-hidden sm:min-h-[13rem] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
+        <div className="relative min-h-[9.5rem] overflow-hidden sm:row-span-2 sm:min-h-[14rem] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
           <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0 hidden sm:block" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${c2} 22%, transparent) 54%, color-mix(in srgb, ${c2} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${c1} 55%, transparent) 0%, transparent 70%)` }} />
           <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[4%] top-[6%] aspect-square w-[58%]" />
           <div className="absolute inset-x-0 bottom-0 z-10 aspect-[1040/760] w-[150%] -translate-x-[18%]">
             <PlayerPhoto playerId={photoIdFor(sp.line.playerId, spName)} name={spName} team={spTeam.abbrev} size={260} shape="wide" rounded="lg" bare fill />
           </div>
         </div>
-        <div className="min-w-0 self-center py-4 pl-1 pr-4 sm:py-6 sm:pl-2 sm:pr-6">
+        {/* Headline block, then the actions: beside the portrait from 640px, full width under it on phones. */}
+        <div className="min-w-0 self-center py-4 pl-1 pr-4 sm:self-end sm:pb-0 sm:pl-2 sm:pr-6 sm:pt-7">
           <h3 id={`story-h-${index}`} className="name-fit-box masthead font-display text-[1.9rem] leading-[0.9] text-ink sm:text-[2.6rem]" data-featured-name>
             <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
               <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
               <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
             </FitName>
           </h3>
-          <p className="mt-1 text-xs text-stone-light">{spName}</p>
+          <Byline sp={sp} name={spName} />
           <StatLine sp={sp} extra={extraStats(story)} team={spTeam} opp={spOpp} storyDate={storyDate} small />
           <p className="mt-2 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            <Link href={gameHref} className="ix-above story-cta btn btn-primary inline-flex min-h-11 items-center px-4" data-featured-primary>Game DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-            <span className="hidden sm:inline-flex"><Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above btn btn-secondary inline-flex min-h-11 items-center px-4">This season</Link></span>
-          </div>
-          <StoryMore story={story} playerId={sp.line.playerId} playerName={spName} seasonHref={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} />
         </div>
+        <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-3 sm:col-span-1 sm:col-start-2 sm:self-start sm:pb-4 sm:pl-2 sm:pr-6 sm:pt-4" />
         <Link href={gameHref} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
       </div>
       {/* Chart and closest season side by side when there is room for a readable chart; in the three-story spread each
@@ -517,12 +518,8 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
             <p className="text-sm font-semibold text-ink">Points, game by game</p>
             {chart}
           </div>
-          <details className="group sm:hidden" data-story-chart-toggle>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink">
-              <span>Points, game by game</span>
-              <span className="text-xs font-normal text-stone group-open:hidden">Show chart</span>
-              <span className="hidden text-xs font-normal text-stone group-open:inline">Hide chart</span>
-            </summary>
+          <details className="sm:hidden" data-story-chart-toggle>
+            <summary className="disclosure-toggle w-full justify-between text-sm text-ink">Points, game by game</summary>
             {chart}
           </details>
         </div>

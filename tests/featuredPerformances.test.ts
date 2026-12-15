@@ -141,9 +141,19 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toMatch(/btn btn-primary[^"]*" data-featured-primary>Game DNA/);
     expect(src).toContain("data-featured-secondary");
   });
-  it("every story names the player in full: the lead in its sentence, the supporting stories under the headline", () => {
-    expect(src).toMatch(/\{spName\} had \{plural\(sp\.line\.pts/);
-    expect(src).toContain('<p className="mt-1 text-xs text-stone-light">{spName}</p>');
+  it("every story names the player in full in one byline (name and result), without repeating the stat line", () => {
+    expect(src.match(/<Byline sp=\{sp\} name=\{spName\} \/>/g)?.length).toBe(2);
+    expect(src).not.toMatch(/\{spName\} had \{plural/);
+  });
+  it("one action group: Game DNA primary, This season and Career quiet buttons, Why featured? a disclosure", () => {
+    expect(src.match(/<StoryActions story=\{story\}/g)?.length).toBe(2);
+    expect(src).toMatch(/className=\{`btn-quiet [^`]*`\} data-featured-season>This season/);
+    expect(src).toMatch(/className="btn-quiet" data-featured-career>Career/);
+    expect(src).toMatch(/<summary className="disclosure-toggle">Why featured\?<\/summary>/);
+  });
+  it("supporting stories line up across the three-story spread (subgrid rows)", () => {
+    expect(src).toContain("lg:grid-rows-[auto_1fr]");
+    expect(src).toContain("lg:row-span-2 lg:grid lg:grid-rows-subgrid");
   });
   it("ranks ten Standouts, shows five, and reveals the rest on request", () => {
     expect(src).toContain("standoutPerformancesOn(s, storyDate, 10)");
@@ -162,7 +172,7 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
   it("featured performances are one spread: the lead story, then smaller supporting stories, no rank badges", () => {
     expect(src).toContain("<LeadStory s={s} story={stories[0]}");
     expect(src).toContain("stories.slice(1).map(");
-    expect(src).toMatch(/stories\.length === 3 \? "lg:grid-cols-2 lg:divide-x lg:divide-y-0" : ""/);
+    expect(src).toMatch(/stories\.length === 3 \? "lg:grid-cols-2 lg:grid-rows-\[auto_1fr\] lg:divide-x lg:divide-y-0" : ""/);
     expect(src).toContain("data-featured-supporting={stories.length - 1}");
     expect(src).toContain("data-story-chart-toggle");
   });
