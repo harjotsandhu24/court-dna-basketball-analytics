@@ -8,6 +8,9 @@ import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
 import CurrentSeasonSection from "@/components/live/CurrentSeasonMethod";
 import type { DatasetMeta } from "@/lib/types";
+
+// Current-season methodology is shown only when current-season data is on (same flag as the rest of the app).
+const LIVE = process.env.NEXT_PUBLIC_LIVE_ENABLED === "1";
 import { FEATURE_GROUPS, GALAXY_MIN_MINUTES, GALAXY_MIN_GAMES, CAREER_DISPLAY_MIN_MINUTES, SIMILARITY_SCALE, SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
 export default function MethodologyPage() {
@@ -38,7 +41,7 @@ export default function MethodologyPage() {
       <nav aria-label="On this page" className="mb-12 border-y border-line py-4">
         <p className="mb-2 text-sm font-medium text-ink-light">On this page</p>
         <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-          <li><a href="#current-season" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Current season: DNA Daily, Game DNA, Player Evolution</a></li>
+          {LIVE && <li><a href="#current-season" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Current season: DNA Daily, Game DNA, Player Evolution</a></li>}
           <li><a href="#data-source" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Data source</a></li>
           <li><a href="#canonical" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Canonical player-season rule</a></li>
           <li><a href="#thresholds" className="inline-flex min-h-9 items-center text-stone hover:text-ink">Qualification thresholds</a></li>
@@ -56,7 +59,7 @@ export default function MethodologyPage() {
         </ol>
       </nav>
 
-      <CurrentSeasonSection />
+      {LIVE && <CurrentSeasonSection />}
 
       <Section id="data-source" title="Data source">
         <p>
@@ -141,8 +144,8 @@ export default function MethodologyPage() {
           {PAIR_SCORE_PERCENTILES[25]} and {PAIR_SCORE_PERCENTILES[75]}, and only 10% score above {PAIR_SCORE_PERCENTILES[90]}. So next to the score, Compare
           says how it ranks among all pairs (&ldquo;more alike than 30% of player-season pairs&rdquo;) and uses those landmarks for a short description:
           top 10% &ldquo;Very similar styles&rdquo;, the next 15% &ldquo;Similar styles&rdquo;, the middle half &ldquo;Some similarities, some
-          differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged. It is a different
-          measure from DNA Daily&rsquo;s game match (below), which ranks a single game against past seasons.
+          differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged.
+          {LIVE && " It is a different measure from DNA Daily’s game match (below), which ranks a single game against past seasons."}
         </p>
       </Section>
 
@@ -337,6 +340,7 @@ export default function MethodologyPage() {
         </ul>
       </Section>
 
+      {LIVE && (
       <Section id="daily-dna-match" title="Daily DNA Match: which season did one game resemble?">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
@@ -393,6 +397,7 @@ export default function MethodologyPage() {
           </li>
         </ul>
       </Section>
+      )}
 
       <Section id="pregame-trends" title="Pregame: who is producing more or less lately">
         <ul className="list-disc pl-5 space-y-1.5">
