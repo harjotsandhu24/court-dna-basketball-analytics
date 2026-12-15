@@ -143,6 +143,14 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   season with "Explore his full Shooting DNA", and Shot Profiles has a jump link under its title. Standouts read
   "Only N performances this season matched this line"; rarity figures are set in orange display type; Trending changes
   show "PPG".
+- **Four presentation fixes [133] (owner, Dec 15):** (1) next-closest cards share fixed portrait, row height and
+  percentile-column sizes; (2) historical and Standouts portraits ask for the large NBA file (size 160, over the 130 px
+  cut-off), are cropped slightly tighter and fade only at the shoulders; (3) "Why featured?" is now "What made this
+  special?": short figures (rarity count for rule B, "Top X%" from the same rounded percentile, "+N PTS" marked context
+  only), with the exact Game Score, rules and sample under "How we rate performances"; (4) Shooting DNA has its own
+  visual (`components/ShootingDnaVisual.tsx`) on Shot Profiles and in the homepage preview: the headline's figure set
+  large, a shot-attempts bar from the same counts, "unusually high/low" on the bar's label, points from made field goals
+  labelled as such, and "Explore full Shooting DNA" on the homepage.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

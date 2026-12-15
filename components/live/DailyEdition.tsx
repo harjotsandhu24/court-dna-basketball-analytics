@@ -16,7 +16,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredIntro, featuredPerformances, featuredTakeaway, featuredTopShare, featuredWhy, standoutReachedList, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -180,7 +180,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               const n = p.matching.toLocaleString("en-US");
               return (
                 <li key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:grid " : "grid "}ix-row group relative grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line py-3 pl-1 pr-2 [transform:translateZ(0)] sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:pl-2`} data-standout-row>
-                  <span className="photo-fade-bottom self-start pt-0.5 md:self-center md:pt-0"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={52} rounded="lg" decorative fluid bare /></span>
+                  <span className="photo-fade-shoulders self-start overflow-hidden pt-0.5 md:self-center md:pt-0"><span className="block origin-[50%_8%] scale-[1.18]"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={160} rounded="lg" decorative fluid bare /></span></span>
                   <div className="grid min-w-0 gap-y-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.25fr)] md:items-center md:gap-x-8 lg:gap-x-10">
                     <div className="min-w-0">
                       <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit ix-title masthead block font-display text-lg leading-none text-ink sm:text-xl" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>{pn}</Link>
@@ -200,7 +200,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                     </p>
                     {top ? (
                       <div className="flex min-w-0 items-center gap-2.5 text-[13px] leading-snug text-stone" data-standout-match data-standout-weak={weak ? "true" : undefined}>
-                        <span className="photo-fade-bottom w-9 shrink-0 sm:w-10"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={40} rounded="lg" decorative fluid bare preferCutout /></span>
+                        <span className="photo-fade-shoulders w-11 shrink-0 overflow-hidden sm:w-12"><span className="block origin-[50%_8%] scale-[1.18]"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={160} rounded="lg" decorative fluid bare preferCutout /></span></span>
                         <p className="min-w-0">
                           <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
                           <span className="font-semibold text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>
@@ -339,13 +339,39 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
         <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className={`btn-quiet ${hist.status === "linked" ? "" : "col-span-2"}`} data-featured-season>This season</Link>
         {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="btn-quiet" data-featured-career>Career</Link>}
       </div>
-      <details className="mt-1 max-w-md text-xs leading-relaxed text-ink-light" data-featured-details>
-        <summary className="disclosure-toggle">Why featured?</summary>
-        <p>{featuredWhy(story)}</p>
-        <p className="mt-1 text-stone-light">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him.</p>
-        {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-          <p className="mt-1 text-stone-light" data-featured-delta>+{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games (context only).</p>
-        )}
+      {/* "What made this special?" (owner, Dec 15): the reason as two or three short figures. The exact Game Score, the
+          rules and the sample sit one level further down ("How we rate performances"). The scoring jump is labelled as
+          context: it never decides what is featured. */}
+      <details className="group/why mt-2 max-w-xl" data-featured-details>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-lg bg-white/[0.04] px-3 text-sm font-semibold text-ink ring-1 ring-white/10 transition-colors hover:bg-white/[0.07] [&::-webkit-details-marker]:hidden" data-featured-special>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-court-orange-bright" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+          <span className="flex-1">What made this special?</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-stone-light transition-transform group-open/why:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <div className="px-1 pb-1 pt-3">
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-3" data-featured-insights>
+            {story.kind === "rare" && story.standout && (
+              <Insight figure={story.standout.matching === 1 ? "Only one" : `Only ${story.standout.matching.toLocaleString("en-US")}`} label={`${story.standout.matching === 1 ? "performance" : "performances"} this season with ${standoutReachedList(story.standout)}`} kind="rarity" />
+            )}
+            {story.higher === 0
+              ? <Insight figure="#1" label={story.kind === "fallback" ? "game rating tonight, and the season's best so far" : "overall game rating this season so far"} kind="rating" />
+              : <Insight figure={`Top ${featuredTopShare(story)}`} label={story.kind === "fallback" ? "overall game rating this season (the night's highest)" : "overall game rating this season"} kind="rating" />}
+            {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
+              <Insight figure={`+${Math.round(story.delta)} PTS`} label="above his scoring average before this game (context only)" kind="context" />
+            )}
+          </dl>
+          <details className="group/how mt-3 border-t border-white/10 pt-1 text-xs leading-relaxed text-stone-light" data-featured-method>
+            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 font-semibold text-stone-light hover:text-ink [&::-webkit-details-marker]:hidden">
+              How we rate performances
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-open/how:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <p className="text-ink-light">{featuredWhy(story)}</p>
+            <p className="mt-1.5">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night.</p>
+            {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
+              <p className="mt-1.5" data-featured-delta>Scoring context: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It doesn&rsquo;t count toward being featured.</p>
+            )}
+          </details>
+        </div>
       </details>
     </div>
   );
@@ -356,6 +382,16 @@ function RarityText({ text }: { text: string }) {
   const m = text.match(/^(Only (?:one|[\d,]+)|The only|The highest-rated)/);
   if (!m) return <>{text}</>;
   return <><span className="font-display text-[1.2em] leading-none tracking-wide text-court-orange-bright tabular" data-rarity-figure>{m[1]}</span>{text.slice(m[1].length)}</>;
+}
+
+/** One figure in "What made this special?": the number large, what it measures under it. */
+function Insight({ figure, label, kind }: { figure: string; label: string; kind: "rarity" | "rating" | "context" }) {
+  return (
+    <div className="min-w-0" data-insight={kind}>
+      <dt className={`font-display text-2xl uppercase italic leading-none tabular ${kind === "context" ? "text-ink" : "text-court-orange-bright"}`}>{figure}</dt>
+      <dd className="mt-1 text-xs leading-snug text-stone-light">{label}</dd>
+    </div>
+  );
 }
 
 /** Full name and result under the headline (the stat line carries the box score, so nothing is said twice). */

@@ -370,6 +370,21 @@ function percentText(p: number): string {
 }
 
 /**
+ * "Top X%" for "What made this special?": the complement of the same rounded percentile featuredWhy states ("higher
+ * than 99.7%" -> "0.3%"), so the two never disagree. Display only; nothing is selected on it.
+ */
+export function featuredTopShare(f: Pick<FeaturedStory, "percentile">): string {
+  const p = f.percentile;
+  return p >= 99 ? `${(100 - Math.floor(p * 10) / 10).toFixed(1)}%` : `${100 - Math.floor(p)}%`;
+}
+
+/** The rare-line wording shared by the takeaway and the insight tile ("35 points and 11 assists"). */
+export function standoutReachedList(s: StandoutPerformance): string {
+  const parts = s.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/**
  * Why a card is featured, built only from its own numbers (display text). Rule B adds the Standout rarity count;
  * a fallback says it is the night's highest Game Score, and early in the season says why only one card is shown.
  */

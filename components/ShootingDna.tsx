@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { loadShotBaselines } from "@/lib/dataLoader";
 import { decodeShots, loadPlayerShots } from "@/lib/shotLocations";
-import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES, MIN_ZONE_FGA, shootingDnaSummary, type SeasonBenchmark, type ShootingDnaSummary } from "@/lib/shootingDna";
+import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES, MIN_ZONE_FGA, shootingDnaSummary, shootingProfile, type SeasonBenchmark, type ShootingDnaSummary, type ShootingProfile } from "@/lib/shootingDna";
+import ShootingDnaVisual from "@/components/ShootingDnaVisual";
 
 /**
  * Shooting DNA summary for Shot Profiles (V1, owner-approved Dec 14, 2026): one headline and two to four observations
@@ -23,16 +24,10 @@ export function loadBenchmark(season: number): Promise<SeasonBenchmark> {
   return p;
 }
 
-const TAG_CLASS: Record<string, string> = {
-  selection: "text-court-orange-bright",
-  scoring: "text-court-orange-bright",
-  threes: "text-court-orange-bright",
-  accuracy: "text-emerald-300",
-};
 
 export default function ShootingDna({ playerId, season, seasonLabel, trustedFga }: { playerId: string; season: number; seasonLabel: string; trustedFga: number | null }) {
   const key = `${season}/${playerId}`;
-  const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; failed?: boolean } | null>(null);
+  const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -40,7 +35,8 @@ export default function ShootingDna({ playerId, season, seasonLabel, trustedFga 
       .then(([file, bench, baselines]) => {
         if (!live) return;
         const league = baselines?.seasons[String(season)]?.shots ?? null;
-        setState({ key, summary: shootingDnaSummary({ shots: decodeShots(file), seasonLabel, trustedFga, bench, league }) });
+        const shots = decodeShots(file);
+        setState({ key, summary: shootingDnaSummary({ shots, seasonLabel, trustedFga, bench, league }), profile: shootingProfile(shots) });
       })
       .catch(() => live && setState({ key, failed: true }));
     return () => { live = false; };
@@ -59,7 +55,7 @@ export default function ShootingDna({ playerId, season, seasonLabel, trustedFga 
   return (
     <section id="shooting-dna" className="scroll-mt-24 rounded-3xl bg-arena-panel/60 px-4 pb-2 pt-3.5 sm:p-5 sm:pb-3" aria-labelledby="shooting-dna-h" data-shooting-dna data-status={s?.status ?? "loading"}>
       <h2 id="shooting-dna-h" className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-xl tracking-wide text-ink">Shooting DNA</span>
+        <span className="font-display text-2xl uppercase italic tracking-wide text-ink">Shooting DNA<span aria-hidden="true" className="ml-1.5 text-court-orange">/</span></span>
         <span className="text-xs text-stone tabular">{seasonLabel}</span>
       </h2>
       {!s ? (
@@ -69,18 +65,7 @@ export default function ShootingDna({ playerId, season, seasonLabel, trustedFga 
         </div>
       ) : (
         <>
-          {s.kicker && <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-shooting-kicker>{s.kicker}</p>}
-          <p className="mt-1 text-[1.05rem] font-semibold leading-snug text-ink" data-shooting-headline>{s.headline}</p>
-          {s.observations.length > 0 && (
-            <ul className="mt-2.5 space-y-1.5 border-t border-white/5 pt-2.5" data-shooting-observations>
-              {s.observations.map((o) => (
-                <li key={o.tag + o.text} className="text-[13px] leading-snug text-ink-light" data-shooting-observation={o.kind}>
-                  <span className={`mr-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] ${TAG_CLASS[o.kind]}`}>{o.tag}</span>
-                  {o.text}
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} /></div>
           <details className="mt-1 text-xs leading-relaxed text-stone-light" data-shooting-method>
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink-light underline decoration-dotted underline-offset-4">How this is calculated</summary>
             {s.details.length > 0 && (

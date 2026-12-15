@@ -153,11 +153,14 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src.match(/<Byline sp=\{sp\} name=\{spName\} \/>/g)?.length).toBe(2);
     expect(src).not.toMatch(/\{spName\} had \{plural/);
   });
-  it("one action group: Game DNA primary, This season and Career quiet buttons, Why featured? a disclosure", () => {
+  it("one action group: Game DNA primary, This season and Career quiet buttons, What made this special? a disclosure", () => {
     expect(src.match(/<StoryActions story=\{story\}/g)?.length).toBe(2);
     expect(src).toMatch(/className=\{`btn-quiet [^`]*`\} data-featured-season>This season/);
     expect(src).toMatch(/className="btn-quiet" data-featured-career>Career/);
-    expect(src).toMatch(/<summary className="disclosure-toggle">Why featured\?<\/summary>/);
+    expect(src).toContain('<span className="flex-1">What made this special?</span>');
+    expect(src).toContain("data-featured-method"); // the exact Game Score, rules and sample, one level down
+    expect(src).toContain("{featuredWhy(story)}");
+    expect(src).toContain('label="above his scoring average before this game (context only)"');
   });
   it("the historical match is a reveal: full-width band, broadcast percentile, next closest as cards (owner, Dec 15)", () => {
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
@@ -173,7 +176,11 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
   });
   it("portraits blend instead of sitting in boxes; rarity figures stand out; trending changes carry PPG (owner, Dec 15)", () => {
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
-    expect(pl).toMatch(/<span className="photo-fade-bottom relative block"><PlayerPhoto [^>]*bare preferCutout \/>/);
+    expect(pl).toMatch(/<span className="photo-fade-shoulders relative block overflow-hidden"><span className="block origin-\[50%_8%\] scale-\[1\.18\]"><PlayerPhoto [^>]*size=\{Math\.max\(size, PORTRAIT_SOURCE\)\}[^>]*bare preferCutout \/>/);
+    expect(pl).toContain("const PORTRAIT_SOURCE = 160;"); // above the 130 px cut-off: the 1040x760 file
+    // Next closest: fixed portrait, row height and percentile column, whatever the name or the strength word.
+    expect(pl).toContain("grid h-[4.5rem] min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_6.25rem]");
+    expect(pl).toContain("sm:grid-cols-[4rem_minmax(0,1fr)_7rem]");
     expect(fs.readFileSync("components/FeaturedMatchup.tsx", "utf8")).toContain("photo-resp wide fluid photo-blend-sides");
     expect(src).toContain("performances this season matched this line");
     expect(src).not.toContain("matching player-games");
@@ -187,6 +194,14 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(show).toContain("href={`${href}#shooting-dna`}");
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
     expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain('href="#shooting-dna"');
+  });
+  it("Shooting DNA visual: the summary's own figures, attempts bar from the same counts, field-goal points labelled", () => {
+    const v = fs.readFileSync("components/ShootingDnaVisual.tsx", "utf8");
+    expect(v).toContain("profile.groups[b.key].attempts / profile.n");
+    expect(v).toContain('scoring: "Points from made field goals"');
+    expect(v).toContain("share of his shot attempts");
+    expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain("<ShootingDnaVisual summary={s}");
+    expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">Explore full Shooting DNA <");
   });
   it("supporting stories line up across the three-story spread (subgrid rows)", () => {
     expect(src).toContain("lg:grid-rows-[auto_1fr]");
@@ -246,5 +261,14 @@ describe("featured intro matches the rules that chose the cards", () => {
     expect(featuredIntro(a.slice(0, 1), false)).toBe("The night\u2019s best all-around game.");
     expect(featuredIntro([...a, ...a].slice(0, 2), true)).toBe("The night\u2019s 2 best all-around games so far, strongest first.");
     expect(featuredIntro(f.filter((x) => x.kind === "rare").slice(0, 1), true)).toBe("The night\u2019s most impressive game so far: a strong all-around game with a rare stat line.");
+  });
+});
+
+describe("featuredTopShare (What made this special?)", () => {
+  it("is the complement of the rounded percentile featuredWhy states", async () => {
+    const { featuredTopShare } = await import("@/lib/live/derive");
+    expect(featuredTopShare({ percentile: 99.77 })).toBe("0.3%");
+    expect(featuredTopShare({ percentile: 99.5 })).toBe("0.5%");
+    expect(featuredTopShare({ percentile: 97.6 })).toBe("3%");
   });
 });
