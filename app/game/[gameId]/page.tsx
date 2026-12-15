@@ -24,6 +24,7 @@ import { freshnessView, gameRow, seasonText, teamView, tipOffPassed } from "@/li
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame, PeriodScore, TeamGameLine } from "@/lib/live/types";
 import FitName from "@/components/FitName";
+import { SEASON_MIN, seasonLabel } from "@/lib/config";
 
 export const revalidate = 900;
 
@@ -247,7 +248,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
       {!incomplete && (
         <section aria-labelledby="played-like" className="mt-12 max-w-5xl">
           <SectionHeading id="played-like">Who did they play like?</SectionHeading>
-          <p className="mt-1 text-sm text-stone">Which past NBA season each player&rsquo;s game looked most like, since 1996-97. Based on this one game.</p>
+          <p className="mt-1 text-sm text-stone">Which past NBA season each player&rsquo;s game looked most like, since {seasonLabel(SEASON_MIN)}. Based on this one game.</p>
           <GamePlayedLike gameId={g.id} entries={matchEntries} />
         </section>
       )}

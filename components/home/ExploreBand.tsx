@@ -22,7 +22,7 @@ export default function ExploreBand({ players = [] }: { players?: Array<{ id: st
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-court-orange-bright">Go deeper</p>
           <h2 id="explore-h" className="masthead mt-1 font-display text-3xl leading-none text-ink sm:text-4xl">{SEASON_COUNT} seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></h2>
-          <p className="mt-1.5 max-w-xl text-sm text-stone-light">Every NBA season from {SEASON_RANGE}. See how tonight&rsquo;s players compare with anyone since then.</p>
+          <p className="mt-1.5 max-w-xl text-sm text-stone-light">Every completed NBA season, {SEASON_RANGE}. See how tonight&rsquo;s players compare with anyone since then.</p>
         </div>
         {players.length > 0 && (
           <div className="min-w-0" data-explore-players>

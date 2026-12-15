@@ -20,6 +20,7 @@ import ResponsivePhoto from "@/components/ResponsivePhoto";
 import { useSeasonTeam } from "@/lib/useSeasonTeam";
 import { PLAIN_FEATURES, STANDING_PLAIN, STYLE_MATCH_PLAIN } from "@/lib/plain";
 import type { PlayerStyleSnapshot, StyleMatchState } from "@/lib/style/season";
+import { SEASON_MIN, seasonLabel } from "@/lib/config";
 
 export type { PlayerStyleSnapshot, StyleMatchState };
 
@@ -45,7 +46,7 @@ export default function StyleMatches(props: Props) {
       <p className="text-sm text-stone">Historical Style Match · <span className="text-ink-light">Season in progress</span></p>
       <h2 id="style-matches" className="masthead font-display mt-1 text-3xl leading-[0.95] text-ink sm:text-4xl">Who in NBA history played like {props.name}?</h2>
       <p className="mt-2 max-w-prose text-sm text-stone">
-        His closest statistical matches from 1996-97 to {seasonLabelBefore(props.season)}. The season isn&rsquo;t over, so they can change.
+        His closest statistical matches from {seasonLabel(SEASON_MIN)} to {seasonLabelBefore(props.season)}. The season isn&rsquo;t over, so they can change.
       </p>
       <Explain label="How Style Match works">
         <p>{STYLE_MATCH_PLAIN}</p>

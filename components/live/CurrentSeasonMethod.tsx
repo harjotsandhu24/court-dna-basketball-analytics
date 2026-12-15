@@ -2,8 +2,10 @@ import { FEATURED_RULE, MIN_BASELINE_GAMES, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, 
 import { METRICS } from "@/lib/live/metrics";
 
 import { STYLE_MIN_COHORT } from "@/lib/style/season";
+import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
-const seasonBefore = "2025-26";
+/** The last completed season in the archive (the current season is compared with seasons up to this one). */
+const seasonBefore = seasonLabel(SEASON_MAX);
 
 /** Methodology for everything current-season. Kept next to the code constants it describes so the two can't drift. */
 export default function CurrentSeasonMethod() {
@@ -65,7 +67,7 @@ export default function CurrentSeasonMethod() {
         <div id="current-style-match" className="scroll-mt-24 space-y-4">
           <h3 className="text-lg font-semibold text-ink">Historical Style Matches for current players</h3>
           <p>
-            <strong>Same model, same inputs.</strong> A current player is compared with the 1996-97 to {seasonBefore} archive
+            <strong>Same model, same inputs.</strong> A current player is compared with the {seasonLabel(SEASON_MIN)} to {seasonBefore} archive
             using the original Style Match unchanged: the same 12 features, group weights, 1st/99th-percentile clipping,
             season-relative z-scores within the qualified cohort, weighted distance and 0&ndash;100 conversion. The 12
             inputs are rebuilt from game logs and play-by-play with Basketball-Reference&rsquo;s formulas (team-relative

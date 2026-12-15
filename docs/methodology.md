@@ -66,7 +66,7 @@ Within each season, restricted to that season's qualified pool: each
 feature is winsorized at the 1st/99th percentile, then standardized
 (z-scored) against that season only — never the full multi-season history,
 since league environments shifted substantially over this window (e.g.
-three-point rate roughly tripled). Small-sample rows are standardized
+the three-point share of shots roughly doubled, 21% in 1996-97 to 42% in 2025-26). Small-sample rows are standardized
 against the qualified pool's mean/std but never contribute to it.
 
 ## Similarity formula

@@ -81,8 +81,8 @@ async def main():
         feat = await pg.locator("[data-story-hit]").get_attribute("href")
         fg, fp = re.search(r"/game/(\d+)\?player=(\d+)", feat).groups()
         row_links = await pg.locator("[data-standout-row] a.ix-hit").evaluate_all("els => els.map(e => e.getAttribute('href'))")
-        ok("the featured performance isn't repeated in Standout performances", not any(f"/game/{fg}?player={fp}" in h for h in row_links), (feat, row_links))
-        ok("Standout performances still fills from the day's ranking (up to five rows)", 1 <= len(row_links) <= 5, len(row_links))
+        # Featured players stay eligible for Standouts (owner, Dec 14 [119]); the list ranks up to ten (five shown) [124].
+        ok("Standout performances fills from the day's ranking (up to ten rows)", 1 <= len(row_links) <= 10, len(row_links))
         # The same rule on an earlier date (a different featured player).
         prev_day = await pg.locator('a[href^="/daily/"][aria-label^="Previous"]').first.get_attribute("href") if await pg.locator('a[href^="/daily/"][aria-label^="Previous"]').count() else None
         if prev_day:
@@ -92,7 +92,7 @@ async def main():
             if await pg2.locator("[data-story-hit]").count():
                 f2 = re.search(r"/game/(\d+)\?player=(\d+)", await pg2.locator("[data-story-hit]").get_attribute("href")).groups()
                 l2 = await pg2.locator("[data-standout-row] a.ix-hit").evaluate_all("els => els.map(e => e.getAttribute('href'))")
-                ok(f"{prev_day}: its own featured performance is left out of its standouts", not any(f"/game/{f2[0]}?player={f2[1]}" in h for h in l2), (f2, l2))
+                ok(f"{prev_day}: its standouts list ranks up to ten rows", 1 <= len(l2) <= 10, (f2, l2))
             await pg2.close()
         rows = pg.locator("[data-standout-row]")
         n = await rows.count()
@@ -113,7 +113,8 @@ async def main():
                 if m and m.group(1) != v.strip(): return False
             return True
         ok("each reason's numbers match the row's PTS/REB/AST cells", all(agrees(x) for x in rr), rr)
-        ok("every Played-like percentile is labelled as match strength", all(all(re.search(r"match strength", t, re.I) for t in x["pct"]) for x in rr), [x["pct"] for x in rr])
+        # Final consistency pass (Dec 14): one line, the match classification then its percentile, never a bare percentile.
+        ok("every Played-like percentile carries its match classification", all(all(re.search(r"^(?:Closest historical season · )?(?:Very close|Close|Fair|Looser|Not a close) match(?:, | · )\\d+(?:st|nd|rd|th) percentile$", t.strip(" ·")) for t in x["pct"]) for x in rr), [x["pct"] for x in rr])
         ov = await rows.evaluate_all("""els => els.map(r => { const td = r.children[1], g = r.children[2]; if (getComputedStyle(td).display === 'none') return true;
             const right = Math.max(...[...td.querySelectorAll('span')].map(e => e.getBoundingClientRect().right)); return right <= g.getBoundingClientRect().left + 1; })""")
         ok("the Played-like text stays inside its column (the longer match-strength label wraps)", all(ov), ov)
@@ -155,9 +156,9 @@ async def main():
         ok("phone: every entry has one stat line and one short rarity line, without the long reason sentence", all(re.match(r"^\d+ PTS · \d+ REB · \d+ AST( · \d+ (STL|BLK))*$", x["stat"]) and re.match(r"^(Only [\d,]+ matching player-games|The only matching player-game) this season$", x["rare"]) and not x["reason"] for x in cards), cards)
         ok("phone: nothing in an entry is clipped", not any(x["clip"] for x in cards), cards)
         pl = await pg.locator("[data-standout-card]").evaluate_all("els => els.map(c => { const m = c.querySelector('[data-standout-match-card]'); return m ? (m.dataset.standoutWeak ? 'weak:' : 'match:') + m.innerText : (c.querySelector('[data-standout-match-none]')?.innerText || '') })")
-        ok("phone: every entry shows Played like: the match, the nearest season marked not close, or the honest reason there is none", all(x.startswith("match:Played like ") or x.startswith("weak:Closest historical season \u2014 not a close match: ") or re.match(r"^Played like: (No past season close enough|Too small a sample \(needs 20 min, 8 shots\)|Not available yet)$", x) for x in pl), pl)
-        ok("phone: a nearest season that isn't close never carries a strength word", all(not re.search(r"(Very close|Close|Fair|Looser) match", x) for x in pl if x.startswith("weak:")), pl)
-        ok("phone: Played-like percentiles say match strength", all(all("match strength" in t for t in x["pct"]) for x in cards), cards)
+        ok("phone: every entry shows Played like: the match, the nearest season marked not close, or the honest reason there is none", all(x.startswith("match:Played like ") or (x.startswith("weak:Closest historical season: ") and "Not a close match" in x) or re.match(r"^Played like: (No past season close enough|Too small a sample \(needs 20 min, 8 shots\)|Not available yet)$", x) for x in pl), pl)
+        ok("phone: a nearest season that isn't close never carries a strength word", all(not re.search(r"(Very close|\bClose|Fair|Looser) match", x) for x in pl if x.startswith("weak:")), pl)
+        ok("phone: Played-like percentiles carry their match classification", all(all(re.search(r"^(?:Closest historical season · )?(?:Very close|Close|Fair|Looser|Not a close) match(?:, | · )\\d+(?:st|nd|rd|th) percentile$", t.strip(" ·")) for t in x["pct"]) for x in cards), cards)
         await ctx.close()
 
         # ---------- Homepage showcases ----------

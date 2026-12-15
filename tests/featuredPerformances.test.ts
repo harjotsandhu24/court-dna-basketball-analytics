@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { FEATURED_RULE, featuredPerformances, featuredTakeaway, featuredWhy, gameScore, standoutPerformancesOn } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gameScore, standoutPerformancesOn } from "@/lib/live/derive";
 import { buildSeason, series, T, type FixtureGame, type FixtureLine } from "./helpers/liveFixture";
 
 /**
@@ -63,7 +63,7 @@ describe("featured performances: selection", () => {
   });
   it("explains each card from its own numbers", () => {
     expect(featuredWhy(f[0])).toMatch(/^Game Score 47\.3, higher than 99\.\d% of this season's 1,015 player games\.$/);
-    expect(featuredWhy(f[1])).toMatch(/It was the only player game this season reached 28 points and 13 assists\.$/);
+    expect(featuredWhy(f[1])).toMatch(/It was the only player game this season to reach 28 points and 13 assists\.$/);
   });
   it("keeps points above average as context only", () => {
     expect(f[0].delta).toBeNull(); // no earlier games: no average to compare with
@@ -128,7 +128,7 @@ describe("featured cards: honest status in the page source", () => {
   it("marks featured performances provisional while games are unfinished, with the Standouts wording", () => {
     expect(src).toContain("data-featured-incomplete");
     expect(src).toContain("data-featured-provisional");
-    expect(src).toMatch(/most impressive all-around games\$\{incomplete \? " so far" : ""\}/);
+    expect(src).toContain("{featuredIntro(stories, incomplete)}");
   });
 });
 
@@ -148,19 +148,33 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
 });
 
 describe("featured cards: one-line takeaway", () => {
-  it("counts the games rated higher, and says it in plain words", () => {
+  it("counts the better performances, and says it in plain words", () => {
     const four = [L("0022609001", "Q1", T.LAL, 52, 4), L("0022609001", "Q2", T.GSW, 48, 4), L("0022609002", "Q3", T.NYK, 46, 4)];
     const x = featuredPerformances(buildSeason([...history, ...nightGames], [...historyLines, ...four]), night);
     expect(x.map((y) => y.higher)).toEqual([0, 1, 2]);
-    expect(featuredTakeaway(x[1])).toBe("Only one of 1,013 player games this season rated higher all-around.");
-    expect(featuredTakeaway(x[2])).toBe("Only 2 of 1,013 player games this season rated higher all-around.");
-    for (const y of x) expect(featuredTakeaway(y)).not.toMatch(/Game Score/);
+    expect(featuredTakeaway(x[1])).toBe("Only one of the season's 1,013 performances has been better.");
+    expect(featuredTakeaway(x[2])).toBe("Only 2 of the season's 1,013 performances have been better.");
+    for (const y of x) expect(featuredTakeaway(y)).not.toMatch(/Game Score|rated higher|all-around\.$/);
   });
   const f = featuredPerformances(season, night);
   it("states the rule's own number in one sentence", () => {
     // MONSTER's 47.3 is the highest Game Score in the pool: no technical term on the card, the count instead
     expect(f[0].higher).toBe(0);
-    expect(featuredTakeaway(f[0])).toBe("The highest-rated all-around game of the season so far, out of 1,015.");
-    expect(featuredTakeaway(f[1])).toBe("The only player game this season with 28 points and 13 assists.");
+    expect(featuredTakeaway(f[0])).toBe("The best performance of the season so far, out of 1,015.");
+    // Rule B is a rare line AND a top-2.5% Game Score: the takeaway states both parts.
+    expect(f[1].kind).toBe("rare");
+    expect(featuredTakeaway(f[1])).toMatch(/^The season's only performance with 28 points and 13 assists\. Overall, better than (9[7-9](\.\d)?)% of the season's performances\.$/);
+    expect(Number(featuredTakeaway(f[1]).match(/better than ([\d.]+)%/)![1])).toBeGreaterThanOrEqual(97);
+  });
+});
+
+describe("featured intro matches the rules that chose the cards", () => {
+  const f = featuredPerformances(season, night);
+  it("names rare stat lines only when a card qualified by rule B", () => {
+    const a = f.filter((x) => x.kind !== "rare");
+    expect(featuredIntro(f, false)).toBe(`The night\u2019s ${f.length} most impressive games, for all-around play or a rare stat line, strongest first.`);
+    expect(featuredIntro(a.slice(0, 1), false)).toBe("The night\u2019s best all-around game.");
+    expect(featuredIntro([...a, ...a].slice(0, 2), true)).toBe("The night\u2019s 2 best all-around games so far, strongest first.");
+    expect(featuredIntro(f.filter((x) => x.kind === "rare").slice(0, 1), true)).toBe("The night\u2019s most impressive game so far: a strong all-around game with a rare stat line.");
   });
 });

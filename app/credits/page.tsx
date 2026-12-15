@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getAllPhotoEntries, getEraPhotos, type PhotoEntry } from "@/lib/photoManifest";
+import { SEASON_MIN, SEASON_RANGE, seasonLabel } from "@/lib/config";
 
 export default function CreditsPage() {
   // "changes": how the photo is shown. Most Commons photos are cut out through a reviewed outline; an era photo with its
@@ -32,7 +33,7 @@ export default function CreditsPage() {
         <section aria-labelledby="cr-data">
           <h2 id="cr-data" className="mb-1 text-base font-semibold text-ink">Statistics</h2>
           <p>
-            Historical player-season statistics (1996-97 to 2025-26) come from Basketball-Reference.com, via a published Kaggle export of its season tables. Historical shot
+            Historical player-season statistics ({SEASON_RANGE}) come from Basketball-Reference.com, via a published Kaggle export of its season tables. Historical shot
             locations are NBA.com shot-chart records, collected by the open shufinskiy/nba_data project. Current-season games, box scores and shots (where
             this deployment turns them on) come from the llimllib/nba_data files, whose numbers originate at NBA.com. NBA.com&rsquo;s terms apply to that data;
             see <a href="/methodology#data-source" className="text-court-orange-bright hover:underline">How it works</a>.
@@ -44,7 +45,7 @@ export default function CreditsPage() {
             Team names and logos are trademarks of the NBA and its teams, shown only to identify the team of a season. Current franchises&rsquo; logos load from
             NBA.com&rsquo;s logo CDN. Historical seasons show the logo the team used that season: former team identities (New Jersey Nets, Seattle
             SuperSonics, Vancouver Grizzlies, the 1988-2002 Charlotte Hornets, New Orleans and New Orleans/Oklahoma City Hornets, Charlotte Bobcats,
-            Washington Bullets) and every current franchise&rsquo;s earlier primary logos since 1996-97 are copies of each team&rsquo;s primary logo for
+            Washington Bullets) and every current franchise&rsquo;s earlier primary logos since {seasonLabel(SEASON_MIN)} are copies of each team&rsquo;s primary logo for
             those seasons as catalogued by <a href="https://www.sportslogos.net/" target="_blank" rel="noreferrer noopener" className="text-court-orange-bright hover:underline">SportsLogos.net</a> (Chris
             Creamer&rsquo;s Sports Logos Page), resized and shown as team badges and faded behind player photos. For four eras whose primary logo can&rsquo;t be read
             on the site&rsquo;s dark backgrounds, badges or photo backgrounds use the same era&rsquo;s alternate or &ldquo;on dark&rdquo; version

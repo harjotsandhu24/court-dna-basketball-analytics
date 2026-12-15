@@ -2,7 +2,8 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
 import { liveGameMatch } from "@/lib/gameMatch/live";
-import { matchStrength, NOT_CLOSE_HEADING, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { NOT_CLOSE_HEADING, playedLikeUnavailable, strengthLine } from "@/lib/gameMatch/strength";
+import { SEASON_RANGE } from "@/lib/config";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import PageHeader from "@/components/PageHeader";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import ExploreBand from "@/components/home/ExploreBand";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutRarityShort, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -104,7 +105,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               </p>
             )}
             <p className="mt-1 text-sm text-stone" data-featured-count>
-              {stories.length === 1 ? "The night\u2019s most impressive all-around game." : `The night\u2019s ${stories.length} most impressive all-around games${incomplete ? " so far" : ""}, best first.`}
+              {featuredIntro(stories, incomplete)}
             </p>
             <div className={`mt-3 grid gap-3 sm:gap-4 ${stories.length === 3 ? "lg:grid-cols-3" : stories.length === 2 ? "md:grid-cols-2" : "lg:max-w-[46rem]"}`} data-featured-grid={stories.length}>
               {stories.map((f, i) => (
@@ -112,7 +113,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               ))}
             </div>
             <RuleNote>
-              Featured performances use Game Score, a standard box-score formula that adds up points, rebounds, assists, steals and blocks and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is in the top 0.5% of this season&rsquo;s player games, or in the top 2.5% with a stat line that no more than 0.1% of this season&rsquo;s player games have reached (the Standout count below). Up to {FEATURED_RULE.maxCards}, highest Game Score first. When nobody qualifies, or early in the season, the night&rsquo;s highest Game Score is featured alone. Points above his average are shown for context and don&rsquo;t affect the choice. The full historical comparison and his game-by-game chart are in Game DNA and His season.
+              Featured performances use Game Score, a standard box-score formula that adds up points, rebounds, assists, steals and blocks and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is in the top 0.5% of this season&rsquo;s player games, or in the top 2.5% with a stat line that no more than 0.1% of this season&rsquo;s player games have reached (the Standout count below). Up to {FEATURED_RULE.maxCards}, highest Game Score first. When nobody qualifies, or early in the season, the night&rsquo;s highest Game Score is featured alone. Points above his average are shown for context and don&rsquo;t affect the choice. The full historical comparison and his game-by-game chart are in Game DNA and This season.
             </RuleNote>
           </>
         ) : (
@@ -168,7 +169,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                   </p>
                   <p className="mt-1 text-sm text-ink-light" data-standout-rarity>{standoutRarityShort(p)}</p>
                   {!top && <p className="mt-2 text-sm text-stone" data-standout-match-none>Played like: <span className="text-ink-light">{playedLikeUnavailable(m)}</span></p>}
-                  {top && <p className="mt-2 text-sm text-stone" data-standout-match-card data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <> · <span className="tabular" data-standout-pct={top.resemblance}>match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span></>}</p>}
+                  {top && <p className="mt-2 text-sm text-stone" data-standout-match-card data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span> · <span className="tabular" data-standout-pct={top.resemblance ?? undefined}>{strengthLine(top.resemblance, weak, ", ")}</span></p>}
                 </li>
               );
             })}
@@ -195,7 +196,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                         <span className="mt-0.5 block text-xs font-normal text-stone sm:hidden">{game}</span>
                         <span className="mt-1 block max-w-[34rem] text-xs font-normal leading-snug text-ink-light" data-standout-reason>{standoutReason(p)}</span>
                         {!top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-none>Played like: {none}</span>}
-                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>{top.resemblance != null && <span className="tabular" data-standout-pct={top.resemblance}> · match strength <span className="whitespace-nowrap">{ordinal(top.resemblance)} percentile</span></span>}</span>}
+                        {top && <span className="mt-1 block text-xs font-normal text-stone md:hidden" data-standout-match-mobile data-standout-weak={weak ? "true" : undefined}>{weak ? `${NOT_CLOSE_HEADING}: ` : "Played like "}<span className="text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span><span className="tabular" data-standout-pct={top.resemblance ?? undefined}> · {strengthLine(top.resemblance, weak, ", ")}</span></span>}
                       </th>
                       <td className="hidden max-w-[16rem] md:table-cell">
                         {top ? (
@@ -203,9 +204,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                             <span className="w-7 shrink-0"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={28} rounded="lg" decorative fluid /></span>
                             <span className="min-w-0">
                               <span className="block leading-snug text-ink-light">{top.name} <span className="tabular text-stone"><TeamLogo abbrev={top.team} season={top.season} size={13} className="mr-0.5 align-[-2px]" />{top.seasonLabel}</span></span>
-                              {weak ? (
-                                <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance ?? undefined}>{NOT_CLOSE_HEADING}{top.resemblance != null && <> · match strength {ordinal(top.resemblance)} percentile</>}</span>
-                              ) : top.resemblance != null && <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance}>Match strength {ordinal(top.resemblance)} percentile · {STRENGTH_LABEL[matchStrength(top.resemblance)!]}</span>}
+                              <span className="block whitespace-normal text-xs tabular text-stone" data-standout-pct={top.resemblance ?? undefined}>{weak ? `${NOT_CLOSE_HEADING} · ` : ""}{strengthLine(top.resemblance, weak)}</span>
                             </span>
                           </span>
                         ) : (
@@ -233,7 +232,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
           )}
           </>
           )}
-          <RuleNote>Final games that day. A performance qualifies with 10 or more points, rebounds or assists, or 5 or more steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its qualifying numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more qualifying categories, then the larger total of those numbers. The featured performance above isn&rsquo;t repeated here. &ldquo;Played like&rdquo; is the past NBA season (1996-97 to 2025-26) that this one game looked most like, matched the same way as the featured story; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
+          <RuleNote>Final games that day. A performance qualifies with 10 or more points, rebounds or assists, or 5 or more steals or blocks. Each is ranked by how rare it is: how many player games this season, through that day, reached all of its qualifying numbers at once. Fewer is rarer, and no category counts more than another. Ties go to more qualifying categories, then the larger total of those numbers. Featured performances can appear here too. &ldquo;Played like&rdquo; is the completed NBA season ({SEASON_RANGE}) that this one game looked most like, matched the same way as the featured cards; its percentile is match strength (how similar the game was), not a rating of the performance. It needs at least 20 minutes and 8 shots.</RuleNote>
         </section>
       )}
       {/* Trending players: faces first, the change in one number */}
@@ -340,7 +339,6 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
   const match = await liveGameMatch(s, sp.line).catch(() => null);
   const top = match && (match.status === "ok" || match.status === "nearest") ? match.matches[0] : null;
   const weak = match?.status === "nearest";
-  const strength = !weak && top ? matchStrength(top.resemblance) : null;
   const hist = historicalLink(sp.line.playerId, spName);
   // Steals and blocks join the stat line when they helped the line reach a Standout threshold (as in Standouts).
   const stats: Array<[number | null, string]> = [[sp.line.pts, "PTS"], [sp.line.reb, "REB"], [sp.line.ast, "AST"], ...(story.standout?.reached ?? []).filter((r) => r.key === "stl" || r.key === "blk").map((r) => [r.value, r.key === "stl" ? "STL" : "BLK"] as [number, string])];
@@ -394,8 +392,8 @@ async function FeaturedCard({ s, story, index, name }: { s: AssembledSeason; sto
             <Link href={`/player/${top.id}/${top.season}`} className="ix-row group -mx-1.5 block rounded-lg px-1.5 py-0.5" data-featured-match>
               <span className={`block text-[10.5px] font-semibold uppercase leading-tight tracking-[0.05em] sm:text-[11px] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
               <span className="block text-sm font-semibold leading-snug text-ink sm:text-[15px]">{top.name} <span className="font-normal text-stone-light tabular">{top.seasonLabel}</span></span>
-              {top.resemblance != null && (
-                <span className="block text-xs text-stone-light tabular" data-featured-strength>{!weak && strength ? `${STRENGTH_LABEL[strength]} · ` : ""}match strength {ordinal(top.resemblance)} percentile</span>
+              {(weak || top.resemblance != null) && (
+                <span className="block text-xs text-stone-light tabular" data-featured-strength>{strengthLine(top.resemblance, weak)}</span>
               )}
             </Link>
           ) : (

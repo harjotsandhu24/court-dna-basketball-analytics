@@ -3,7 +3,7 @@
  * Only the candidate filter is new: the season windows are measured from the current season, and only
  * seasons before it are candidates (the historical database ends with the season before).
  */
-import { FEATURE_LABELS, FEATURE_WEIGHTS, SIMILARITY_FEATURES } from "../config";
+import { FEATURE_LABELS, FEATURE_WEIGHTS, SEASON_MIN, SIMILARITY_FEATURES } from "../config";
 import { findClosestMatches, similarityIndex, type FeatureVector, type MatchResult, type SimilarityPoolEntry } from "../similarity";
 
 export type HistoryWindow = "all" | "2000" | "10" | "5";
@@ -35,7 +35,7 @@ export interface CurrentQuery {
 
 export function currentMatches(query: CurrentQuery, pool: readonly SimilarityPoolEntry[], window: HistoryWindow, opts: { includeOwnSeasons?: boolean; topN?: number } = {}): MatchResult[] {
   const poolMin = pool.reduce((m, e) => Math.min(m, e.season), Infinity);
-  const [lo, hi] = historyWindowBounds(window, query.season, Number.isFinite(poolMin) ? poolMin : 1997);
+  const [lo, hi] = historyWindowBounds(window, query.season, Number.isFinite(poolMin) ? poolMin : SEASON_MIN);
   const candidates = pool.filter((e) => e.season >= lo && e.season <= hi);
   const q: SimilarityPoolEntry = { player_id: query.historicalId ?? `nba:${query.nbaId}`, player: query.name, season: query.season, season_label: "", pos_group: "", archetype: "", vector: query.vector };
   return findClosestMatches(q, candidates, { seasonMode: "all", includeOtherSeasonsOfSamePlayer: !!opts.includeOwnSeasons, excludePlayerId: q.player_id }, opts.topN ?? 8);

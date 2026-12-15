@@ -176,7 +176,7 @@ export default function Nav({ live = true }: { live?: boolean }) {
           <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-col px-4 py-4 sm:px-6 md:px-8">
             <div className="flex min-h-0 max-w-xl flex-col">
               <SearchBar autoFocus listMode="inline" onNavigate={() => setSearchOpen(false)} />
-              <p className="mt-2 shrink-0 text-xs text-stone-light">Searches every player from {SEASON_RANGE}. Opens in the section you&rsquo;re in; pick another view above.</p>
+              <p className="mt-2 shrink-0 text-xs text-stone-light">Searches every player from the completed seasons, {SEASON_RANGE}. Opens in the section you&rsquo;re in; pick another view above.</p>
             </div>
           </div>
         </div>

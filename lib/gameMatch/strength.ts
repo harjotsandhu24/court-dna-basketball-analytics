@@ -7,7 +7,7 @@ export const NO_CONVINCING_MATCH = "no historical season is a convincing match f
  * Wording for an eligible game whose closest season is past the quality bound (MatchView status "nearest"): the season
  * is shown, but never with a strength word, because it is not a close match.
  */
-export const NOT_CLOSE_HEADING = "Closest historical season \u2014 not a close match";
+export const NOT_CLOSE_HEADING = "Closest historical season";
 export const NOT_CLOSE_SHORT = "Not a close match";
 
 /**
@@ -22,6 +22,17 @@ export function matchStrength(p: number | null): MatchStrength | null {
   return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= 77 ? "fair" : "loose";
 }
 
+
+/**
+ * The one-line match classification and percentile used in DNA Daily's text lines, the same on every width:
+ * "Very close match · 99th percentile", or "Not a close match · 74th percentile" for a season past the quality bound
+ * (never a strength word). The classification is always kept, even when no percentile was computed.
+ */
+export function strengthLine(p: number | null, weak: boolean, sep = " · "): string {
+  const word = weak ? NOT_CLOSE_SHORT : p != null ? STRENGTH_LABEL[matchStrength(p)!] : null;
+  const pct = p != null ? `${ordinal(p)} percentile` : null;
+  return [word, pct].filter(Boolean).join(sep);
+}
 
 /** Short word for a badge: "Very close", "Close", "Fair", "Looser". */
 export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Very close", close: "Close", fair: "Fair", loose: "Looser" };

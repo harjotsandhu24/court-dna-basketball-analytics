@@ -12,6 +12,7 @@ import type { DatasetMeta } from "@/lib/types";
 // Current-season methodology is shown only when current-season data is on (same flag as the rest of the app).
 const LIVE = process.env.NEXT_PUBLIC_LIVE_ENABLED === "1";
 import { FEATURE_GROUPS, GALAXY_MIN_MINUTES, GALAXY_MIN_GAMES, CAREER_DISPLAY_MIN_MINUTES, SIMILARITY_SCALE, SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
+import { SEASON_RANGE as SIM_SEASONS } from "@/lib/simStorage";
 
 export default function MethodologyPage() {
   const [meta, setMeta] = useState<DatasetMeta | null>(null);
@@ -31,7 +32,7 @@ export default function MethodologyPage() {
         <h2 id="short-h" className="text-lg font-semibold text-ink">The short version</h2>
         <ol className="mt-3 space-y-3 text-ink-light">
           <li><strong className="text-ink">Twelve stats describe a playing style.</strong> How much a player scores, how efficiently, where his shots come from, how often he passes, rebounds, steals and blocks.</li>
-          <li><strong className="text-ink">Each stat is compared with his own season.</strong> The NBA changed a lot since 1996 (teams take three times as many threes), so a player is measured against the players from his season, not against every era at once.</li>
+          <li><strong className="text-ink">Each stat is compared with his own season.</strong> The NBA changed a lot since 1996-97 (threes went from about a fifth of all shots to about two-fifths by 2025-26), so a player is measured against the players from his season, not against every era at once.</li>
           <li><strong className="text-ink">Style Match turns the 12 comparisons into one score out of 100.</strong> 100 means identical numbers. The closer two players are on all 12 stats, the higher it goes. A typical pair of players scores about {PAIR_SCORE_PERCENTILES[50]}, so each score is also shown with how it ranks among all pairs.</li>
           <li><strong className="text-ink">Only regular players count.</strong> A season qualifies with at least 20 games and 500 minutes, so a few hot games can&rsquo;t create a fake match.</li>
           <li><strong className="text-ink">Similar numbers aren&rsquo;t identical players.</strong> Defense beyond steals and blocks, and off-ball movement, aren&rsquo;t in the stats.</li>
@@ -104,8 +105,8 @@ export default function MethodologyPage() {
 
       <Section id="features" title="Features and season-relative normalization">
         <p>
-          League environments changed substantially between {seasonLabel(SEASON_MIN)} and {seasonLabel(SEASON_MAX)} — three-point rate alone roughly
-          tripled. Every similarity feature is therefore winsorized at the 1st/99th percentile and standardized
+          League environments changed substantially over the archive — the share of shots taken from three alone roughly
+          doubled, from 21% in 1996-97 to 42% in 2025-26. Every similarity feature is therefore winsorized at the 1st/99th percentile and standardized
           (z-scored) <em>within its own season</em>, against that season&rsquo;s qualified pool only — never against
           the full multi-season history. A player is only ever compared to how unusual their number was in their own
           league environment. This measures playing-style similarity, not equal quality, and raw values from different
@@ -133,8 +134,8 @@ export default function MethodologyPage() {
         </div>
         <p className="mt-3">
           A weighted RMS distance is calculated between two players&rsquo; standardized vectors, then converted to a
-          0–100 Similarity Index: <code className="rounded bg-arena-panel px-1.5 py-0.5">Similarity Index = max(0, 100 − {SIMILARITY_SCALE} × weighted_RMS_distance)</code>.
-          A score of 91 means 91/100 on this project&rsquo;s statistical similarity index — <strong>not</strong> a
+          0–100 Style Match score: <code className="rounded bg-arena-panel px-1.5 py-0.5">Style Match = max(0, 100 − {SIMILARITY_SCALE} × weighted_RMS_distance)</code>.
+          A score of 91 means 91/100 on this project&rsquo;s Style Match scale — <strong>not</strong> a
           91% probability that two players are alike. Awards, popularity, Hall of Fame status, draft position, names,
           and team reputation never factor into this calculation.
         </p>
@@ -252,7 +253,7 @@ export default function MethodologyPage() {
           A half-court of distance zones: 0&ndash;3 ft, 3&ndash;10 ft, 10&ndash;16 ft, 16 ft to the three-point line,
           three-pointers, and (where shot locations exist) deep threes, meaning three-point attempts 30 feet or more from the
           basket. Hover or focus a zone for its makes, attempts and shooting %; click to keep it selected. For every regular
-          season from 1996&ndash;97 on, counts come from each recorded shot&rsquo;s location (a stats.nba.com shot-chart
+          season from {seasonLabel(SEASON_MIN)} on, counts come from each recorded shot&rsquo;s location (a stats.nba.com shot-chart
           dataset matched to Basketball-Reference players); &ldquo;Show shots&rdquo; plots them. A season without shot
           locations falls back to Basketball-Reference&rsquo;s distance-range shares with estimated counts and no deep-three
           split. Shot locations do not affect any similarity score. Details: the &ldquo;About this data&rdquo; note under the court.
@@ -303,8 +304,8 @@ export default function MethodologyPage() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong>What it does.</strong> Simulate uses what players did over a <em>completed season</em> to estimate how a
-            hypothetical team would have done: an 82-game season, a seven-game series, or a historical playoff bracket (1996&ndash;97
-            to 2025&ndash;26). It is not a preseason forecast. It uses a separate model fitted to real team results, not the six scores above.
+            hypothetical team would have done: an 82-game season, a seven-game series, or a historical playoff bracket ({seasonLabel(SIM_SEASONS[0])}{" "}
+            to {seasonLabel(SIM_SEASONS[1])}). It is not a preseason forecast. It uses a separate model fitted to real team results, not the six scores above.
             In a bracket replay, series that really happened keep their real host; a new matchup is hosted by the team with the better
             regular-season record, then by the team that won an uneven season series, and otherwise by a labelled assumption you can
             change (default: better point differential, which is not an official NBA rule). Seeds are published seeds, shown for display only.
@@ -341,12 +342,12 @@ export default function MethodologyPage() {
       </Section>
 
       {LIVE && (
-      <Section id="daily-dna-match" title="Daily DNA Match: which season did one game resemble?">
+      <Section id="daily-dna-match" title="Played like: which season did one game resemble?">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
-            <strong>What it compares.</strong> One current game against qualified historical player-seasons (1996&ndash;97 to
-            2025&ndash;26). It is not a game-to-game comparison, it doesn&rsquo;t say two players are alike overall, and it is separate
-            from the Similarity Index above, which it does not use or change.
+            <strong>What it compares.</strong> One current game against qualified historical player-seasons ({seasonLabel(SEASON_MIN)} to{" "}
+            {seasonLabel(SEASON_MAX)}). It is not a game-to-game comparison, it doesn&rsquo;t say two players are alike overall, and it is separate
+            from the Style Match score above, which it does not use or change.
           </li>
           <li>
             <strong>The ten features.</strong> Points per 100 possessions, usage, true shooting, free throws per shot, three-point share
@@ -371,7 +372,7 @@ export default function MethodologyPage() {
             the highest-ranked season of each player is used, so the three are different players.
           </li>
           <li>
-            <strong>Match strength (Style Resemblance): a percentile, shown in words.</strong> The card shows a label (very close, close, fair, looser) and a sentence such as &ldquo;this game looked more like DeRozan&rsquo;s 2021-22 than 89% of NBA games look like the player&rsquo;s own season&rdquo;. The reference is real
+            <strong>Match strength: a percentile, shown in words.</strong> The card shows a label (very close, close, fair, looser) and a sentence such as &ldquo;this game looked more like DeRozan&rsquo;s 2021-22 than 89% of NBA games look like the player&rsquo;s own season&rdquo;. The reference is real
             2025&ndash;26 games, each measured against that same player&rsquo;s <em>own</em> season. A 90th percentile match means this
             game sat closer to the matched season than 90% of those games sat to their own player&rsquo;s season. It is not a percent
             similar (a 99th percentile match is not &ldquo;99% identical&rdquo;), not the match&rsquo;s rank among the 10,000 seasons
@@ -428,7 +429,7 @@ export default function MethodologyPage() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Box-score and rate statistics cannot capture every part of basketball performance — screening, spacing gravity, communication, and other off-ball value are not measured here.</li>
           <li>Steals and blocks are the only defensive box-score signals available; they are an incomplete measure of defensive activity, not a complete one.</li>
-          <li>Correlation in a statistical profile is not causation, and a high Similarity Index is not a claim that two players play alike in ways beyond what these specific features measure.</li>
+          <li>Correlation in a statistical profile is not causation, and a high Style Match score is not a claim that two players play alike in ways beyond what these specific features measure.</li>
           <li>Player photos come from the NBA, ESPN and Basketball-Reference headshot libraries and verified Wikimedia Commons files, matched by player id (never by name). A historical season never shows a photo of the player as a coach or broadcaster. Players without a verified photo get a team-color graphic. Behind each portrait sits that season&rsquo;s team color and, when a logo is confirmed for that season, a faint team logo: stronger behind large portraits, very faint on small cards, none on the smallest. A historical season never gets today&rsquo;s logo unless that logo was already in use then (Glen Rice&rsquo;s 1996-97 Hornets or LeBron James&rsquo;s 2008-09 Cavaliers show the team color only). See <a href="/credits" className="inline-text-link text-court-orange-bright hover:underline">Photo Credits</a>.</li>
         </ul>
       </Section>

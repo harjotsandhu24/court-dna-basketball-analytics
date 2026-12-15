@@ -4,7 +4,7 @@ The settled product decisions and the review status of recent work. "Approved" m
 promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
 numbers in brackets). Working rules: `CLAUDE.md`.
 
-Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
+Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
 
 **Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
 [105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
@@ -89,6 +89,12 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
   Standouts rank 10 and show 5 with "Show 5 more"; Standouts take the full width when Trending has no rows; the
   "30 seasons" band gets a "Go deeper" lead, career chips for tonight's featured players and icon tiles (compact on
   phones). Phone portraits keep the approved rule: no logo behind the portrait under 640 px (team badge beside the team line).
+- **DNA Daily layout [123-125]: approved by the owner (Dec 14), pending his physical-iPhone check.**
+- **Final pre-release consistency pass [126] (owner, Dec 14):** natural featured wording, rule-B takeaways state both
+  qualifying parts, one match line form ("Very close match · 99th percentile"; weak: "Closest historical season" /
+  "Not a close match · 74th percentile"), archive ranges read from `public/data/meta.json` and labelled completed
+  seasons, methodology three-point claim corrected (about doubled, not tripled), one name per concept. No features,
+  calculations or layouts changed.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

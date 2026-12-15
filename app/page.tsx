@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
   }
   return {
     title: "DNA Daily — COURT DNA",
-    description: `Today's NBA games, last night's results, the night's most impressive and rarest performances, and ${SEASON_COUNT} seasons of player style comparisons.`,
+    description: `Today's NBA games, last night's results, the night's most impressive and rarest performances, and ${SEASON_COUNT} completed seasons of player style comparisons.`,
     alternates: { canonical: "/" },
   };
 }
