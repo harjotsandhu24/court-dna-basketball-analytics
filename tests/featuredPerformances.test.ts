@@ -171,6 +171,23 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(pl).toMatch(/weak \? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange\/10 text-court-orange-bright"/);
     expect(pl).toContain("const word = weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[s];");
   });
+  it("portraits blend instead of sitting in boxes; rarity figures stand out; trending changes carry PPG (owner, Dec 15)", () => {
+    const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
+    expect(pl).toMatch(/<span className="photo-fade-bottom relative block"><PlayerPhoto [^>]*bare preferCutout \/>/);
+    expect(fs.readFileSync("components/FeaturedMatchup.tsx", "utf8")).toContain("photo-resp wide fluid photo-blend-sides");
+    expect(src).toContain("performances this season matched this line");
+    expect(src).not.toContain("matching player-games");
+    expect(src.match(/<RarityText text=\{featuredTakeaway\(story\)\} \/>/g)?.length).toBe(2);
+    expect(src).toMatch(/>PPG<\/span>/);
+  });
+  it("Shooting DNA is findable: homepage Shot Profiles preview and a jump link on Shot Profiles, same summary rules", () => {
+    const show = fs.readFileSync("components/home/ShotShowcase.tsx", "utf8");
+    expect(show).toContain("shootingDnaSummary({");
+    expect(show).toContain('if (s.status === "ok") setDna(s);');
+    expect(show).toContain("href={`${href}#shooting-dna`}");
+    expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
+    expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain('href="#shooting-dna"');
+  });
   it("supporting stories line up across the three-story spread (subgrid rows)", () => {
     expect(src).toContain("lg:grid-rows-[auto_1fr]");
     expect(src).toContain("lg:row-span-2 lg:grid lg:grid-rows-subgrid");

@@ -155,7 +155,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section aria-labelledby="standouts-h" className="group/so mt-12 min-w-0">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
-          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other rare stat lines, ranked by how few games this season matched them.</p>
+          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other rare stat lines, ranked by how few performances this season matched them.</p>
           {incomplete && slate && (
             <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-standouts-incomplete>
               <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
@@ -180,8 +180,8 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               const n = p.matching.toLocaleString("en-US");
               return (
                 <li key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:grid " : "grid "}ix-row group relative grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line py-3 pl-1 pr-2 [transform:translateZ(0)] sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:pl-2`} data-standout-row>
-                  <span className="self-start pt-0.5 md:self-center md:pt-0"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={52} rounded="lg" decorative fluid /></span>
-                  <div className="grid min-w-0 gap-y-1 md:grid-cols-[minmax(0,13rem)_minmax(0,11rem)_minmax(0,1fr)_minmax(0,16rem)] md:items-center md:gap-x-6">
+                  <span className="photo-fade-bottom self-start pt-0.5 md:self-center md:pt-0"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={52} rounded="lg" decorative fluid bare /></span>
+                  <div className="grid min-w-0 gap-y-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.25fr)] md:items-center md:gap-x-8 lg:gap-x-10">
                     <div className="min-w-0">
                       <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit ix-title masthead block font-display text-lg leading-none text-ink sm:text-xl" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>{pn}</Link>
                       <span className="mt-1 block text-xs text-stone" data-standout-game>{game}</span>
@@ -194,12 +194,13 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                         </span>
                       ))}
                     </p>
+                    {/* p.matching counts this season's player games that reached every number in this line, this one included. */}
                     <p className="text-[13px] leading-snug text-stone-light" data-standout-rarity>
-                      <span className="font-semibold text-court-orange-bright">{p.matching === 1 ? "The only" : `Only ${n}`}</span> {p.matching === 1 ? "matching player-game this season" : "matching player-games this season"}
+                      <span className="mr-1 font-display text-lg leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance this season matched this line" : "performances this season matched this line"}
                     </p>
                     {top ? (
                       <div className="flex min-w-0 items-center gap-2.5 text-[13px] leading-snug text-stone" data-standout-match data-standout-weak={weak ? "true" : undefined}>
-                        <span className="w-9 shrink-0 sm:w-10"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={40} rounded="lg" decorative fluid /></span>
+                        <span className="photo-fade-bottom w-9 shrink-0 sm:w-10"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={40} rounded="lg" decorative fluid bare preferCutout /></span>
                         <p className="min-w-0">
                           <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
                           <span className="font-semibold text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>
@@ -298,6 +299,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
               <span className={`self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
                 <span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>
                 {Math.abs(r.delta).toFixed(1)}
+                <span className="ml-0.5 font-sans text-[10px] font-semibold tracking-wide text-stone-light">PPG</span>
               </span>
               <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
                 <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
@@ -349,6 +351,13 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
   );
 }
 
+/** The takeaway with its rarity number set apart ("Only 18", "Only one", "The highest-rated"): same words, stronger emphasis. */
+function RarityText({ text }: { text: string }) {
+  const m = text.match(/^(Only (?:one|[\d,]+)|The only|The highest-rated)/);
+  if (!m) return <>{text}</>;
+  return <><span className="font-display text-[1.2em] leading-none tracking-wide text-court-orange-bright tabular" data-rarity-figure>{m[1]}</span>{text.slice(m[1].length)}</>;
+}
+
 /** Full name and result under the headline (the stat line carries the box score, so nothing is said twice). */
 function Byline({ sp, name }: { sp: FeaturedStory["performance"]; name: string }) {
   const r = resultPhrase(sp.game, sp.line.teamId);
@@ -397,7 +406,7 @@ async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; st
                   </h3>
                   <Byline sp={sp} name={spName} />
                   <StatLine sp={sp} extra={extra} team={spTeam} opp={spOpp} storyDate={storyDate} />
-                  <p className="mt-3 max-w-md text-[14px] leading-snug text-ink-light sm:text-[15px] sm:leading-relaxed" data-featured-why>{featuredTakeaway(story)}</p>
+                  <p className="mt-3 max-w-md text-[14px] leading-snug text-ink-light sm:text-[15px] sm:leading-relaxed" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
                 </div>
                 <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-2 sm:col-span-1 sm:col-start-2 sm:self-start sm:pb-9 sm:pl-4 sm:pr-6 sm:pt-5" />
                 {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
@@ -478,7 +487,7 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
           </h3>
           <Byline sp={sp} name={spName} />
           <StatLine sp={sp} extra={extraStats(story)} team={spTeam} opp={spOpp} storyDate={storyDate} small />
-          <p className="mt-2 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why>{featuredTakeaway(story)}</p>
+          <p className="mt-2 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
         </div>
         <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-3 sm:col-span-1 sm:col-start-2 sm:self-start sm:pb-4 sm:pl-2 sm:pr-6 sm:pt-4" />
         <Link href={gameHref} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
