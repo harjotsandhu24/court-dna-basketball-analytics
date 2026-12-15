@@ -3,7 +3,7 @@ import { addDays, formatTipTime, leagueDateOf, parseLeagueDate, seasonForDate } 
 import { formatDelta, formatMetric, metricOver } from "@/lib/live/metrics";
 import { checkColumns, gameStatus, instantStr, normalizeShots, overtimesFromText } from "@/lib/live/normalize";
 import { isDelayed } from "@/lib/live/assemble";
-import { featuredStory, latestCompletedDate, MIN_BASELINE_GAMES, pregameBaseline, standoutsOn, teamFormBefore, trendingAsOf, windowAt } from "@/lib/live/derive";
+import { featuredPerformances, latestCompletedDate, MIN_BASELINE_GAMES, pregameBaseline, standoutsOn, teamFormBefore, trendingAsOf, windowAt } from "@/lib/live/derive";
 import { packShots, periodScores, shotProfile } from "@/lib/live/pbp";
 import { decodeShots } from "@/lib/shotLocations";
 import { historicalLink, normalizeName } from "@/lib/live/identity";
@@ -174,16 +174,18 @@ describe("derived editions", () => {
     const tie = buildSeason([games[0]], [{ game: games[0].id, player: "Z", team: T.BOS, pts: 20, ast: 1 }, { game: games[0].id, player: "Y", team: T.NYK, pts: 20, ast: 5 }, { game: games[0].id, player: "X", team: T.NYK, pts: 20, ast: 5 }]);
     expect(standoutsOn(tie, games[0].date).map((p) => p.line.playerId)).toEqual(["X", "Y", "Z"]);
   });
-  it("features the biggest jump over the pregame average once players have enough games", () => {
-    const f = featuredStory(s, last.date)!;
-    expect(f.kind).toBe("above_average");
-    expect(f.performance.line.playerId).toBe("A");
-    expect(f.baseline.games).toBeGreaterThanOrEqual(MIN_BASELINE_GAMES);
-    expect(f.series.at(-1)!.current).toBe(true);
+  it("features one card with the chart series and the scoring baseline as context", () => {
+    const f = featuredPerformances(s, last.date);
+    expect(f).toHaveLength(1); // a small season: under the early-season pool, so the single highest Game Score
+    expect(f[0].kind).toBe("fallback");
+    expect(f[0].performance.line.playerId).toBe("A");
+    expect(f[0].baseline.games).toBeGreaterThanOrEqual(MIN_BASELINE_GAMES);
+    expect(f[0].delta).not.toBeNull();
+    expect(f[0].series.at(-1)!.current).toBe(true);
   });
-  it("falls back to the labeled top scorer early in the season", () => {
-    const early = featuredStory(s, games[1].date)!;
-    expect(early.kind).toBe("top_scorer");
+  it("gives no points-above-average context before the player has enough earlier games", () => {
+    const early = featuredPerformances(s, games[1].date)[0];
+    expect(early.kind).toBe("fallback");
     expect(early.delta).toBeNull();
   });
   it("trends compare the last 5 with every earlier game (no overlap) and need 10 earlier games", () => {

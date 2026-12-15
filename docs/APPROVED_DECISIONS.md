@@ -51,7 +51,7 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 ## Implemented, awaiting owner's physical-iPhone sign-off (Phase 3 Task 1, Dec 11-12)
 - **Standout performances [106]:** lines with 10+ PTS, REB or AST or 5+ STL or BLK, ranked by how few player games this
   season reached all of those numbers; one box-score reason per row; Played-like percentile labelled
-  "match strength"; incomplete-night note; stacked entries on phones. Featured story unchanged.
+  "match strength"; incomplete-night note; stacked entries on phones. (Featured story: replaced by [119].)
 - **Surnames [107]:** one shared helper; suffixes (Jr., Sr., II-V) never shown as the surname.
 - **Closest historical season when none qualifies [108]:** shown as "Closest historical season — not a close match"
   (weak-match checks: Davis → O'Quinn, Young → Billups, Kyshawn George → Pokusevski); matching model unchanged.
@@ -62,6 +62,12 @@ Last updated: Dec 14, 2026 (branch `court-dna-2`, PR #1 open and unmerged; produ
 - **Audit corrections (independent audit, Dec 14) [116, 117]:** the scoring-based Big fallback is shown as "Scoring
   Big" (strict, rim-pressure-backed seasons stay "Interior Scorer"); ineligible seasons' Playing Style numbers are
   labelled reference placements, without rank badges. Display only; classifications, percentiles and data unchanged.
+- **Featured performances [119] (owner-approved Dec 14; rules A and B, no rule C):** up to 3 full story cards per
+  completed date, chosen by Game Score: top 0.5% of the season's player games through the date (A), or top 2.5% with a
+  Standout line reached by at most 0.1% of them (B); ordered by Game Score, then rarer line; no qualifier, or under
+  1,000 player games, = the night's highest Game Score alone. Points above average is context only. Featured players
+  stay eligible for Standouts (the old exclusion is removed). Stacked cards with a name list on multi-card nights;
+  charts on cards 2-3 start collapsed below the xl breakpoint. Standout rarity method and matching model unchanged.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

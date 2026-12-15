@@ -37,6 +37,9 @@ export interface FixtureLine {
   tov?: number;
   stl?: number;
   blk?: number;
+  oreb?: number;
+  dreb?: number;
+  pf?: number;
 }
 
 const D = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -75,7 +78,7 @@ export function buildSeason(games: FixtureGame[], lines: FixtureLine[], opts: { 
     return {
       season: 2027, game_id: l.game, player_id: l.player, team_id: l.team, opp_team_id: home ? g.away : g.home, game_date: D(g.date), home, win: home ? h > a : a > h,
       min: l.min ?? 30, pts: l.pts, fgm: l.fgm ?? 8, fga: l.fga ?? 16, fg3m: l.fg3m ?? 2, fg3a: l.fg3a ?? 6, ftm: l.ftm ?? 4, fta: l.fta ?? 5,
-      oreb: 1, dreb: 4, reb: l.reb ?? 5, ast: l.ast ?? 4, tov: l.tov ?? 2, stl: l.stl ?? 1, blk: l.blk ?? 0, pf: 2, plus_minus: 0,
+      oreb: l.oreb ?? 1, dreb: l.dreb ?? 4, reb: l.reb ?? 5, ast: l.ast ?? 4, tov: l.tov ?? 2, stl: l.stl ?? 1, blk: l.blk ?? 0, pf: l.pf ?? 2, plus_minus: 0,
     };
   });
   const teams = normalizeTeams([

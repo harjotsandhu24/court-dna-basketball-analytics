@@ -1,4 +1,4 @@
-import { MIN_BASELINE_GAMES, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT } from "@/lib/live/derive";
+import { FEATURED_RULE, MIN_BASELINE_GAMES, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT } from "@/lib/live/derive";
 import { METRICS } from "@/lib/live/metrics";
 
 import { STYLE_MIN_COHORT } from "@/lib/style/season";
@@ -40,7 +40,7 @@ export default function CurrentSeasonMethod() {
         </p>
         <p><strong>Rules for what&rsquo;s featured.</strong></p>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>Featured story: among a date&rsquo;s final games, the most points above the player&rsquo;s own average from earlier games of the same type (at least {MIN_BASELINE_GAMES}); ties by points, then player id. Before anyone has {MIN_BASELINE_GAMES} games, the top scorer, labeled as such.</li>
+          <li>Featured performances: Game Score (PTS + 0.4 FGM &minus; 0.7 FGA &minus; 0.4 missed FT + 0.7 OREB + 0.3 DREB + STL + 0.7 AST + 0.7 BLK &minus; 0.4 PF &minus; TOV) for every line in a date&rsquo;s final games, ranked against this season&rsquo;s player games through that date. Featured: the top {(100 - FEATURED_RULE.exceptionalPercentile).toFixed(1)}%, or the top {(100 - FEATURED_RULE.strongPercentile).toFixed(1)}% with a stat line reached by no more than {(FEATURED_RULE.rareShare * 100).toFixed(1)}% of those games (the Standout count). Up to {FEATURED_RULE.maxCards}, by Game Score, then the rarer line. When nobody qualifies, or before the season has {FEATURED_RULE.minPool.toLocaleString("en-US")} player games, the night&rsquo;s highest Game Score alone. Points above his own average (at least {MIN_BASELINE_GAMES} earlier games of the same type) are shown for context only. Featured players can also appear in Standout performances.</li>
           <li>Standout performances: lines with 10+ points, rebounds or assists or 5+ steals or blocks, ranked by how few player games this season (through that date) reached all of those numbers at once; ties by more qualifying categories, then their total, then player id.</li>
           <li>Trending scorers: regular season only. The last {TREND_RECENT} games versus every earlier game (at least {TREND_MIN_PRIOR}), so the samples never overlap; players whose latest game is more than {TREND_ACTIVE_DAYS} days old are left out. Rising and falling are listed separately and symmetrically.</li>
           <li>Records and form: regular-season final games strictly before the date, so a previewed game is never counted. The NBA Cup final doesn&rsquo;t count in records. No predictions, betting lines, injury notes or projected lineups are shown.</li>

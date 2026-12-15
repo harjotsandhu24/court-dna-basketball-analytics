@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { FEATURED_RULE, featuredPerformances, featuredWhy, gameScore, standoutPerformancesOn } from "@/lib/live/derive";
+import { buildSeason, series, T, type FixtureGame, type FixtureLine } from "./helpers/liveFixture";
+
+/**
+ * Featured performances (owner-approved Dec 14, 2026: rules A and B, up to 3 cards, single fallback). Synthetic
+ * seasons only; no real player is named. With the fixture's defaults (8-16 FG, 4-5 FT, 1+4 rebounds, 1 steal,
+ * 2 turnovers, 2 fouls) a line's Game Score is pts + 0.7 ast - 8.3.
+ */
+const history = series(101, "2026-10-21");
+const historyLines: FixtureLine[] = history.flatMap((g, i) =>
+  Array.from({ length: 10 }, (_, k) => {
+    const tail = i * 10 + k; // a known upper tail: 8 games of 40 points (GS 33.1), 40 games of 33 points (GS 26.1)
+    const pts = tail % 125 === 7 ? 40 : tail % 25 === 3 ? 33 : 10 + ((i * 7 + k * 5) % 15);
+    return { game: g.id, player: `H${k}`, team: k < 5 ? g.home : g.away, pts, ast: pts >= 33 ? 2 : 1 + ((i * 3 + k) % 8) };
+  }),
+);
+const pool = historyLines.length; // 1,010
+const night = "2027-02-05";
+const nightGames: FixtureGame[] = [
+  { id: "0022609001", date: night, home: T.LAL, away: T.GSW, score: [119, 120] },
+  { id: "0022609002", date: night, home: T.BOS, away: T.NYK, score: [113, 127] },
+];
+const L = (game: string, player: string, team: string, pts: number, ast: number, more: Partial<FixtureLine> = {}): FixtureLine => ({ game, player, team, pts, ast, ...more });
+const nightLines: FixtureLine[] = [
+  L("0022609001", "MONSTER", T.LAL, 50, 8), // GS 47.3: rule A
+  L("0022609002", "H1", T.NYK, 28, 13), // a regular (has earlier games); GS 28.8, top 2.5% but not 0.5%; 28 pts + 13 ast never reached before: rule B
+  L("0022609002", "COMMON", T.BOS, 34, 2), // GS 27.1: strong, but 34-point games aren't rare here: not featured
+  L("0022609001", "H2", T.GSW, 31, 1), // far above his own average, GS 23.4: not featured
+  L("0022609002", "QUIET", T.BOS, 12, 3),
+];
+const ids = (xs: { performance: { line: { playerId: string } } }[]) => xs.map((x) => x.performance.line.playerId);
+const season = buildSeason([...history, ...nightGames], [...historyLines, ...nightLines]);
+
+describe("featured performances: selection", () => {
+  const f = featuredPerformances(season, night);
+  it("features rule A and rule B lines, highest Game Score first", () => {
+    expect(ids(f)).toEqual(["MONSTER", "H1"]);
+    expect(f.map((x) => x.kind)).toEqual(["exceptional", "rare"]);
+    expect(f[0].gameScore).toBeCloseTo(47.3, 6);
+    expect(f[1].percentile).toBeGreaterThanOrEqual(FEATURED_RULE.strongPercentile);
+    expect(f[1].percentile).toBeLessThan(FEATURED_RULE.exceptionalPercentile);
+    expect(f[1].standout!.matching).toBe(1);
+  });
+  it("doesn't feature a strong but common line, or a breakout that is only far above his own average", () => {
+    expect(ids(f)).not.toContain("COMMON");
+    expect(ids(f)).not.toContain("H2");
+    expect(featuredPerformances(season, night).length).toBe(2);
+  });
+  it("uses a chronological pool: games after the date don't change the result", () => {
+    expect(f[0].pool).toBe(pool + nightLines.length);
+    const later: FixtureGame = { id: "0022609100", date: "2027-02-06", home: T.BOS, away: T.NYK, score: [100, 99] };
+    const withLater = buildSeason([...history, ...nightGames, later], [...historyLines, ...nightLines, ...Array.from({ length: 6 }, (_, k) => L(later.id, `F${k}`, T.BOS, 60, 15))]);
+    const g = featuredPerformances(withLater, night);
+    expect(ids(g)).toEqual(ids(f));
+    expect(g.map((x) => x.percentile)).toEqual(f.map((x) => x.percentile));
+  });
+  it("keeps featured players eligible for Standouts", () => {
+    const top = standoutPerformancesOn(season, night, 5).map((p) => p.line.playerId);
+    expect(top).toContain("MONSTER");
+    expect(top).toContain("H1");
+  });
+  it("explains each card from its own numbers", () => {
+    expect(featuredWhy(f[0])).toMatch(/^Game Score 47\.3, higher than 99\.\d% of this season's 1,015 player games\.$/);
+    expect(featuredWhy(f[1])).toMatch(/It was the only player game this season reached 28 points and 13 assists\.$/);
+  });
+  it("keeps points above average as context only", () => {
+    expect(f[0].delta).toBeNull(); // no earlier games: no average to compare with
+    expect(f[1].delta).toBeGreaterThan(0); // a regular: shown as context, ranked by Game Score, not by this
+  });
+});
+
+describe("featured performances: count, fallback and edge cases", () => {
+  it("caps at 3 cards, highest Game Score first, ties to the rarer line", () => {
+    const four = [L("0022609001", "Q1", T.LAL, 52, 4), L("0022609001", "Q2", T.GSW, 48, 4), L("0022609002", "Q3", T.NYK, 46, 4), L("0022609002", "Q4", T.BOS, 45, 4)];
+    const s = buildSeason([...history, ...nightGames], [...historyLines, ...four]);
+    const f = featuredPerformances(s, night);
+    expect(ids(f)).toEqual(["Q1", "Q2", "Q3"]);
+    const tie = buildSeason([...history, ...nightGames], [...historyLines, L("0022609001", "TA", T.LAL, 45, 4), L("0022609002", "TB", T.NYK, 42.2 as number, 8)]);
+    // equal Game Score (45 + 2.8 = 42.2 + 5.6): the 8-assist line is rarer (no earlier game reached 42 and 8)
+    expect(ids(featuredPerformances(tie, night))).toEqual(["TB", "TA"]);
+  });
+  it("shows one fallback card, the highest Game Score, on a night with no qualifier", () => {
+    const s = buildSeason([...history, ...nightGames], [...historyLines, L("0022609001", "OK1", T.LAL, 24, 5), L("0022609002", "OK2", T.NYK, 20, 9)]);
+    const f = featuredPerformances(s, night);
+    expect(ids(f)).toEqual(["OK1"]);
+    expect(f[0].kind).toBe("fallback");
+    expect(featuredWhy(f[0])).toMatch(/the night's highest\. No performance reached the featured line tonight\.$/);
+  });
+  it("shows one fallback card early in the season, before the pool is large enough", () => {
+    const short = history.slice(0, 20);
+    const s = buildSeason([...short, ...nightGames], [...historyLines.filter((l) => short.some((g) => g.id === l.game)), ...nightLines]);
+    const f = featuredPerformances(s, night);
+    expect(f[0].pool).toBeLessThan(FEATURED_RULE.minPool);
+    expect(ids(f)).toEqual(["MONSTER"]);
+    expect(f[0].kind).toBe("fallback");
+    expect(featuredWhy(f[0])).toMatch(/Early in the season/);
+  });
+  it("counts only final games with box scores; an unfinished game's lines wait", () => {
+    const live: FixtureGame = { id: "0022609003", date: night, home: T.BOS, away: T.LAL, status: "in_progress", statusText: "Q3 5:00" };
+    const s = buildSeason([...history, ...nightGames, live], [...historyLines, ...nightLines, L(live.id, "LIVE", T.BOS, 60, 12)]);
+    expect(ids(featuredPerformances(s, night))).not.toContain("LIVE");
+  });
+  it("includes Cup games", () => {
+    const cup: FixtureGame[] = [{ id: "0062609001", date: night, home: T.LAL, away: T.GSW, score: [110, 105], type: "cup_final" }];
+    const s = buildSeason([...history, ...cup], [...historyLines, L(cup[0].id, "CUP", T.LAL, 50, 8)]);
+    expect(ids(featuredPerformances(s, night))).toEqual(["CUP"]);
+  });
+  it("gives no Game Score when a box-score number is missing (the line is left out, never guessed)", () => {
+    const full = { pts: 10, fgm: 4, fga: 9, fta: 2, ftm: 2, oreb: 1, dreb: 3, stl: 1, ast: 2, blk: 0, pf: 2, tov: 1 };
+    expect(gameScore(full as never)).toBeCloseTo(10 + 1.6 - 6.3 + 0.7 + 0.9 + 1 + 1.4 - 0.8 - 1, 10);
+    expect(gameScore({ ...full, fga: null } as never)).toBeNull();
+    expect(gameScore({ ...full, pf: null } as never)).toBeNull();
+  });
+  it("returns nothing when the date has no final games", () => {
+    expect(featuredPerformances(season, "2027-03-01")).toEqual([]);
+  });
+});

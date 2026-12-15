@@ -156,8 +156,8 @@ function finalLinesOn(s: LiveSeason, date: string): Performance[] {
 }
 
 /**
- * Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. Used by the featured
- * story's early-season fallback (the top scorer); the Standout performances section uses standoutPerformancesOn.
+ * Rule: most points; ties broken by assists, then by the player's id (stable). Final games only. The Standout
+ * performances section uses standoutPerformancesOn and the featured cards use featuredPerformances.
  */
 export function standoutsOn(s: LiveSeason, date: string, limit = 5): Performance[] {
   return finalLinesOn(s, date)
@@ -193,7 +193,8 @@ const played = (l: PlayerGameLine) => l.min != null && l.min > 0;
  * A line is eligible when it reached 10+ points, rebounds or assists, or 5+ steals or blocks (STANDOUT_THRESHOLD). For each, count this season's player games (final competitive games through the date, this one
  * included) that reached ALL of its qualifying numbers at once; fewer = rarer. No category is weighted: rarity
  * is the common scale. Ranking: fewest matching games; ties by more qualifying categories, then the larger
- * total of those numbers, then player id. `exclude` leaves one line out (the featured story) before ranking.
+ * total of those numbers, then player id. `exclude` leaves one line out before ranking (DNA Daily no longer uses it:
+ * featured players stay eligible, owner Dec 14).
  */
 export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | null): StandoutPerformance[] {
   const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && !(exclude && p.line.gameId === exclude.gameId && p.line.playerId === exclude.playerId));
@@ -266,46 +267,120 @@ export function slateProgress(s: LiveSeason, date: string): { final: number; tot
   return { final, total: gs.length, awaitingBox: scored.length - final };
 }
 
+/**
+ * Game Score (John Hollinger's public box-score formula): PTS + 0.4 FGM - 0.7 FGA - 0.4 (FTA - FTM) + 0.7 OREB
+ * + 0.3 DREB + STL + 0.7 AST + 0.7 BLK - 0.4 PF - TOV. Null when any input is missing (never guessed).
+ */
+export function gameScore(l: PlayerGameLine): number | null {
+  const v = [l.pts, l.fgm, l.fga, l.fta, l.ftm, l.oreb, l.dreb, l.stl, l.ast, l.blk, l.pf, l.tov];
+  if (v.some((x) => x == null)) return null;
+  return l.pts! + 0.4 * l.fgm! - 0.7 * l.fga! - 0.4 * (l.fta! - l.ftm!) + 0.7 * l.oreb! + 0.3 * l.dreb! + l.stl! + 0.7 * l.ast! + 0.7 * l.blk! - 0.4 * l.pf! - l.tov!;
+}
+
+/** Featured performances rule (owner-approved Dec 14, 2026; rules A and B; no rule C). */
+export const FEATURED_RULE = {
+  /** A: Game Score in the top 0.5% of this season's player games through the date. */
+  exceptionalPercentile: 99.5,
+  /** B: Game Score in the top 2.5% ... */
+  strongPercentile: 97.5,
+  /** ... and a Standout line (existing rarity count, unchanged) matched by at most 0.1% of those games. */
+  rareShare: 0.001,
+  maxCards: 3,
+  /** Early season: until the season has this many player games, percentiles are unstable and one fallback card is shown. */
+  minPool: 1000,
+} as const;
+
 export interface FeaturedStory {
-  kind: "above_average" | "top_scorer";
+  /** exceptional = rule A; rare = rule B (and not A); fallback = nobody qualified, or too early in the season */
+  kind: "exceptional" | "rare" | "fallback";
   performance: Performance;
+  gameScore: number;
+  /** Share (0-100) of this season's player games through the date with a lower Game Score. */
+  percentile: number;
+  /** The line's Standout entry (rarity count) when it reached a Standout threshold, else null. */
+  standout: StandoutPerformance | null;
+  /** Player games this season through the date (the comparison pool for the percentile). */
+  pool: number;
+  /** Supporting context only: the pregame scoring baseline and points above it (null under MIN_BASELINE_GAMES). */
   baseline: Baseline;
-  /** points minus the pregame scoring average (only for above_average) */
   delta: number | null;
   /** The player's points in every game of that type through this one, for the chart. */
   series: Array<{ gameId: string; date: string; pts: number | null; current: boolean; oppTeamId: string | null; home: boolean | null }>;
 }
 
 /**
- * Rule: among final games on the date, the performance with the most points ABOVE the player's pregame
- * scoring average, for players with at least MIN_BASELINE_GAMES earlier appearances of the same game type;
- * ties by points, then player id. Early in the season, when nobody qualifies, the top scorer is featured
- * instead and labeled as such.
+ * Featured performances for a date (DNA Daily). Candidates: played lines from the date's final competitive games
+ * with a Game Score. Percentiles are chronological: the pool is this season's played player games in final
+ * competitive games on or before the date (the same pool as the Standout rarity count).
+ * Qualifies: (A) percentile >= 99.5, or (B) percentile >= 97.5 and a Standout line matched by <= 0.1% of the pool.
+ * Order: Game Score, then rarer (fewer matching games), then player id. At most 3. If nobody qualifies, or the pool
+ * is under FEATURED_RULE.minPool, one card: the highest Game Score. Points above average never selects anyone.
  */
-export function featuredStory(s: LiveSeason, date: string): FeaturedStory | null {
-  const perfs = finalLinesOn(s, date).filter((p) => p.line.pts != null);
-  if (!perfs.length) return null;
-  let best: { p: Performance; base: Baseline; delta: number } | null = null;
-  for (const p of perfs) {
-    const base = pregameBaseline(s, p.line.playerId, date, p.line.type, ["pts"]);
-    const avg = base.values.pts;
-    if (base.games < MIN_BASELINE_GAMES || avg == null) continue;
-    const delta = p.line.pts! - avg;
-    if (
-      !best ||
-      delta > best.delta ||
-      (delta === best.delta && (p.line.pts! > best.p.line.pts! || (p.line.pts === best.p.line.pts && p.line.playerId < best.p.line.playerId)))
-    ) best = { p, base, delta };
+export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory[] {
+  const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && gameScore(p.line) != null);
+  if (!candidates.length) return [];
+  const scores: number[] = [];
+  for (const g of s.games) {
+    if (g.date > date || !hasFinalScore(g) || !COMPETITIVE.includes(g.type)) continue;
+    for (const l of seasonIndex(s).linesByGame.get(g.id) ?? []) {
+      const gs = played(l) ? gameScore(l) : null;
+      if (gs != null) scores.push(gs);
+    }
   }
-  const chosen = best ?? (() => {
-    const top = standoutsOn(s, date, 1)[0];
-    return top ? { p: top, base: pregameBaseline(s, top.line.playerId, date, top.line.type, ["pts"]), delta: null } : null;
-  })();
-  if (!chosen) return null;
-  const series = (seasonIndex(s).linesByPlayer.get(chosen.p.line.playerId) ?? [])
-    .filter((l) => l.type === chosen.p.line.type && l.date <= date)
-    .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === chosen.p.line.gameId, oppTeamId: l.oppTeamId ?? null, home: l.home ?? null }));
-  return { kind: best ? "above_average" : "top_scorer", performance: chosen.p, baseline: chosen.base, delta: chosen.delta, series };
+  scores.sort((a, b) => a - b);
+  const below = (x: number) => { let lo = 0, hi = scores.length; while (lo < hi) { const m = (lo + hi) >> 1; if (scores[m] < x) lo = m + 1; else hi = m; } return lo; };
+  const rarity = new Map(standoutPerformancesOn(s, date, Infinity).map((p) => [`${p.line.gameId}|${p.line.playerId}`, p]));
+  const rows = candidates.map((p) => {
+    const gs = gameScore(p.line)!;
+    const percentile = (100 * below(gs)) / scores.length;
+    const standout = rarity.get(`${p.line.gameId}|${p.line.playerId}`) ?? null;
+    const a = percentile >= FEATURED_RULE.exceptionalPercentile;
+    const b = percentile >= FEATURED_RULE.strongPercentile && !!standout && standout.matching / standout.pool <= FEATURED_RULE.rareShare;
+    return { p, gs, percentile, standout, kind: (a ? "exceptional" : b ? "rare" : null) as FeaturedStory["kind"] | null };
+  });
+  const order = (x: (typeof rows)[number], y: (typeof rows)[number]) =>
+    (y.gs - x.gs) || ((x.standout?.matching ?? Infinity) - (y.standout?.matching ?? Infinity)) || x.p.line.playerId.localeCompare(y.p.line.playerId);
+  rows.sort(order);
+  const early = scores.length < FEATURED_RULE.minPool;
+  const qualified = early ? [] : rows.filter((r) => r.kind);
+  const chosen = qualified.length ? qualified.slice(0, FEATURED_RULE.maxCards) : [{ ...rows[0], kind: "fallback" as const }];
+  return chosen.map((r) => {
+    const base = pregameBaseline(s, r.p.line.playerId, date, r.p.line.type, ["pts"]);
+    const avg = base.values.pts;
+    const delta = base.games >= MIN_BASELINE_GAMES && avg != null && r.p.line.pts != null ? r.p.line.pts - avg : null;
+    const series = (seasonIndex(s).linesByPlayer.get(r.p.line.playerId) ?? [])
+      .filter((l) => l.type === r.p.line.type && l.date <= date)
+      .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === r.p.line.gameId, oppTeamId: l.oppTeamId ?? null, home: l.home ?? null }));
+    return { kind: r.kind!, performance: r.p, gameScore: r.gs, percentile: r.percentile, standout: r.standout, pool: scores.length, baseline: base, delta, series };
+  });
+}
+
+const fmtInt = (x: number) => x.toLocaleString("en-US");
+
+/** "higher than 99.9% of" (one decimal from the 99th percentile up, so the top games aren't all "99%"). */
+function percentText(p: number): string {
+  return p >= 99 ? `${(Math.floor(p * 10) / 10).toFixed(1)}%` : `${Math.floor(p)}%`;
+}
+
+/**
+ * Why a card is featured, built only from its own numbers (display text). Rule B adds the Standout rarity count;
+ * a fallback says it is the night's highest Game Score, and early in the season says why only one card is shown.
+ */
+export function featuredWhy(f: FeaturedStory): string {
+  const gs = `Game Score ${f.gameScore.toFixed(1)}`;
+  if (f.kind === "fallback") {
+    return f.pool < FEATURED_RULE.minPool
+      ? `${gs}, the night's highest. Early in the season one performance is featured until there are enough games to compare.`
+      : `${gs}, the night's highest. No performance reached the featured line tonight.`;
+  }
+  const base = `${gs}, higher than ${percentText(f.percentile)} of this season's ${fmtInt(f.pool)} player games.`;
+  if (f.kind === "rare" && f.standout) {
+    const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
+    const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+    const m = f.standout.matching;
+    return `${base} ${m === 1 ? "It was the only player game" : `Only ${fmtInt(m)} player games`} this season reached ${list}.`;
+  }
+  return base;
 }
 
 export interface TrendRow {
