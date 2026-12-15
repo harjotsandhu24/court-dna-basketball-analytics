@@ -296,10 +296,10 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
                 <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} teamId={r.teamId} season="current" size={48} rounded="lg" decorative fluid />
               </span>
               <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink 2xl:text-base" data-trend-name>{n}</span>
-              <span className={`self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
-                <span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>
-                {Math.abs(r.delta).toFixed(1)}
-                <span className="ml-0.5 font-sans text-[10px] font-semibold tracking-wide text-stone-light">PPG</span>
+              {/* The change with its unit under it, so the name keeps its line. */}
+              <span className={`flex flex-col items-end self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
+                <span><span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>{Math.abs(r.delta).toFixed(1)}</span>
+                <span className="mt-0.5 font-sans text-[10px] font-semibold tracking-[0.08em] text-stone-light">PPG</span>
               </span>
               <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
                 <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
