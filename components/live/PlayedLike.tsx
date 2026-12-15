@@ -196,7 +196,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
   const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
   return (
-    <div className="border-t border-white/10 px-5 py-6 sm:px-8" data-played-like data-match-weak={weak ? "true" : undefined}>
+    <div className="px-5 pb-6 pt-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
       {/* The next-closest list sits beside the story on wide screens; with nothing to list, the story uses the width. */}
       <div className={`grid gap-x-10 gap-y-6 ${view.matches.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
         <div className="min-w-0 max-w-5xl" data-match-primary data-match-weak={weak ? "true" : undefined} data-match-distance={m.distance}>

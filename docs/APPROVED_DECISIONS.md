@@ -113,6 +113,16 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   inner boxes (portrait, name, season, match-strength badge; In common and Biggest difference side by side with
   coloured rules; next closest as a plain list); supporting stories use the same layout at a smaller scale with the
   one-line match form. Standouts use the full width; sections are spaced evenly.
+- **Featured lines left out of Standouts [129] (owner, Dec 15; replaces "featured players stay eligible", Dec 14):**
+  DNA Daily passes its featured performances to `standoutPerformancesOn` as `exclude`; the next-rarest qualifying lines
+  fill the places. Excluded lines stay in the season pool, so counts, order and thresholds are unchanged, and the
+  featured rule B still reads the full ranking.
+- **DNA Daily visual refinement [129] (owner, Dec 15):** team-colour washes run past each story's lower edge and fade
+  into its comparison, portraits fade out at the bottom (no hard cut), thinner separators; the lead uses the
+  portrait-beside-headline layout on phones with its actions full width below; Standouts are one compact list at every
+  width (portrait, name and matchup, stat line, one rarity line, closest historical season, whole row to Game DNA) with
+  "Show more" and a "Show stat details" toggle for the full reason. Phone rule unchanged: no logo behind portraits
+  under 640 px.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

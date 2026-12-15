@@ -56,10 +56,18 @@ describe("featured performances: selection", () => {
     expect(ids(g)).toEqual(ids(f));
     expect(g.map((x) => x.percentile)).toEqual(f.map((x) => x.percentile));
   });
-  it("keeps featured players eligible for Standouts", () => {
-    const top = standoutPerformancesOn(season, night, 5).map((p) => p.line.playerId);
-    expect(top).toContain("MONSTER");
-    expect(top).toContain("H1");
+  it("leaves featured performances out of Standouts and fills the places from the same ranking (owner, Dec 15)", () => {
+    const key = (p: { line: { gameId: string; playerId: string } }) => `${p.line.gameId}|${p.line.playerId}`;
+    const all = standoutPerformancesOn(season, night, Infinity);
+    expect(all.map((p) => p.line.playerId)).toContain("MONSTER"); // the ranking itself still sees every line
+    const featured = f.map((x) => ({ gameId: x.performance.line.gameId, playerId: x.performance.line.playerId }));
+    const shown = standoutPerformancesOn(season, night, 5, featured);
+    const fk = new Set(featured.map((x) => `${x.gameId}|${x.playerId}`));
+    expect(shown.some((p) => fk.has(key(p)))).toBe(false);
+    // Same order and counts as the full ranking with the featured lines removed: nothing re-ranked, no threshold moved.
+    const expected = all.filter((p) => !fk.has(key(p))).slice(0, 5);
+    expect(shown.map(key)).toEqual(expected.map(key));
+    expect(shown.map((p) => p.matching)).toEqual(expected.map((p) => p.matching));
   });
   it("explains each card from its own numbers", () => {
     expect(featuredWhy(f[0])).toMatch(/^Game Score 47\.3, higher than 99\.\d% of this season's 1,015 player games\.$/);
@@ -156,7 +164,9 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toContain("lg:row-span-2 lg:grid lg:grid-rows-subgrid");
   });
   it("ranks ten Standouts, shows five, and reveals the rest on request", () => {
-    expect(src).toContain("standoutPerformancesOn(s, storyDate, 10)");
+    expect(src).toContain("standoutPerformancesOn(s, storyDate, 10, featuredLines)");
+    expect(src).toContain('id="standouts-detail" type="checkbox"'); // the full reason per line, one tap away
+    expect(src).toMatch(/hidden text-xs leading-snug text-ink-light group-has-\[#standouts-detail:checked\]\/so:block[^"]*" data-standout-reason/);
     expect(src).toContain("const STANDOUTS_SHOWN = 5;");
     expect(src).toContain('id="standouts-more" type="checkbox"');
   });

@@ -193,11 +193,14 @@ const played = (l: PlayerGameLine) => l.min != null && l.min > 0;
  * A line is eligible when it reached 10+ points, rebounds or assists, or 5+ steals or blocks (STANDOUT_THRESHOLD). For each, count this season's player games (final competitive games through the date, this one
  * included) that reached ALL of its qualifying numbers at once; fewer = rarer. No category is weighted: rarity
  * is the common scale. Ranking: fewest matching games; ties by more qualifying categories, then the larger
- * total of those numbers, then player id. `exclude` leaves one line out before ranking (DNA Daily no longer uses it:
- * featured players stay eligible, owner Dec 14).
+ * total of those numbers, then player id. `exclude` leaves lines out of the list before ranking: DNA Daily passes its
+ * featured performances (owner, Dec 15: a featured game isn't repeated in Standouts; the next-rarest lines fill the
+ * places). Excluded lines stay in the season pool, so every count and the order of the rest are unchanged, and the
+ * qualification thresholds never move.
  */
-export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | null): StandoutPerformance[] {
-  const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && !(exclude && p.line.gameId === exclude.gameId && p.line.playerId === exclude.playerId));
+export function standoutPerformancesOn(s: LiveSeason, date: string, limit = 5, exclude?: { gameId: string; playerId: string } | ReadonlyArray<{ gameId: string; playerId: string }> | null): StandoutPerformance[] {
+  const ex = exclude == null ? [] : Array.isArray(exclude) ? exclude : [exclude as { gameId: string; playerId: string }];
+  const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && !ex.some((e) => p.line.gameId === e.gameId && p.line.playerId === e.playerId));
   if (!candidates.length) return [];
   const pool: PlayerGameLine[] = [];
   for (const g of s.games) {
