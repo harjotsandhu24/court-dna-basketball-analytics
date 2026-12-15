@@ -136,8 +136,8 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   and on phones). Same treatment at a smaller scale in every supporting story. "Explore full comparison" stays a quiet
   button so Game DNA remains the one orange action.
 - **Portrait blending and Shooting DNA discoverability [132] (owner, Dec 15; presentation only):** historical match
-  portraits (main and next closest), the Compare preview, Standouts and the Shot Profiles preview no longer sit in
-  boxes: cut-outs stand on their band or row and fade out (`.photo-blend`, `.photo-blend-sides`, `.photo-fade-bottom`),
+  portraits (main and next closest), the Compare preview (its frame's team wash dropped, the logo kept behind the head),
+  Standouts, the Shot Profiles and Career Explorer previews no longer sit in boxes: cut-outs stand on their band or row and fade out (`.photo-blend`, `.photo-blend-sides`, `.photo-fade-bottom`),
   with the season's own logo behind the main and next-closest portraits. Shooting DNA lives on Shot Profiles
   (/shots, under the pickers; `#shooting-dna`); the homepage Shot Profiles preview shows its headline for the featured
   season with "Explore his full Shooting DNA", and Shot Profiles has a jump link under its title. Standouts read
