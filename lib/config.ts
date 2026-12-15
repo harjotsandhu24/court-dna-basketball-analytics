@@ -10,8 +10,15 @@
  * explanation of every value below.
  */
 
-export const SEASON_MIN = 1997; // 1996-97
-export const SEASON_MAX = 2026; // 2025-26
+import meta from "../public/data/meta.json";
+
+/**
+ * The completed seasons in the archive, read from the exported data itself (public/data/meta.json, written by
+ * analysis/step6_export_frontend_data.py), so every range and count on the site follows the data actually shipped.
+ * Season numbers are END years (1997 = 1996-97). The live season in progress (lib/live) is never part of this range.
+ */
+export const SEASON_MIN: number = meta.season_range[0]; // 1996-97 in the current export
+export const SEASON_MAX: number = meta.season_range[1]; // 2025-26 in the current export
 
 export function seasonLabel(seasonEndYear: number): string {
   const start = seasonEndYear - 1;

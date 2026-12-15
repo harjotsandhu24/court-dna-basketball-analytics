@@ -33,6 +33,7 @@ import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
 import { compareContextParam } from "@/lib/playerViews";
 import { surname } from "@/lib/names";
+import { SEASON_RANGE } from "@/lib/config";
 
 const SELECT_CLASS =
   "rounded-md border border-line-strong bg-arena-panel px-3 py-2 text-base text-ink-light outline-none focus:border-court-orange sm:text-sm";
@@ -283,7 +284,7 @@ function ComparePageInner() {
   }, [router]);
   const { set: setPair } = usePairSelection({ a: aSlug, b: bSlug }, navigate);
 
-  // A link naming a real player with a season he never played (or one outside 1996-97 to 2025-26) opens his latest
+  // A link naming a real player with a season he never played (or one outside the archive’s range) opens his latest
   // season instead of an empty slot, and says so once; the address is corrected in place, so Back skips the bad link.
   // Kept in the tab's session storage too: correcting the address soon after load can remount this component or, before
   // the router is ready, reload the page, which would otherwise drop the note before it is ever shown (reproduced 3 in 20
@@ -350,7 +351,7 @@ function ComparePageInner() {
 
     return (
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
-        <PageHeader title="Compare Players" sub="Pick any two players’ seasons from 1996-97 to 2025-26 and see how alike they played." />
+        <PageHeader title="Compare Players" sub={`Pick any two players’ seasons from ${SEASON_RANGE} and see how alike they played.`} />
         {repairNote}
         {/* Arrived with one player (e.g. from his Player DNA): his other views stay one tap away. */}
         <CompareViews a={sideA.state.status === "ready" ? sideA.state.data : null} b={!duplicate && sideB.state.status === "ready" ? sideB.state.data : null} />

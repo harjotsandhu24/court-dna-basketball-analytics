@@ -9,6 +9,7 @@ import { currentSeason, liveEnabled } from "@/lib/live/snapshot";
 import { loadStyle, styleReplayEnabled } from "@/lib/live/style";
 import { playerStyleState } from "@/lib/style/season";
 import { seasonText } from "@/lib/live/view";
+import { SEASON_MIN } from "@/lib/config";
 
 /**
  * QA replay (preview and development only; 404 in production): the current-season Style Match pipeline run on a
@@ -28,7 +29,7 @@ export default async function StyleReplayPage({ params }: { params: Params }) {
   const { season: raw, playerKey } = await params;
   const season = Number(raw);
   const id = parsePlayerKey(playerKey);
-  if (!id || !Number.isInteger(season) || season < 1997 || season >= currentSeason()) notFound();
+  if (!id || !Number.isInteger(season) || season < SEASON_MIN || season >= currentSeason()) notFound();
   const [live, style] = await Promise.all([loadLive(season), loadStyle(season)]);
   const name = (live.ok ? live.season.players.get(id)?.name : null) ?? `Player ${id}`;
   const link = historicalLink(id, live.ok ? live.season.players.get(id)?.name ?? null : null);

@@ -12,6 +12,7 @@ import { playerStyleState } from "@/lib/style/season";
 import { parseLeagueDate } from "@/lib/live/dates";
 import { seasonText, teamView } from "@/lib/live/view";
 import { playerLines } from "@/lib/live/derive";
+import { SEASON_MIN } from "@/lib/config";
 
 /**
  * This season vs history: one current player's provisional Style Match profile against one historical
@@ -30,7 +31,7 @@ export default async function CompareHistoryPage({ searchParams }: { searchParam
   const hist = parsePlayerSeasonKey(one(sp.b));
   const at = parseLeagueDate(one(sp.at) ?? "");
   const replay = Number(one(sp.season));
-  const season = Number.isInteger(replay) && replay >= 1997 && replay < currentSeason() && styleReplayEnabled() ? replay : currentSeason();
+  const season = Number.isInteger(replay) && replay >= SEASON_MIN && replay < currentSeason() && styleReplayEnabled() ? replay : currentSeason();
   if (!nbaId) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 md:px-8">

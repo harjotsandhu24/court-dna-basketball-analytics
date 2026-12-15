@@ -382,7 +382,7 @@ export function featuredWhy(f: FeaturedStory): string {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     const m = f.standout.matching;
-    return `${base} ${m === 1 ? "It was the only player game" : `Only ${fmtInt(m)} player games`} this season reached ${list}.`;
+    return `${base} ${m === 1 ? `It was the only player game this season to reach ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`}`;
   }
   return base;
 }
@@ -392,17 +392,33 @@ export function featuredWhy(f: FeaturedStory): string {
  * Game Score itself is named only in "Why featured?" (featuredWhy).
  */
 export function featuredTakeaway(f: FeaturedStory): string {
+  // Rule B needs both parts (a rare line AND a top-2.5% Game Score), so its takeaway states both.
   if (f.kind === "rare" && f.standout) {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     const m = f.standout.matching;
-    return m === 1 ? `The only player game this season with ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`;
+    const rare = m === 1 ? `The season's only performance with ${list}.` : `Only ${fmtInt(m)} performances this season reached ${list}.`;
+    return `${rare} Overall, better than ${percentText(f.percentile)} of the season's performances.`;
   }
   if (f.kind === "exceptional") {
-    if (f.higher === 0) return `The highest-rated all-around game of the season so far, out of ${fmtInt(f.pool)}.`;
-    return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of ${fmtInt(f.pool)} player games this season rated higher all-around.`;
+    if (f.higher === 0) return `The best performance of the season so far, out of ${fmtInt(f.pool)}.`;
+    return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of the season's ${fmtInt(f.pool)} performances ${f.higher === 1 ? "has" : "have"} been better.`;
   }
-  return f.higher === 0 ? "The night's top all-around game, and the season's highest-rated so far." : "The night's top all-around game.";
+  return f.higher === 0 ? "The night's best performance, and the season's best so far." : "The night's best all-around performance.";
+}
+
+/**
+ * The one-line intro above the featured cards, true to the rules that chose tonight's cards: all-around games only
+ * when every card qualified on Game Score alone (rule A or the fallback); rare stat lines named when any card is rule B.
+ */
+export function featuredIntro(stories: FeaturedStory[], incomplete: boolean): string {
+  const n = stories.length;
+  const soFar = incomplete ? " so far" : "";
+  const rare = stories.some((f) => f.kind === "rare");
+  if (n === 1) return rare ? `The night’s most impressive game${soFar}: a strong all-around game with a rare stat line.` : `The night’s best all-around game${soFar}.`;
+  return rare
+    ? `The night’s ${n} most impressive games${soFar}, for all-around play or a rare stat line, strongest first.`
+    : `The night’s ${n} best all-around games${soFar}, strongest first.`;
 }
 
 export interface TrendRow {
