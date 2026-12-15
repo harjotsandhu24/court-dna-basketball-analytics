@@ -189,7 +189,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
     <div className="border-t border-white/5 px-5 pb-5 pt-4 sm:px-6 xl:px-8" data-played-like>
       <div className="grid gap-4 xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,19rem)] xl:items-start xl:gap-5">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">His game played most like</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "His game played most like"}</p>
           <p className="mt-1 text-[11.5px] leading-snug text-stone">One game against full-season averages since 1996-97.</p>
           <details className="mt-2 text-[11.5px] leading-snug text-stone" data-resemblance-help>
             <summary className="inline-flex min-h-8 cursor-pointer items-center text-stone-light underline decoration-dotted underline-offset-2">How the match works</summary>

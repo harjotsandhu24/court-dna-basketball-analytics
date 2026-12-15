@@ -87,9 +87,16 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       <section className="mt-6 min-w-0" aria-label="Featured performances">
         {stories.length > 0 && storyDate ? (
           <>
+            {/* Same incomplete-night status as Standouts: featured cards come from finished games only and may change. */}
+            {incomplete && slate && (
+              <p className="mb-3 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-featured-incomplete>
+                <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
+                {stories.length === 1 ? "This featured performance may change" : "These featured performances may change"} as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.
+              </p>
+            )}
             {stories.length > 1 && (
               <nav aria-label="Featured performances" className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone" data-featured-list>
-                <span>{stories.length} featured performances:</span>
+                <span>{stories.length} featured performances{incomplete ? " so far" : ""}:</span>
                 {stories.map((f, i) => (
                   <span key={f.performance.line.gameId + f.performance.line.playerId} className="inline-flex items-baseline gap-x-2">
                     {i > 0 && <span aria-hidden="true">·</span>}
@@ -378,7 +385,8 @@ async function FeaturedCard({ s, story, index, storyDate, name }: { s: Assembled
               </div>
               </div>
               {/* The historical match sits under the headline on phones and runs the full width under the story on desktop. */}
-              {match && match.status === "ok" && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>}
+              {/* A season past the quality bound is shown as "Closest historical season — not a close match" (as in Game DNA and Standouts). */}
+              {match && (match.status === "ok" || match.status === "nearest") && <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike allowNearest view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>}
               <div className="order-3 min-w-0 border-t border-white/5 px-5 pb-4 pt-5 sm:px-8 xl:order-2 xl:border-l xl:border-t-0 xl:py-7" data-story-chart>
                 {/* Cards 2 and 3 on phones and tablets: the chart starts collapsed to keep the page short. On wide screens it sits
                     beside the story and adds no length, so it is always shown there. */}
