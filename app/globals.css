@@ -154,6 +154,55 @@ button {
   font-weight: 600;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--ease-enter);
 }
+/* Quiet secondary action (DNA Daily stories, Dec 15): same height and corners as the primary button, no fill colour,
+   so Game DNA stays the one orange action. Links to other pages. */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--arena-bg, #0b0d12) 35%, transparent);
+  color: var(--ink-light);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+@media (min-width: 640px) { .btn-quiet { padding: 0 1rem; } }
+@media (hover: hover) and (pointer: fine) {
+  .btn-quiet:hover { border-color: var(--court-orange); color: var(--ink); background: var(--arena-panel-strong); }
+}
+.btn-quiet:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* Disclosure toggle: text with a chevron, never boxed or underlined, so it reads as "show more here", not a link. */
+.disclosure-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--stone-light);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: color 150ms ease;
+}
+.disclosure-toggle::-webkit-details-marker { display: none; }
+.disclosure-toggle::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 150ms ease;
+}
+details[open] > .disclosure-toggle::after { transform: translateY(1px) rotate(225deg); }
+@media (hover: hover) and (pointer: fine) { .disclosure-toggle:hover { color: var(--ink); } }
+.disclosure-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 0.375rem; }
 .btn-primary {
   background: var(--court-orange);
   color: #14100a;

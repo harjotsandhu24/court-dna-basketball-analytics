@@ -106,6 +106,13 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   from [123]-[125]: plain takeaways, Game Score in "Why featured?", provisional chip and note, weak-match wording, This
   season / Career links, Standouts 10 ranked with 5 shown, season ranges from config. Going forward: no adding,
   removing or substantially redesigning sections without the owner's explicit request.
+- **DNA Daily cohesion pass [128] (owner, Dec 15, on top of [127]; no sections, charts or previews added or removed):**
+  each story reads headline, byline (full name and result), stat line, takeaway, then one action group: Game DNA (the
+  one orange button), This season and Career as quiet buttons of the same height, "Why featured?" as a chevron
+  disclosure. Supporting stories line up row by row (subgrid). The lead's historical comparison is one piece without
+  inner boxes (portrait, name, season, match-strength badge; In common and Biggest difference side by side with
+  coloured rules; next closest as a plain list); supporting stories use the same layout at a smaller scale with the
+  one-line match form. Standouts use the full width; sections are spaced evenly.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
