@@ -226,3 +226,44 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
     </div>
   );
 }
+
+/**
+ * The supporting featured stories' historical match (owner, Dec 15: smaller versions of the lead story): the closest
+ * season with its portrait, name, match strength, what was alike and the biggest difference, and a link to the full
+ * comparison in Game DNA. The lead story keeps the full layout above, with the next-closest seasons.
+ */
+export function PlayedLikeStrip({ view, gameId, playerNbaId, playerName }: { view: MatchView; gameId: string; playerNbaId: string; playerName: string }) {
+  const weak = view.status === "nearest";
+  if (!(view.status === "ok" || weak) || view.matches.length === 0) return null;
+  const m = view.matches[0];
+  const diff = (m.differences ?? [])[0];
+  return (
+    <div className="min-w-0" data-played-like data-match-weak={weak ? "true" : undefined}>
+      <p className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "His game played most like"}</p>
+      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -mx-1.5 mt-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link data-featured-match>
+        <span className="w-14 shrink-0 sm:w-16"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={64} rounded="lg" decorative fluid /></span>
+        <span className="min-w-0 flex-1">
+          <span className="name-fit-box ix-title masthead block font-display text-xl leading-none text-ink sm:text-2xl" data-match-name><FitName name={m.name} /></span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 whitespace-nowrap text-xs text-ink-light">
+            <TeamLogo abbrev={m.team} season={m.season} size={15} />
+            <span className="tabular" data-match-season>{m.seasonLabel}</span>
+            <span className="text-stone">·</span>
+            <span>{m.team}</span>
+          </span>
+          <Resemblance value={m.resemblance} size="inline" weak={weak} />
+        </span>
+      </Link>
+      <p className="mt-2 text-sm leading-snug text-ink-light" data-match-sentence={(m.similarities ?? []).length ? "similar" : "overall"}>
+        <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">In common</span>{resemblanceSentence(m, weak)}
+      </p>
+      {diff && (
+        <p className="mt-1 hidden text-sm leading-snug text-ink-light sm:block" data-match-different={diff.feature}>
+          <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Biggest difference</span>{diff.text}.
+        </p>
+      )}
+      <Link href={`/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`} className="mt-1 -ml-2 inline-flex min-h-9 items-center rounded-md px-2 text-sm text-ink-light underline decoration-white/40 underline-offset-4 hover:bg-white/5 hover:text-ink" aria-label={`Explore the full comparison: ${lastOf(playerName)}’s game against ${m.name}’s ${m.seasonLabel} season`} data-match-detail-link>
+        Explore full comparison <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+      </Link>
+    </div>
+  );
+}

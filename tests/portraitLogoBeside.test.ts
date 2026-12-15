@@ -4,14 +4,17 @@ import { espnLogoOpacity, portraitLogo } from "@/lib/portraitLogo";
 
 // DNA Daily's story column is a stage of its own (TeamWatermark + stage layer): the same approved composition as
 // PlayerPhoto (owner, Dec 8 2026), with the headshot kept at its own 1040x760 shape (Scottie Barnes, Dec 2026).
-describe("DNA Daily featured card portrait (compact cards, owner Dec 14)", () => {
+describe("DNA Daily featured card portrait (lead and supporting stories, owner Dec 15)", () => {
   const src = readFileSync("components/live/DailyEdition.tsx", "utf8");
   it("the headshot keeps its own proportions and stands on the card's lower edge", () => {
     expect(src).toContain('aspect-[1040/760] w-[150%] -translate-x-[18%]');
     expect(src).toContain("[&_[data-photo-player]>div]:!rounded-b-none");
   });
-  it("team logo in the upper left of the portrait (hidden on phones by .story-watermark)", () => expect(src).toContain('className="left-[4%] top-[6%] aspect-square w-[62%]"'));
-  it("the team-colour stripe is drawn only from 640px", () => expect(src).toMatch(/pointer-events-none absolute inset-0 hidden sm:block/));
+  it("team logo in the upper left of the portrait (hidden on phones by .story-watermark)", () => {
+    expect(src).toContain('className="left-[3%] top-[5%] aspect-square w-[50%]"');
+    expect(src).toContain('className="left-[4%] top-[6%] aspect-square w-[58%]"');
+  });
+  it("the team-colour stripe is drawn only from 640px", () => expect(src).toMatch(/portrait-stage pointer-events-none absolute inset-0 hidden sm:block/));
 });
 
 describe("logo strength and phone badges", () => {
