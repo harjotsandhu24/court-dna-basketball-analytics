@@ -14,9 +14,9 @@ export const ZONE_FAN: Record<Zone7, { title: string; noun: string }> = {
   rim: { title: "at the rim", noun: "shots at the rim" },
   short: { title: "close to the basket (3-10 ft)", noun: "shots from 3-10 ft" },
   mid: { title: "from mid-range (10-16 ft)", noun: "mid-range shots" },
-  long2: { title: "on long twos", noun: "long twos" },
-  corner3: { title: "from the corners", noun: "corner threes" },
-  ab3: { title: "on threes above the break", noun: "above-the-break threes" },
+  long2: { title: "as long twos", noun: "long twos" },
+  corner3: { title: "as corner threes", noun: "corner threes" },
+  ab3: { title: "as above-the-break threes", noun: "above-the-break threes" },
   deep3: { title: "from 30+ feet", noun: "deep threes (30+ ft)" },
 };
 
@@ -39,21 +39,22 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   const maxGap = Math.abs(gaps[0].sa - gaps[0].sb);
   let match: StoryCard;
   if (shared) {
-    match = { key: "match", eyebrow: "Where they match", title: `Both took far more shots ${ZONE_FAN[shared.k].title} than most players.`, a: { label: ra, value: pc(shared.sa) }, b: { label: rb, value: pc(shared.sb) } };
+    match = { key: "match", eyebrow: "Where they match", title: `Both took far more of their shots ${ZONE_FAN[shared.k].title} than most players.`, a: { label: ra, value: pc(shared.sa) }, b: { label: rb, value: pc(shared.sb) } };
   } else {
     const big = [...zones].sort((x, y) => y.sa + y.sb - (x.sa + x.sb))[0];
     match = maxGap < 0.03
-      ? { key: "match", eyebrow: "Where they match", title: `Nearly the same shot mix: no zone differs by more than ${Math.round(maxGap * 100)} points. Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
+      ? { key: "match", eyebrow: "Where they match", title: `Nearly the same shot mix. Most common for both: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
       : { key: "match", eyebrow: "Where they match", title: `Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } };
   }
   const r = b.per36 / a.per36;
   const often: StoryCard = Math.abs(r - 1) < 0.1
-    ? { key: "often", eyebrow: "How often they shoot", title: a.per36.toFixed(1) === b.per36.toFixed(1) ? `${a.per36.toFixed(1)} shots per 36 minutes for both.` : "About as often as each other.", a: { label: ra, value: a.per36.toFixed(1) }, b: { label: rb, value: b.per36.toFixed(1) } }
+    ? { key: "often", eyebrow: "How often they shoot", title: a.per36.toFixed(1) === b.per36.toFixed(1) ? "Exactly as often." : "About as often as each other.", a: { label: ra, value: a.per36.toFixed(1) }, b: { label: rb, value: b.per36.toFixed(1) } }
     : { key: "often", eyebrow: "How often they shoot", title: `${r > 1 ? rb : ra} shot more often.`, a: { label: ra, value: a.per36.toFixed(1) }, b: { label: rb, value: b.per36.toFixed(1) } };
-  const g = gaps[0];
-  const differ: StoryCard = maxGap < 0.03
-    ? { key: "differ", eyebrow: "Where they differ", title: `Barely: the biggest gap is ${Math.round(maxGap * 100) || "under 1"} point${Math.round(maxGap * 100) === 1 ? "" : "s"}, ${ZONE_FAN[g.k].noun}.` }
-    : { key: "differ", eyebrow: "Where they differ", title: `${g.sb > g.sa ? rb : ra} took more ${ZONE_FAN[g.k].noun}.`, a: { label: ra, value: pc(g.sa) }, b: { label: rb, value: pc(g.sb) } };
+  // The biggest gap outside the zone named in "where they match", always with its two numbers.
+  const usedZone = shared?.k;
+  const g = gaps.find((z) => z.k !== usedZone) ?? gaps[0];
+  const gap = Math.abs(g.sa - g.sb);
+  const differ: StoryCard = { key: "differ", eyebrow: "Where they differ", title: `${g.sb > g.sa ? rb : ra} took ${gap < 0.03 ? "slightly " : ""}more ${ZONE_FAN[g.k].noun}.`, a: { label: ra, value: pc(g.sa) }, b: { label: rb, value: pc(g.sb) } };
   return [match, often, differ];
 }
 

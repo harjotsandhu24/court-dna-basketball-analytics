@@ -1,93 +1,192 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import FitName from "@/components/FitName";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
 import { MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
-import { SEASON_MIN, seasonLabel } from "@/lib/config";
+import { seasonLabel } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
-import { SHOT_MATCH_FEATURE } from "@/lib/showcase";
-import { explainMatch, type PatternFile } from "@/lib/shotPatterns";
+import { pairColors, seriesVars } from "@/lib/teamChartColors";
+import { teamColors } from "@/lib/teamColors";
+import { ordinal } from "@/lib/gameMatch/strength";
+import { SHOT_MATCH_PRESETS, type ShotMatchPreset } from "@/lib/showcase";
+import { displayTeam, patternBand, type PatternFile, type PatternProfile } from "@/lib/shotPatterns";
+import { matchStory, type StoryCard } from "@/lib/shotPatternsStory";
 import { loadPatternFile } from "@/lib/shotPatternsData";
-import { matchEyebrow, PatternBand } from "@/components/shooting/SeasonShootingDna";
 import { useNearView } from "./useNearView";
 
-const A = SHOT_MATCH_FEATURE.a, B = SHOT_MATCH_FEATURE.b;
+type Loaded = { file: PatternFile; a: Shot[]; b: Shot[] };
+
+function loadPreset(p: ShotMatchPreset): Promise<Loaded> {
+  return Promise.all([loadPatternFile(p.a.id, p.a.season), loadPlayerShots(p.a.id, p.a.season), loadPlayerShots(p.b.id, p.b.season)]).then(([file, fa, fb]) => {
+    // The preset must still be the frozen model's closest season; otherwise show nothing rather than a wrong pair.
+    if (!file || file.matches[0]?.id !== p.b.id || file.matches[0]?.season !== p.b.season) throw new Error("preset is not the closest season");
+    return { file, a: decodeShots(fa), b: decodeShots(fb) };
+  });
+}
 
 /**
- * Shot Profiles on the homepage (owner, Dec 15, Phase C): the historical shooting comparison is the preview's centre.
- * Klay Thompson 2015-16 and his closest shot pattern, Buddy Hield 2018-19: both seasons' real shot charts side by side,
- * the two players, the shooting percentile and one reason, all read at view time from the same files Shot Profiles uses.
+ * Shooting DNA on the homepage (owner, Dec 16): one interactive preview like Compare Players. Four star comparisons
+ * (Tatum-Kyrie first); each switch updates portraits, logos, colours, names, seasons, the shooting percentile and band,
+ * both shot charts, the three insights and the link together. Every number comes from the frozen Shot Patterns files
+ * and the shot files at view time; a comparison that hasn't loaded shows a placeholder, never the previous pair.
  */
 export default function ShotShowcase() {
   const [ref, near] = useNearView<HTMLElement>();
-  const [data, setData] = useState<{ a: Shot[]; b: Shot[]; file: PatternFile } | "error" | null>(null);
+  const [pick, setPick] = useState(0);
+  const [data, setData] = useState<Record<number, Loaded | "error">>({});
+  const [attempt, setAttempt] = useState(0);
+
+  // Near the viewport: the chosen comparison first, then the other three, so switching is instant.
   useEffect(() => {
-    if (!near || data) return;
-    Promise.all([loadPlayerShots(A.id, A.season), loadPlayerShots(B.id, B.season), loadPatternFile(A.id, A.season)])
-      .then(([fa, fb, file]) => {
-        if (!file) throw new Error("no pattern file");
-        setData({ a: decodeShots(fa), b: decodeShots(fb), file });
-      })
-      .catch(() => setData("error"));
-  }, [near, data]);
-  const ok = data && data !== "error" ? data : null;
-  const me = ok?.file.player, m = ok?.file.matches[0];
-  const why = useMemo(() => (me && m ? explainMatch(me, m) : null), [me, m]);
-  const nameA = me?.name ?? "Klay Thompson", nameB = m?.name ?? "Buddy Hield";
-  const href = `/shots?player=${A.id}&season=${A.season}`;
+    if (!near) return;
+    let off = false;
+    const order = [pick, ...SHOT_MATCH_PRESETS.map((_, i) => i).filter((i) => i !== pick)];
+    for (const i of order) {
+      if (data[i] && data[i] !== "error") continue;
+      loadPreset(SHOT_MATCH_PRESETS[i]).then((d) => !off && setData((s) => ({ ...s, [i]: d }))).catch(() => !off && setData((s) => ({ ...s, [i]: "error" })));
+    }
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load on view, on a new pick or an explicit retry
+  }, [near, pick, attempt]);
+
+  const preset = SHOT_MATCH_PRESETS[pick];
+  const cur = data[pick];
+  const view = cur && cur !== "error" ? cur : null;
+  const href = `/shots?player=${preset.a.id}&season=${preset.a.season}#shooting-dna`;
 
   return (
-    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/60 p-4 sm:p-6" data-showcase="shots">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
-        <div className="relative min-w-0">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3" data-showcase-courts>
-            {([[A, ok?.a ?? null, nameA, me], [B, ok?.b ?? null, nameB, m]] as const).map(([f, shots, name, prof]) => (
-              <figure key={f.id} className="min-w-0">
-                <ShotCourtPreview shots={shots} season={f.season} label={shots ? `${name}'s ${shots.length.toLocaleString("en-US")} recorded shots in ${seasonLabel(f.season)}` : "Loading shot chart"} />
-                <figcaption className="mt-1.5 min-w-0">
-                  <span className="block truncate text-[13px] font-semibold text-ink sm:text-sm">{name} {seasonLabel(f.season)}</span>
-                  <span className="block text-[11px] text-stone tabular sm:text-xs">{prof ? `${prof.n.toLocaleString("en-US")} shots · ${prof.per36.toFixed(1)} per 36 min` : " "}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          {!ok && (
-            <div className={`ix-above absolute inset-0 flex items-center justify-center text-sm text-stone-light ${data === "error" ? "" : "animate-pulse"}`}>
-              {data === "error" ? <>Couldn&rsquo;t load the shot charts. <button type="button" className="ix-above btn btn-secondary ml-3 min-h-11 px-4" onClick={() => setData(null)}>Retry</button></> : null}
-            </div>
-          )}
-          <p className="mt-2 flex items-center gap-4 text-xs text-stone-light" aria-hidden="true">
-            <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made</span>
-            <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke={MISSED_COLOR} strokeWidth="2" strokeLinecap="round" /></svg>Missed</span>
-            <span>Same court and scale for both.</span>
-          </p>
+    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/30 p-4 sm:p-6" data-showcase="shots" data-shot-preset={pick}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shooting DNA</p>
+          <h2 id="shot-show-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who else shot like him?</h2>
+          <p className="mt-1 text-sm text-stone">Different players. Similar shots.</p>
         </div>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shot Profiles</p>
-          <h2 id="shot-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who else shot like him?</h2>
-          <p className="mt-1 text-sm text-stone">Every season&rsquo;s shot locations since {seasonLabel(SEASON_MIN)}, and the closest shooting patterns among them.</p>
-          <div className="mt-5 flex items-center gap-3">
-            <div className="photo-fade-bottom relative w-16 shrink-0">
-              <PlayerPhoto playerId={A.id} name={nameA} team={A.team} season={A.season} size={64} rounded="lg" decorative fluid preferCutout bare />
-            </div>
-            <div className="min-w-0">
-              <p className="masthead font-display text-2xl leading-none text-ink sm:text-3xl">{nameA}</p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={A.team} season={A.season} size={18} /><span className="tabular">{seasonLabel(A.season)}</span> · {teamLabel(A.team)}</p>
-            </div>
-          </div>
-          <div className="ix-above mt-4" data-showcase-shot-match>
-            {m ? <PatternBand p={m} weak={false} eyebrow={matchEyebrow(ok!.file.pct)} href={`${href}#shooting-dna`} /> : <div className="h-[9.5rem] animate-pulse rounded-2xl bg-arena-bg/50" />}
-          </div>
-          {why && <p className="mt-3 text-[14.5px] leading-snug text-ink-light" data-showcase-shot-reason>{why.match[0]} {why.volume}</p>}
-          <Link href={`${href}#shooting-dna`} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
-          <p className="mt-2 text-xs text-stone">Shooting percentile: how close two shot patterns are (where they shot and how often), not shooting skill.</p>
+        {/* Same preset control as Compare Players: an even 2x2 grid on phones, a row from 640px. */}
+        <div role="group" aria-label="Choose a comparison" className="ix-above grid w-full grid-cols-2 gap-1.5 [@media(max-width:17.5em)]:grid-cols-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1" data-shot-presets>
+          {SHOT_MATCH_PRESETS.map((m, i) => (
+            <button key={m.tag} type="button" aria-pressed={pick === i} onClick={() => setPick(i)} className={`seg min-h-11 justify-center ${pick === i ? "seg-on" : ""}`}>
+              {m.tag}
+            </button>
+          ))}
         </div>
       </div>
-      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Explore ${nameA}'s ${seasonLabel(A.season)} shot profile`} />
+
+      {cur === "error" ? (
+        <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-3xl bg-arena-panel/70 px-6 py-8 text-sm text-stone-light">
+          <span>Couldn&rsquo;t load this comparison.</span>
+          <button type="button" className="ix-above btn btn-secondary min-h-11 px-4" onClick={() => { setData((s) => { const n = { ...s }; delete n[pick]; return n; }); setAttempt((x) => x + 1); }}>Retry</button>
+        </div>
+      ) : !view ? (
+        // Same footprint as a loaded comparison, so nothing below jumps and nothing from the previous pair shows.
+        <div className="mt-3 h-[76rem] animate-pulse rounded-3xl bg-arena-panel/70 sm:h-[62rem] lg:h-[56rem]" role="status" aria-label="Loading comparison" />
+      ) : (
+        <Comparison key={pick} preset={preset} d={view} href={href} />
+      )}
+      <Link href={href} className="ix-hit rounded-3xl" aria-label={`Explore the full Shooting DNA: ${preset.tag}`} />
     </section>
+  );
+}
+
+function Side({ p, right, framed, onKind }: { p: PatternProfile; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
+  const team = displayTeam(p);
+  const [c1] = teamColors(team);
+  return (
+    <div className="flex min-w-0 flex-col justify-start sm:justify-end" style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}>
+      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
+        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          <p className={`name-fit-box masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`} data-shot-name><FitName name={p.name} /></p>
+          <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={team} season={p.season} size={18} /><span className="tabular">{seasonLabel(p.season)}</span></span><span className="whitespace-nowrap">· {teamLabel(p.team)}</span></p>
+        </div>
+        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
+          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
+            <PlayerPhoto playerId={p.id} name={p.name} team={team} season={p.season} size={280} shape="wide" rounded="lg" decorative bare preferCutout framed={framed} onKind={onKind} logoSide={right ? "right" : "left"} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; href: string }) {
+  const a = d.file.player, b = d.file.matches[0];
+  const pct = Math.round(d.file.pct);
+  const band = patternBand(d.file.pct) ?? "";
+  const ta = displayTeam(a), tb = displayTeam(b);
+  const cards = matchStory(a, b);
+  // Both portraits share one frame whenever either is a full-bleed photo (as on Compare Players).
+  const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
+  const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
+  const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
+  const framed = kinds.a === "portrait" || kinds.b === "portrait";
+  return (
+    <div className="arrive mt-3" style={seriesVars(ta, tb) as React.CSSProperties} data-series-a={pairColors(ta, tb).a} data-shot-pair={`${a.id}_${a.season}-${b.id}_${b.season}`}>
+      {/* One connected block: the face-off on top, the band and takeaway beneath it in the same panel. Phones: the
+          percentile row first, then both players side by side (like Compare Players). */}
+      <div className="overflow-hidden rounded-3xl bg-arena-panel/70">
+        <div className="grid grid-cols-2 items-stretch [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <Side p={a} framed={framed} onKind={kindA} />
+          <div className="order-first col-span-2 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 [@media(max-width:17.5em)]:col-span-1 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4">
+            <div className="score-ring h-[5.75rem] w-[5.75rem] sm:h-36 sm:w-36" role="img" aria-label={`Shooting percentile: ${ordinal(pct)}, ${band}`} data-shot-pct={pct}>
+              <span className="font-display text-[2.1rem] leading-none text-court-orange-bright tabular sm:text-6xl">{ordinal(pct)}</span>
+              <span className="mt-0.5 text-center text-[8.5px] font-bold uppercase leading-tight tracking-[0.1em] text-ink sm:text-[10px]">Shooting<br />percentile</span>
+            </div>
+            <span className="max-w-[11rem] text-left text-sm font-semibold leading-tight text-ink-light sm:mt-2 sm:max-w-[10rem] sm:text-center sm:text-xs">How alike their shooting was</span>
+          </div>
+          <Side p={b} right framed={framed} onKind={kindB} />
+        </div>
+        <div className="border-t border-[var(--line)] px-4 py-3 text-center sm:py-4">
+          <p className="font-display text-lg uppercase italic tracking-wide text-court-orange-bright sm:text-xl" data-shot-band>{band}</p>
+          <p className="mt-0.5 text-[15px] font-semibold leading-snug text-ink sm:text-base" data-shot-story>{preset.story}</p>
+        </div>
+      </div>
+      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
+
+      <div className="mx-auto mt-4 max-w-3xl">
+        <div className="grid grid-cols-2 gap-2 sm:gap-4" data-shot-courts>
+          {([[a, d.a], [b, d.b]] as const).map(([p, shots], i) => (
+            <figure key={i} className="min-w-0">
+              <ShotCourtPreview shots={shots} season={p.season} label={`${p.name}'s ${shots.length.toLocaleString("en-US")} recorded shots in ${seasonLabel(p.season)}`} />
+              <figcaption className="mt-1.5 min-w-0 text-center">
+                <span className={`block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-sm ${i ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{p.name}</span>
+                <span className="block text-[11px] text-stone tabular sm:text-xs">{p.n.toLocaleString("en-US")} shots · {seasonLabel(p.season)}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-4 text-xs text-stone-light" aria-hidden="true">
+          <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made</span>
+          <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke={MISSED_COLOR} strokeWidth="2" strokeLinecap="round" /></svg>Missed</span>
+          <span>Same court and scale</span>
+        </p>
+      </div>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3" data-shot-insights>
+        {cards.map((c) => <Insight key={c.key} c={c} />)}
+      </div>
+      <Link href={href} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+      <p className="mt-2 text-xs text-stone">Shooting percentile: how close two players&rsquo; shot charts are (where they shot and how often), not how well they shot.</p>
+    </div>
+  );
+}
+
+function Insight({ c }: { c: StoryCard }) {
+  return (
+    <div className="min-w-0 rounded-2xl bg-arena-panel/60 px-4 py-2.5 sm:py-3" data-shot-insight={c.key}>
+      <p className="font-display text-sm uppercase italic tracking-wide text-court-orange-bright">{c.eyebrow}</p>
+      <p className="mt-0.5 text-[14px] font-semibold leading-snug text-ink">{c.title}</p>
+      {c.a && c.b && (
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+          <span className="min-w-0"><span className="text-xl font-bold text-ink tabular">{c.a.value}</span> <span className="text-[11px] text-[var(--series-a)]">{c.a.label}</span></span>
+          <span className="min-w-0"><span className="text-xl font-bold text-ink tabular">{c.b.value}</span> <span className="text-[11px] text-[var(--series-b)]">{c.b.label}</span></span>
+        </p>
+      )}
+      {c.key === "often" && <p className="text-[11px] text-stone">shots per 36 minutes</p>}
+    </div>
   );
 }

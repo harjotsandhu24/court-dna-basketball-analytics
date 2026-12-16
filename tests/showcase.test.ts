@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, SHOT_FEATURE, SHOT_MATCH_FEATURE, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
+import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, SHOT_FEATURE, SHOT_MATCH_PRESETS, SHOWCASE_REPEAT_EXCEPTIONS, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
 import { POSITIONS } from "../lib/lineupBoard";
 import { SEASON_MAX, SEASON_MIN } from "../lib/config";
 
@@ -36,12 +36,20 @@ describe("homepage showcases", () => {
     check(CAREER_FEATURE);
     for (const p of LINEUP_FEATURE) check(p);
     check(SHOT_FEATURE);
-    check(SHOT_MATCH_FEATURE.a);
-    check(SHOT_MATCH_FEATURE.b);
+    for (const p of SHOT_MATCH_PRESETS) {
+      check(p.a);
+      check(p.b);
+    }
   });
-  it("the homepage shooting comparison is the frozen Shot Patterns match for that season", () => {
-    const f = read(`shot_patterns/${SHOT_MATCH_FEATURE.a.season}/${SHOT_MATCH_FEATURE.a.id}.json`) as { matches: { id: string; season: number }[] };
-    expect(f.matches[0]).toMatchObject({ id: SHOT_MATCH_FEATURE.b.id, season: SHOT_MATCH_FEATURE.b.season });
+  it("each Shooting DNA preset is the frozen Shot Patterns closest season, with the owner-approved percentile", () => {
+    const want = [["Tatum & Kyrie", 97], ["Harden & Edwards", 91], ["Giannis & Rondo", 90], ["Kobe & Booker", 98]];
+    expect(SHOT_MATCH_PRESETS.map((p) => p.tag)).toEqual(want.map((w) => w[0]));
+    SHOT_MATCH_PRESETS.forEach((p, i) => {
+      const f = read(`shot_patterns/${p.a.season}/${p.a.id}.json`) as { pct: number; matches: { id: string; season: number; team: string }[] };
+      expect(f.matches[0]).toMatchObject({ id: p.b.id, season: p.b.season, team: p.b.team });
+      expect(Math.round(f.pct)).toBe(want[i][1]);
+      expect(f.pct).toBeGreaterThanOrEqual(90); // "Very similar shot pattern"
+    });
   });
   it("the Shot Profiles feature has a real shot file for that exact season", () => {
     const f = read(`shots/${SHOT_FEATURE.season}/${SHOT_FEATURE.id}.json`) as { season: number; attempts: number; makes: number; trusted_fga: number };
@@ -61,8 +69,10 @@ describe("homepage showcases", () => {
     expect(LINEUP_FEATURE.map((p) => p.pos)).toEqual(POSITIONS.map((p) => p.code));
   });
   it("no player is featured in two showcase sections", () => {
+    // One owner-approved exception (Dec 16): Kobe Bryant in Shooting DNA and Build a Five. Nobody else repeats.
+    expect(SHOWCASE_REPEAT_EXCEPTIONS).toEqual(["bryanko01"]);
     const sections = Object.values(showcasePlayers());
-    const all = sections.flatMap((ids) => [...new Set(ids)]);
+    const all = sections.flatMap((ids) => [...new Set(ids)]).filter((id) => !SHOWCASE_REPEAT_EXCEPTIONS.includes(id));
     expect(new Set(all).size).toBe(all.length);
   });
 });
