@@ -3,7 +3,7 @@ import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
 import { liveGameMatch } from "@/lib/gameMatch/live";
 import { matchStrength, NO_CONVINCING_MATCH, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
-import { SEASON_RANGE } from "@/lib/config";
+import { SEASON_MAX, SEASON_RANGE } from "@/lib/config";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
@@ -348,7 +348,7 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
       <div className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:flex sm:flex-wrap sm:items-center" data-featured-secondary>
         <Link href={`/game/${sp.game.id}?player=${sp.line.playerId}`} className="story-cta btn btn-primary col-span-2 inline-flex min-h-11 items-center px-4 text-sm min-[380px]:col-span-1 sm:px-5" data-featured-primary>Game DNA <span aria-hidden="true" className="hidden sm:inline"><span className="ix-arrow">→</span></span></Link>
         <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className={`btn-quiet ${hist.status === "linked" ? "" : "col-span-2"}`} data-featured-season>This season</Link>
-        {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}`} className="btn-quiet" data-featured-career>Career</Link>}
+        {hist.status === "linked" && <Link href={`/career/${hist.courtDnaId}?season=${SEASON_MAX + 1}`} className="btn-quiet" data-featured-career>Career</Link>}
       </div>
       {/* "What made this special?" (owner, Dec 15): the reason as two or three short figures. The exact Game Score, the
           rules and the sample sit one level further down ("How we rate performances"). The scoring jump is labelled as

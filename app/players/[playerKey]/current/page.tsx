@@ -132,11 +132,12 @@ export default async function PlayerCurrentPage({ params }: { params: Params }) 
             {LATEST_PROFILE[link.courtDnaId] ? (
               // The same player's other views (his latest COURT DNA season), replacing the single profile link.
               <span className="block" data-evo-views>
-                <PlayerViews playerId={link.courtDnaId} name={name} season={LATEST_PROFILE[link.courtDnaId]} latestSeason={LATEST_PROFILE[link.courtDnaId]} current="games" live selfHref={`/players/${id}/current`} />
+                {/* Career Explorer and the Shot Chart open on this season (owner, Dec 15, 2026: Phase A); Player DNA on his latest completed one. */}
+                <PlayerViews playerId={link.courtDnaId} name={name} season={SEASON_MAX + 1} latestSeason={LATEST_PROFILE[link.courtDnaId]} current="games" live selfHref={`/players/${id}/current`} />
                 <SearchContext current={{ id: link.courtDnaId, season: LATEST_PROFILE[link.courtDnaId] }} />
               </span>
             ) : (
-              <Link href={`/career/${link.courtDnaId}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+              <Link href={`/career/${link.courtDnaId}?season=${SEASON_MAX + 1}`} className="link-accent inline-flex min-h-11 items-center" data-evo-profile-link>View {possessive(name)} COURT DNA career <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             )}
             {/* Phase 2 refinement: this page's numbers are this season's; Playing Style is only built for completed seasons. */}
             <span className="block text-xs text-stone" data-current-style-note>{seasonText(s.season)} stats are shown above. Playing Style and archetypes use completed seasons through {seasonLabel(SEASON_MAX)}.</span>
