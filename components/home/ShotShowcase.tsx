@@ -12,7 +12,7 @@ import { teamLabel } from "@/lib/format";
 import { SHOT_MATCH_FEATURE } from "@/lib/showcase";
 import { explainMatch, type PatternFile } from "@/lib/shotPatterns";
 import { loadPatternFile } from "@/lib/shotPatternsData";
-import { PatternBand } from "@/components/shooting/SeasonShootingDna";
+import { matchEyebrow, PatternBand } from "@/components/shooting/SeasonShootingDna";
 import { useNearView } from "./useNearView";
 
 const A = SHOT_MATCH_FEATURE.a, B = SHOT_MATCH_FEATURE.b;
@@ -80,7 +80,7 @@ export default function ShotShowcase() {
             </div>
           </div>
           <div className="ix-above mt-4" data-showcase-shot-match>
-            {m ? <PatternBand p={m} weak={false} eyebrow="Shot most like" href={`${href}#shooting-dna`} /> : <div className="h-[9.5rem] animate-pulse rounded-2xl bg-arena-bg/50" />}
+            {m ? <PatternBand p={m} weak={false} eyebrow={matchEyebrow(ok!.file.pct)} href={`${href}#shooting-dna`} /> : <div className="h-[9.5rem] animate-pulse rounded-2xl bg-arena-bg/50" />}
           </div>
           {why && <p className="mt-3 text-[14.5px] leading-snug text-ink-light" data-showcase-shot-reason>{why.match[0]} {why.volume}</p>}
           <Link href={`${href}#shooting-dna`} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>

@@ -40,6 +40,17 @@ export function usePatternFile(playerId: string, season: number, enabled: boolea
 const pctText = (v: number) => `${Math.round(v * 100)}%`;
 const who = (p: PatternProfile) => `${p.name} ${labelOf(p.season)}`;
 
+/**
+ * The band's eyebrow says how strong the evidence is (owner, Dec 16): "Shoots most like" only for a similar or very
+ * similar pattern (75th+), "Closest shot pattern" for a loosely similar one, "Closest available" under the 50th.
+ */
+export function matchEyebrow(pct: number, rank = 1): string {
+  if (rank > 1) return `#${rank} closest`;
+  if (pct >= 75) return "Shoots most like";
+  if (pct >= 50) return "Closest shot pattern";
+  return "Closest available";
+}
+
 /* ------------------------------------------------------------------ the percentile graphic */
 
 function PatternPercentile({ value, weak, size = "lg" }: { value: number; weak: boolean; size?: "lg" | "sm" }) {
@@ -133,14 +144,14 @@ export function ShotPatternsReveal({ file, seasonLbl }: { file: PatternFile; sea
           <p className="font-display text-xl uppercase italic leading-tight tracking-wide text-court-orange-bright">{NO_CLOSE}</p>
           <p className="mt-1 text-[13px] leading-snug text-stone-light">among qualified seasons in COURT DNA. What stands out instead:</p>
           {id.facts.length > 0 && <div className="mt-3"><FactList facts={id.facts} /></div>}
-          <p className="mt-1.5 text-[11px] text-stone">Players that season: the {file.cohort} with {MATCH_MIN_FGA}+ located shots in {seasonLbl}.</p>
+          <p className="mt-1.5 text-[11px] text-stone">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
           <p className="mt-3 text-xs text-stone" data-pattern-reference>
             Closest available, for reference only: <Link href={shotsHref(m)} className="font-semibold text-ink-light underline decoration-dotted underline-offset-4">{who(m)}</Link> · <span className="tabular">{ordinal(Math.round(m.pct!))}</span> shooting percentile
           </p>
         </div>
       ) : (
         <div className="mt-3">
-          <PatternBand p={m} weak={false} eyebrow="Shot most like" href={shotsHref(m)} />
+          <PatternBand p={m} weak={false} eyebrow={matchEyebrow(file.pct)} href={shotsHref(m)} />
           <p className="mt-3 text-[14px] leading-snug text-ink-light" data-pattern-reason>{why.match[0]}</p>
         </div>
       )}
@@ -156,6 +167,8 @@ export function ShotPatternsReveal({ file, seasonLbl }: { file: PatternFile; sea
 type Tab = "patterns" | "identity" | "evolution";
 const TAB_LABEL: Record<Tab, string> = { patterns: "Shot Patterns", identity: "Shooting Identity", evolution: "Shooting Evolution" };
 const TAB_SHORT: Record<Tab, string> = { patterns: "Patterns", identity: "Identity", evolution: "Evolution" };
+/** The simple question each view answers (owner, Dec 16): shown under the tabs. */
+const TAB_QUESTION: Record<Tab, string> = { patterns: "Who shoots like him?", identity: "What makes his shooting different?", evolution: "How has his shooting changed?" };
 const TAB_HASH: Record<string, Tab> = { "#shot-patterns": "patterns", "#shooting-identity": "identity", "#shooting-evolution": "evolution" };
 
 export interface PanelProps {
@@ -201,6 +214,7 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
         ))}
       </div>
       <div id={`dna-panel-${cur}`} role="tabpanel" aria-labelledby={`dna-tab-${cur}`} className="mt-4 min-w-0">
+        <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{TAB_QUESTION[cur]}</p>
         {cur === "patterns" && <PatternsTab {...props} />}
         {cur === "identity" && (
           <div className="space-y-5" data-identity-tab>
@@ -221,8 +235,8 @@ function IdentityBlock({ file, seasonLbl }: { file: PatternFile; seasonLbl: stri
   const { facts, tier } = identityFacts(file);
   return (
     <div data-identity-tier={tier}>
-      <p className="font-display text-lg uppercase italic tracking-wide text-ink">{tier === "standout" ? "What made his shooting unusual" : tier === "tendency" ? "His clearest tendencies" : "A typical shot mix"}</p>
-      <p className="mt-1 text-[13px] text-stone-light">Against the {file.cohort} players with {MATCH_MIN_FGA}+ located shots in {seasonLbl}.</p>
+      <p className="font-display text-lg uppercase italic tracking-wide text-ink">{tier === "standout" ? "What stands out" : tier === "tendency" ? "His clearest tendencies" : "A typical shot mix"}</p>
+      <p className="mt-1 text-[13px] text-stone-light">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
       {facts.length ? <div className="mt-3"><FactList facts={facts} big /></div> : <p className="mt-2 text-sm text-ink-light">No single shooting measure was near either end of his season; the mix below shows where his shots came from.</p>}
     </div>
   );
@@ -234,8 +248,8 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
   if (!file) {
     return (
       <p className="max-w-2xl text-sm leading-relaxed text-ink-light" data-pattern-unavailable>
-        Shot Patterns compares qualified seasons (500+ minutes and 20+ games) with {MATCH_MIN_FGA}+ located shots.
-        {" "}{!qualified ? `${playerName}'s ${seasonLbl} isn't a qualified season.` : `${playerName} has ${located.toLocaleString("en-US")} located shots in ${seasonLbl}.`}
+        Shot Patterns compares qualified seasons (500+ minutes and 20+ games) with {MATCH_MIN_FGA}+ recorded shots.
+        {" "}{!qualified ? `${playerName}'s ${seasonLbl} isn't a qualified season.` : `${playerName} has ${located.toLocaleString("en-US")} recorded shots in ${seasonLbl}.`}
         {" "}Shooting Identity and Shooting Evolution still describe his shots.
       </p>
     );
@@ -249,9 +263,9 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
       {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <div>
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" aria-live="polite" data-pattern-selected={i + 1}>
-          {weak ? (i === 0 ? "Closest available, for reference only" : `#${i + 1} closest, for reference only`) : i === 0 ? "Closest shot pattern" : `#${i + 1} closest shot pattern`}
+          {weak ? (i === 0 ? "Closest available, for reference only" : `#${i + 1} closest, for reference only`) : i === 0 ? "Who shoots like him?" : `#${i + 1} closest shot pattern`}
         </p>
-        <PatternBand p={m} weak={weak || !isCloseMatch(m.pct!)} eyebrow={i === 0 ? (weak ? "Closest available" : "Shot most like") : `#${i + 1} closest`} big href={shotsHref(m)} />
+        <PatternBand p={m} weak={weak || !isCloseMatch(m.pct!)} eyebrow={matchEyebrow(m.pct!, i + 1)} big href={shotsHref(m)} />
       </div>
       <Comparison me={me} m={m} />
       {file.matches.length > 1 && (
@@ -279,7 +293,7 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
           <li>It compares where on the court a player took his shots (3-foot squares, both sides of the floor together, everything within 4 ft as one area) and how often he shot from each zone per 36 minutes. Accuracy is not part of it.</li>
           <li>The shooting percentile says how close the two patterns are, compared with how close players come to their own next season: the 50th means as close as a typical player is to himself a year later. It is not a share of identical shots, shooting skill or overall playing style, and it isn&rsquo;t the Style Match or Game DNA percentile.</li>
           <li>Bands (provisional): 90th and up very similar, 75th-89th similar, 50th-74th loosely similar; under the 50th there is no close match and the nearest season is shown for reference only.</li>
-          <li>The pool is every qualified season since {labelOf(SEASON_MIN)} (500+ minutes, 20+ games) with 200+ located shots; a season gets a match with {MATCH_MIN_FGA}+. Matches are other players. The method and its percentiles were fixed before testing on held-out players and untouched 2026-27 games.</li>
+          <li>The pool is every qualified season since {labelOf(SEASON_MIN)} (500+ minutes, 20+ games) with 200+ recorded shots; a season gets a match with {MATCH_MIN_FGA}+. Matches are other players. The method and its percentiles were fixed before testing on held-out players and untouched 2026-27 games.</li>
           <li>Shot locations can&rsquo;t show defense, shot difficulty or why a shot was taken. Two players can take the same shots in very different roles.</li>
         </ul>
       </details>
@@ -294,7 +308,7 @@ function WeakIntro({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }
       <p className="font-display text-2xl uppercase italic leading-tight tracking-wide text-court-orange-bright sm:text-3xl">{NO_CLOSE}</p>
       <p className="mt-1 text-sm text-ink-light">Among qualified seasons in COURT DNA ({SEASON_RANGE}), none comes close to his mix of shot locations and shot volume; the nearest is shown below for reference only. What made his {seasonLbl} unusual:</p>
       {facts.length > 0 && <div className="mt-3"><FactList facts={facts} big /></div>}
-      <p className="mt-2 text-xs text-stone">Players that season: the {file.cohort} with {MATCH_MIN_FGA}+ located shots in {seasonLbl}.</p>
+      <p className="mt-2 text-xs text-stone">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
     </div>
   );
 }
@@ -316,7 +330,7 @@ function Comparison({ me, m }: { me: PatternProfile; m: PatternProfile }) {
       <div className="grid gap-4 md:grid-cols-3">
         <Why title="Why their shooting patterns match" tone="match" lines={e.match} data="match" />
         <Why title="Where they differ" tone="differ" lines={e.differ} data="differ" />
-        <Why title="Shot volume" tone="volume" lines={[e.volume]} data="volume" />
+        <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
       </div>
       <div className="max-w-2xl" data-pattern-zones>
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Share of shots by zone</p>

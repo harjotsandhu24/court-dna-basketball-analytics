@@ -16,7 +16,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredIntro, featuredPerformances, featuredTakeaway, featuredTopShare, featuredWhy, standoutReachedList, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredInsights, featuredReasonLine, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -360,26 +360,23 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-stone-light transition-transform group-open/why:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
         <div className="px-1 pb-1 pt-3">
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-3" data-featured-insights>
-            {story.kind === "rare" && story.standout && (
-              <Insight figure={story.standout.matching === 1 ? "Only one" : `Only ${story.standout.matching.toLocaleString("en-US")}`} label={`${story.standout.matching === 1 ? "performance" : "performances"} this season with ${standoutReachedList(story.standout)}`} kind="rarity" />
-            )}
-            {story.higher === 0
-              ? <Insight figure="#1" label={story.kind === "fallback" ? "game rating tonight, and the season's best so far" : "overall game rating this season so far"} kind="rating" />
-              : <Insight figure={`Top ${featuredTopShare(story)}`} label={story.kind === "fallback" ? "overall game rating this season (the night's highest)" : "overall game rating this season"} kind="rating" />}
-            {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-              <Insight figure={`+${Math.round(story.delta)} PTS`} label="above his scoring average before this game (context only)" kind="context" />
-            )}
+          {/* Owner, Dec 16: the figures follow the rule that chose this card (best of the night / top of the season / rare
+              line plus rating); points above his average is context, never the reason. One plain sentence on Game Score;
+              the exact numbers and rules one level further down. */}
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-3" data-featured-insights data-featured-kind-insights={story.kind}>
+            {featuredInsights(story).map((x) => <Insight key={x.kind} figure={x.figure} label={x.label} kind={x.kind} />)}
           </dl>
-          <details className="group/how mt-3 border-t border-white/10 pt-1 text-xs leading-relaxed text-stone-light" data-featured-method>
+          {featuredReasonLine(story) && <p className="mt-2.5 text-[13px] leading-snug text-ink-light" data-featured-reason>{featuredReasonLine(story)}</p>}
+          <p className="mt-2 text-xs leading-relaxed text-stone-light" data-featured-plain>{GAME_SCORE_PLAIN}</p>
+          <details className="group/how mt-2 border-t border-white/10 pt-1 text-xs leading-relaxed text-stone-light" data-featured-method>
             <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 font-semibold text-stone-light hover:text-ink [&::-webkit-details-marker]:hidden">
-              How we rate performances
+              Exact rules and numbers
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-open/how:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <p className="text-ink-light">{featuredWhy(story)}</p>
-            <p className="mt-1.5">Game Score is a standard box-score rating: points, rebounds, assists, steals and blocks count for him; missed shots, missed free throws, turnovers and fouls count against him. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night.</p>
+            <p className="mt-1.5">Game Score adds points, rebounds, assists, steals and blocks, and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night. If none qualifies, the night&rsquo;s highest Game Score is featured.</p>
             {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-              <p className="mt-1.5" data-featured-delta>Scoring context: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It doesn&rsquo;t count toward being featured.</p>
+              <p className="mt-1.5" data-featured-delta>Scoring context: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It&rsquo;s extra context, not a featuring requirement.</p>
             )}
           </details>
         </div>
@@ -396,7 +393,7 @@ function RarityText({ text }: { text: string }) {
 }
 
 /** One figure in "What made this special?": the number large, what it measures under it. */
-function Insight({ figure, label, kind }: { figure: string; label: string; kind: "rarity" | "rating" | "context" }) {
+function Insight({ figure, label, kind }: { figure: string; label: string; kind: "pick" | "rarity" | "rating" | "context" }) {
   return (
     <div className="min-w-0" data-insight={kind}>
       <dt className={`font-display text-2xl uppercase italic leading-none tabular ${kind === "context" ? "text-ink" : "text-court-orange-bright"}`}>{figure}</dt>

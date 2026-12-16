@@ -94,7 +94,7 @@ describe("featured performances: count, fallback and edge cases", () => {
     const f = featuredPerformances(s, night);
     expect(ids(f)).toEqual(["OK1"]);
     expect(f[0].kind).toBe("fallback");
-    expect(featuredWhy(f[0])).toMatch(/the night's highest\. No performance reached the featured line tonight\.$/);
+    expect(featuredWhy(f[0])).toMatch(/the night's highest\. Nobody met the usual featuring requirements tonight\.$/);
   });
   it("shows one fallback card early in the season, before the pool is large enough", () => {
     const short = history.slice(0, 20);
@@ -160,7 +160,7 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src).toContain('<span className="flex-1">What made this special?</span>');
     expect(src).toContain("data-featured-method"); // the exact Game Score, rules and sample, one level down
     expect(src).toContain("{featuredWhy(story)}");
-    expect(src).toContain('label="above his scoring average before this game (context only)"');
+    expect(src).toContain("featuredInsights(story).map(");
   });
   it("the historical match is a reveal: full-width band, broadcast percentile, next closest as cards (owner, Dec 15)", () => {
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
@@ -286,5 +286,33 @@ describe("featuredTopShare (What made this special?)", () => {
     expect(featuredTopShare({ percentile: 99.77 })).toBe("0.3%");
     expect(featuredTopShare({ percentile: 99.5 })).toBe("0.5%");
     expect(featuredTopShare({ percentile: 97.6 })).toBe("3%");
+  });
+});
+
+describe("What made this special? follows the selection rule (owner, Dec 16)", () => {
+  const base = { gameScore: 29.4, pool: 5000, baseline: { games: 24, values: { pts: 32.2 } }, delta: 6.8, standout: null, higher: 120, percentile: 97.6 };
+  it("best of the night: the night's highest rating leads, never a season-wide share", async () => {
+    const { featuredInsights, featuredReasonLine } = await import("@/lib/live/derive");
+    const f = { ...base, kind: "fallback" } as unknown as import("@/lib/live/derive").FeaturedStory;
+    const x = featuredInsights(f);
+    expect(x[0]).toEqual({ figure: "Best of the night", label: "Highest overall game rating tonight.", kind: "pick" });
+    expect(x.map((i) => i.figure).join(" ")).not.toMatch(/Top/);
+    expect(x[1]).toEqual({ figure: "+6.8 PTS", label: "Above his scoring average entering the game.", kind: "context" });
+    expect(featuredReasonLine(f)).toBe("Nobody met the usual featuring requirements tonight, so the night's best game is featured.");
+  });
+  it("exceptional: Top X% of the season", async () => {
+    const { featuredInsights, featuredReasonLine } = await import("@/lib/live/derive");
+    const f = { ...base, kind: "exceptional", percentile: 99.77, higher: 11 } as unknown as import("@/lib/live/derive").FeaturedStory;
+    expect(featuredInsights(f)[0]).toEqual({ figure: "Top 0.3%", label: "One of the season's highest-rated performances.", kind: "rating" });
+    expect(featuredReasonLine(f)).toBeNull();
+  });
+  it("rare line: Only N plus Top X%, and says both requirements were met", async () => {
+    const { featuredInsights, featuredReasonLine } = await import("@/lib/live/derive");
+    const f = { ...base, kind: "rare", standout: { matching: 6, pool: 5000, reached: [{ key: "pts", value: 23 }, { key: "ast", value: 14 }] } } as unknown as import("@/lib/live/derive").FeaturedStory;
+    const x = featuredInsights(f);
+    expect(x[0].figure).toBe("Only 6");
+    expect(x[0].label).toBe("performances this season reached 23 points and 14 assists.");
+    expect(x[1]).toEqual({ figure: "Top 3%", label: "Overall game rating this season.", kind: "rating" });
+    expect(featuredReasonLine(f)).toBe("Featured for both: a rare stat line and one of the season's top-rated games.");
   });
 });

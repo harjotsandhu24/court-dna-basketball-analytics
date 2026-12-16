@@ -61,7 +61,7 @@ export default function GameShootingDna({ gameId, players }: { gameId: string; p
         {!cur ? (
           <div className="h-64 animate-pulse rounded-2xl bg-arena-bg/50" role="status" aria-label="Loading his shooting" />
         ) : !d || !b ? (
-          <p className="text-sm text-stone-light">{cur.error ? "Couldn’t load his shots for this game." : "No located shots for this game."}</p>
+          <p className="text-sm text-stone-light">{cur.error ? "Couldn’t load his shots for this game." : "No recorded shots for this game."}</p>
         ) : (
           <Body d={d} b={b} basis={basis} setBasis={setBasis} name={who.name} />
         )}
@@ -85,7 +85,7 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
         <div className="min-w-0">
           <p className={`font-display text-2xl uppercase italic leading-tight tracking-wide sm:text-3xl ${tone}`}>{VERDICT_TEXT[b.verdict]}</p>
           <p className="mt-1 text-sm text-ink-light">
-            {n} located shot{n === 1 ? "" : "s"} tonight against {b.shots.toLocaleString("en-US")} in his {b.games} {basis === "before" ? "games before this one" : "other games this season"}.
+            {n} recorded shot{n === 1 ? "" : "s"} tonight against {b.shots.toLocaleString("en-US")} in his {b.games} {basis === "before" ? "games before this one" : "other games this season"}.
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto" role="group" aria-label="Compare with">
@@ -97,7 +97,7 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
 
       <div className="mt-4 grid max-w-[820px] grid-cols-2 gap-2 sm:gap-4">
         <figure className="min-w-0">
-          <ShotCourtPreview shots={gameShots} season={LIVE_SEASON} label={`${name}'s ${n} located shots in this game`} />
+          <ShotCourtPreview shots={gameShots} season={LIVE_SEASON} label={`${name}'s ${n} recorded shots in this game`} />
           <figcaption className="mt-1.5 text-[13px] font-semibold text-ink">Tonight <span className="font-normal text-stone">· every shot</span></figcaption>
         </figure>
         <figure className="min-w-0">
@@ -134,7 +134,7 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
       )}
 
       <p className="mt-4 text-sm text-ink-light" data-game-shooting-volume>
-        Volume: {n} located shots in {Math.round(d.minutes)} minutes ({per36(n, d.minutes)} per 36), against his usual {per36(b.shots, b.minutes)} per 36.
+        How often he shot: {n} recorded shots in {Math.round(d.minutes)} minutes ({per36(n, d.minutes)} per 36), against his usual {per36(b.shots, b.minutes)} per 36.
       </p>
 
       <details className="mt-3 text-[12.5px] leading-relaxed text-stone" data-game-shooting-method>
@@ -142,7 +142,7 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
         <ul className="mt-2 max-w-3xl list-disc space-y-1.5 pl-4">
           <li>Only shot selection: which of the court&rsquo;s seven zones his shots came from. Accuracy, defense and volume aren&rsquo;t part of it.</li>
           <li>We simulate thousands of ordinary nights for him with tonight&rsquo;s number of shots, allowing for how much we know about his usual mix and for the normal ups and downs between games. Tonight is unusual when fewer than 1 in 20 of those nights are as far from his usual mix. On real 2026-27 games, about 5% of nights get the label, whether a player took 9 shots or 25.</li>
-          <li>A small game needs a much bigger change to count. With under {MIN_GAME_SHOTS} located shots, or fewer than {MIN_BASE_SHOTS} shots in {MIN_BASE_GAMES}+ earlier games, there is no verdict.</li>
+          <li>A small game needs a much bigger change to count. With under {MIN_GAME_SHOTS} recorded shots, or fewer than {MIN_BASE_SHOTS} shots in {MIN_BASE_GAMES}+ earlier games, there is no verdict.</li>
           <li>{last}&rsquo;s game is never compared with historical players here: single games are too small for a stable historical shooting match.</li>
           {b.p != null && <li>Tonight: {Math.round(b.p * 1000) / 10}% of simulated ordinary nights were at least this far from his usual mix.</li>}
         </ul>

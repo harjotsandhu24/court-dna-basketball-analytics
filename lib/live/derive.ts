@@ -378,6 +378,50 @@ export function featuredTopShare(f: Pick<FeaturedStory, "percentile">): string {
   return p >= 99 ? `${(100 - Math.floor(p * 10) / 10).toFixed(1)}%` : `${100 - Math.floor(p)}%`;
 }
 
+/** Plain one-line description of Game Score for "What made this special?" (owner, Dec 16; exact rules sit below it). */
+export const GAME_SCORE_PLAIN = "We use Game Score to rate a player's whole game: scoring, rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls.";
+
+export interface FeaturedInsight {
+  figure: string;
+  label: string;
+  kind: "pick" | "rarity" | "rating" | "context";
+}
+
+/**
+ * "What made this special?" figures, led by the rule that actually selected the card (owner, Dec 16). Display only:
+ * the selection rules, counts and percentiles are unchanged.
+ *  - fallback (nobody met the usual requirements): "Best of the night", never a season-wide share as the reason;
+ *  - exceptional (rule A): "Top X%" (or "#1") of the season's performances;
+ *  - rare (rule B): "Only N" with the stat line, plus "Top X%", because both requirements were met.
+ * Points above his average is added last as context, never as a reason.
+ */
+export function featuredInsights(f: FeaturedStory): FeaturedInsight[] {
+  const out: FeaturedInsight[] = [];
+  if (f.kind === "fallback") {
+    out.push({ figure: "Best of the night", label: f.higher === 0 ? "Highest overall game rating tonight, and the season's best so far." : "Highest overall game rating tonight.", kind: "pick" });
+  } else if (f.kind === "rare" && f.standout) {
+    const m = f.standout.matching;
+    out.push({ figure: m === 1 ? "Only one" : `Only ${fmtInt(m)}`, label: `${m === 1 ? "performance" : "performances"} this season reached ${standoutReachedList(f.standout)}.`, kind: "rarity" });
+    out.push(f.higher === 0
+      ? { figure: "#1", label: "Overall game rating this season so far.", kind: "rating" }
+      : { figure: `Top ${featuredTopShare(f)}`, label: "Overall game rating this season.", kind: "rating" });
+  } else {
+    out.push(f.higher === 0
+      ? { figure: "#1", label: "The season's highest-rated performance so far.", kind: "rating" }
+      : { figure: `Top ${featuredTopShare(f)}`, label: "One of the season's highest-rated performances.", kind: "rating" });
+  }
+  if (f.delta != null && f.delta > 0 && f.baseline.values.pts != null)
+    out.push({ figure: `+${f.delta.toFixed(1)} PTS`, label: "Above his scoring average entering the game.", kind: "context" });
+  return out;
+}
+
+/** Why the card was chosen, in one plain sentence under the figures (rule B says both requirements were met). */
+export function featuredReasonLine(f: FeaturedStory): string | null {
+  if (f.kind === "rare") return "Featured for both: a rare stat line and one of the season's top-rated games.";
+  if (f.kind === "fallback") return f.pool < FEATURED_RULE.minPool ? "Early in the season, the night's best game is featured." : "Nobody met the usual featuring requirements tonight, so the night's best game is featured.";
+  return null;
+}
+
 /** The rare-line wording shared by the takeaway and the insight tile ("35 points and 11 assists"). */
 export function standoutReachedList(s: StandoutPerformance): string {
   const parts = s.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
@@ -393,7 +437,7 @@ export function featuredWhy(f: FeaturedStory): string {
   if (f.kind === "fallback") {
     return f.pool < FEATURED_RULE.minPool
       ? `${gs}, the night's highest. Early in the season one performance is featured until there are enough games to compare.`
-      : `${gs}, the night's highest. No performance reached the featured line tonight.`;
+      : `${gs}, the night's highest. Nobody met the usual featuring requirements tonight.`;
   }
   const base = `${gs}, higher than ${percentText(f.percentile)} of this season's ${fmtInt(f.pool)} player games.`;
   if (f.kind === "rare" && f.standout) {
