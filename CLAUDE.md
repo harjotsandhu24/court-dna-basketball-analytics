@@ -40,6 +40,16 @@ Minor fixes need no plan.
 - A failing test gets a root cause before it is called flaky or unrelated.
 
 ## Product principles (established decisions, not suggestions)
+**Advanced analytics behind the scenes. Simple basketball language on the screen.** (owner, Dec 16, 2026)
+COURT DNA is a basketball discovery platform, not a statistical database or a research paper. A visitor should grasp
+the main discovery within five seconds without reading the methodology. Lead with interesting discoveries,
+recognizable players, surprising comparisons, strong visuals, short natural explanations and prominent, easy numbers;
+keep exact definitions, formulas, thresholds and sample rules available (disclosures, Methodology) but never in the way.
+Never make a visitor read several paragraphs to understand one statistic. Keep these concepts distinct in every label:
+where a player shoots, how often he shoots, how well he shoots, how closely his shooting resembles another player's, and
+how closely his overall performance resembles another player's. Simplify wording only where the statistical meaning
+stays exact. Simplifying never means removing statistics, charts, features or analytical depth.
+
 COURT DNA is for everyday basketball fans, not statisticians.
 - Clear basketball conclusion first, short explanation, then one or two meaningful supporting measurements when appropriate.
 - More detail available on demand (expandable sections), never forced. No statistical tables in the default interface.

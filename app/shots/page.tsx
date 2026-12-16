@@ -21,7 +21,7 @@ import { teamLabel } from "@/lib/format";
 import { SHOT_FEATURE } from "@/lib/showcase";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import FitName from "@/components/FitName";
-import { SEASON_MAX, SEASON_RANGE } from "@/lib/config";
+import { SEASON_MAX, SEASON_MIN, SEASON_RANGE } from "@/lib/config";
 import { LIVE_SEASON, liveRecord, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveSeasonPayload } from "@/lib/liveSeason";
 
 const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
@@ -125,7 +125,7 @@ function ShotsInner() {
       <div className="grid gap-3 rounded-3xl bg-arena-panel/60 p-4 sm:p-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" data-shots-controls>
         <div className="min-w-0">
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">1 · Player</p>
-          <PlayerAutocomplete seasonPool="all" label="Search for a player" placeholder={`Search any player, ${SEASON_RANGE}…`} clearOnSelect onSelect={(sel) => go(sel.id, sel.season)} />
+          <PlayerAutocomplete seasonPool="all" label="Search for a player" placeholder={liveSeasonsOn() ? `Search any player, ${seasonLabel(SEASON_MIN)} to ${seasonLabel(LIVE_SEASON)}…` : `Search any player, ${SEASON_RANGE}…`} clearOnSelect onSelect={(sel) => go(sel.id, sel.season)} />
         </div>
         <div className="min-w-0">
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">2 · Season</p>

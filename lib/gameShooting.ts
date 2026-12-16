@@ -125,7 +125,7 @@ export type Verdict = "unusual" | "usual" | "few_shots" | "few_games";
 export const VERDICT_TEXT: Record<Verdict, string> = {
   unusual: "Unusual shot selection for him",
   usual: "Within his usual range",
-  few_shots: `Too few shots to judge (under ${MIN_GAME_SHOTS} located)`,
+  few_shots: `Too few shots to judge (under ${MIN_GAME_SHOTS} recorded)`,
   few_games: "Not enough earlier games to judge",
 };
 

@@ -228,7 +228,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     <>
                       <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={56} rounded="lg" decorative />
                       <div className="min-w-0">
-                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 block truncate text-sm font-semibold text-ink hover:text-court-orange-bright">{r.name}</Link>
+                        <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 block text-sm font-semibold leading-tight text-ink [overflow-wrap:anywhere] hover:text-court-orange-bright" data-top-name>{r.name}</Link>
                         <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={14} className="mr-0.5 align-[-2px]" />{team}</span></p>
                       </div>
                     </>
