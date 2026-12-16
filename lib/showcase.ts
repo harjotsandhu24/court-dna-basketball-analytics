@@ -29,13 +29,24 @@ export const LINEUP_FEATURE: ReadonlyArray<FeaturedSeason & { pos: "PG" | "SG" |
 export const SHOT_FEATURE: FeaturedSeason = { id: "lillada01", season: 2020, team: "POR" };
 
 /**
- * Shot Profiles preview on the homepage (owner, Dec 15, Phase C): the historical shooting comparison Klay Thompson
- * 2015-16 -> Buddy Hield 2018-19 (Shot Patterns, frozen method). SHOT_FEATURE stays the Shot Profiles page's own example.
+ * Shooting DNA preview on the homepage (owner, Dec 16): four switchable star comparisons, Tatum-Kyrie first. Each pair
+ * is the query season's closest season in the frozen Shot Patterns files (`public/data/shot_patterns`); the preview reads
+ * the percentile, band and numbers from those files at view time. `story` is the editorial headline only.
  */
-export const SHOT_MATCH_FEATURE: { a: FeaturedSeason; b: FeaturedSeason } = {
-  a: { id: "thompkl01", season: 2016, team: "GSW" },
-  b: { id: "hieldbu01", season: 2019, team: "SAC" },
-};
+export interface ShotMatchPreset {
+  tag: string;
+  a: FeaturedSeason;
+  b: FeaturedSeason;
+  story: string;
+}
+export const SHOT_MATCH_PRESETS: ShotMatchPreset[] = [
+  { tag: "Tatum & Kyrie", a: { id: "tatumja01", season: 2020, team: "BOS" }, b: { id: "irvinky01", season: 2018, team: "BOS" }, story: "Different positions. Surprisingly similar shots." },
+  { tag: "Harden & Edwards", a: { id: "hardeja01", season: 2018, team: "HOU" }, b: { id: "edwaran01", season: 2022, team: "MIN" }, story: "Two generations of star scorers, both living above the break." },
+  { tag: "Giannis & Rondo", a: { id: "antetgi01", season: 2015, team: "MIL" }, b: { id: "rondora01", season: 2009, team: "BOS" }, story: "Before the MVPs, a 20-year-old Giannis shot like Rajon Rondo." },
+  { tag: "Kobe & Booker", a: { id: "bryanko01", season: 2013, team: "LAL" }, b: { id: "bookede01", season: 2017, team: "PHO" }, story: "Two generations of scorers with remarkably similar shooting patterns." },
+];
+/** Players the owner allowed to appear in two homepage previews (Dec 16: Kobe, here and in Build a Five). */
+export const SHOWCASE_REPEAT_EXCEPTIONS = ["bryanko01"];
 
 /** Players per showcase section, for the no-repeats rule. */
 export function showcasePlayers(): Record<string, string[]> {
@@ -44,6 +55,6 @@ export function showcasePlayers(): Record<string, string[]> {
     map: [MAP_FEATURE.id],
     career: [CAREER_FEATURE.id],
     lineup: LINEUP_FEATURE.map((p) => p.id),
-    shots: [SHOT_MATCH_FEATURE.a.id, SHOT_MATCH_FEATURE.b.id],
+    shots: SHOT_MATCH_PRESETS.flatMap((p) => [p.a.id, p.b.id]),
   };
 }

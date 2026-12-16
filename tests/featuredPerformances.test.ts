@@ -194,11 +194,11 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src.match(/<RarityText text=\{featuredTakeaway\(story\)\} \/>/g)?.length).toBe(2);
     expect(src).toMatch(/>PPG<\/span>/);
   });
-  it("Shooting DNA is findable: homepage Shot Profiles preview (Phase C: the Thompson-Hield comparison) and a jump link on Shot Profiles", () => {
+  it("Shooting DNA is findable: homepage Shot Profiles preview (Dec 16: four switchable star comparisons) and a jump link on Shot Profiles", () => {
     const show = fs.readFileSync("components/home/ShotShowcase.tsx", "utf8");
-    expect(show).toContain("loadPatternFile(A.id, A.season)");
-    expect(show).toContain("explainMatch(me, m)");
-    expect(show).toContain("href={`${href}#shooting-dna`}");
+    expect(show).toContain("loadPatternFile(p.a.id, p.a.season)");
+    expect(show).toContain("SHOT_MATCH_PRESETS.map(");
+    expect(show).toContain("#shooting-dna`");
     expect(fs.readFileSync("components/shooting/SeasonShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('id={embedded ? undefined : "shooting-dna"}');
     expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain('href="#shooting-dna"');
