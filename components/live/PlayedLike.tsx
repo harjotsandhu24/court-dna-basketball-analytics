@@ -212,7 +212,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
 }
 
 /** Team-colour wash for a historical player's band, weaker for a season past the quality bound. */
-function bandStyle(team: string, strength: number): React.CSSProperties {
+export function bandStyle(team: string, strength: number): React.CSSProperties {
   const c = teamColors(team)[0];
   return { backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${c} ${strength}%, transparent) 0%, color-mix(in srgb, ${c} ${Math.round(strength / 3)}%, transparent) 55%, transparent 95%)` };
 }
@@ -229,7 +229,7 @@ function bandStyle(team: string, strength: number): React.CSSProperties {
  */
 const MEDIUM_SOURCE = 160;
 
-function MatchPortrait({ x, logo = true }: { x: MatchCard; logo?: boolean }) {
+export function MatchPortrait({ x, logo = true }: { x: Pick<MatchCard, "id" | "name" | "team" | "season">; logo?: boolean }) {
   return (
     <span className="relative block w-full" data-portrait="medium">
       {logo && <span aria-hidden="true" className="pointer-events-none absolute left-[-2%] top-[-6%] w-[58%] opacity-30 [&_img]:!h-auto [&_img]:!w-full [&_span]:!h-auto [&_span]:!w-full" data-match-logo><TeamLogo abbrev={x.team} season={x.season} size={96} monogram={false} phoneGrow={false} /></span>}

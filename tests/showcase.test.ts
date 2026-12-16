@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, SHOT_FEATURE, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
+import { CAREER_FEATURE, COMPARE_MATCHUPS, LINEUP_FEATURE, MAP_FEATURE, SHOT_FEATURE, SHOT_MATCH_FEATURE, showcasePlayers, type FeaturedSeason } from "../lib/showcase";
 import { POSITIONS } from "../lib/lineupBoard";
 import { SEASON_MAX, SEASON_MIN } from "../lib/config";
 
@@ -36,6 +36,12 @@ describe("homepage showcases", () => {
     check(CAREER_FEATURE);
     for (const p of LINEUP_FEATURE) check(p);
     check(SHOT_FEATURE);
+    check(SHOT_MATCH_FEATURE.a);
+    check(SHOT_MATCH_FEATURE.b);
+  });
+  it("the homepage shooting comparison is the frozen Shot Patterns match for that season", () => {
+    const f = read(`shot_patterns/${SHOT_MATCH_FEATURE.a.season}/${SHOT_MATCH_FEATURE.a.id}.json`) as { matches: { id: string; season: number }[] };
+    expect(f.matches[0]).toMatchObject({ id: SHOT_MATCH_FEATURE.b.id, season: SHOT_MATCH_FEATURE.b.season });
   });
   it("the Shot Profiles feature has a real shot file for that exact season", () => {
     const f = read(`shots/${SHOT_FEATURE.season}/${SHOT_FEATURE.id}.json`) as { season: number; attempts: number; makes: number; trusted_fga: number };

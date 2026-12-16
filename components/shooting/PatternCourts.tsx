@@ -1,0 +1,104 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import ShotCourtPreview from "@/components/ShotCourtPreview";
+import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, threeLineFor, threePointLinePath } from "@/lib/courtGeometry";
+import { COURT_BG, LINE_COLOR } from "@/lib/courtColors";
+import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
+
+/** Heat-map cell size (SVG units, 10 per foot) and the fixed colour scale shared by every court. */
+const CELL = 25;
+const SCALE_MAX = 0.02;
+
+export interface CourtSide {
+  id: string;
+  season: number;
+  name: string;
+  label: string;
+  sub: string;
+}
+
+/**
+ * The two seasons side by side on identical courts: every recorded shot (made/missed, the site's shot chart) or, as an
+ * optional view, a heat map of where his shots came from on one fixed scale (share of his shots per 2.5 ft square, so a
+ * 500-shot and a 1,500-shot season read alike). The interactive court above stays the main chart.
+ */
+export default function PatternCourts({ a, b }: { a: CourtSide; b: CourtSide }) {
+  const [view, setView] = useState<"dots" | "heat">("dots");
+  return (
+    <div data-pattern-courts={view}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Where they shot</p>
+        <div className="flex gap-1" role="group" aria-label="Court view">
+          {(["dots", "heat"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`seg min-h-9 text-xs ${view === v ? "seg-on" : ""}`} data-court-view={v}>
+              {v === "dots" ? "Every shot" : "Heat map"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-4">
+        <OneCourt side={a} view={view} />
+        <OneCourt side={b} view={view} />
+      </div>
+      <p className="mt-2 text-xs text-stone">
+        {view === "dots" ? "Filled circle: made. ×: missed. Same court and scale for both." : "Darker = a larger share of his shots, on the same fixed scale for both players."}
+      </p>
+    </div>
+  );
+}
+
+function OneCourt({ side, view }: { side: CourtSide; view: "dots" | "heat" }) {
+  const key = `${side.id}_${side.season}`;
+  const [st, setSt] = useState<{ key: string; shots: Shot[] | null; error?: boolean } | null>(null);
+  useEffect(() => {
+    let on = true;
+    loadPlayerShots(side.id, side.season)
+      .then((f) => on && setSt({ key, shots: decodeShots(f) }))
+      .catch(() => on && setSt({ key, shots: null, error: true }));
+    return () => { on = false; };
+  }, [key, side.id, side.season]);
+  const shots = st?.key === key ? st.shots : null;
+  return (
+    <figure className="min-w-0" data-pattern-court={key}>
+      {view === "dots" ? (
+        <ShotCourtPreview shots={shots} season={side.season} label={`${side.label}: every recorded shot`} />
+      ) : (
+        <HeatCourt shots={shots} season={side.season} label={`${side.label}: where his shots came from`} />
+      )}
+      <figcaption className="mt-1.5 min-w-0">
+        <span className="block truncate text-[13px] font-semibold text-ink sm:text-sm">{side.label}</span>
+        <span className="block text-[11px] text-stone tabular sm:text-xs">{st?.error ? "Couldn’t load the shots." : side.sub}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function HeatCourt({ shots, season, label }: { shots: Shot[] | null; season: number; label: string }) {
+  const cells = useMemo(() => {
+    if (!shots?.length) return [];
+    const m = new Map<string, number>();
+    for (const s of shots) {
+      if (!s.drawn) continue;
+      const k = `${Math.floor(s.sx / CELL)}_${Math.floor(s.sy / CELL)}`;
+      m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m].map(([k, c]) => {
+      const [i, j] = k.split("_").map(Number);
+      return { x: i * CELL, y: j * CELL, a: Math.sqrt(Math.min(c / shots.length / SCALE_MAX, 1)) };
+    });
+  }, [shots]);
+  return (
+    <svg viewBox={`0 0 ${COURT_W} ${COURT_H}`} className="block h-auto w-full rounded-2xl" style={{ background: COURT_BG }} role="img" aria-label={label} data-heat-court>
+      {cells.map((c) => <rect key={`${c.x}_${c.y}`} x={c.x} y={c.y} width={CELL} height={CELL} fill="hsl(24 92% 55%)" opacity={0.08 + 0.87 * c.a} />)}
+      <g fill="none" stroke={LINE_COLOR} strokeWidth="1.25" strokeDasharray="3 5" opacity="0.45">
+        {[RADII.rim, RADII.close, RADII.mid, DEEP_R].map((r) => <circle key={r} cx={BASKET.x} cy={BASKET.y} r={r} />)}
+      </g>
+      <g fill="none" stroke={LINE_COLOR} strokeWidth="1.75">
+        <path d={threePointLinePath(threeLineFor(season))} />
+        <rect x="170" y="0" width="160" height="190" />
+        <circle cx={BASKET.x} cy={BASKET.y} r="7.5" />
+      </g>
+    </svg>
+  );
+}

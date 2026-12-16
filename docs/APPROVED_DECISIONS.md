@@ -174,6 +174,16 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   adds "Whole season" plus links to the season's Shot Profile; DNA Daily, Player Evolution and current Compare open
   Career on 2026-27; the view strip keeps 2026-27 for Career and the Shot Chart. New route `/api/live/season/[playerId]`.
   Rookies without a COURT DNA history stay on Player Evolution. Shooting similarity is not part of this phase.
+- **Season Shooting DNA, Phase C [136] (owner-approved Dec 15; preview only; awaiting review):** Shot Profiles shows a
+  concise Shot Patterns reveal under the player card (closest historical season with portrait, logo, team colours and
+  shooting percentile, or "No close shooting-pattern match" with what made the season unusual), the unchanged court, then
+  Shooting DNA with three tabs: Shot Patterns (side-by-side courts, optional heat map, why they match, where they differ,
+  volume, zone shares, accuracy separately, three closest), Shooting Identity (new facts plus the V1 summary) and Shooting
+  Evolution (nine measures, every season). Frozen Phase B method, provisional bands unchanged, matches only for qualified
+  seasons with 300+ located shots. Career Explorer links each season to its Shooting DNA and Evolution. Game DNA adds
+  "Shooting: tonight vs his season" (own season only, before-the-game baseline by default, calibrated) under the unchanged
+  match. Homepage Shot Profiles preview: Thompson 2015-16 -> Hield 2018-19. Not built: Across Eras, assisted shares in the
+  match, 2026-27 historical matching, historical names for single games. Method and validation: `docs/shooting-dna-phase-c.md`.
 ## Implemented, awaiting owner's final visual approval (Phase 3 Task 2, Dec 12-14)
 - **Background logos about 45% [110]** (replaces ~85% from #43); small cards keep badges; phones unchanged.
 - **Historical team logos: complete (owner accepted Dec 14) [111, 112].** Every season since 1996-97 shows that

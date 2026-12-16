@@ -32,7 +32,7 @@ export function primeBenchmark(season: number, bench: SeasonBenchmark | null): v
   benchCache.set(season, p);
 }
 
-export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null }) {
+export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga, embedded = false }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null; embedded?: boolean }) {
   const key = `${season}/${playerId}`;
   const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);
 
@@ -54,17 +54,21 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
   // browser's own jump can miss it; scroll once when it appears.
   const ready = !!cur?.summary;
   useEffect(() => {
-    if (ready && typeof window !== "undefined" && window.location.hash === "#shooting-dna") document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
-  }, [ready]);
+    if (!embedded && ready && typeof window !== "undefined" && window.location.hash === "#shooting-dna") document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
+  }, [ready, embedded]);
   if (cur?.failed) return null; // the court shows its own load error; a second message adds nothing
   const s = cur?.summary;
 
+  // Embedded (Season Shooting DNA, Phase C): the same V1 summary inside "Shooting Identity", under the panel's heading.
+  const Wrap = embedded ? "div" : "section";
   return (
-    <section id="shooting-dna" className="scroll-mt-24 rounded-3xl bg-arena-panel/60 px-4 pb-2 pt-3.5 sm:p-5 sm:pb-3" aria-labelledby="shooting-dna-h" data-shooting-dna data-status={s?.status ?? "loading"}>
-      <h2 id="shooting-dna-h" className="flex items-baseline justify-between gap-3">
-        <span className="font-display text-2xl uppercase italic tracking-wide text-ink">Shooting DNA<span aria-hidden="true" className="ml-1.5 text-court-orange">/</span></span>
-        <span className="text-xs text-stone tabular">{seasonLabel}</span>
-      </h2>
+    <Wrap id={embedded ? undefined : "shooting-dna"} className={embedded ? "" : "scroll-mt-24 rounded-3xl bg-arena-panel/60 px-4 pb-2 pt-3.5 sm:p-5 sm:pb-3"} aria-labelledby={embedded ? undefined : "shooting-dna-h"} data-shooting-dna data-status={s?.status ?? "loading"}>
+      {!embedded && (
+        <h2 id="shooting-dna-h" className="flex items-baseline justify-between gap-3">
+          <span className="font-display text-2xl uppercase italic tracking-wide text-ink">Shooting DNA<span aria-hidden="true" className="ml-1.5 text-court-orange">/</span></span>
+          <span className="text-xs text-stone tabular">{seasonLabel}</span>
+        </h2>
+      )}
       {!s ? (
         <div className="mt-3 space-y-2" role="status" aria-label="Loading Shooting DNA">
           <div className="h-5 w-11/12 animate-pulse rounded bg-arena-bg/70" />
@@ -102,6 +106,6 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
           </details>
         </>
       )}
-    </section>
+    </Wrap>
   );
 }

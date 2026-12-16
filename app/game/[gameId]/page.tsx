@@ -8,6 +8,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import GamePlayedLike, { type GameMatchEntry } from "@/components/live/GamePlayedLike";
+import GameShootingDna, { type GameShooter } from "@/components/live/GameShootingDna";
+import { MIN_GAME_SHOTS } from "@/lib/gameShooting";
 import { liveGameMatch } from "@/lib/gameMatch/live";
 import PregameTrends from "@/components/live/PregameTrends";
 import { teamTrendsBefore } from "@/lib/live/pregameTrends";
@@ -177,6 +179,10 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
   const teamOf = (pid: string) => teamView(s.teams, lines.find((l) => l.playerId === pid)?.teamId ?? null).abbrev;
   const LABEL = { pts: "points", reb: "rebounds", ast: "assists" } as const;
   // Daily DNA Match for the game's players with a large enough sample (most points first, at most eight).
+  const shooters: GameShooter[] = lines
+    .filter((l) => l.type === "regular_season" && (l.fga ?? 0) >= MIN_GAME_SHOTS)
+    .sort((a, b) => (b.fga ?? 0) - (a.fga ?? 0) || a.playerId.localeCompare(b.playerId))
+    .map((l) => ({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), fga: l.fga ?? 0 }));
   const matchEntries: GameMatchEntry[] = [];
   if (!incomplete) {
     for (const l of [...lines].filter((l) => l.min != null && l.min >= 20).sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || a.playerId.localeCompare(b.playerId)).slice(0, 10)) {
@@ -250,6 +256,16 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
           <SectionHeading id="played-like">Who did they play like?</SectionHeading>
           <p className="mt-1 text-sm text-stone">Which past NBA season each player&rsquo;s game looked most like, since {seasonLabel(SEASON_MIN)}. Based on this one game.</p>
           <GamePlayedLike gameId={g.id} entries={matchEntries} />
+        </section>
+      )}
+
+      {/* Game Shooting DNA (Phase C): tonight's shots against each player's own season, under the unchanged overall match.
+          Players with at least MIN_GAME_SHOTS field-goal attempts in the box score, most attempts first. */}
+      {s.capabilities.shots && shooters.length > 0 && (
+        <section aria-labelledby="game-shooting-h" className="mt-12 max-w-5xl" data-game-shooting-section>
+          <SectionHeading id="game-shooting-h">Shooting: tonight vs his season</SectionHeading>
+          <p className="mt-1 text-sm text-stone">Where each player shot in this game, against his own shot mix this season. Not compared with past players.</p>
+          <GameShootingDna gameId={g.id} players={shooters} />
         </section>
       )}
 
