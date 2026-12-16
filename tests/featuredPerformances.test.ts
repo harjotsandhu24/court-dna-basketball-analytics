@@ -176,13 +176,20 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
   });
   it("portraits blend instead of sitting in boxes; rarity figures stand out; trending changes carry PPG (owner, Dec 15)", () => {
     const pl = fs.readFileSync("components/live/PlayedLike.tsx", "utf8");
-    expect(pl).toMatch(/<span className="photo-fade-shoulders relative block overflow-hidden"><span className="block origin-\[50%_8%\] scale-\[1\.18\]"><PlayerPhoto [^>]*size=\{Math\.max\(size, PORTRAIT_SOURCE\)\}[^>]*bare preferCutout \/>/);
-    expect(pl).toContain("const PORTRAIT_SOURCE = 160;"); // above the 130 px cut-off: the 1040x760 file
-    // Next closest: fixed portrait, row height and percentile column, whatever the name or the strength word.
-    expect(pl).toContain("grid h-[4.5rem] min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_6.25rem]");
-    expect(pl).toContain("sm:grid-cols-[4rem_minmax(0,1fr)_7rem]");
+    // Medium historical portrait (owner, Dec 15): the 1040x760 head-and-shoulders shape, no zoom, last strip faded.
+    expect(pl).toContain('<span className="photo-fade-edge relative block"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={MEDIUM_SOURCE} shape="wide" rounded="lg" decorative fluid bare preferCutout /></span>');
+    expect(pl).not.toContain("scale-[1.18]");
+    expect(pl).toContain("const MEDIUM_SOURCE = 160;"); // above the 130 px cut-off: the 1040x760 file
+    // Small portraits in Standouts: square head-and-shoulders crop from the small file, no zoom (like Trending).
+    expect(src).toContain('<span className="photo-fade-edge self-center" data-portrait="small"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={64} rounded="lg" decorative fluid bare /></span>');
+    expect(src).not.toContain("scale-[1.18]");
+    expect(src).toContain('"Not enough data for a historical match."');
+    expect(src).toContain("Historical matches need at least 20 minutes and 8 shots.");    // Next closest: fixed portrait, row height and percentile column, whatever the name or the strength word.
+    expect(pl).toContain("min-[360px]:grid-cols-[5rem_minmax(0,1fr)_6.25rem]");
+    expect(pl).toContain("sm:grid-cols-[5.5rem_minmax(0,1fr)_7rem]");
+    expect(pl).not.toMatch(/truncate font-display text-base italic/); // full names, no truncation
     expect(fs.readFileSync("components/FeaturedMatchup.tsx", "utf8")).toContain("photo-resp wide fluid photo-blend-sides");
-    expect(src).toContain("performances this season matched this line");
+    expect(src).toContain("performances like this all season");
     expect(src).not.toContain("matching player-games");
     expect(src.match(/<RarityText text=\{featuredTakeaway\(story\)\} \/>/g)?.length).toBe(2);
     expect(src).toMatch(/>PPG<\/span>/);
@@ -199,7 +206,12 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     const v = fs.readFileSync("components/ShootingDnaVisual.tsx", "utf8");
     expect(v).toContain("profile.groups[b.key].attempts / profile.n");
     expect(v).toContain('scoring: "Points from made field goals"');
-    expect(v).toContain("share of his shot attempts");
+    expect(v).toContain("share of shot attempts");
+    expect(v).toContain('const NUM = "font-sans font-bold tabular-nums tracking-tight";'); // upright statistical figures
+    expect(v).toContain('lead?.type === "accuracy"');
+    expect(v).toContain("Each share is rounded on its own, so they add up to {mixTotal}%.");
+    expect(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf('aria-label="Player-season"')).toBeLessThan(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("<ShootingDna key"));
+    expect(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("<ShootingDna key")).toBeLessThan(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("data-shots-court"));
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain("<ShootingDnaVisual summary={s}");
     expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">Explore full Shooting DNA <");
   });
@@ -237,8 +249,8 @@ describe("featured cards: one-line takeaway", () => {
     const four = [L("0022609001", "Q1", T.LAL, 52, 4), L("0022609001", "Q2", T.GSW, 48, 4), L("0022609002", "Q3", T.NYK, 46, 4)];
     const x = featuredPerformances(buildSeason([...history, ...nightGames], [...historyLines, ...four]), night);
     expect(x.map((y) => y.higher)).toEqual([0, 1, 2]);
-    expect(featuredTakeaway(x[1])).toBe("Only one of the season's 1,013 performances has been better.");
-    expect(featuredTakeaway(x[2])).toBe("Only 2 of the season's 1,013 performances have been better.");
+    expect(featuredTakeaway(x[1])).toBe("Only one of the season's 1,013 performances earned a higher overall rating.");
+    expect(featuredTakeaway(x[2])).toBe("Only 2 of the season's 1,013 performances earned a higher overall rating.");
     for (const y of x) expect(featuredTakeaway(y)).not.toMatch(/Game Score|rated higher|all-around\.$/);
   });
   const f = featuredPerformances(season, night);

@@ -2,7 +2,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
 import { liveGameMatch } from "@/lib/gameMatch/live";
-import { NOT_CLOSE_HEADING, playedLikeUnavailable, strengthLine } from "@/lib/gameMatch/strength";
+import { matchStrength, NO_CONVINCING_MATCH, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { SEASON_RANGE } from "@/lib/config";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
@@ -170,7 +170,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               the closest historical season. The whole row opens the game in Game DNA. The full reason for each line is
               one tap away ("Show stat details"). "relative" and the row transform: WebKit keeps the row link's hit
               area inside the row (Dec 3 2026). */}
-          <ol className="mt-3 border-t border-line" data-standouts data-standout-list>
+          <ol className="mt-3 space-y-2.5 md:space-y-0 md:border-t md:border-line" data-standouts data-standout-list>
             {standouts.map((p, i) => {
               const m = standoutMatches[i];
               const top = m && (m.status === "ok" || m.status === "nearest") ? m.matches[0] : null;
@@ -178,41 +178,52 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               const pn = name(p.line.playerId);
               const game = `${abbrev(p.line.teamId)} ${p.line.home ? "vs" : "@"} ${abbrev(p.line.oppTeamId)}`;
               const n = p.matching.toLocaleString("en-US");
+              const s = top?.resemblance != null ? matchStrength(top.resemblance) : null;
+              const short = m?.status === "ineligible" && m.reason !== NO_CONVINCING_MATCH;
               return (
-                <li key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:grid " : "grid "}ix-row group relative grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line py-3 pl-1 pr-2 [transform:translateZ(0)] sm:grid-cols-[3.25rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:pl-2`} data-standout-row>
-                  <span className="photo-fade-shoulders self-start overflow-hidden pt-0.5 md:self-center md:pt-0"><span className="block origin-[50%_8%] scale-[1.18]"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={160} rounded="lg" decorative fluid bare /></span></span>
-                  <div className="grid min-w-0 gap-y-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.25fr)] md:items-center md:gap-x-8 lg:gap-x-10">
-                    <div className="min-w-0">
-                      <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit ix-title masthead block font-display text-lg leading-none text-ink sm:text-xl" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>{pn}</Link>
-                      <span className="mt-1 block text-xs text-stone" data-standout-game>{game}</span>
-                    </div>
-                    <p className="font-display text-[15px] leading-tight tracking-wide tabular sm:text-base" data-standout-statline>
-                      {standoutStatLine(p).map((x, j) => (
-                        <span key={x.key} className={x.selected ? "text-ink" : "text-stone-light"} data-stat={x.key}>
-                          {j > 0 && <span aria-hidden="true" className="px-1 text-stone">·</span>}
-                          <span className="whitespace-nowrap">{x.value ?? "—"} {x.label}</span>
-                        </span>
-                      ))}
+                <li key={p.line.gameId + p.line.playerId} className={`${i >= STANDOUTS_SHOWN ? "hidden group-has-[#standouts-more:checked]/so:grid " : "grid "}ix-row group relative grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-2xl bg-arena-panel/50 p-3 ring-1 ring-white/5 [transform:translateZ(0)] md:grid-cols-[3.5rem_minmax(0,11rem)_minmax(0,12rem)_minmax(0,0.75fr)_minmax(0,1fr)_1rem] md:gap-x-5 lg:grid-cols-[3.5rem_minmax(0,12rem)_minmax(0,13.5rem)_minmax(0,0.75fr)_minmax(0,1fr)_1rem] md:rounded-none md:bg-transparent md:px-2 md:py-3 md:ring-0 md:border-b md:border-line`} data-standout-row>
+                  {/* Small portrait: square head-and-shoulders crop, no box, only the last strip faded. */}
+                  <span className="photo-fade-edge self-center" data-portrait="small"><PlayerPhoto playerId={photoIdFor(p.line.playerId, pn)} name={pn} team={abbrev(p.line.teamId)} size={64} rounded="lg" decorative fluid bare /></span>
+                  <div className="min-w-0">
+                    <Link href={`/game/${p.game.id}?player=${p.line.playerId}#played-like`} className="ix-hit ix-title masthead block font-display text-lg leading-none text-ink sm:text-xl" aria-label={`${pn}, ${game}. ${standoutReason(p)}${top ? (weak ? ` Closest historical season, not a close match: ${top.name} ${top.seasonLabel}.` : ` Played most like ${top.name} ${top.seasonLabel}.`) : ""} Open his game in Game DNA.`}>{pn}</Link>
+                    <span className="mt-1 block text-xs text-stone" data-standout-game>{game}</span>
+                    <p className="mt-1 font-display text-[15px] leading-tight tracking-wide tabular md:hidden" data-standout-statline-phone>
+                      {standoutStatLine(p).map((x, j) => <span key={x.key} className={x.selected ? "text-ink" : "text-stone-light"}>{j > 0 && <span aria-hidden="true" className="px-1 text-stone">·</span>}<span className="whitespace-nowrap">{x.value ?? "—"} {x.label}</span></span>)}
                     </p>
-                    {/* p.matching counts this season's player games that reached every number in this line, this one included. */}
-                    <p className="text-[13px] leading-snug text-stone-light" data-standout-rarity>
-                      <span className="mr-1 font-display text-lg leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance this season matched this line" : "performances this season matched this line"}
-                    </p>
-                    {top ? (
-                      <div className="flex min-w-0 items-center gap-2.5 text-[13px] leading-snug text-stone" data-standout-match data-standout-weak={weak ? "true" : undefined}>
-                        <span className="photo-fade-shoulders w-11 shrink-0 overflow-hidden sm:w-12"><span className="block origin-[50%_8%] scale-[1.18]"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={160} rounded="lg" decorative fluid bare preferCutout /></span></span>
-                        <p className="min-w-0">
-                          <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
-                          <span className="font-semibold text-ink-light">{top.name}</span> <span className="whitespace-nowrap tabular">{top.seasonLabel}</span>
-                          <span className={`block text-xs font-semibold tabular ${weak ? "text-stone" : "text-ink-light"}`} data-standout-pct={top.resemblance ?? undefined}>{strengthLine(top.resemblance, weak)}</span>
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="text-[13px] leading-snug text-stone" data-standout-match-none>Played like: <span className="text-ink-light">{playedLikeUnavailable(m)}</span></p>
-                    )}
-                    <p className="hidden text-xs leading-snug text-ink-light group-has-[#standouts-detail:checked]/so:block md:col-span-4" data-standout-reason>{standoutReason(p)}</p>
                   </div>
-                  <span aria-hidden="true" className="ix-arrow self-center text-stone">→</span>
+                  <span aria-hidden="true" className="ix-arrow self-center text-stone md:order-last">→</span>
+                  <p className="hidden font-display text-base leading-tight tracking-wide tabular md:block" data-standout-statline>
+                    {standoutStatLine(p).map((x, j) => (
+                      <span key={x.key} className={x.selected ? "text-ink" : "text-stone-light"} data-stat={x.key}>
+                        {j > 0 && <span aria-hidden="true" className="px-1 text-stone">·</span>}
+                        <span className="whitespace-nowrap">{x.value ?? "—"} {x.label}</span>
+                      </span>
+                    ))}
+                  </p>
+                  {/* p.matching counts this season's player games that reached every number in this line, this one included. */}
+                  <p className="col-span-3 text-[13px] leading-snug text-stone-light md:col-span-1" data-standout-rarity>
+                    <span className="mr-1 font-display text-xl leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance like this all season" : "performances like this all season"}
+                  </p>
+                  {top ? (
+                    <div className="col-span-3 grid min-h-[3.75rem] grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-xl pl-1.5 pr-3 md:col-span-1" style={{ backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(top.team)[0]} ${weak ? 14 : 30}%, transparent) 0%, transparent 85%)` }} data-standout-match data-standout-weak={weak ? "true" : undefined}>
+                      <span className="photo-fade-edge self-end" data-portrait="small"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={64} shape="wide" rounded="lg" decorative fluid bare preferCutout /></span>
+                      <p className="min-w-0 py-1.5">
+                        <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
+                        <span className="block font-display text-base leading-tight text-ink">{top.name}</span>
+                        <span className="block text-xs text-stone-light tabular">{top.seasonLabel} · {top.team}</span>
+                      </p>
+                      {top.resemblance != null && s ? (
+                        <span className="flex flex-col items-end text-right" data-standout-pct={top.resemblance}>
+                          <span className={`font-display text-2xl uppercase italic leading-none tabular ${weak ? "text-ink-light" : "text-court-orange-bright"}`}>{ordinal(top.resemblance)}</span>
+                          <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink">percentile</span>
+                          <span className={`whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.04em] ${weak ? "text-stone" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[s]}</span>
+                        </span>
+                      ) : <span />}
+                    </div>
+                  ) : (
+                    <p className="col-span-3 text-[13px] leading-snug text-stone md:col-span-1" data-standout-match-none>{short ? "Not enough data for a historical match." : playedLikeUnavailable(m)}</p>
+                  )}
+                  <p className="col-span-3 hidden text-xs leading-snug text-ink-light group-has-[#standouts-detail:checked]/so:block md:col-span-5 md:col-start-2" data-standout-reason>{standoutReason(p)}{short ? " Historical matches need at least 20 minutes and 8 shots." : ""}</p>
                 </li>
               );
             })}
@@ -504,7 +515,9 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
   );
   return (
     <article id={`featured-${index + 1}`} aria-labelledby={`story-h-${index}`} className={`story relative isolate flex min-w-0 scroll-mt-24 flex-col ${wide ? "" : "lg:row-span-2 lg:grid lg:grid-rows-subgrid"}`} style={{ ["--team" as string]: c1 }} data-story data-featured-supporting-story data-featured-kind={story.kind}>
-      <div className={`story-main relative grid grid-cols-[6.5rem_minmax(0,1fr)] min-[400px]:grid-cols-[8rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)] ${wide ? "lg:grid-cols-[16rem_minmax(0,1fr)]" : ""}`}>
+      {/* sm:grid-rows-[1fr_auto]: the actions sit on the story's lower edge, so side-by-side stories (same height through
+          the subgrid) keep their buttons on one line whatever the length of their text. */}
+      <div className={`story-main relative grid grid-cols-[6.5rem_minmax(0,1fr)] min-[400px]:grid-cols-[8rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)] sm:grid-rows-[1fr_auto] ${wide ? "lg:grid-cols-[16rem_minmax(0,1fr)]" : ""}`}>
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+6rem)] [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--team) 42%, transparent) 0%, color-mix(in srgb, var(--team) 14%, transparent) 50%, transparent 85%)" }} data-team-wash />
         <div className="relative min-h-[8.5rem] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] sm:row-span-2 sm:min-h-[14rem] sm:[mask-image:linear-gradient(to_bottom,#000_80%,transparent)] [&_[data-photo-player]>div]:!rounded-b-none" data-featured-photo>
           <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0 hidden sm:block" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${c2} 22%, transparent) 54%, color-mix(in srgb, ${c2} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${c1} 55%, transparent) 0%, transparent 70%)` }} />
@@ -525,7 +538,7 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
           <StatLine sp={sp} extra={extraStats(story)} team={spTeam} opp={spOpp} storyDate={storyDate} small />
           <p className="mt-2 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
         </div>
-        <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-3 sm:col-span-1 sm:col-start-2 sm:self-start sm:pb-4 sm:pl-2 sm:pr-6 sm:pt-4" />
+        <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-3 sm:col-span-1 sm:col-start-2 sm:self-end sm:pb-4 sm:pl-2 sm:pr-6 sm:pt-4" />
         <Link href={gameHref} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />
       </div>
       {/* Chart and closest season side by side when there is room for a readable chart; in the three-story spread each

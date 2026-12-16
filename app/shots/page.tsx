@@ -119,26 +119,10 @@ function ShotsInner() {
       )}
 
       {/* Step 3: the shots */}
-      {/* Shooting DNA sits above the court on phones and beside it (under the player card) on wide screens. */}
+      {/* Phones (owner, Dec 15): player card, then Shooting DNA, then the court (with its zone details and data notes),
+          so the player introduces the shooting (the reading order is the same). Wide screens keep the court on the left and
+          both cards beside it (explicit grid positions). */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        {rec?.shot_dna.locations && (
-          <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
-            <ShootingDna key={key!} playerId={rec.player_id} season={rec.season} seasonLabel={rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
-          </div>
-        )}
-        <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-shots-court>
-          {!linked && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-shots-example>Example · pick any player above</p>}
-          {cur?.error ? (
-            <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>
-          ) : rec ? (
-            <ShotDna key={key!} data={rec.shot_dna} season={rec.season} playerId={rec.player_id} defaultDots wide />
-          ) : cur && !rec ? (
-            <p className="text-sm text-stone">That season isn&rsquo;t in the data.</p>
-          ) : (
-            <div className="mx-auto aspect-[5/4] w-full max-w-[760px] animate-pulse rounded-md bg-arena-panel" role="status" aria-label="Loading shots" />
-          )}
-        </div>
-
         <aside className="min-w-0 lg:col-start-2 lg:row-start-1" aria-label="Player-season">
           <div className="rounded-3xl bg-arena-panel/60 p-4 sm:p-5">
             <div className="flex items-center gap-3">
@@ -155,13 +139,32 @@ function ShotsInner() {
                 <div className="rounded-xl bg-arena-bg/60 px-2 py-2"><dt className="text-[11px] text-stone">3P%</dt><dd className="font-display text-xl text-ink tabular">{rec.basic.x3p_percent != null ? `${(rec.basic.x3p_percent * 100).toFixed(1)}` : "—"}</dd></div>
               </dl>
             )}
-            <ul className="mt-4 space-y-1 text-sm text-stone-light">
+            {/* Court help: beside the court on wide screens; on phones the court carries its own legend and tap hint. */}
+            <ul className="mt-4 hidden space-y-1 text-sm text-stone-light lg:block">
               <li>Filled circle: made. ×: missed.</li>
               <li>Hover or tap a zone for its shooting. Press Escape to clear.</li>
               <li>Zones and the 30-foot deep-three line are the same everywhere on COURT DNA.</li>
             </ul>
           </div>
         </aside>
+        {rec?.shot_dna.locations && (
+          <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
+            <ShootingDna key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLabel={rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
+          </div>
+        )}
+        <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-shots-court>
+          {!linked && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-shots-example>Example · pick any player above</p>}
+          {cur?.error ? (
+            <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>
+          ) : rec ? (
+            <ShotDna key={key!} data={rec.shot_dna} season={rec.season} playerId={rec.player_id} defaultDots wide />
+          ) : cur && !rec ? (
+            <p className="text-sm text-stone">That season isn&rsquo;t in the data.</p>
+          ) : (
+            <div className="mx-auto aspect-[5/4] w-full max-w-[760px] animate-pulse rounded-md bg-arena-panel" role="status" aria-label="Loading shots" />
+          )}
+        </div>
+
       </div>
     </div>
   );

@@ -98,7 +98,16 @@ export interface Observation {
   text: string;
   /** Court zones this observation is about (for display labels only). */
   zones: ShotZoneKey[];
+  /** Display form of the same fact (owner, Dec 15): the figure on its own and the words after it, so a layout can set
+   *  the number large without repeating it in the sentence. Same values as `text`. */
+  figure?: string;
+  caption?: string;
 }
+
+/** The headline as structured display data (same values as `headline`), so each kind of insight gets its own layout. */
+export type ShootingDnaLead =
+  | { type: "accuracy"; zone: ShotZoneKey; zoneLabel: string; player: number; league: number }
+  | { type: "share"; figure: string; caption: string; group: GroupKey | null };
 
 export interface ShootingDnaSummary {
   status: "ok" | "limited" | "too_few";
@@ -106,6 +115,8 @@ export interface ShootingDnaSummary {
   headline: string;
   /** "Unusual for 2016-17" when the headline is a same-season tendency; the full comparison is in `details`. */
   kicker: string | null;
+  /** Structured form of the headline; null when there is no summary. */
+  lead: ShootingDnaLead | null;
   /** Up to 3 short rows; none repeats the headline's number. */
   observations: Observation[];
   /** The full comparisons behind the headline and rows (counts, percentiles, league rates), for "How this is calculated". */
@@ -152,7 +163,7 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
     : null;
 
   if (p.n < MIN_SUMMARY_FGA) {
-    return { status: "too_few", headline: `Only ${fmt(p.n)} located shots in ${seasonLabel}: too few for a Shooting DNA summary (it needs ${MIN_SUMMARY_FGA}).`, kicker: null, observations: [], details: [], withheld: [], coverageNote, compareGroup: null };
+    return { status: "too_few", lead: null, headline: `Only ${fmt(p.n)} located shots in ${seasonLabel}: too few for a Shooting DNA summary (it needs ${MIN_SUMMARY_FGA}).`, kicker: null, observations: [], details: [], withheld: [], coverageNote, compareGroup: null };
   }
 
   const share = (g: GroupKey) => p.groups[g].attempts / p.n;
@@ -242,13 +253,13 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
   if (p.points > 0) {
     const topPts = [...GROUP_ORDER].sort((a, b) => p.groups[b].points - p.groups[a].points)[0];
     const sp = p.groups[topPts].points / p.points;
-    obs.push({ kind: "scoring", tag: "Points", text: `${pct(sp)} of his field-goal points from ${short(topPts)}`, zones: GROUPS[topPts].zones });
+    obs.push({ kind: "scoring", tag: "Points", text: `${pct(sp)} of his field-goal points from ${short(topPts)}`, zones: GROUPS[topPts].zones, figure: pct(sp), caption: `of his field-goal points came from ${short(topPts)}` });
     ptsDetail = `Field-goal points: ${fmt(p.groups[topPts].points)} of ${fmt(p.points)} (${pct(sp)}) ${GROUPS[topPts].points}; free throws aren't included.`;
   }
   // 3. One more supported fact that isn't the headline.
   const extras: Observation[] = [];
-  if (lead !== "accuracy" && best) extras.push({ kind: "accuracy", tag: "Accuracy", text: accRow, zones: [best.z] });
-  if (lead !== "corner" && cornerFact) extras.push({ kind: "threes", tag: "Threes", text: cornerRow, zones: ["x3p"] });
+  if (lead !== "accuracy" && best) extras.push({ kind: "accuracy", tag: "Accuracy", text: accRow, zones: [best.z], figure: `${(best.fg * 100).toFixed(1)}%`, caption: `made ${ACCURACY_LABEL[best.z]} (league ${(best.lg * 100).toFixed(1)}%)` });
+  if (lead !== "corner" && cornerFact) extras.push({ kind: "threes", tag: "Threes", text: cornerRow, zones: ["x3p"], figure: pct(cornerFact.cs), caption: "of his three-point attempts came from the corners" });
   if (extras[0]) obs.push(extras[0]);
 
   const details = [
@@ -259,8 +270,15 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
     `Shot mix: ${ordered.map((g) => `${pct(share(g))} ${short(g)} (${fmt(p.groups[g].attempts)})`).join(" · ")}, of ${fmt(p.n)} located shots.`,
   ];
 
+  const leadData: ShootingDnaLead =
+    lead === "accuracy" && best ? { type: "accuracy", zone: best.z, zoneLabel: ACCURACY_LABEL[best.z], player: best.fg, league: best.lg }
+    : lead === "tendency" ? { type: "share", figure: pct(share(unusual[0].g)), caption: `of his shots ${SHOT_SENTENCE[unusual[0].g][0]}`, group: unusual[0].g }
+    : lead === "corner" && cornerFact ? { type: "share", figure: pct(cornerFact.cs), caption: "of his three-point attempts came from the corners", group: null }
+    : { type: "share", figure: pct(share(ordered[0])), caption: `of his shots ${SHOT_SENTENCE[ordered[0]][0]}`, group: ordered[0] };
+
   return {
     status: canCompare ? "ok" : "limited",
+    lead: leadData,
     headline,
     kicker,
     observations: obs.slice(0, 3),

@@ -151,6 +151,16 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   visual (`components/ShootingDnaVisual.tsx`) on Shot Profiles and in the homepage preview: the headline's figure set
   large, a shot-attempts bar from the same counts, "unusually high/low" on the bar's label, points from made field goals
   labelled as such, and "Explore full Shooting DNA" on the homepage.
+- **iPhone review fixes [134] (owner, Dec 15 evening):** portrait tiers: large (featured, unchanged), medium (historical
+  match and next closest: the NBA head-and-shoulders file at its own 1040x760 shape, no zoom, last strip faded, season
+  logo behind) and small (Standouts: square head-and-shoulders crop from the small file, like Trending, no box). The
+  Dec 15 zoom-and-shoulder-fade treatment is removed. Shooting DNA lays out each insight type (accuracy: his rate and
+  the league's on one scale; share: the figure with its caption) with upright tabular figures, no figure repeated in
+  its sentence, and a rounding note when the shares don't add to 100 (`summary.lead`, `figure`/`caption`: display data,
+  same values). Shot Profiles on phones: player card, Shooting DNA, court. Match bands keep portrait, name and
+  percentile on one line from 360 px. Standouts: card rows on phones with an integrated match band; "Not enough data
+  for a historical match." with the 20-minute / 8-shot requirement in the stat details. Takeaway reads "earned a higher
+  overall rating"; supporting stories' buttons share one line.
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 

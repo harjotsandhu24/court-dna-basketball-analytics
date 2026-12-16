@@ -59,6 +59,20 @@ describe("Shooting DNA: representative seasons", () => {
     expect(s.DeRozan.kicker).toBe("Unusual for 2016-17");
     expect(s.Curry.kicker).toBe("Well above the 2015-16 league rate");
   });
+  it("gives the headline as structured display data with the same values (owner, Dec 15)", () => {
+    expect(s.Curry.lead).toMatchObject({ type: "accuracy", zone: "x3p", zoneLabel: "on threes inside 30 ft" });
+    const c = s.Curry.lead as { player: number; league: number };
+    expect((c.player * 100).toFixed(1)).toBe("45.3");
+    expect((c.league * 100).toFixed(1)).toBe("35.9");
+    expect(s.Lillard.lead).toEqual({ type: "share", figure: "4%", caption: "of his three-point attempts came from the corners", group: null });
+    expect(s.DeRozan.lead).toEqual({ type: "share", figure: "55%", caption: "of his shots came from mid-range (10 ft to the 3-point line)", group: "mid" });
+    expect(s.Shaq.lead).toEqual({ type: "share", figure: "91%", caption: "of his shots came within 10 ft of the basket", group: "close" });
+    // Rows carry the same figure their text starts with, and a caption without it.
+    for (const who of Object.keys(s)) for (const o of s[who].observations.filter((x) => x.figure)) {
+      expect(o.text).toContain(o.figure!);
+      expect(o.caption).not.toContain(o.figure!);
+    }
+  });
   it("never repeats the headline's number in the rows, and keeps at most 3 short rows", () => {
     for (const x of Object.values(s)) {
       const nums = x.headline.match(/\d+(\.\d)?%/g) ?? [];

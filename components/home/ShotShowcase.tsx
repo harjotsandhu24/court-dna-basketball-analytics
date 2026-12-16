@@ -83,7 +83,7 @@ export default function ShotShowcase() {
           {dna && ok && (
             <div className="mt-5 rounded-2xl bg-arena-bg/50 p-4 ring-1 ring-white/5" data-showcase-shooting-dna>
               <p className="font-display text-xl uppercase italic tracking-wide text-ink">Shooting DNA<span aria-hidden="true" className="ml-1.5 text-court-orange">/</span></p>
-              <div className="mt-2"><ShootingDnaVisual summary={dna} profile={shootingProfile(ok.shots)} compact /></div>
+              <div className="mt-2"><ShootingDnaVisual summary={dna} profile={shootingProfile(ok.shots)} playerName={name} compact /></div>
               <Link href={`${href}#shooting-dna`} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
             </div>
           )}
