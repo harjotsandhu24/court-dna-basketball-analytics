@@ -191,7 +191,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   // band (portrait over his historical logo, headline-size name, season and team), with a broadcast-style percentile;
   // what was alike and the biggest difference sit underneath; the next closest follow as two smaller cards.
   return (
-    <div className="px-5 pb-6 pt-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
+    <div className="px-3 pb-6 pt-4 min-[400px]:px-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="lead" explainable={explainable} />
       {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} cols />}
       {fewer && <p className="mt-2 text-xs text-stone" data-match-fewer>{fewer}</p>}
@@ -221,17 +221,19 @@ function bandStyle(team: string, strength: number): React.CSSProperties {
  * Portrait over the matched season's own team logo, with no box of its own: the cut-out stands on the band's lower edge
  * and fades into the team colour, the logo sits behind the head (owner, Dec 15; the featured portraits are the model).
  */
-/** Source size for historical portraits: above the 130 px cut-off, so the 1040x760 NBA file is used; under 180 so a
- *  full-bleed photo isn't turned into a portrait card. */
-const PORTRAIT_SOURCE = 160;
+/**
+ * Medium historical portrait (owner, Dec 15): the NBA head-and-shoulders file at its own 1040x760 shape, so the
+ * shoulders stay in the picture (no zoom, no square crop), standing on the band's lower edge with only the last strip
+ * faded, and the season's own logo behind the head. The large file is used because these frames are 88-190 px wide
+ * (2-3x that on phones), past what the 260x190 file can fill sharply.
+ */
+const MEDIUM_SOURCE = 160;
 
-function MatchPortrait({ x, size, logo = true }: { x: MatchCard; size: number; logo?: boolean }) {
+function MatchPortrait({ x, logo = true }: { x: MatchCard; logo?: boolean }) {
   return (
-    <span className="relative block w-full self-end">
-      {logo && <span aria-hidden="true" className="pointer-events-none absolute left-[-6%] top-[2%] w-[78%] opacity-35 [&_img]:!h-auto [&_img]:!w-full [&_span]:!h-auto [&_span]:!w-full" data-match-logo><TeamLogo abbrev={x.team} season={x.season} size={size} monogram={false} phoneGrow={false} /></span>}
-      {/* Sharpness (owner, Dec 15): every historical portrait asks for the large source (the small 260x190 NBA file was
-          blurry on high-density screens), is cropped a little tighter on the face, and fades only at the shoulders. */}
-      <span className="photo-fade-shoulders relative block overflow-hidden"><span className="block origin-[50%_8%] scale-[1.18]"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={Math.max(size, PORTRAIT_SOURCE)} rounded="lg" decorative fluid bare preferCutout /></span></span>
+    <span className="relative block w-full" data-portrait="medium">
+      {logo && <span aria-hidden="true" className="pointer-events-none absolute left-[-2%] top-[-6%] w-[58%] opacity-30 [&_img]:!h-auto [&_img]:!w-full [&_span]:!h-auto [&_span]:!w-full" data-match-logo><TeamLogo abbrev={x.team} season={x.season} size={96} monogram={false} phoneGrow={false} /></span>}
+      <span className="photo-fade-edge relative block"><PlayerPhoto playerId={x.id} name={x.name} team={x.team} season={x.season} size={MEDIUM_SOURCE} shape="wide" rounded="lg" decorative fluid bare preferCutout /></span>
     </span>
   );
 }
@@ -247,9 +249,11 @@ function PercentileGraphic({ value, weak, scale }: { value: number | null; weak:
   const lead = scale === "lead";
   return (
     <span className="flex flex-col items-center text-center" data-match-resemblance={value} data-match-strength={s} data-percentile-graphic={weak ? "weak" : "strong"} aria-label={`Match strength: ${ordinal(value)} percentile, ${word.toLowerCase()}`}>
-      <span className={`font-display uppercase italic leading-[0.85] tabular ${lead ? "text-[3.1rem] sm:text-[4.5rem]" : "text-[2.4rem] sm:text-[3rem]"} ${weak ? "text-ink-light" : "text-court-orange-bright"}`}>{ordinal(value)}</span>
-      <span className={`mt-1 font-bold uppercase tracking-[0.14em] text-ink ${lead ? "text-xs sm:text-[13px]" : "text-[10.5px]"}`}>percentile</span>
-      <span className={`mt-1.5 whitespace-nowrap rounded-full border font-display uppercase italic tracking-wide ${lead ? "px-3 py-0.5 text-[13px] sm:text-[15px]" : "px-2.5 py-0.5 text-[11px] sm:text-xs"} ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`}>{word}</span>
+      <span className={`font-display uppercase italic leading-[0.85] tabular ${lead ? "text-[2.2rem] min-[400px]:text-[2.5rem] sm:text-[4.5rem]" : "text-[1.9rem] sm:text-[3rem]"} ${weak ? "text-ink-light" : "text-court-orange-bright"}`}>{ordinal(value)}</span>
+      <span className={`mt-1 font-bold uppercase tracking-[0.14em] text-ink ${lead ? "text-[10.5px] sm:text-[13px]" : "text-[10px]"}`}>percentile</span>
+      {/* Phones: the strength as plain small text, so the graphic stays narrow enough to share the band. */}
+      <span className={`mt-1.5 hidden whitespace-nowrap rounded-full border font-display uppercase italic tracking-wide sm:inline-block ${lead ? "px-3 py-0.5 text-[15px]" : "px-2.5 py-0.5 text-xs"} ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`}>{word}</span>
+      <span className={`mt-0.5 max-w-[5.5rem] text-[10px] font-semibold uppercase leading-tight tracking-[0.04em] sm:hidden ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{word}</span>
     </span>
   );
 }
@@ -266,24 +270,26 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
   const rank = `#1 of ${pool.toLocaleString("en-US")} seasons${!explainable ? " (overall)" : ""}`;
   return (
     <div className="overflow-hidden rounded-2xl ring-1 ring-white/10" data-match-primary data-match-weak={weak ? "true" : undefined} data-match-distance={m.distance}>
-      <Link href={`/player/${m.id}/${m.season}`} className={`ix-row group relative grid min-w-0 items-center ${lead ? "grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 px-3 py-3 min-[400px]:grid-cols-[7rem_minmax(0,1fr)] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:px-5 sm:py-4 lg:grid-cols-[10rem_minmax(0,1fr)_auto_auto]" : "grid-cols-[4.75rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 px-2.5 py-2.5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-3.5"}`} style={bandStyle(m.team, weak ? 18 : 40)} aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: #1 closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link data-featured-match data-match-reveal>
-        <span className={`self-end ${lead ? "-mb-3 sm:-mb-4" : "-mb-2.5"}`}><MatchPortrait x={m} size={lead ? 160 : 96} /></span>
+      <Link href={`/player/${m.id}/${m.season}`} className={`ix-row group relative grid min-w-0 items-center ${lead ? "grid-cols-[5rem_minmax(0,1fr)] gap-x-2.5 gap-y-2 px-2 py-2.5 min-[360px]:grid-cols-[5rem_minmax(0,1fr)_auto] min-[400px]:grid-cols-[6rem_minmax(0,1fr)_auto] min-[400px]:px-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:px-5 sm:py-4 lg:grid-cols-[12rem_minmax(0,1fr)_auto_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2.5 gap-y-2 px-2 py-2.5 min-[360px]:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:grid-cols-[6.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-3.5"}`} style={bandStyle(m.team, weak ? 18 : 40)} aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: #1 closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link data-featured-match data-match-reveal>
+        <span className={`self-end ${lead ? "min-[360px]:-mb-3 sm:-mb-4" : "min-[360px]:-mb-2.5"}`}><MatchPortrait x={m} /></span>
         <span className="min-w-0">
-          <span className={`block font-display uppercase italic tracking-wide ${lead ? "text-base sm:text-xl" : "text-[13px] sm:text-[15px]"} ${tone}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
-          <span className={`name-fit-box ix-title masthead mt-0.5 block font-display leading-[0.92] text-ink ${lead ? "text-[1.9rem] sm:text-5xl lg:text-6xl" : "text-[1.55rem] sm:text-[2.1rem]"}`} data-match-name><FitName name={m.name} /></span>
-          <span className={`mt-1.5 flex items-center gap-x-2 whitespace-nowrap font-semibold text-ink-light ${lead ? "text-sm sm:text-lg" : "text-xs sm:text-sm"}`}>
+          <span className={`block font-display uppercase italic tracking-wide ${lead ? "text-[13px] sm:text-xl" : "text-xs sm:text-[15px]"} ${tone}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
+          <span className={`name-fit-box ix-title masthead mt-0.5 block font-display leading-[0.92] text-ink ${lead ? "text-[1.6rem] min-[400px]:text-[1.8rem] sm:text-5xl lg:text-6xl" : "text-[1.4rem] sm:text-[2.1rem]"}`} data-match-name><FitName name={m.name} /></span>
+          <span className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 font-semibold text-ink-light ${lead ? "text-[13px] sm:text-lg" : "text-xs sm:text-sm"}`}>
             <TeamLogo abbrev={m.team} season={m.season} size={lead ? 20 : 16} />
             <span className="tabular" data-match-season>{m.seasonLabel}</span>
             <span className="text-stone">·</span>
             <span>{m.team}</span>
             <span aria-hidden="true" className="ix-arrow ml-0.5 text-sm text-stone">→</span>
           </span>
-          {lead && <span className="mt-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-stone lg:hidden" data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={1}>{rank}</span>}
+          {lead && <span className="mt-1.5 hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:block lg:hidden" data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={1}>{rank}</span>}
         </span>
-        <span className={`col-span-2 flex justify-center border-t border-white/10 pt-2.5 sm:col-span-1 sm:border-l sm:border-t-0 sm:pt-0 ${lead ? "sm:pl-8" : "sm:pl-5"}`}><PercentileGraphic value={m.resemblance} weak={weak} scale={scale} /></span>
+        {/* One band from 360 px (portrait, name, percentile); below that the percentile takes its own row. */}
+        <span className={`col-span-2 flex justify-center border-t border-white/10 pt-2 min-[360px]:col-span-1 min-[360px]:border-l min-[360px]:border-t-0 min-[360px]:pl-2.5 min-[360px]:pt-0 ${lead ? "sm:pl-8" : "sm:pl-5"}`}><PercentileGraphic value={m.resemblance} weak={weak} scale={scale} /></span>
         {lead && <span className="hidden max-w-[9rem] border-l border-white/10 pl-8 text-center font-display uppercase italic leading-tight tracking-wide text-ink-light lg:block" aria-hidden="true">{rank}</span>}
       </Link>
       <div className={`grid border-t border-white/5 ${lead ? "gap-4 px-4 py-4 sm:grid-cols-2 sm:gap-8 sm:px-5" : "gap-2.5 px-3 py-3"}`} data-match-why>
+        {lead && <p className="-mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:hidden" data-match-rank-phone>{rank}</p>}
         <div className="min-w-0 border-l-2 border-[#8fd6b4]/60 pl-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">In common</p>
           <p className={`mt-1 leading-snug text-ink-light ${lead ? "text-[15px]" : "text-sm"}`} data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
@@ -315,17 +321,17 @@ function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: bo
           const s = x.resemblance != null ? matchStrength(x.resemblance) : null;
           return (
             <li key={`${x.id}_${x.season}`} className="min-w-0">
-              <Link href={`/player/${x.id}/${x.season}`} className="ix-row group relative grid h-[4.5rem] min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_6.25rem] items-center gap-x-3 overflow-hidden rounded-xl pl-2.5 pr-1 ring-1 ring-white/10 sm:grid-cols-[4rem_minmax(0,1fr)_7rem]" style={bandStyle(x.team, 22)} aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} closest to this game${x.resemblance != null && s ? `, ${ordinal(x.resemblance)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}` : ""}. Open his season.`} data-match-option={i + 1}>
-                <span className="self-end"><MatchPortrait x={x} size={64} /></span>
+              <Link href={`/player/${x.id}/${x.season}`} className="ix-row group relative grid min-h-[4.5rem] min-w-0 grid-cols-[3.75rem_minmax(0,1fr)_5.25rem] items-center gap-x-2.5 overflow-hidden rounded-xl pl-2 pr-1 ring-1 ring-white/10 min-[360px]:grid-cols-[5rem_minmax(0,1fr)_6.25rem] min-[360px]:gap-x-3 sm:grid-cols-[5.5rem_minmax(0,1fr)_7rem]" style={bandStyle(x.team, 22)} aria-label={`${x.name}, ${x.seasonLabel} ${x.team}: ${RANK_LABEL[i + 1]} closest to this game${x.resemblance != null && s ? `, ${ordinal(x.resemblance)} percentile, ${STRENGTH_LABEL[s].toLowerCase()}` : ""}. Open his season.`} data-match-option={i + 1}>
+                <span className="self-end"><MatchPortrait x={x} /></span>
                 <span className="min-w-0">
-                  <span className="ix-title block truncate font-display text-base italic leading-tight text-ink-light sm:text-lg" title={x.name}>{x.name}</span>
+                  <span className="ix-title block font-display text-[15px] italic leading-tight text-ink-light [overflow-wrap:break-word] min-[360px]:text-base sm:text-lg">{x.name}</span>
                   <span className="flex items-center gap-x-1 whitespace-nowrap text-xs text-stone tabular"><span>{RANK_LABEL[i + 1]} ·</span><TeamLogo abbrev={x.team} season={x.season} size={13} /><span>{x.seasonLabel} · {x.team}</span></span>
                 </span>
                 {x.resemblance != null && s ? (
                   <span className="flex h-full flex-col items-center justify-center border-l border-white/10 text-center" data-match-resemblance={x.resemblance} data-match-strength={s}>
                     <span className="font-display text-2xl uppercase italic leading-none text-court-orange-bright/90 tabular sm:text-[1.75rem]">{ordinal(x.resemblance)}</span>
                     <span className="mt-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink-light">percentile</span>
-                    <span className="whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.04em] text-stone">{STRENGTH_LABEL[s]}</span>
+                    <span className="text-[9.5px] font-semibold uppercase leading-tight tracking-[0.04em] text-stone">{STRENGTH_LABEL[s]}</span>
                   </span>
                 ) : <span className="flex h-full items-center justify-center border-l border-white/10 text-center text-[11px] text-stone" data-match-resemblance="na">No percentile</span>}
               </Link>

@@ -25,7 +25,7 @@ export function loadBenchmark(season: number): Promise<SeasonBenchmark> {
 }
 
 
-export default function ShootingDna({ playerId, season, seasonLabel, trustedFga }: { playerId: string; season: number; seasonLabel: string; trustedFga: number | null }) {
+export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null }) {
   const key = `${season}/${playerId}`;
   const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);
 
@@ -65,7 +65,7 @@ export default function ShootingDna({ playerId, season, seasonLabel, trustedFga 
         </div>
       ) : (
         <>
-          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} /></div>
+          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} playerName={playerName} /></div>
           <details className="mt-1 text-xs leading-relaxed text-stone-light" data-shooting-method>
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink-light underline decoration-dotted underline-offset-4">How this is calculated</summary>
             {s.details.length > 0 && (

@@ -420,7 +420,7 @@ export function featuredTakeaway(f: FeaturedStory): string {
   }
   if (f.kind === "exceptional") {
     if (f.higher === 0) return `The best performance of the season so far, out of ${fmtInt(f.pool)}.`;
-    return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of the season's ${fmtInt(f.pool)} performances ${f.higher === 1 ? "has" : "have"} been better.`;
+    return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of the season's ${fmtInt(f.pool)} performances earned a higher overall rating.`;
   }
   return f.higher === 0 ? "The night's best performance, and the season's best so far." : "The night's best all-around performance.";
 }
