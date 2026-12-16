@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SEASON_MAX } from "@/lib/config";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useState } from "react";
 import { usePairSelection, type Pair } from "@/lib/usePairSelection";
@@ -92,7 +93,7 @@ export default function CurrentCompare({ options, a, b }: { options: Option[]; a
             {[a, b].map((p) => (
               <span key={p.id} className="flex flex-wrap gap-x-4">
                 <Link href={`/players/${p.id}/current`} className="link-accent inline-flex min-h-11 items-center">{p.name}: evolution <span aria-hidden="true" className="ml-1">→</span></Link>
-                {p.historicalId && <Link href={`/career/${p.historicalId}`} className="link-quiet inline-flex min-h-11 items-center">Historical profile <span aria-hidden="true" className="ml-1">→</span></Link>}
+                {p.historicalId && <Link href={`/career/${p.historicalId}?season=${SEASON_MAX + 1}`} className="link-quiet inline-flex min-h-11 items-center">Historical profile <span aria-hidden="true" className="ml-1">→</span></Link>}
               </span>
             ))}
           </div>

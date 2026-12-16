@@ -25,6 +25,13 @@ export function loadBenchmark(season: number): Promise<SeasonBenchmark> {
 }
 
 
+/** The season in progress's benchmark (built on the server from its located shots); null withholds comparisons. */
+export function primeBenchmark(season: number, bench: SeasonBenchmark | null): void {
+  const p = bench ? Promise.resolve(bench) : Promise.reject(new Error("benchmark unavailable"));
+  p.catch(() => {});
+  benchCache.set(season, p);
+}
+
 export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null }) {
   const key = `${season}/${playerId}`;
   const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);

@@ -35,7 +35,8 @@ export default function ScoringTimeline({
   const baselines = seasons.map((s) => baselineFor(benchmarks, s.season));
   const scale = ppgScale([...seasons.map((s) => s.pts), ...baselines.map((b) => b?.ppg ?? null)]);
   const hasBaseline = baselines.some(Boolean);
-  const hasBasic = seasons.some((s) => s.basic);
+  const hasBasic = seasons.some((s) => s.basic && !s.live);
+  const hasLive = seasons.some((s) => s.live);
   const hasSmall = seasons.some((s) => s.smallSample);
 
   // Edge fades: written to a data attribute (CSS draws the mask), throttled to one update per frame. No re-render.
@@ -103,6 +104,7 @@ export default function ScoringTimeline({
           </span>
         )}
         {hasBasic && <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="ppg-basic inline-block h-3 w-3 rounded-[2px]" data-ppg-legend-basic />Played, under 250 minutes</span>}
+        {hasLive && <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="ppg-live inline-block h-3 w-3 rounded-[2px]" data-ppg-legend-live />Season in progress</span>}
       </div>
       {hasBaseline && <p className="mt-1 text-[11px] text-stone" data-ppg-eligibility>Eligible: at least 500 minutes and 20 games in that season.</p>}
       <div className="mt-2 flex">
@@ -156,18 +158,19 @@ export default function ScoringTimeline({
                   onClick={() => onPick(i)}
                   aria-pressed={on}
                   tabIndex={on ? 0 : -1}
-                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; average of eligible NBA players ${fmt1(base.ppg)}` : ""}${s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
+                  aria-label={`${s.season_label}, ${s.team ?? ""}: ${pts != null ? fmt1(pts) : "unknown"} points per game${base ? `; average of eligible NBA players ${fmt1(base.ppg)}` : ""}${s.live ? `; season in progress, ${s.live.g} games so far` : s.basic ? `; ${s.basic.g} games, under 250 minutes` : s.smallSample ? " (under 500 minutes)" : ""}`}
                   className={`group flex w-[3.5rem] flex-1 flex-col items-center border-b-2 pb-1.5 sm:w-auto sm:min-w-[3.25rem] ${on ? "border-court-orange-bright" : "border-transparent"}`}
                   data-ppg-bar={s.season}
                   data-ppg-value={pts ?? ""}
                   data-ppg-baseline={base?.ppg ?? ""}
-                  data-ppg-basic={s.basic ? "true" : undefined}
+                  data-ppg-basic={s.basic && !s.live ? "true" : undefined}
+                  data-ppg-live={s.live ? "true" : undefined}
                 >
                   <span aria-hidden="true" className="relative block h-36 w-full sm:h-44">
                     {pts != null && (
                       <>
                         <span
-                          className={`absolute bottom-0 left-1/2 w-[70%] max-w-11 -translate-x-1/2 rounded-t-[3px] transition-colors duration-200 ${s.basic ? (on ? "ppg-basic ppg-basic-on" : "ppg-basic") : on ? "bg-court-orange-bright" : "bg-[#55658f] group-hover:bg-[#6a7aa6]"} ${s.smallSample && !on ? "opacity-60" : ""}`}
+                          className={`absolute bottom-0 left-1/2 w-[70%] max-w-11 -translate-x-1/2 rounded-t-[3px] transition-colors duration-200 ${s.live ? (on ? "ppg-live ppg-live-on" : "ppg-live") : s.basic ? (on ? "ppg-basic ppg-basic-on" : "ppg-basic") : on ? "bg-court-orange-bright" : "bg-[#55658f] group-hover:bg-[#6a7aa6]"} ${s.smallSample && !on ? "opacity-60" : ""}`}
                           style={{ height: `${h}%` }}
                           data-ppg-fill
                         />
@@ -184,7 +187,7 @@ export default function ScoringTimeline({
                     {s.season_label}
                     {s.smallSample ? <span className="ml-0.5 text-[10px] opacity-70">·s</span> : null}
                   </span>
-                  <span aria-hidden="true" className="text-[10px] uppercase tracking-wide text-stone">{s.basic ? `${s.basic.g} G` : s.team ?? ""}</span>
+                  <span aria-hidden="true" className="text-[10px] uppercase tracking-wide text-stone">{s.live ? "So far" : s.basic ? `${s.basic.g} G` : s.team ?? ""}</span>
                 </button>
               );
             })}
@@ -192,10 +195,11 @@ export default function ScoringTimeline({
         </div>
         </div>
       </div>
-      {(hasSmall || hasBasic) && (
+      {(hasSmall || hasBasic || hasLive) && (
         <p className="mt-1 text-xs text-stone-light">
           {hasSmall && <>&ldquo;·s&rdquo; and a lighter bar: under 500 minutes. </>}
-          {hasBasic && <>Horizontal stripes: seasons he played with under 250 minutes, shown with box-score numbers only.</>}
+          {hasBasic && <>Horizontal stripes: seasons he played with under 250 minutes, shown with box-score numbers only. </>}
+          {hasLive && <>Dashed outline: the season in progress, points per game so far.</>}
         </p>
       )}
     </div>

@@ -76,13 +76,16 @@ export function viewTarget(view: PlayerView, id: string, name: string, entry: Pi
   const seasons = playerSeasonOptions(entry, "profile");
   if (!seasons.length) return { ok: false, reason: `COURT DNA has no seasons for ${name}.` };
   const s = resolvePlayerSeason(seasons, season).season!;
+  // The season in progress (owner, Dec 15, 2026: Phase A): Career Explorer and the Shot Chart keep it; each page checks
+  // that he has games this season and otherwise opens his latest completed season. Player DNA stays on completed seasons.
+  const inProgress = ctx.live && season === SEASON_MAX + 1 && Math.max(...seasons) >= SEASON_MAX - 2;
   switch (view) {
     case "dna":
       return { ok: true, href: `/player/${id}/${s}` };
     case "career":
-      return { ok: true, href: `/career/${id}?season=${s}` };
+      return { ok: true, href: `/career/${id}?season=${inProgress ? season : s}` };
     case "shots":
-      return { ok: true, href: `/shots?player=${id}&season=${s}` };
+      return { ok: true, href: `/shots?player=${id}&season=${inProgress ? season : s}` };
     case "compare": {
       if (ctx.pathname === "/compare/current" && ctx.currentCompare) {
         // This season's comparison stays this season's: never silently switch to the historical Compare.

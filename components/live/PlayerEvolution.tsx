@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SEASON_MAX } from "@/lib/config";
 import { ELIGIBILITY } from "@/lib/gameMatch/model";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { METRICS, METRIC_BY_KEY, formatDelta, formatMetric, isMetricKey, metricForGame, metricOver, type MetricKey } from "@/lib/live/metrics";
@@ -480,8 +481,9 @@ function WindowTable({ lines, sel, n }: { lines: EvolutionLine[]; sel: number; n
  * Profiles (never historical shots in place of this season's).
  */
 function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest, windowGames }: { playerId: string; available: boolean; historicalHref: string | null; win: WindowKey; sel: EvolutionLine; isLatest: boolean; windowGames: number }) {
-  const [scope, setScope] = useState<"window" | "game">("window");
-  const key = scope === "game" ? `g${sel.gameId}` : isLatest ? win : `${win}-${sel.gameId}`;
+  // Owner, Dec 15, 2026 (Phase A): the window stays the default; the whole season is one tap away.
+  const [scope, setScope] = useState<"window" | "season" | "game">("window");
+  const key = scope === "game" ? `g${sel.gameId}` : scope === "season" ? "season" : isLatest ? win : `${win}-${sel.gameId}`;
   const [state, setState] = useState<{ key: string; status: "loading" | "ok" | "error" | "empty"; data?: LiveShotPayload } | null>(null);
   const [retry, setRetry] = useState(0);
   const [shotUi, setShotUi] = useState<LiveShotUi>(LIVE_SHOT_UI);
@@ -515,7 +517,7 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
 
   const day = formatLeagueDate(sel.date, { weekday: false });
   const gameName = `${day} ${sel.home ? "vs" : "at"} ${sel.oppAbbrev}`;
-  const label = scope === "game" ? gameName : win === "season" ? `Season through ${day}` : `Last ${windowGames} games through ${day}`;
+  const label = scope === "game" ? gameName : scope === "season" ? "Whole season so far" : win === "season" ? `Season through ${day}` : `Last ${windowGames} games through ${day}`;
   return (
     <section aria-labelledby="shots-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-3 py-4 sm:px-6 sm:py-6" data-evolution-shots>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -523,6 +525,7 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
         {available && (
           <div role="group" aria-label="Shots from" className="flex gap-1">
             <button type="button" className="seg" aria-pressed={scope === "window"} onClick={() => setScope("window")} data-shot-scope="window">{win === "season" ? "Season" : `Last ${win}`}</button>
+            {win !== "season" && <button type="button" className="seg" aria-pressed={scope === "season"} onClick={() => setScope("season")} data-shot-scope="season">Whole season</button>}
             <button type="button" className="seg" aria-pressed={scope === "game"} onClick={() => setScope("game")} data-shot-scope="game">Selected game</button>
           </div>
         )}
@@ -552,9 +555,14 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
         )}
       </div>
       {available && historicalHref && (
-        <Link href={historicalHref} className="link-accent mt-2 inline-flex min-h-11 items-center text-sm" data-shots-link>
-          Past seasons in Shot Profiles <span aria-hidden="true" className="ix-arrow ml-1">→</span>
-        </Link>
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          <Link href={`${historicalHref}&season=${SEASON_MAX + 1}`} className="link-accent inline-flex min-h-11 items-center text-sm" data-shots-season-link>
+            Every shot this season in Shot Profiles <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+          </Link>
+          <Link href={`${historicalHref}&season=${SEASON_MAX}`} className="link-accent inline-flex min-h-11 items-center text-sm" data-shots-link>
+            Past seasons in Shot Profiles <span aria-hidden="true" className="ix-arrow ml-1">→</span>
+          </Link>
+        </div>
       )}
     </section>
   );

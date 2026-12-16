@@ -164,6 +164,16 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
 - **Provisional Standouts [113]:** "Standouts so far" with "X of Y games final" while any game is unfinished; the normal
   title once the night is complete. Ranking unchanged.
 
+- **2026-27 across the historical tools, Phase A [135] (owner-approved direction Dec 15; preview only, live flag):**
+  an active player with a verified current-season link gets "2026-27 so far" in Shot Profiles (every located shot on the
+  existing court, zones, deep-three line, filters, tooltips and coverage notice; Shooting DNA V1 on the season so far,
+  its benchmark and league rates rebuilt from the season's located shots by `lib/live/seasonShooting.ts`, verified to
+  reproduce the published 2025-26 benchmark exactly) and in Career Explorer (a dashed in-progress bar; per-game box
+  score, change from his latest completed season per game only, true shooting, data-through date; no Playing Style,
+  archetype or Player Map until the 265-player gate, which is unchanged). Player Evolution keeps its default window and
+  adds "Whole season" plus links to the season's Shot Profile; DNA Daily, Player Evolution and current Compare open
+  Career on 2026-27; the view strip keeps 2026-27 for Career and the Shot Chart. New route `/api/live/season/[playerId]`.
+  Rookies without a COURT DNA history stay on Player Evolution. Shooting similarity is not part of this phase.
 ## Implemented, awaiting owner's final visual approval (Phase 3 Task 2, Dec 12-14)
 - **Background logos about 45% [110]** (replaces ~85% from #43); small cards keep badges; phones unchanged.
 - **Historical team logos: complete (owner accepted Dec 14) [111, 112].** Every season since 1996-97 shows that

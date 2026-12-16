@@ -50,6 +50,23 @@ reach it.
 - A live check on the preview plotted 136 of 136 field-goal attempts for one player's last 10
   games, matching his box scores.
 
+### Located vs box-score attempts, 2026-27 (audited Dec 15 on games through Dec 13)
+
+369 regular-season games; 64,668 located attempts against 64,667 in the box scores. 7 player-games in 5 games differ by
+one attempt each:
+
+| Game | Date | Team | Play-by-play vs box | What happened |
+| --- | --- | --- | --- | --- |
+| 0022600038 | Nov 13 | MEM | Small −1, Grant +1 | One shot credited to a teammate; team totals equal |
+| 0022600121 | Oct 26 | BOS | Garza −1, Scheierman +1 | One shot credited to a teammate; team totals equal |
+| 0022600091 | Oct 21 | DAL | Marshall −1 (team 79 vs 80) | One attempt missing from the play-by-play |
+| 0022600109 | Oct 24 | DAL | Clayton Jr. +1 (team 88 vs 87) | One attempt in the play-by-play the box score doesn't count |
+| 0022600200 | Nov 8 | BOS | Tatum +1 (team 95 vs 94) | Same |
+
+Every attempt has coordinates (none unlocated). Pages show recorded shots as they are, labelled "Recorded shots differ
+from the season totals" when a player's season is affected (e.g. Tatum: 460 recorded, 459 in the box score); nothing is
+moved, removed or adjusted.
+
 ### Rights (unresolved: blocks public release)
 
 Reviewed 2026-11-28. This is not legal advice; it's a reading of the published terms, and the

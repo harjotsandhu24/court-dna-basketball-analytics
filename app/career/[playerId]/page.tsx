@@ -26,6 +26,7 @@ import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
 import SearchContext from "@/components/nav/SearchContext";
 import { surname } from "@/lib/names";
+import { LIVE_SEASON, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveSeasonPayload } from "@/lib/liveSeason";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -65,15 +66,37 @@ function initialIndex(timeline: TimelineSeason[]): number {
 
 function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) {
   const records = view.records;
+  // The season in progress (owner, Dec 15, 2026: Phase A): an active player's 2026-27 so far, per game, after his
+  // completed seasons, on deployments with current-season data.
+  const wantsLive = liveSeasonsOn() && records[records.length - 1].season >= SEASON_MAX - 2;
+  const [live, setLive] = useState<LiveSeasonPayload | null>(null);
   // Every season he played: analytics seasons plus the ones under the 250-minute floor (box score only).
-  const seasons = buildTimeline(records, view.basic);
-  const [activeIdx, setActiveIdx] = useState(() => initialIndex(seasons));
+  const done = buildTimeline(records, view.basic);
+  const seasons: TimelineSeason[] = live
+    ? [...done, { season: live.season, season_label: live.season_label, team: live.team, pts: live.basic.basic.pts, rec: null, basic: live.basic, smallSample: false, live: { through: live.dataThrough, g: live.basic.g } }]
+    : done;
+  const [activeIdx, setActiveIdx] = useState(() => initialIndex(done));
+  useEffect(() => {
+    if (!wantsLive) return;
+    let on = true;
+    const asked = seasonParam(new URLSearchParams(window.location.search).get("season")) === LIVE_SEASON;
+    loadLiveSeason(playerId)
+      .then((p) => {
+        if (!on) return;
+        setLive(p);
+        if (asked && p) setActiveIdx(done.length);
+        else if (asked) window.history.replaceState(window.history.state, "", window.location.pathname);
+      })
+      .catch(() => {});
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per player (the component is keyed by player)
+  }, []);
   // Arrived from a current-season link for a player with no games this season (app/players/from): say so once.
   const [noCurrent] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("nocurrent"));
   // A ?season he never played: open his latest and drop it from the address (once).
   useEffect(() => {
     const q = seasonParam(new URLSearchParams(window.location.search).get("season"));
-    if (q != null && !seasons.some((t) => t.season === q)) window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (q != null && q !== LIVE_SEASON && !seasons.some((t) => t.season === q)) window.history.replaceState(window.history.state, "", window.location.pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per player (the component is keyed by player)
   }, []);
   const active = seasons[activeIdx];
@@ -118,7 +141,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-no-current>{anchor.player} has no {seasonLabel(SEASON_MAX + 1)} games in COURT DNA, so this is his career instead.</p>
       )}
       <div className="mb-6" data-career-views>
-        <PlayerViews playerId={playerId} name={anchor.player} season={rec?.season ?? records[records.length - 1].season} latestSeason={records[records.length - 1].season} current="career" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
+        <PlayerViews playerId={playerId} name={anchor.player} season={active.live ? LIVE_SEASON : rec?.season ?? records[records.length - 1].season} latestSeason={records[records.length - 1].season} current="career" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
       </div>
       <SearchContext current={{ id: playerId, season: rec?.season ?? records[records.length - 1].season }} />
 
@@ -142,7 +165,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <ScoringTimeline seasons={seasons} activeIdx={activeIdx} onPick={pick} playerKey={playerId} benchmarks={view.benchmarks} firstName={firstName} />
       </section>
 
-      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} averages={view.averages} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} />
+      <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} averages={view.averages} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} live={active.live ? live : null} previous={active.live ? done[done.length - 1] : null} />
 
       {(callouts.length > 0 || plainNote) && (
         <div className="mb-10 border-y border-line py-5">
@@ -179,7 +202,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
                   <tr key={s.season} className={`border-b border-line/50 ${i === activeIdx ? "bg-arena-panel" : ""}`}>
                     <th scope="row" className={`sticky left-0 z-10 py-2 pr-4 text-left font-normal tabular text-ink-light ${i === activeIdx ? "bg-arena-panel" : "bg-arena-bg"}`}>{s.season_label}</th>
                     <td className="py-2 pr-4 text-stone">{teamLabel(s.team)}</td>
-                    <td className="py-2 pr-4 text-stone">{s.rec ? displayArchetype(s.rec) : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
+                    <td className="py-2 pr-4 text-stone">{s.rec ? displayArchetype(s.rec) : s.live ? <span className="text-court-orange-bright" data-career-row-live>In progress · {s.live.g} games</span> : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
                     <Num v={b.pts} />
                     <Num v={b.trb} />
                     <Num v={b.ast} />
@@ -198,7 +221,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
  * The selected season, built around three things (owner, Phase 2 review): the number (PPG), its context (the season's
  * average PPG of eligible NBA players) and the explanation (why the numbers produce this archetype), then the Playing Style bars.
  */
-function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, change, basicBetween, first, playerId }: {
+function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, change, basicBetween, first, playerId, live, previous }: {
   active: TimelineSeason;
   rec: PlayerSeasonRecord | null;
   prevRec: PlayerSeasonRecord | null;
@@ -209,6 +232,9 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
   basicBetween: TimelineSeason[];
   first: boolean;
   playerId: string;
+  /** The season in progress, when it is the selected season; `previous` is his latest completed season. */
+  live: LiveSeasonPayload | null;
+  previous: TimelineSeason | null;
 }) {
   const base = baselineFor(benchmarks, active.season);
   const pts = active.pts;
@@ -267,7 +293,9 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
         </div>
 
         {/* 3. The explanation: the archetype and the rule that produced it. */}
-        {rec && ex ? (
+        {live ? (
+          <InProgress live={live} previous={previous} playerId={playerId} />
+        ) : rec && ex ? (
           <div className="min-w-0 rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-career-archetype={rec.archetype}>
             {/* Owner, Dec 10: the role at a glance. Name, one sentence, at most two standout statistics (top 15 by
                 absolute rank among eligible players; none if none qualifies), a one-line role note. Every measurement,
@@ -405,6 +433,45 @@ function CareerSkeleton() {
       <div className="mb-10 h-[120px] animate-pulse rounded-xl bg-arena-panel" />
       <div className="h-[260px] animate-pulse rounded-xl bg-arena-panel" />
       <span className="sr-only">Loading career…</span>
+    </div>
+  );
+}
+
+/**
+ * The season in progress (owner, Dec 15, 2026: Phase A), in the archetype panel's place: per-game numbers so far, the
+ * change from his latest completed season (per game only), and why Playing Style and the archetype wait.
+ */
+function InProgress({ live, previous, playerId }: { live: LiveSeasonPayload; previous: TimelineSeason | null; playerId: string }) {
+  const b = live.basic.basic;
+  const prevPts = previous?.pts ?? null;
+  const diff = b.pts != null && prevPts != null ? Math.round((b.pts - prevPts) * 10) / 10 : null;
+  const pct = (v: number | null) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
+  return (
+    <div className="min-w-0 rounded-2xl border border-dashed border-court-orange/60 bg-court-orange/[0.05] p-4 sm:p-5" data-career-live>
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="text-eyebrow text-court-orange-bright">Season in progress</span>
+        <span className="text-xs text-stone tabular" data-career-live-through>{live.basic.g} game{live.basic.g === 1 ? "" : "s"} through {throughLabel(live.dataThrough)}</span>
+      </p>
+      <p className="mt-2 text-[15px] leading-snug text-ink" data-career-live-change>
+        {diff == null || !previous
+          ? `${b.pts != null ? b.pts.toFixed(1) : "—"} points per game so far.`
+          : diff === 0
+            ? `So far, level with his ${previous.season_label} scoring: ${b.pts!.toFixed(1)} points per game.`
+            : `So far, ${Math.abs(diff).toFixed(1)} ${diff > 0 ? "more" : "fewer"} points per game than in ${previous.season_label} (${b.pts!.toFixed(1)} vs ${prevPts!.toFixed(1)}).`}
+      </p>
+      <dl className="mt-3 grid grid-cols-4 gap-2 text-center [@media(max-width:24rem)]:grid-cols-2">
+        <Stat label="FG%" value={pct(b.fg_percent)} />
+        <Stat label="3P%" value={pct(b.x3p_percent)} />
+        <Stat label="FT%" value={pct(b.ft_percent)} />
+        <Stat label="TS%" value={pct(live.ts)} />
+      </dl>
+      <p className="mt-3 text-xs leading-relaxed text-stone-light" data-career-live-gate>
+        Per-game averages only: totals so far aren&rsquo;t compared with completed seasons. Playing Style, the archetype and the Player Map need the season&rsquo;s comparison group: they open once {live.gate} players reach 500 minutes and 20 games ({live.qualified} so far).
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href={`/shots?player=${playerId}&season=${live.season}`} className="btn btn-primary min-h-11 px-4 text-sm" data-career-live-shots>{live.season_label} Shot Profile <span aria-hidden="true" className="ml-1">→</span></Link>
+        <Link href={`/players/${live.nbaId}/current`} className="btn btn-secondary min-h-11 px-4 text-sm" data-career-live-games>This season&rsquo;s games <span aria-hidden="true" className="ml-1">→</span></Link>
+      </div>
     </div>
   );
 }

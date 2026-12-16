@@ -19,7 +19,8 @@ import { teamLabel } from "@/lib/format";
 import { SHOT_FEATURE } from "@/lib/showcase";
 import type { PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import FitName from "@/components/FitName";
-import { SEASON_RANGE } from "@/lib/config";
+import { SEASON_MAX, SEASON_RANGE } from "@/lib/config";
+import { LIVE_SEASON, liveRecord, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveSeasonPayload } from "@/lib/liveSeason";
 
 const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
 
@@ -44,19 +45,40 @@ function ShotsInner() {
     loadPlayersIndex().then(setIndex).catch(() => setIndex({}));
   }, []);
   const entry = index ? index[playerId] ?? null : null;
+  // The season in progress (owner, Dec 15, 2026: Phase A): offered for an active player with a verified current-season
+  // link and games this season, on deployments with current-season data. Its shots come from the current-season source.
+  const wantsLive = linked && liveSeasonsOn() && !!entry && Math.max(...entry.seasons) >= SEASON_MAX - 2;
+  const [liveState, setLiveState] = useState<{ id: string; payload: LiveSeasonPayload | null; error?: boolean } | null>(null);
+  const [liveAttempt, setLiveAttempt] = useState(0);
+  useEffect(() => {
+    if (!wantsLive) return;
+    let on = true;
+    loadLiveSeason(playerId)
+      .then((payload) => on && setLiveState({ id: playerId, payload }))
+      .catch(() => on && setLiveState({ id: playerId, payload: null, error: true }));
+    return () => { on = false; };
+  }, [wantsLive, playerId, liveAttempt]);
+  const liveCur = wantsLive && liveState?.id === playerId ? liveState : null;
+  const livePayload = liveCur?.payload ?? null;
+  const livePending = wantsLive && !liveCur;
   // Only the player's own seasons (each has a shot file); a linked season he didn't play opens his latest, and the
   // address is corrected so Back/Forward and sharing agree with what's on screen.
-  const seasons = useMemo(() => [...playerSeasonOptions(entry, "shots")].reverse(), [entry]);
-  const season = linked ? resolvePlayerSeason(seasons, qs).season : SHOT_FEATURE.season;
+  const done = useMemo(() => [...playerSeasonOptions(entry, "shots")].reverse(), [entry]);
+  const seasons = useMemo(() => (livePayload ? [LIVE_SEASON, ...done] : done), [done, livePayload]);
+  // A link to the season in progress waits for it to load before falling back to his latest completed season; with no
+  // season asked for, the page still opens on his latest completed season.
+  const waitLive = linked && qs === LIVE_SEASON && (livePending || !!liveCur?.error);
+  const season = linked ? (waitLive || (qs === LIVE_SEASON && livePayload) ? LIVE_SEASON : resolvePlayerSeason(done, qs).season) : SHOT_FEATURE.season;
+  const isLive = season === LIVE_SEASON;
   useEffect(() => {
-    if (linked && entry && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}${keep}`, { scroll: false });
-  }, [linked, entry, season, qs, playerId, router, keep]);
+    if (linked && entry && !waitLive && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}${keep}`, { scroll: false });
+  }, [linked, entry, waitLive, season, qs, playerId, router, keep]);
 
   const key = season ? `${playerId}_${season}` : null;
   const [state, setState] = useState<{ key: string; rec: PlayerSeasonRecord | null; error?: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!key || !season) return;
+    if (!key || !season || season === LIVE_SEASON) return;
     let live = true;
     findPlayerSeason(playerId, season)
       .then((rec) => live && setState({ key, rec }))
@@ -65,7 +87,10 @@ function ShotsInner() {
       live = false;
     };
   }, [key, playerId, season, attempt]);
-  const cur = state && state.key === key ? state : null;
+  const liveRec = useMemo(() => (isLive && livePayload ? liveRecord(livePayload) : null), [isLive, livePayload]);
+  const cur = isLive
+    ? livePayload ? { key: key!, rec: liveRec } : liveCur?.error ? { key: key!, rec: null, error: true } : null
+    : state && state.key === key ? state : null;
   const rec = cur?.rec ?? null;
   const unknown = index && linked && !entry;
 
@@ -97,7 +122,9 @@ function ShotsInner() {
           {seasons.length > 0 ? (
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${entry?.name ?? "Player"}'s seasons`} data-season-chips>
               {seasons.map((s) => (
-                <button key={s} type="button" aria-pressed={s === season} onClick={() => go(playerId, s)} className={`seg tabular ${s === season ? "seg-on" : ""}`}>{seasonLabel(s)}</button>
+                <button key={s} type="button" aria-pressed={s === season} onClick={() => go(playerId, s)} className={`seg tabular ${s === season ? "seg-on" : ""}`} data-season-live={s === LIVE_SEASON ? "true" : undefined}>
+                  {seasonLabel(s)}{s === LIVE_SEASON && <span className="ml-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-court-orange-bright">so far</span>}
+                </button>
               ))}
             </div>
           ) : (
@@ -130,6 +157,11 @@ function ShotsInner() {
               <div className="min-w-0">
                 <p className="name-fit-box masthead font-display text-3xl leading-none text-ink" data-shots-name><FitName name={rec?.player ?? entry?.name ?? " "} /></p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-stone">{rec ? <><TeamLogo abbrev={rec.team} season={rec.season} size={18} /><span className="tabular">{rec.season_label}</span> · {teamLabel(rec.team)}</> : " "}</p>
+                {isLive && livePayload && (
+                  <p className="mt-1 text-xs font-semibold text-court-orange-bright tabular" data-shots-live>
+                    Season in progress · {livePayload.basic.g} game{livePayload.basic.g === 1 ? "" : "s"} through {throughLabel(livePayload.dataThrough)}
+                  </p>
+                )}
               </div>
             </div>
             {rec && (
@@ -149,15 +181,15 @@ function ShotsInner() {
         </aside>
         {rec?.shot_dna.locations && (
           <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
-            <ShootingDna key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLabel={rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
+            <ShootingDna key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLabel={isLive ? `${rec.season_label} so far` : rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
           </div>
         )}
         <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-shots-court>
           {!linked && <p className="mb-3 inline-flex rounded-full bg-court-orange/15 px-3 py-1 text-xs font-semibold text-court-orange-bright" data-shots-example>Example · pick any player above</p>}
           {cur?.error ? (
-            <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>
+            <p role="alert" className="text-sm text-stone-light">Couldn&rsquo;t load this season. <button type="button" className="btn btn-secondary ml-2 min-h-11 px-4" onClick={() => (isLive ? setLiveAttempt((n) => n + 1) : setAttempt((n) => n + 1))}>Retry</button></p>
           ) : rec ? (
-            <ShotDna key={key!} data={rec.shot_dna} season={rec.season} playerId={rec.player_id} defaultDots wide />
+            <ShotDna key={key!} data={rec.shot_dna} season={rec.season} playerId={rec.player_id} defaultDots wide liveSource={isLive && livePayload ? { through: throughLabel(livePayload.dataThrough), games: livePayload.basic.g } : undefined} />
           ) : cur && !rec ? (
             <p className="text-sm text-stone">That season isn&rsquo;t in the data.</p>
           ) : (

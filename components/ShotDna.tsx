@@ -88,6 +88,7 @@ export default function ShotDna({
   compact = false,
   defaultDots = false,
   wide = false,
+  liveSource,
 }: {
   data: ShotDnaData;
   season?: number;
@@ -97,6 +98,8 @@ export default function ShotDna({
   defaultDots?: boolean;
   /** Let the court grow past its usual 520 px cap (the Shot Profiles page). */
   wide?: boolean;
+  /** A season in progress (current-season source): its own source note and data-through date in "About this data". */
+  liveSource?: { through: string; games: number };
 }) {
   const uid = useId().replace(/:/g, "");
   const clipId = `shotdna-clip-${uid}`;
@@ -457,7 +460,7 @@ export default function ShotDna({
 
       <details className="mt-2 text-[11px] text-stone-light" data-testid="about-data">
         <summary className="py-3.5 cursor-pointer text-ink-light">About this data</summary>
-        <AboutData data={data} loc={loc} baseline={baseline} baselines={baselines} shotBaseline={shotBaseline} season={season} compact={compact} />
+        <AboutData data={data} loc={loc} baseline={baseline} baselines={baselines} shotBaseline={shotBaseline} season={season} compact={compact} liveSource={liveSource} />
       </details>
     </div>
   );
@@ -537,9 +540,9 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compact }: {
+function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compact, liveSource }: {
   data: ShotDnaData; loc: LocationsSummary | null; baseline: SeasonBaseline | null; baselines: ShotBaselines | null;
-  shotBaseline: ShotBaseline | null; season?: number; compact: boolean;
+  shotBaseline: ShotBaseline | null; season?: number; compact: boolean; liveSource?: { through: string; games: number };
 }) {
   void compact;
   const label = season != null ? `${season - 1}–${String(season).slice(2)}` : "this season";
@@ -549,7 +552,7 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
       {loc ? (
         <>
           <p>
-            <strong className="text-ink-light">Exact shot locations, {label} regular season.</strong> Zone counts, shares and shooting % are counted directly from each recorded shot
+            <strong className="text-ink-light">Exact shot locations, {label} regular season{liveSource ? ` so far (season in progress: ${liveSource.games} game${liveSource.games === 1 ? "" : "s"} through ${liveSource.through})` : ""}.</strong> Zone counts, shares and shooting % are counted directly from each recorded shot
             (distance from the hoop; three-pointers by shot type, heaves included). Playoffs are not included.
             {loc.status === "exact"
               ? <> Recorded attempts and makes match the season totals ({fmtN(loc.attempts)} / {fmtN(loc.makes)}).</>
@@ -570,10 +573,17 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
           <p data-testid="about-deep-threes">
             <strong className="text-ink-light">Deep threes</strong> are recorded three-point attempts 30 feet or more from the basket (measured from the recorded coordinates); “Three-pointers” are those under 30 feet, and the two add up to every three-point attempt. Deep threes include end-of-period heaves, so they are not all intentional deep shooting. Shots beyond the drawn court are counted in their zone and never moved.
           </p>
+          {liveSource ? (
+            <p data-testid="about-live-source">
+              Source: the NBA&rsquo;s play-by-play for this season, read from llimllib/nba_data, the same feed as DNA Daily and Game DNA. Its shots use the same coordinates, zones and 30-foot line as the completed seasons, and they update as games finish.
+              Recorded and box-score attempts can differ by a shot: the play-by-play occasionally credits a shot to a teammate or records one the box score doesn&rsquo;t; nothing is moved or adjusted.
+            </p>
+          ) : (
           <p>
             Source: stats.nba.com shot-chart detail, read from a Parquet mirror (Hugging Face cdechoch/nba-data-archive, collected by Vladislav Shufinskiy; the mirror states an Apache-2.0 licence).
             The mirror’s licence does not settle NBA.com’s own terms. Players were matched to Basketball-Reference by team, attempts, makes and games, never by name alone.
           </p>
+          )}
         </>
       ) : (
         <>
@@ -586,9 +596,9 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
           </p>
         </>
       )}
-      <p>
+      {!liveSource && <p>
         Average shot distance {data.avg_dist_fga != null ? `${data.avg_dist_fga.toFixed(1)} ft` : "—"} · assisted 2PT {fmtPct(data.percent_assisted_x2p_fg)} · assisted 3PT {fmtPct(data.percent_assisted_x3p_fg)} (Basketball-Reference).
-      </p>
+      </p>}
     </div>
   );
 }

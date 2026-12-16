@@ -14,9 +14,11 @@ export interface TimelineSeason {
   pts: number | null;
   /** Analytics record (profile, Playing Style, archetype); null for a basic-only season. */
   rec: PlayerSeasonRecord | null;
-  /** Box-score-only season under the 250-minute floor. */
+  /** Box-score-only season under the 250-minute floor, or the season in progress (per-game box score, see `live`). */
   basic: BasicSeason | null;
   smallSample: boolean;
+  /** The season in progress (owner, Dec 15, 2026: Phase A): per-game numbers so far, never compared as totals. */
+  live?: { through: string | null; g: number };
 }
 
 /** Full records plus seasons played under the analytics floor, oldest first. A season is never listed twice. */

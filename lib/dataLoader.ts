@@ -262,6 +262,14 @@ export function nearestSeasonIn(seasons: number[], targetSeason: number): number
 }
 
 let shotBaselinesPromise: Promise<ShotBaselines> | null = null;
+/** The season in progress's baseline, built from its located shots on the server (lib/live/seasonShooting.ts) and
+ *  added before its court is drawn; completed seasons always come from the file. */
+const extraBaselines = new Map<string, ShotBaselines["seasons"][string]>();
+export function addSeasonBaseline(season: number, b: ShotBaselines["seasons"][string]): void {
+  extraBaselines.set(String(season), b);
+}
 export function loadShotBaselines(): Promise<ShotBaselines> {
-  return cachedSingleton(() => shotBaselinesPromise, (p) => { shotBaselinesPromise = p; }, "/data/shot_baselines.json");
+  const base = cachedSingleton(() => shotBaselinesPromise, (p) => { shotBaselinesPromise = p; }, "/data/shot_baselines.json");
+  if (!extraBaselines.size) return base;
+  return base.then((b) => ({ ...b, seasons: { ...b.seasons, ...Object.fromEntries(extraBaselines) } }));
 }
