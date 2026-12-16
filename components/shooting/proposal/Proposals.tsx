@@ -162,7 +162,7 @@ export function TwoExperiences() {
           <div className="mt-4">
             <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Shooting DNA questions">
               {([["who", "Who shoots like him?"], ["what", "What makes him different?"], ["how", "How has he changed?"]] as const).map(([k, q]) => (
-                <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)} className={`seg min-h-12 justify-center px-2 text-center text-[12.5px] font-semibold leading-tight sm:text-sm ${tab === k ? "seg-on" : ""}`}>{q}</button>
+                <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)} className={`seg min-h-12 justify-center whitespace-normal px-2 text-center text-[12.5px] font-semibold leading-tight sm:text-sm ${tab === k ? "seg-on" : ""}`}>{q}</button>
               ))}
             </div>
             <div className="mt-4">
