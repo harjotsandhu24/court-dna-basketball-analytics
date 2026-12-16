@@ -43,7 +43,7 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   } else {
     const big = [...zones].sort((x, y) => y.sa + y.sb - (x.sa + x.sb))[0];
     match = maxGap < 0.03
-      ? { key: "match", eyebrow: "Where they match", title: `Nearly the same shot mix: no zone differs by more than ${Math.round(maxGap * 100)} points.`, a: { label: `${ra}, ${ZONE_FAN[big.k].noun}`, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
+      ? { key: "match", eyebrow: "Where they match", title: `Nearly the same shot mix: no zone differs by more than ${Math.round(maxGap * 100)} points. Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
       : { key: "match", eyebrow: "Where they match", title: `Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } };
   }
   const r = b.per36 / a.per36;
