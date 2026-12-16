@@ -194,12 +194,13 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(src.match(/<RarityText text=\{featuredTakeaway\(story\)\} \/>/g)?.length).toBe(2);
     expect(src).toMatch(/>PPG<\/span>/);
   });
-  it("Shooting DNA is findable: homepage Shot Profiles preview and a jump link on Shot Profiles, same summary rules", () => {
+  it("Shooting DNA is findable: homepage Shot Profiles preview (Phase C: the Thompson-Hield comparison) and a jump link on Shot Profiles", () => {
     const show = fs.readFileSync("components/home/ShotShowcase.tsx", "utf8");
-    expect(show).toContain("shootingDnaSummary({");
-    expect(show).toContain('if (s.status === "ok") setDna(s);');
+    expect(show).toContain("loadPatternFile(A.id, A.season)");
+    expect(show).toContain("explainMatch(me, m)");
     expect(show).toContain("href={`${href}#shooting-dna`}");
-    expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
+    expect(fs.readFileSync("components/shooting/SeasonShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
+    expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('id={embedded ? undefined : "shooting-dna"}');
     expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain('href="#shooting-dna"');
   });
   it("Shooting DNA visual: the summary's own figures, attempts bar from the same counts, field-goal points labelled", () => {
@@ -210,8 +211,11 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(v).toContain('const NUM = "font-sans font-bold tabular-nums tracking-tight";'); // upright statistical figures
     expect(v).toContain('lead?.type === "accuracy"');
     expect(v).toContain("Each share is rounded on its own, so they add up to {mixTotal}%.");
-    expect(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf('aria-label="Player-season"')).toBeLessThan(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("<ShootingDna key"));
-    expect(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("<ShootingDna key")).toBeLessThan(fs.readFileSync("app/shots/page.tsx", "utf8").indexOf("data-shots-court"));
+    // Phones (owner, Dec 15, Phase C): player card, the concise match reveal, the court, then the full Shooting DNA.
+    const page = fs.readFileSync("app/shots/page.tsx", "utf8");
+    expect(page.indexOf('aria-label="Player-season"')).toBeLessThan(page.indexOf("<ShotPatternsReveal key"));
+    expect(page.indexOf("<ShotPatternsReveal key")).toBeLessThan(page.indexOf("data-shots-court"));
+    expect(page.indexOf("data-shots-court")).toBeLessThan(page.indexOf("<SeasonShootingDnaPanel key"));
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain("<ShootingDnaVisual summary={s}");
     expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">Explore full Shooting DNA <");
   });

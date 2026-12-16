@@ -11,7 +11,9 @@ import SearchContext from "@/components/nav/SearchContext";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotDna from "@/components/ShotDna";
-import ShootingDna from "@/components/ShootingDna";
+import SeasonShootingDnaPanel, { ShotPatternsReveal, usePatternFile } from "@/components/shooting/SeasonShootingDna";
+import { zoneCounts7, type EvolutionSeason } from "@/lib/shotPatterns";
+import { decodeShots } from "@/lib/shotLocations";
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
 import { seasonLabel } from "@/lib/config";
 import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
@@ -93,6 +95,14 @@ function ShotsInner() {
     : state && state.key === key ? state : null;
   const rec = cur?.rec ?? null;
   const unknown = index && linked && !entry;
+  // Season Shooting DNA (Phase C): the completed season's Shot Patterns file; the season in progress has none (Phase D,
+  // historical matching for 2026-27, is not approved) and joins Shooting Evolution as a dashed season.
+  const patternFile = usePatternFile(playerId, season ?? 0, !!rec && !isLive && season != null);
+  const liveEvolution = useMemo<EvolutionSeason | null>(() => {
+    if (!isLive || !livePayload) return null;
+    const { z } = zoneCounts7(decodeShots(livePayload.file));
+    return { season: LIVE_SEASON, team: livePayload.team, g: livePayload.basic.g, mp: livePayload.minutes, n: livePayload.file.attempts, z, live: { through: throughLabel(livePayload.dataThrough) } };
+  }, [isLive, livePayload]);
 
   const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}${keep}`, { scroll: false });
   // The way back, while the player on screen is one of the pair (names from the players index).
@@ -146,9 +156,9 @@ function ShotsInner() {
       )}
 
       {/* Step 3: the shots */}
-      {/* Phones (owner, Dec 15): player card, then Shooting DNA, then the court (with its zone details and data notes),
-          so the player introduces the shooting (the reading order is the same). Wide screens keep the court on the left and
-          both cards beside it (explicit grid positions). */}
+      {/* Order (owner, Dec 15, Phase C): player card, the concise Shooting DNA match reveal, the interactive court, then the
+          full Shooting DNA (Shot Patterns, Shooting Identity, Shooting Evolution) across the width. Wide screens keep the
+          court on the left with the card and the reveal beside it (explicit grid positions); phones read top to bottom. */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <aside className="min-w-0 lg:col-start-2 lg:row-start-1" aria-label="Player-season">
           <div className="rounded-3xl bg-arena-panel/60 p-4 sm:p-5">
@@ -179,9 +189,9 @@ function ShotsInner() {
             </ul>
           </div>
         </aside>
-        {rec?.shot_dna.locations && (
+        {rec && patternFile && (
           <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
-            <ShootingDna key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLabel={isLive ? `${rec.season_label} so far` : rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} />
+            <ShotPatternsReveal key={key!} file={patternFile} seasonLbl={rec.season_label} />
           </div>
         )}
         <div className="min-w-0 rounded-3xl bg-arena-panel/40 p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-shots-court>
@@ -196,7 +206,11 @@ function ShotsInner() {
             <div className="mx-auto aspect-[5/4] w-full max-w-[760px] animate-pulse rounded-md bg-arena-panel" role="status" aria-label="Loading shots" />
           )}
         </div>
-
+        {rec?.shot_dna.locations && (
+          <div className="min-w-0 lg:col-span-2">
+            <SeasonShootingDnaPanel key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLbl={isLive ? `${rec.season_label} so far` : rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} live={liveEvolution ? { season: liveEvolution } : null} file={isLive ? null : patternFile} located={rec.shot_dna.locations.attempts} qualified={!!rec.qualified} />
+          </div>
+        )}
       </div>
     </div>
   );

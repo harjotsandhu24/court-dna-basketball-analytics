@@ -253,6 +253,18 @@ function SelectedSeason({ active, rec, prevRec, benchmarks, explain, averages, c
         </div>
         <p className="flex items-center gap-1.5 text-sm text-stone"><TeamLogo abbrev={active.team} season={active.season} size={16} />{teamLabel(active.team)}{rec ? ` · ${rec.pos}${rec.age != null ? ` · Age ${rec.age}` : ""}` : ` · ${active.basic!.g} games`}</p>
       </div>
+      {/* Season Shooting DNA (Phase C): this season's shooting, and how it changed across his career. A box-score-only
+          season has no shot locations, so only the career view is offered. */}
+      <div className="mt-2 flex flex-wrap gap-x-5" data-career-shooting-links>
+        {(rec || active.live) && (
+          <Link href={`/shots?player=${playerId}&season=${active.season}#shooting-dna`} className="inline-flex min-h-11 items-center text-sm font-semibold text-court-orange-bright hover:underline" data-career-shooting-dna>
+            {active.season_label}{active.live ? " so far" : ""}: Shooting DNA <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        )}
+        <Link href={`/shots?player=${playerId}&season=${rec || active.live ? active.season : (previous?.season ?? active.season)}#shooting-evolution`} className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-light hover:text-ink hover:underline" data-career-shooting-evolution>
+          Shooting Evolution across his career <span aria-hidden="true" className="ml-1">→</span>
+        </Link>
+      </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         {/* 1-2. The number and its context. */}
