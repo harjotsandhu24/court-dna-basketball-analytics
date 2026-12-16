@@ -271,16 +271,16 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
   return (
     <div className="overflow-hidden rounded-2xl ring-1 ring-white/10" data-match-primary data-match-weak={weak ? "true" : undefined} data-match-distance={m.distance}>
       <Link href={`/player/${m.id}/${m.season}`} className={`ix-row group relative grid min-w-0 items-center ${lead ? "grid-cols-[5rem_minmax(0,1fr)] gap-x-2.5 gap-y-2 px-2 py-2.5 min-[360px]:grid-cols-[5rem_minmax(0,1fr)_auto] min-[400px]:grid-cols-[6rem_minmax(0,1fr)_auto] min-[400px]:px-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:px-5 sm:py-4 lg:grid-cols-[12rem_minmax(0,1fr)_auto_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2.5 gap-y-2 px-2 py-2.5 min-[360px]:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:grid-cols-[6.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-3.5"}`} style={bandStyle(m.team, weak ? 18 : 40)} aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: #1 closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link data-featured-match data-match-reveal>
+        <span className={`col-span-full -mb-1 block font-display uppercase italic tracking-wide sm:hidden ${lead ? "text-[13px]" : "text-xs"} ${tone}`} aria-hidden="true" data-played-like-heading-phone>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
         <span className={`self-end ${lead ? "min-[360px]:-mb-3 sm:-mb-4" : "min-[360px]:-mb-2.5"}`}><MatchPortrait x={m} /></span>
         <span className="min-w-0">
-          <span className={`block font-display uppercase italic tracking-wide ${lead ? "text-[13px] sm:text-xl" : "text-xs sm:text-[15px]"} ${tone}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
+          <span className={`hidden font-display uppercase italic tracking-wide sm:block ${lead ? "sm:text-xl" : "sm:text-[15px]"} ${tone}`} data-played-like-heading>{weak ? NOT_CLOSE_HEADING : "Played most like"}</span>
           <span className={`name-fit-box ix-title masthead mt-0.5 block font-display leading-[0.92] text-ink ${lead ? "text-[1.6rem] min-[400px]:text-[1.8rem] sm:text-5xl lg:text-6xl" : "text-[1.4rem] sm:text-[2.1rem]"}`} data-match-name><FitName name={m.name} /></span>
           <span className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 font-semibold text-ink-light ${lead ? "text-[13px] sm:text-lg" : "text-xs sm:text-sm"}`}>
-            <TeamLogo abbrev={m.team} season={m.season} size={lead ? 20 : 16} />
-            <span className="tabular" data-match-season>{m.seasonLabel}</span>
+            <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap"><TeamLogo abbrev={m.team} season={m.season} size={lead ? 20 : 16} /><span className="tabular" data-match-season>{m.seasonLabel}</span>
             <span className="text-stone">·</span>
             <span>{m.team}</span>
-            <span aria-hidden="true" className="ix-arrow ml-0.5 text-sm text-stone">→</span>
+            <span aria-hidden="true" className="ix-arrow ml-0.5 text-sm text-stone">→</span></span>
           </span>
           {lead && <span className="mt-1.5 hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:block lg:hidden" data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={1}>{rank}</span>}
         </span>
@@ -325,7 +325,7 @@ function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: bo
                 <span className="self-end"><MatchPortrait x={x} /></span>
                 <span className="min-w-0">
                   <span className="ix-title block font-display text-[15px] italic leading-tight text-ink-light [overflow-wrap:break-word] min-[360px]:text-base sm:text-lg">{x.name}</span>
-                  <span className="flex items-center gap-x-1 whitespace-nowrap text-xs text-stone tabular"><span>{RANK_LABEL[i + 1]} ·</span><TeamLogo abbrev={x.team} season={x.season} size={13} /><span>{x.seasonLabel} · {x.team}</span></span>
+                  <span className="flex flex-wrap items-center gap-x-1 text-xs text-stone tabular"><span className="whitespace-nowrap">{RANK_LABEL[i + 1]} ·</span><span className="inline-flex items-center gap-x-1 whitespace-nowrap"><TeamLogo abbrev={x.team} season={x.season} size={13} /><span>{x.seasonLabel}</span></span><span className="whitespace-nowrap">· {x.team}</span></span>
                 </span>
                 {x.resemblance != null && s ? (
                   <span className="flex h-full flex-col items-center justify-center border-l border-white/10 text-center" data-match-resemblance={x.resemblance} data-match-strength={s}>
