@@ -652,7 +652,7 @@ function MatchSide({ record, side, framed, onKind }: { record: PlayerSeasonRecor
             still go through to the card's link (pointer-events), except on links of its own. */}
         <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 px-2 pb-4 pt-[0.35rem] sm:px-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
           <h2 className={`name-fit-box masthead font-display text-[1.45rem] leading-[0.95] text-ink sm:text-4xl 2xl:text-6xl xl:text-5xl ${right ? "sm:text-[var(--series-b)]" : "sm:text-[var(--series-a)]"}`} data-compare-name={side}><FitName name={record.player} /></h2>
-          <p className={`mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-light [@media(max-width:22.4em)]:gap-x-1 [@media(max-width:22.4em)]:text-[12px] sm:mt-3 sm:text-base ${right ? "sm:justify-end" : "sm:justify-start"}`}>
+          <p className={`mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[13px] text-ink-light [@media(max-width:22.4em)]:flex-nowrap [@media(max-width:22.4em)]:gap-x-1 [@media(max-width:22.4em)]:text-[12px] sm:mt-3 sm:text-base ${right ? "sm:justify-end" : "sm:justify-start"}`}>
             <span className="whitespace-nowrap tabular">{record.season_label}</span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={record.team} season={record.season} size={20} />{teamLabel(record.team)}</span>
           </p>
