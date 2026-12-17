@@ -544,7 +544,7 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="shots-h" className="section-label"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Where he shoots</h2>
         {available && (
-          <div role="group" aria-label="Shots from" className="flex gap-1">
+          <div role="group" aria-label="Shots from" className="flex flex-wrap gap-1">
             <button type="button" className="seg" aria-pressed={scope === "window"} onClick={() => setScope("window")} data-shot-scope="window">{win === "season" ? "Season" : `Last ${win}`}</button>
             {win !== "season" && <button type="button" className="seg" aria-pressed={scope === "season"} onClick={() => setScope("season")} data-shot-scope="season">Whole season</button>}
             <button type="button" className="seg" aria-pressed={scope === "game"} onClick={() => setScope("game")} data-shot-scope="game">Selected game</button>
