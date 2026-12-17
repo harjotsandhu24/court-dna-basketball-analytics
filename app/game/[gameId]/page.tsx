@@ -286,7 +286,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
         </section>
       )}
 
-      <section aria-labelledby="box-h" className="mt-12">
+      <section id="box-score" aria-labelledby="box-h" className="mt-12 scroll-mt-20">
         <SectionHeading id="box-h">Box score</SectionHeading>
         <div className="mt-4 space-y-8">
           <div>

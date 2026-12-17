@@ -115,6 +115,15 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?season=${seasons[i].season}`);
   };
   const team = active.team ?? anchor.team;
+  // From the table: pick the season and bring the chart (with the selected season beneath it) into view.
+  const pickFromTable = (i: number) => {
+    pick(i);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector("[data-ppg-chart]")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+  // The season the other views open (owner, Dec 17): the selected season; a box-score-only season (no analytics) uses
+  // the latest analytics season before it, never silently the player's latest.
+  const viewSeason = active.live ? LIVE_SEASON : rec?.season ?? anchor.season;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
@@ -141,9 +150,9 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-no-current>{anchor.player} has no {seasonLabel(SEASON_MAX + 1)} games in COURT DNA, so this is his career instead.</p>
       )}
       <div className="mb-6" data-career-views>
-        <PlayerViews playerId={playerId} name={anchor.player} season={active.live ? LIVE_SEASON : rec?.season ?? records[records.length - 1].season} latestSeason={records[records.length - 1].season} current="career" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
+        <PlayerViews playerId={playerId} name={anchor.player} season={viewSeason} latestSeason={records[records.length - 1].season} current="career" live={process.env.NEXT_PUBLIC_LIVE_ENABLED === "1"} />
       </div>
-      <SearchContext current={{ id: playerId, season: rec?.season ?? records[records.length - 1].season }} />
+      <SearchContext current={{ id: playerId, season: rec?.season ?? anchor.season }} />
 
       {/* Scoring timeline: PPG on a shared zero-based axis, with each season's eligible-player average as a marker on its bar. */}
       <section aria-labelledby="ppg-h" className="mb-6 rounded-3xl bg-arena-panel/60 px-3 py-5 sm:px-6" data-ppg-chart>
@@ -155,10 +164,19 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
           {/* Season stepper: always shows which season is open and steps through all of them. */}
           <div className="flex items-center gap-2" role="group" aria-label="Step through seasons">
             <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx > 0 && pick(activeIdx - 1)} disabled={activeIdx === 0} aria-label="Previous season">‹</button>
-            <p className="min-w-0 text-center sm:min-w-[7.5rem]" aria-live="polite">
-              <span className="block font-display text-xl leading-none text-ink tabular">{active.season_label}</span>
-              <span className="text-[11px] text-stone tabular">Season {activeIdx + 1} of {seasons.length}</span>
-            </p>
+            {/* A dropdown jumps straight to any season (owner, Dec 17); it stays in step with the bars, arrows and table. */}
+            <div className="min-w-0 text-center sm:min-w-[8rem]">
+              <select
+                aria-label="Choose a season"
+                value={activeIdx}
+                onChange={(e) => pick(parseInt(e.target.value, 10))}
+                className="min-h-11 w-[8.25rem] rounded-md border border-line-strong bg-arena-panel px-2 py-1.5 text-center font-display text-lg leading-none text-ink tabular outline-none focus:border-court-orange"
+                data-career-season-select
+              >
+                {seasons.map((s, i) => <option key={s.season} value={i}>{s.season_label}{s.live ? " (so far)" : ""}</option>)}
+              </select>
+              <span className="mt-0.5 block text-[11px] text-stone tabular" aria-live="polite">Season {activeIdx + 1} of {seasons.length}</span>
+            </div>
             <button type="button" className="btn btn-secondary h-11 w-11 p-0 text-lg disabled:opacity-40" onClick={() => activeIdx < seasons.length - 1 && pick(activeIdx + 1)} disabled={activeIdx === seasons.length - 1} aria-label="Next season">›</button>
           </div>
         </div>
@@ -199,8 +217,11 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
               {seasons.map((s, i) => {
                 const b = s.rec?.basic ?? s.basic!.basic;
                 return (
-                  <tr key={s.season} className={`border-b border-line/50 ${i === activeIdx ? "bg-arena-panel" : ""}`}>
-                    <th scope="row" className={`sticky left-0 z-10 py-2 pr-4 text-left font-normal tabular text-ink-light ${i === activeIdx ? "bg-arena-panel" : "bg-arena-bg"}`}>{s.season_label}</th>
+                  <tr key={s.season} onClick={() => pickFromTable(i)} className={`cursor-pointer border-b border-line/50 hover:bg-arena-panel/60 ${i === activeIdx ? "bg-arena-panel shadow-[inset_3px_0_0_var(--court-orange-bright)]" : ""}`} aria-current={i === activeIdx ? "true" : undefined} data-career-row={s.season}>
+                    <th scope="row" className={`sticky left-0 z-10 py-0 pr-4 text-left font-normal tabular ${i === activeIdx ? "bg-arena-panel font-semibold text-court-orange-bright" : "bg-arena-bg text-ink-light"}`}>
+                      {/* A row is one more way to pick the season (owner, Dec 17): the chart, dropdown and details follow. */}
+                      <button type="button" onClick={(e) => { e.stopPropagation(); pickFromTable(i); }} className="min-h-10 w-full text-left underline decoration-dotted underline-offset-2 hover:text-ink" aria-label={`Show ${s.season_label} in the timeline`} aria-pressed={i === activeIdx}>{s.season_label}</button>
+                    </th>
                     <td className="py-2 pr-4 text-stone">{teamLabel(s.team)}</td>
                     <td className="py-2 pr-4 text-stone">{s.rec ? displayArchetype(s.rec) : s.live ? <span className="text-court-orange-bright" data-career-row-live>In progress · {s.live.g} games</span> : <span className="text-stone/80">— ({s.basic!.g} games, under 250 min)</span>}</td>
                     <Num v={b.pts} />

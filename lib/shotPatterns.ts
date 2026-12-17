@@ -127,7 +127,10 @@ export function explainMatch(a: PatternProfile, b: PatternProfile): MatchExplana
     const i = a.z.indexOf(Math.max(...a.z));
     const j = b.z.indexOf(Math.max(...b.z));
     if (i === j) {
-      match.push(`Both took most of their shots ${ZONE_PHRASE[ZONE_KEYS[i]]}: ${pc(share(a, i))} and ${pc(share(b, i))}.`);
+      // "Most of their shots" only when it is a majority for both (owner, Dec 17: 31% and 32% is their most common area).
+      match.push(share(a, i) > 0.5 && share(b, i) > 0.5
+        ? `Both took most of their shots ${ZONE_PHRASE[ZONE_KEYS[i]]}: ${pc(share(a, i))} and ${pc(share(b, i))}.`
+        : `Their most common shot area was the same, ${ZONE_PHRASE[ZONE_KEYS[i]]}: ${pc(share(a, i))} and ${pc(share(b, i))}.`);
       used = [i];
     } else match.push("Their shots spread across the court in a similar way, with no single area standing out for both.");
   }
@@ -146,7 +149,14 @@ export function explainMatch(a: PatternProfile, b: PatternProfile): MatchExplana
     const hi = Math.max(share(a, g.i), share(b, g.i)), lo = Math.min(share(a, g.i), share(b, g.i));
     differ.push(`${more} took more of his shots ${ZONE_PHRASE[g.k]}: ${pc(hi)} to ${less}'s ${pc(lo)}.`);
   }
-  if (!differ.length) differ.push(`No zone differs by ${Math.round(DIFFER_MIN * 100)} points or more of their shots.`);
+  // No gap of 3+ points: still name the biggest one as small, so this agrees with the homepage's "slightly more" card
+  // (owner, Dec 17: Tatum 24.8% vs Irving 22.4% at the rim shows as 25% and 22% but is a 2.4-point gap).
+  if (!differ.length) {
+    const g = gaps[0];
+    const more = g.d > 0 ? bn : an, less = g.d > 0 ? an : bn;
+    const hi = Math.max(share(a, g.i), share(b, g.i)), lo = Math.min(share(a, g.i), share(b, g.i));
+    differ.push(`No zone differs by ${Math.round(DIFFER_MIN * 100)} points or more. The biggest gap is small: ${more} took slightly more of his shots ${ZONE_PHRASE[g.k]}, ${pc(hi)} to ${less}'s ${pc(lo)}.`);
+  }
 
   const r = b.per36 / a.per36;
   const volume = r >= 1.1 || r <= 1 / 1.1

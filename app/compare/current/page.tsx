@@ -1,3 +1,4 @@
+import { SEASON_MAX } from "@/lib/config";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -81,7 +82,9 @@ export default async function CompareCurrentPage({ searchParams }: { searchParam
         <div className="mt-4 grid gap-1 sm:grid-cols-2 sm:gap-6" data-compare-views>
           {[pick(a), pick(b)].map((p, i) => p?.historicalId && LATEST_PROFILE[p.historicalId] ? (
             <div key={i} className="min-w-0" data-compare-views-side={i ? "b" : "a"}>
-              <PlayerViews playerId={p.historicalId} name={p.name} season={LATEST_PROFILE[p.historicalId]} latestSeason={LATEST_PROFILE[p.historicalId]} current={null} live omit={["compare"]} label={`${surname(p.name)}:`} />
+              {/* This season's comparison: Career Explorer and the Shot Chart open on 2026-27, Player DNA on his latest completed
+                  season, as from Player Evolution (Dec 17 navigation audit). */}
+              <PlayerViews playerId={p.historicalId} name={p.name} season={SEASON_MAX + 1} latestSeason={LATEST_PROFILE[p.historicalId]} current={null} live omit={["compare"]} label={`${surname(p.name)}:`} />
             </div>
           ) : <div key={i} />)}
         </div>
