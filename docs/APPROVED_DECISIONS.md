@@ -199,7 +199,12 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   above-the-break zone with its footnote; phones: both portraits in one team-coloured graphic with the ring over the
   seam and high-contrast names (desktop face-off unchanged).
 - Courts: max-w-5xl on desktop; phones edge to edge, side by side, tap to enlarge (`CourtZoom`).
-- Not approved: a Compare Players redesign. A connected-face-off proposal for its mobile view awaits the owner.
+- Compare Players phones (approved Dec 16 evening) [140]: the same connected face-off on the homepage preview and the
+  Compare page: ring over the seam, team colour top to bottom, white names, season/team/archetype under each, a band
+  row beneath ("Both X" only when archetypes match; orange only for very similar/similar). Desktop unchanged
+  (computed geometry identical; Compare page pixel-identical at 1440).
+- Final polish [140]: Shooting DNA desktop names lifted toward white; photo note in an "About the photos" disclosure;
+  tighter 320 px rows; Trending lines may wrap in the 1280 px grid; Evolution axis gutter on phones.
 - Outstanding: live-preview portrait verification on real devices (see the report).
 
 ## Rejected (do not reintroduce)

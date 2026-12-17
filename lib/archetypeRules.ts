@@ -139,3 +139,10 @@ export function displayArchetype(r: { player_id: string; season: number; archety
   }
   return SCORING_BIG_KEYS.has(`${r.player_id}_${r.season}`) ? SCORING_BIG : r.archetype;
 }
+
+/** Face-off band on phones (owner, Dec 16): "Both Primary Creators" when the two archetypes match. When they differ
+ * nothing is merged; each player's own archetype already sits under his name. */
+export function sharedArchetypeLine(a: Parameters<typeof displayArchetype>[0], b: Parameters<typeof displayArchetype>[0]): string | null {
+  const x = displayArchetype(a), y = displayArchetype(b);
+  return x === y ? `Both ${x}s` : null;
+}

@@ -4,6 +4,7 @@ import path from "node:path";
 import { SHOT_MATCH_PRESETS } from "../lib/showcase";
 import { matchColumns, matchStory, NON_CORNER_NOTE, ZONE_SHORT } from "../lib/shotPatternsStory";
 import type { PatternFile } from "../lib/shotPatterns";
+import { sharedArchetypeLine } from "../lib/archetypeRules";
 
 /** Desktop/mobile consistency audit (owner approval, Dec 16 2026): regression checks for the approved changes. */
 const ROOT = path.join(__dirname, "..");
@@ -105,3 +106,37 @@ describe("responsive fixes", () => {
     expect(src("components/live/BoxScoreTable.tsx")).toContain('<HScroll label={caption} hint={null}');
   });
 });
+
+describe("final polish (owner approval, Dec 16 evening)", () => {
+  it("Compare face-off on phones: ring over the seam, phone band, each player's own archetype kept", () => {
+    const fm = src("components/FeaturedMatchup.tsx"), cp = src("app/compare/page.tsx");
+    for (const s of [fm, cp]) {
+      expect(s).toContain("face-side");
+      expect(s).toContain("absolute inset-x-0 top-4 z-20 flex aspect-[2/0.73]");
+      expect(s).toContain("sharedArchetypeLine");
+    }
+    expect(fm).toContain("data-matchup-band-phone");
+    expect(cp).toContain("data-compare-band-phone");
+    expect(fm).toContain("{displayArchetype(r)}");
+    expect(cp).toContain("{displayArchetype(record)}");
+  });
+
+  it("the shared archetype line never merges different archetypes", () => {
+    const base = { player_id: "x", season: 2009 };
+    expect(sharedArchetypeLine({ ...base, archetype: "Primary Creator" }, { ...base, player_id: "y", archetype: "Primary Creator" })).toBe("Both Primary Creators");
+    expect(sharedArchetypeLine({ ...base, archetype: "Primary Creator" }, { ...base, player_id: "y", archetype: "Stretch Big" })).toBeNull();
+  });
+
+  it("Shooting DNA keeps the photo note in a disclosure and lifts desktop name contrast", () => {
+    const s = src("components/home/ShotShowcase.tsx");
+    expect(s).toMatch(/<details className="ix-above[^"]*" data-shot-photo-note>/);
+    expect(s).toContain("Photos are studio portraits");
+    expect(s).toContain("color-mix(in_srgb,var(--series-a)_58%,white)");
+  });
+
+  it("Trending lines can wrap in the 1280 px grid; Evolution has an axis gutter on phones", () => {
+    expect(src("components/live/DailyEdition.tsx")).toContain("xl:whitespace-normal xl:text-[11.5px]");
+    expect(src("components/shooting/ShootingEvolution.tsx")).toContain("max-sm:pl-7");
+  });
+});
+
