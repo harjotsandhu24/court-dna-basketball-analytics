@@ -12,6 +12,7 @@ Kept so every number in the decision records can be reproduced. The app's frozen
 - `star_search/`: Dec 16 star-to-star search with the frozen engine (`search.py`, `shortlist.py`), shot-chart sheets
   (`render.py`) and the shortlist page (`page.py`). Star status picks which results to look at; it never enters a
   calculation.
+- `dec17_research/`: Dec 17 custom-pair scoring, season-to-date matches and equal-shot season starts (see its README).
 - `dec16_research/r.py`: last 5/10/20-game windows, assisted-share validation (paired bootstrap), Across Eras at 600+.
 
 Paths point at `/tmp/sdna` scratch files; rerun `phase_b/load.py` and `phase_b/prep.py` first. See
