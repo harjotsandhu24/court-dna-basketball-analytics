@@ -15,7 +15,8 @@ import { teamColors } from "@/lib/teamColors";
 import { ordinal } from "@/lib/gameMatch/strength";
 import { SHOT_MATCH_PRESETS, type ShotMatchPreset } from "@/lib/showcase";
 import { displayTeam, patternBand, type PatternFile, type PatternProfile } from "@/lib/shotPatterns";
-import { matchStory, type StoryCard } from "@/lib/shotPatternsStory";
+import { matchColumns, NON_CORNER_NOTE, type StatColumn } from "@/lib/shotPatternsStory";
+import CourtZoom from "@/components/shooting/CourtZoom";
 import { loadPatternFile } from "@/lib/shotPatternsData";
 import { useNearView } from "./useNearView";
 
@@ -65,7 +66,6 @@ export default function ShotShowcase() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shooting DNA</p>
           <h2 id="shot-show-h" className="section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Who else shot like him?</h2>
-          <p className="mt-1 text-sm text-stone">Different players. Similar shots.</p>
         </div>
         {/* Same preset control as Compare Players: an even 2x2 grid on phones, a row from 640px. */}
         <div role="group" aria-label="Choose a comparison" className="ix-above grid w-full grid-cols-2 gap-1.5 [@media(max-width:17.5em)]:grid-cols-1 sm:flex sm:w-auto sm:flex-wrap sm:gap-1" data-shot-presets>
@@ -84,7 +84,7 @@ export default function ShotShowcase() {
         </div>
       ) : !view ? (
         // Same footprint as a loaded comparison, so nothing below jumps and nothing from the previous pair shows.
-        <div className="mt-3 h-[76rem] animate-pulse rounded-3xl bg-arena-panel/70 sm:h-[62rem] lg:h-[56rem]" role="status" aria-label="Loading comparison" />
+        <div className="mt-3 h-[64rem] animate-pulse rounded-3xl bg-arena-panel/70 sm:h-[60rem] lg:h-[68rem]" role="status" aria-label="Loading comparison" />
       ) : (
         <Comparison key={pick} preset={preset} d={view} href={href} />
       )}
@@ -96,15 +96,21 @@ export default function ShotShowcase() {
 function Side({ p, right, framed, onKind }: { p: PatternProfile; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const team = displayTeam(p);
   const [c1] = teamColors(team);
+  const bg = {
+    // Phones: team colour behind the portrait, fading toward the names; from 640px the approved sideways gradient.
+    "--face-m": `linear-gradient(180deg, color-mix(in srgb, ${c1} 52%, transparent) 0%, color-mix(in srgb, ${c1} 30%, transparent) 58%, color-mix(in srgb, ${c1} 6%, transparent) 100%)`,
+    "--face-d": `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)`,
+  } as React.CSSProperties;
   return (
-    <div className="flex min-w-0 flex-col justify-start sm:justify-end" style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}>
-      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
-        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <p className={`name-fit-box masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`} data-shot-name><FitName name={p.name} /></p>
-          <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={team} season={p.season} size={18} /><span className="tabular">{seasonLabel(p.season)}</span></span><span className="whitespace-nowrap">· {teamLabel(p.team)}</span></p>
+    <div className="face-side flex min-w-0 flex-col justify-start sm:justify-end" style={bg}>
+      <div className={`flex min-w-0 flex-col items-center gap-2 pt-4 text-center xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 sm:px-3 ${right ? "sm:items-end sm:text-right xl:flex-row-reverse" : "sm:items-start sm:text-left"}`}>
+        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 px-2 pb-4 pt-[0.35rem] sm:px-0 xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          {/* Phones: high-contrast names in the shared graphic; from 640px the approved team-colour names. */}
+          <p className={`name-fit-box masthead font-display text-[1.35rem] leading-[0.92] text-ink sm:text-4xl xl:text-5xl ${right ? "sm:text-[var(--series-b)]" : "sm:text-[var(--series-a)]"}`} data-shot-name><FitName name={p.name} /></p>
+          <p className={`mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "sm:justify-end" : "sm:justify-start"}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={team} season={p.season} size={18} /><span className="tabular">{seasonLabel(p.season)}</span></span><span className="whitespace-nowrap">· {teamLabel(p.team)}</span></p>
         </div>
-        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
-          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
+        <div className={`stand order-1 flex w-full justify-center xl:order-none xl:w-auto ${right ? "sm:justify-end" : "sm:justify-start"}`}>
+          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--mf": "240px", "--d": "280px" } as React.CSSProperties}>
             <PlayerPhoto playerId={p.id} name={p.name} team={team} season={p.season} size={280} shape="wide" rounded="lg" decorative bare preferCutout framed={framed} onKind={onKind} logoSide={right ? "right" : "left"} />
           </div>
         </div>
@@ -118,7 +124,8 @@ function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; h
   const pct = Math.round(d.file.pct);
   const band = patternBand(d.file.pct) ?? "";
   const ta = displayTeam(a), tb = displayTeam(b);
-  const cards = matchStory(a, b);
+  const cols = matchColumns(a, b);
+  const nonCorner = cols.some((c) => c.zone === "ab3");
   // Both portraits share one frame whenever either is a full-bleed photo (as on Compare Players).
   const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
   const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
@@ -126,67 +133,75 @@ function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; h
   const framed = kinds.a === "portrait" || kinds.b === "portrait";
   return (
     <div className="arrive mt-3" style={seriesVars(ta, tb) as React.CSSProperties} data-series-a={pairColors(ta, tb).a} data-shot-pair={`${a.id}_${a.season}-${b.id}_${b.season}`}>
-      {/* One connected block: the face-off on top, the band and takeaway beneath it in the same panel. Phones: the
-          percentile row first, then both players side by side (like Compare Players). */}
+      {/* One connected broadcast graphic at every width: both players, the percentile and the takeaway in one panel.
+          Phones: the two portraits side by side with the percentile ring set over the seam between them (owner's Dec 16
+          reference); from 640px the ring sits between the players, as before. */}
       <div className="overflow-hidden rounded-3xl bg-arena-panel/70">
-        <div className="grid grid-cols-2 items-stretch [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="relative grid grid-cols-2 items-stretch [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-shot-faceoff>
           <Side p={a} framed={framed} onKind={kindA} />
-          <div className="order-first col-span-2 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 [@media(max-width:17.5em)]:col-span-1 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4">
-            <div className="score-ring h-[5.75rem] w-[5.75rem] sm:h-36 sm:w-36" role="img" aria-label={`Shooting percentile: ${ordinal(pct)}, ${band}`} data-shot-pct={pct}>
-              <span className="font-display text-[2.1rem] leading-none text-court-orange-bright tabular sm:text-6xl">{ordinal(pct)}</span>
-              <span className="mt-0.5 text-center text-[8.5px] font-bold uppercase leading-tight tracking-[0.1em] text-ink sm:text-[10px]">Shooting<br />percentile</span>
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex aspect-[2/0.73] items-end justify-center pb-[5%] [@media(max-width:17.5em)]:static [@media(max-width:17.5em)]:order-first [@media(max-width:17.5em)]:aspect-auto [@media(max-width:17.5em)]:py-3 sm:static sm:z-auto sm:aspect-auto sm:flex-col sm:items-center sm:justify-center sm:px-4 sm:py-4" data-shot-ring>
+            <div className="score-ring h-[5.25rem] w-[5.25rem] shadow-[0_6px_24px_rgb(0_0_0/0.45)] sm:h-36 sm:w-36 sm:shadow-none" role="img" aria-label={`Shooting percentile: ${ordinal(pct)}, ${band}`} data-shot-pct={pct}>
+              <span className="font-display text-[1.85rem] leading-none text-court-orange-bright tabular sm:text-6xl">{ordinal(pct)}</span>
+              <span className="mt-0.5 text-center text-[8px] font-bold uppercase leading-tight tracking-[0.1em] text-ink sm:text-[10px]">Shooting<br />percentile</span>
             </div>
-            <span className="max-w-[11rem] text-left text-sm font-semibold leading-tight text-ink-light sm:mt-2 sm:max-w-[10rem] sm:text-center sm:text-xs">How alike their shooting was</span>
           </div>
           <Side p={b} right framed={framed} onKind={kindB} />
         </div>
         <div className="border-t border-[var(--line)] px-4 py-3 text-center sm:py-4">
-          <p className="font-display text-lg uppercase italic tracking-wide text-court-orange-bright sm:text-xl" data-shot-band>{band}</p>
-          <p className="mt-0.5 text-[15px] font-semibold leading-snug text-ink sm:text-base" data-shot-story>{preset.story}</p>
+          <p className="font-display text-xl uppercase italic leading-tight tracking-wide text-ink sm:text-3xl" data-shot-story>{preset.story}</p>
+          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-court-orange-bright sm:text-xs" data-shot-band>{band}</p>
         </div>
       </div>
       <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
 
-      <div className="mx-auto mt-4 max-w-3xl">
-        <div className="grid grid-cols-2 gap-2 sm:gap-4" data-shot-courts>
-          {([[a, d.a], [b, d.b]] as const).map(([p, shots], i) => (
-            <figure key={i} className="min-w-0">
-              <ShotCourtPreview shots={shots} season={p.season} label={`${p.name}'s ${shots.length.toLocaleString("en-US")} recorded shots in ${seasonLabel(p.season)}`} />
-              <figcaption className="mt-1.5 min-w-0 text-center">
-                <span className={`block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-sm ${i ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{p.name}</span>
-                <span className="block text-[11px] text-stone tabular sm:text-xs">{p.n.toLocaleString("en-US")} shots · {seasonLabel(p.season)}</span>
-              </figcaption>
-            </figure>
-          ))}
+      {/* Courts use the card width (same size and scale for both); phones run them edge to edge and a tap enlarges one. */}
+      <div className="-mx-2 mt-4 sm:mx-auto sm:max-w-5xl">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-5" data-shot-courts>
+          {([[a, d.a], [b, d.b]] as const).map(([p, shots], i) => {
+            const lbl = `${p.name}'s ${shots.length.toLocaleString("en-US")} recorded shots in ${seasonLabel(p.season)}`;
+            return (
+              <figure key={i} className="min-w-0">
+                <CourtZoom label={lbl} title={`${p.name} · ${seasonLabel(p.season)}`} sub={`${p.n.toLocaleString("en-US")} shots`}>
+                  <ShotCourtPreview shots={shots} season={p.season} label={lbl} />
+                </CourtZoom>
+                <figcaption className="mt-1.5 min-w-0 text-center">
+                  <span className={`block text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-sm ${i ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}>{p.name}</span>
+                  <span className="block text-[11px] text-stone tabular sm:text-xs">{p.n.toLocaleString("en-US")} shots · {seasonLabel(p.season)}</span>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
-        <p className="mt-2 flex items-center justify-center gap-4 text-xs text-stone-light" aria-hidden="true">
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-stone-light" aria-hidden="true">
           <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made</span>
           <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke={MISSED_COLOR} strokeWidth="2" strokeLinecap="round" /></svg>Missed</span>
           <span>Same court and scale</span>
+          <span className="sm:hidden">Tap a court to enlarge</span>
         </p>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3" data-shot-insights>
-        {cards.map((c) => <Insight key={c.key} c={c} />)}
+      {/* Three compact columns on desktop; phones keep the same order as readable rows (label left, numbers right). */}
+      <div className="mt-4 overflow-hidden rounded-2xl bg-arena-panel/60 sm:grid sm:grid-cols-3" data-shot-insights>
+        {cols.map((c, i) => <StatCol key={c.key} c={c} first={i === 0} />)}
       </div>
+      {nonCorner && <p className="mt-1.5 px-1 text-[11px] text-stone" data-shot-noncorner>{NON_CORNER_NOTE}</p>}
       <Link href={href} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
       <p className="mt-2 text-xs text-stone">Shooting percentile: how close two players&rsquo; shot charts are (where they shot and how often), not how well they shot.</p>
     </div>
   );
 }
 
-function Insight({ c }: { c: StoryCard }) {
+function StatCol({ c, first }: { c: StatColumn; first: boolean }) {
   return (
-    <div className="min-w-0 rounded-2xl bg-arena-panel/60 px-4 py-2.5 sm:py-3" data-shot-insight={c.key}>
-      <p className="font-display text-sm uppercase italic tracking-wide text-court-orange-bright">{c.eyebrow}</p>
-      <p className="mt-0.5 text-[14px] font-semibold leading-snug text-ink">{c.title}</p>
-      {c.a && c.b && (
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
-          <span className="min-w-0"><span className="text-xl font-bold text-ink tabular">{c.a.value}</span> <span className="text-[11px] text-[var(--series-a)]">{c.a.label}</span></span>
-          <span className="min-w-0"><span className="text-xl font-bold text-ink tabular">{c.b.value}</span> <span className="text-[11px] text-[var(--series-b)]">{c.b.label}</span></span>
-        </p>
-      )}
-      {c.key === "often" && <p className="text-[11px] text-stone">shots per 36 minutes</p>}
+    <div className={`flex min-w-0 items-center justify-between gap-3 px-4 py-3 [@media(max-width:22.4em)]:flex-col [@media(max-width:22.4em)]:items-start [@media(max-width:22.4em)]:gap-2 sm:flex-col sm:items-center sm:justify-start sm:gap-0 sm:px-5 sm:py-4 sm:text-center ${first ? "" : "border-t border-[var(--line)] sm:border-l sm:border-t-0"}`} data-shot-insight={c.key}>
+      <div className="min-w-0 sm:contents">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-stone-light sm:text-xs">{c.label}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-stone-light sm:order-last sm:mt-1.5">{c.phrase}</p>
+      </div>
+      <p className="flex shrink-0 items-start gap-3 sm:mt-1.5 sm:justify-center sm:gap-5">
+        <span className="flex flex-col items-end [@media(max-width:22.4em)]:items-start sm:items-center"><span className="text-2xl font-bold leading-none text-ink tabular sm:text-3xl">{c.a.value}</span><span className="mt-1 text-[10.5px] text-[var(--series-a)]">{c.a.label}</span></span>
+        <span className="flex flex-col items-end [@media(max-width:22.4em)]:items-start sm:items-center"><span className="text-2xl font-bold leading-none text-ink tabular sm:text-3xl">{c.b.value}</span><span className="mt-1 text-[10.5px] text-[var(--series-b)]">{c.b.label}</span></span>
+      </p>
     </div>
   );
 }

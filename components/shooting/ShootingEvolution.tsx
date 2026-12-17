@@ -86,6 +86,8 @@ export default function ShootingEvolution({ playerId, playerName, season, live }
                 {p.value != null ? (
                   <>
                     <span className={`mb-0.5 text-[9.5px] tabular sm:text-[10.5px] ${sel ? "font-semibold text-ink" : "text-stone-light"}`}>{fmt(p.value)}</span>
+                    {/* The value sits above the bar, the league tick or the range, whichever is highest (Dec 16 audit, finding 14). */}
+                    {Math.max(p.league ?? 0, p.hi ?? 0) > p.value && <span aria-hidden="true" className="shrink-0" style={{ height: `calc(${h(Math.max(p.league ?? 0, p.hi ?? 0) - p.value)} + 2px)` }} />}
                     <span className="relative w-[70%]" style={{ height: h(p.value) }}>
                       <span className={`absolute inset-0 rounded-t-sm ${p.live ? "ppg-live" : ""} ${p.note === "few" ? "bg-court-orange/30" : sel ? "bg-court-orange-bright" : "bg-court-orange/80"}`} />
                       {p.lo != null && p.hi != null && <span aria-hidden="true" className="absolute left-1/2 w-px -translate-x-1/2 bg-ink/70" style={{ bottom: `${(p.lo / p.value) * 100}%`, height: `${((p.hi - p.lo) / p.value) * 100}%` }} />}

@@ -145,7 +145,8 @@ export default function PlayerDnaPage({
           {/* Phase 2 refinement: every number on this page is one season's. The averages say which season, and the link to
               the season in progress sits apart from them (it used to sit right above them, so they read as 2026-27's). */}
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" data-profile-stats-season>{record.season_label} per game</p>
-          <div className="mt-1.5 flex flex-wrap gap-x-8 gap-y-2">
+          {/* Phones: five even columns; under 360px a balanced 3 + 2 (owner, Dec 16 audit, finding 12). */}
+          <div className="mt-1.5 grid grid-cols-5 gap-x-2 gap-y-3 max-sm:[&_.font-display]:text-xl [@media(max-width:22.4em)]:grid-cols-6 [@media(max-width:22.4em)]:[&>*:nth-child(-n+3)]:col-span-2 [@media(max-width:22.4em)]:[&>*:nth-child(n+4)]:col-span-3 sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-2" data-profile-stats>
             <Stat label="PPG" value={fmt1(record.basic.pts)} />
             <Stat label="RPG" value={fmt1(record.basic.trb)} />
             <Stat label="APG" value={fmt1(record.basic.ast)} />
@@ -161,13 +162,15 @@ export default function PlayerDnaPage({
 
         </div>
 
-        <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
+        <motion.section aria-labelledby="style-h" className="min-w-0 rounded-3xl bg-arena-panel/60 px-4 py-5 max-lg:order-2 sm:px-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} data-profile-style>
           <h2 id="style-h" className="masthead font-display text-2xl leading-none text-ink">Playing style <span className="text-stone-light">· {record.season_label}</span></h2>
           <div className="mt-2"><PlayingStyleBars traits={record.traits} seasonLabel={record.season_label} smallSample={record.small_sample} inlineMeans={false} testId="profile-style" stats={stSeason} averages={avgSeason} eligible={eligibleSeason(record)} numbers /></div>
         </motion.section>
 
         {/* Phones: the bars come straight after the compact header; the honors, tags and controls follow them. */}
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2" data-profile-more>
+        {/* Below 1024px honors, archetype and the season picker come before the Playing Style chart, as in the desktop left
+            column (owner, Dec 16 audit, finding 7). */}
+        <div className="min-w-0 max-lg:order-1 lg:col-start-1 lg:row-start-2" data-profile-more>
           <SeasonHonors key={`${record.player_id}-${record.season}`} playerId={record.player_id} season={record.season} />
 
           <p className="mt-4 inline-block rounded-full border border-line-strong px-3 py-1 text-sm font-medium text-ink-light">

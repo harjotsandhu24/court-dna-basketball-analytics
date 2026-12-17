@@ -1,5 +1,5 @@
 /**
- * PROPOSAL (Dec 16, awaiting owner approval; shown only on /qa/proposals/shooting-dna): the Shooting DNA results as
+ * Shooting DNA results as
  * short basketball headlines with one or two big numbers, built from the same counts as lib/shotPatterns.ts. Nothing
  * here is calculated differently; it only chooses what to say first.
  */
@@ -26,6 +26,8 @@ export interface StoryCard {
   title: string;
   a?: { label: string; value: string };
   b?: { label: string; value: string };
+  /** The court zone the card is about (match and differ cards). */
+  zone?: Zone7;
 }
 
 /** Three cards: where they match, how often they shoot, where they differ (owner's Dec 16 example). */
@@ -39,12 +41,12 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   const maxGap = Math.abs(gaps[0].sa - gaps[0].sb);
   let match: StoryCard;
   if (shared) {
-    match = { key: "match", eyebrow: "Where they match", title: `Both took far more of their shots ${ZONE_FAN[shared.k].title} than most players.`, a: { label: ra, value: pc(shared.sa) }, b: { label: rb, value: pc(shared.sb) } };
+    match = { key: "match", zone: shared.k, eyebrow: "Where they match", title: `Both took far more of their shots ${ZONE_FAN[shared.k].title} than most players.`, a: { label: ra, value: pc(shared.sa) }, b: { label: rb, value: pc(shared.sb) } };
   } else {
     const big = [...zones].sort((x, y) => y.sa + y.sb - (x.sa + x.sb))[0];
     match = maxGap < 0.03
-      ? { key: "match", eyebrow: "Where they match", title: `Nearly the same shot mix. Most common for both: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
-      : { key: "match", eyebrow: "Where they match", title: `Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } };
+      ? { key: "match", zone: big.k, eyebrow: "Where they match", title: `Nearly the same shot mix. Most common for both: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } }
+      : { key: "match", zone: big.k, eyebrow: "Where they match", title: `Their most common shot: ${ZONE_FAN[big.k].noun}.`, a: { label: ra, value: pc(big.sa) }, b: { label: rb, value: pc(big.sb) } };
   }
   const r = b.per36 / a.per36;
   const often: StoryCard = Math.abs(r - 1) < 0.1
@@ -54,8 +56,49 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   const usedZone = shared?.k;
   const g = gaps.find((z) => z.k !== usedZone) ?? gaps[0];
   const gap = Math.abs(g.sa - g.sb);
-  const differ: StoryCard = { key: "differ", eyebrow: "Where they differ", title: `${g.sb > g.sa ? rb : ra} took ${gap < 0.03 ? "slightly " : ""}more ${ZONE_FAN[g.k].noun}.`, a: { label: ra, value: pc(g.sa) }, b: { label: rb, value: pc(g.sb) } };
+  const differ: StoryCard = { key: "differ", zone: g.k, eyebrow: "Where they differ", title: `${g.sb > g.sa ? rb : ra} took ${gap < 0.03 ? "slightly " : ""}more ${ZONE_FAN[g.k].noun}.`, a: { label: ra, value: pc(g.sa) }, b: { label: rb, value: pc(g.sb) } };
   return [match, often, differ];
+}
+
+/** Short zone labels for the compact columns. "Non-corner threes" is the site's above-the-break zone: threes that are
+ * not corner threes and are under 30 ft (deep threes are their own zone), so it always carries the footnote. */
+export const ZONE_SHORT: Record<Zone7, string> = {
+  rim: "At the rim", short: "3-10 ft", mid: "Mid-range", long2: "Long twos", corner3: "Corner threes", ab3: "Non-corner threes*", deep3: "Deep threes (30+ ft)",
+};
+export const NON_CORNER_NOTE = "*Non-corner threes: threes from outside the corners, under 30 ft. Deep threes (30+ ft) are counted separately.";
+
+export interface StatColumn {
+  key: StoryCard["key"];
+  label: string;
+  phrase: string;
+  a: { label: string; value: string };
+  b: { label: string; value: string };
+  zone?: Zone7;
+}
+
+/**
+ * The homepage's three compact columns (owner, Dec 16 audit approval): the same three choices as matchStory (shared
+ * zone, volume, biggest other difference) with a short label, both numbers and a two-to-four word phrase. Nothing is
+ * recalculated; only the wording is shorter.
+ */
+export function matchColumns(a: PatternProfile, b: PatternProfile): StatColumn[] {
+  const cards = matchStory(a, b);
+  return cards.map((c) => {
+    const base = { key: c.key, a: c.a!, b: c.b! };
+    if (c.key === "often") {
+      const r = b.per36 / a.per36;
+      const phrase = a.per36.toFixed(1) === b.per36.toFixed(1) ? "Identical volume" : Math.abs(r - 1) < 0.03 ? "Nearly identical volume" : Math.abs(r - 1) < 0.1 ? "About as often" : `${r > 1 ? c.b!.label : c.a!.label} shot more often`;
+      return { ...base, label: "Shots per 36 min", phrase };
+    }
+    const zone = c.zone!;
+    if (c.key === "match") {
+      const phrase = c.title.startsWith("Both took far more") ? "Similar shot selection" : "Most common shot for both";
+      return { ...base, zone, label: ZONE_SHORT[zone], phrase };
+    }
+    // "X took (slightly) more ..." keeps its own words up to "more".
+    const phrase = c.title.slice(0, c.title.indexOf(" more") + 5);
+    return { ...base, zone, label: ZONE_SHORT[zone], phrase };
+  });
 }
 
 /** Short labels for Shooting Identity facts (only for facts that already cleared the 90th/10th percentile rule). */

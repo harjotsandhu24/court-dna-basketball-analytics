@@ -214,7 +214,7 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
               const teamId = lines.find((l) => l.playerId === r.playerId)?.teamId ?? null;
               const featured = i === 0;
               return (
-                <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,min(10rem,160px))_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,min(13rem,208px))_minmax(0,1fr)]" : "flex items-center gap-3 p-3"}`}>
+                <li key={k} className={`min-w-0 rounded-2xl bg-arena-panel/70 ${featured ? "col-span-2 grid grid-cols-[minmax(0,min(10rem,160px))_minmax(0,1fr)] items-end overflow-hidden sm:grid-cols-[minmax(0,min(13rem,208px))_minmax(0,1fr)]" : "flex items-center gap-3 p-3 max-sm:col-span-2 max-sm:py-2 [@media(max-width:17.5em)]:col-span-1"}`}>
                   {featured ? (
                     <>
                       <div className="stand-always pl-3 pt-3"><PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={208} shape="wide" rounded="lg" decorative fluid /></div>
@@ -226,10 +226,11 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
                     </>
                   ) : (
                     <>
+                      {/* Phones: full-width slim rows, so name, number and team stay on their own lines (Dec 16 audit, finding 6). */}
                       <PlayerPhoto playerId={photoIdFor(r.playerId, r.name)} name={r.name} team={team} season="current" size={56} rounded="lg" decorative />
                       <div className="min-w-0">
                         <Link href={`/players/${r.playerId}/current?game=${g.id}`} className="tap-target-44 block text-sm font-semibold leading-tight text-ink [overflow-wrap:anywhere] hover:text-court-orange-bright" data-top-name>{r.name}</Link>
-                        <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={14} className="mr-0.5 align-[-2px]" />{team}</span></p>
+                        <p className="flex flex-wrap items-baseline gap-x-1.5"><span className="font-display text-3xl leading-none text-court-orange-bright tabular">{r[k]}</span><span className="text-xs text-stone max-sm:whitespace-nowrap">{LABEL[k]} · <TeamLogo abbrev={team} teamId={teamId} size={14} className="mr-0.5 align-[-2px]" />{team}</span></p>
                       </div>
                     </>
                   )}

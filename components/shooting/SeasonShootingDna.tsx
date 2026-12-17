@@ -262,8 +262,10 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
     <div className="space-y-6" data-patterns-tab data-pattern-weak={weak ? "true" : undefined}>
       {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" aria-live="polite" data-pattern-selected={i + 1}>
-          {weak ? (i === 0 ? "Closest available, for reference only" : `#${i + 1} closest, for reference only`) : i === 0 ? "Who shoots like him?" : `#${i + 1} closest shot pattern`}
+        {/* The tab's question heading already asks who shoots like him, so the closest match needs no second label
+            (owner, Dec 16 audit, finding 8); other picks and weak matches keep theirs. */}
+        <p className={`mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone ${!weak && i === 0 ? "sr-only" : ""}`} aria-live="polite" data-pattern-selected={i + 1}>
+          {weak ? (i === 0 ? "Closest available, for reference only" : `#${i + 1} closest, for reference only`) : i === 0 ? "Closest shot pattern" : `#${i + 1} closest shot pattern`}
         </p>
         <PatternBand p={m} weak={weak || !isCloseMatch(m.pct!)} eyebrow={matchEyebrow(m.pct!, i + 1)} big href={shotsHref(m)} />
       </div>
@@ -321,7 +323,7 @@ function Comparison({ me, m }: { me: PatternProfile; m: PatternProfile }) {
   const an = sameName ? `${A} ${labelOf(me.season)}` : A, bn = sameName ? `${B} ${labelOf(m.season)}` : B;
   return (
     <div className="space-y-5" data-pattern-comparison={`${m.id}_${m.season}`}>
-      <div className="max-w-[900px]">
+      <div className="max-w-5xl">
       <PatternCourts
         a={{ id: me.id, season: me.season, name: me.name, label: `${me.name} ${labelOf(me.season)}`, sub: `${me.n.toLocaleString("en-US")} shots · ${me.per36.toFixed(1)} per 36 min` }}
         b={{ id: m.id, season: m.season, name: m.name, label: `${m.name} ${labelOf(m.season)}`, sub: `${m.n.toLocaleString("en-US")} shots · ${m.per36.toFixed(1)} per 36 min` }}

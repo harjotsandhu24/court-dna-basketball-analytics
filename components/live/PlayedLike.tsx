@@ -30,21 +30,13 @@ export function resemblanceMeaning(p: number): string {
  * What the number means is said once in words on the featured match and in "How the match works". A match without a
  * computed value says so; nothing is ever filled in.
  */
-function Resemblance({ value, size = "lg", weak = false }: { value: number | null; size?: "lg" | "sm" | "inline"; weak?: boolean }) {
+function Resemblance({ value, size = "lg", weak = false }: { value: number | null; size?: "lg" | "sm"; weak?: boolean }) {
   if (value == null)
     return <span className="shrink-0 text-right text-[11px] leading-tight text-stone" data-match-resemblance="na" aria-label="Match strength not available for this match">No percentile</span>;
   const s = matchStrength(value)!;
   // A nearest season past the quality bound is never given a strength word ("Looser match" etc.): it is not a match.
   const word = weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[s];
   const label = `Match strength: ${ordinal(value)} percentile, ${word.toLowerCase()}`;
-  if (size === "inline")
-    return (
-      <span className="mt-1.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg border border-court-orange/50 bg-court-orange/10 px-2 py-0.5" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
-        <span className="whitespace-nowrap text-sm font-normal text-stone-light" data-match-strength-label>Match strength</span>
-        <span className="whitespace-nowrap text-sm font-semibold text-ink tabular">{ordinal(value)} percentile</span>
-        <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.06em] text-court-orange-bright">{word}</span>
-      </span>
-    );
   return size === "lg" ? (
     <span className="flex w-[6.75rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-court-orange/50 bg-court-orange/10 px-2 py-2 text-center" data-match-resemblance={value} data-match-strength={s} aria-label={label}>
       <span className="mb-1 text-[9.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-stone" data-match-strength-label>Match strength</span>
@@ -136,8 +128,10 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
             <span>{m.team}</span>
             <span aria-hidden="true" className="ix-arrow ml-1 text-xs text-stone">→</span>
           </span>
-          <span className="block sm:hidden"><Resemblance value={m.resemblance} size="inline" weak={weak} /></span>
         </span>
+        {/* Phones: the same broadcast percentile as the featured match and Standouts (owner, Dec 16 audit, finding 5);
+            from 640px the approved boxed version. */}
+        <span className="shrink-0 sm:hidden" data-match-graphic-phone><PercentileGraphic value={m.resemblance} weak={weak} scale="story" /></span>
         <span className="hidden sm:flex"><Resemblance value={m.resemblance} weak={weak} /></span>
       </Link>
       <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} rank={pick} weak={weak} />
@@ -251,9 +245,10 @@ function PercentileGraphic({ value, weak, scale }: { value: number | null; weak:
     <span className="flex flex-col items-center text-center" data-match-resemblance={value} data-match-strength={s} data-percentile-graphic={weak ? "weak" : "strong"} aria-label={`Match strength: ${ordinal(value)} percentile, ${word.toLowerCase()}`}>
       <span className={`font-display uppercase italic leading-[0.85] tabular ${lead ? "text-[2.2rem] min-[400px]:text-[2.5rem] sm:text-[4.5rem]" : "text-[1.9rem] sm:text-[3rem]"} ${weak ? "text-ink-light" : "text-court-orange-bright"}`}>{ordinal(value)}</span>
       <span className={`mt-1 font-bold uppercase tracking-[0.14em] text-ink ${lead ? "text-[10.5px] sm:text-[13px]" : "text-[10px]"}`}>percentile</span>
-      {/* Phones: the strength as plain small text, so the graphic stays narrow enough to share the band. */}
+      {/* The strength in the same outlined pill at every width (owner, Dec 16 audit, finding 10); phones use a smaller,
+          wrapping pill so the graphic stays narrow enough to share the band. */}
       <span className={`mt-1.5 hidden whitespace-nowrap rounded-full border font-display uppercase italic tracking-wide sm:inline-block ${lead ? "px-3 py-0.5 text-[15px]" : "px-2.5 py-0.5 text-xs"} ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`}>{word}</span>
-      <span className={`mt-0.5 max-w-[5.5rem] text-[10px] font-semibold uppercase leading-tight tracking-[0.04em] sm:hidden ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{word}</span>
+      <span className={`mt-1 max-w-[6rem] rounded-[0.6rem] border px-1.5 py-0.5 font-display text-[10.5px] uppercase italic leading-tight tracking-wide sm:hidden ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`} data-percentile-pill-phone>{word}</span>
     </span>
   );
 }

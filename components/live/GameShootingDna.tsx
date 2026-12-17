@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
+import CourtZoom from "@/components/shooting/CourtZoom";
 import { HeatCourt } from "@/components/shooting/PatternCourts";
 import { decodeShots, type ShotFile } from "@/lib/shotLocations";
 import { surname } from "@/lib/names";
@@ -95,13 +96,17 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
       </div>
       {basis === "season" && <p className="mt-2 text-xs text-stone" data-game-shooting-retro>Looking back: every other game of his {seasonLabel(LIVE_SEASON)} season so far, including games played after this one. This game is left out.</p>}
 
-      <div className="mt-4 grid max-w-[820px] grid-cols-2 gap-2 sm:gap-4">
+      <div className="-mx-2 mt-4 grid max-w-5xl grid-cols-2 gap-1.5 sm:mx-0 sm:gap-5" data-game-shooting-courts>
         <figure className="min-w-0">
-          <ShotCourtPreview shots={gameShots} season={LIVE_SEASON} label={`${name}'s ${n} recorded shots in this game`} />
+          <CourtZoom label={`${name}'s shots tonight`} title={`${name} · tonight`} sub={`${n} recorded shots`}>
+            <ShotCourtPreview shots={gameShots} season={LIVE_SEASON} label={`${name}'s ${n} recorded shots in this game`} />
+          </CourtZoom>
           <figcaption className="mt-1.5 text-[13px] font-semibold text-ink">Tonight <span className="font-normal text-stone">· every shot</span></figcaption>
         </figure>
         <figure className="min-w-0">
-          <HeatCourt shots={baseShots} season={LIVE_SEASON} label={`${name}'s usual shot locations`} />
+          <CourtZoom label={`${name}'s usual shot locations`} title={`${name} · his usual`} sub={basis === "before" ? "Before this game" : "Whole season"}>
+            <HeatCourt shots={baseShots} season={LIVE_SEASON} label={`${name}'s usual shot locations`} />
+          </CourtZoom>
           <figcaption className="mt-1.5 text-[13px] font-semibold text-ink">His usual <span className="font-normal text-stone">· {basis === "before" ? "before this game" : "whole season"}</span></figcaption>
         </figure>
       </div>

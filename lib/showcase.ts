@@ -40,10 +40,10 @@ export interface ShotMatchPreset {
   story: string;
 }
 export const SHOT_MATCH_PRESETS: ShotMatchPreset[] = [
-  { tag: "Tatum & Kyrie", a: { id: "tatumja01", season: 2020, team: "BOS" }, b: { id: "irvinky01", season: 2018, team: "BOS" }, story: "Different positions. Surprisingly similar shots." },
-  { tag: "Harden & Edwards", a: { id: "hardeja01", season: 2018, team: "HOU" }, b: { id: "edwaran01", season: 2022, team: "MIN" }, story: "Two generations of star scorers, both living above the break." },
-  { tag: "Giannis & Rondo", a: { id: "antetgi01", season: 2015, team: "MIL" }, b: { id: "rondora01", season: 2009, team: "BOS" }, story: "Before the MVPs, a 20-year-old Giannis shot like Rajon Rondo." },
-  { tag: "Kobe & Booker", a: { id: "bryanko01", season: 2013, team: "LAL" }, b: { id: "bookede01", season: 2017, team: "PHO" }, story: "Two generations of scorers with remarkably similar shooting patterns." },
+  { tag: "Tatum & Kyrie", a: { id: "tatumja01", season: 2020, team: "BOS" }, b: { id: "irvinky01", season: 2018, team: "BOS" }, story: "Different positions. Similar shots." },
+  { tag: "Harden & Edwards", a: { id: "hardeja01", season: 2018, team: "HOU" }, b: { id: "edwaran01", season: 2022, team: "MIN" }, story: "Two generations of perimeter scorers." },
+  { tag: "Giannis & Rondo", a: { id: "antetgi01", season: 2015, team: "MIL" }, b: { id: "rondora01", season: 2009, team: "BOS" }, story: "Before the MVPs, he shot like Rondo." },
+  { tag: "Kobe & Booker", a: { id: "bryanko01", season: 2013, team: "LAL" }, b: { id: "bookede01", season: 2017, team: "PHO" }, story: "Two generations. Similar shots." },
 ];
 /** Players the owner allowed to appear in two homepage previews (Dec 16: Kobe, here and in Build a Five). */
 export const SHOWCASE_REPEAT_EXCEPTIONS = ["bryanko01"];
