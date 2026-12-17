@@ -53,6 +53,9 @@ export default function PlayerViews({ playerId, name, season, latestSeason, curr
     el.addEventListener("scroll", update, { passive: true });
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
     ro?.observe(el);
+    // The row's content can widen after the first paint (web fonts), which doesn't resize the scroller itself: watch the
+    // list too, so the "more" cue appears whenever the row overflows (Dec 16 audit, finding 11).
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
     return () => { el.removeEventListener("scroll", update); ro?.disconnect(); };
   }, [current, playerId, season]);
 

@@ -84,11 +84,16 @@ export default function LineupShowcase() {
           })}
         </div>
 
-        <div className="min-w-0">
+        {/* Below 1024px the column dissolves so the title and introduction come before the court, like the other
+            previews (owner, Dec 16 audit, finding 3); the desktop two-column layout is unchanged. */}
+        <div className="min-w-0 max-lg:contents">
+          <div className="min-w-0 max-lg:order-first" data-five-intro>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Build a Five</p>
           <h2 id="five-show-h" className="ix-title section-label mt-1"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Assemble an all-time five</h2>
           <p className="mt-2 text-sm text-stone">Five seasons from five eras. Open them in Build a Five to see the lineup&rsquo;s combined style and simulate its games.</p>
-          <ol className="mt-4 divide-y divide-white/5">
+          </div>
+          <div className="min-w-0">
+          <ol className="divide-y divide-white/5 lg:mt-4">
             {LINEUP_FEATURE.map((f, i) => (
               <li key={f.id} className="flex items-center gap-3 py-2 text-sm">
                 <span className="w-7 text-xs font-semibold text-stone">{f.pos}</span>
@@ -109,6 +114,7 @@ export default function LineupShowcase() {
           ) : (
             <button type="button" className="ix-above btn btn-primary mt-4 inline-flex min-h-12 items-center px-5" onClick={() => open()}>Open this five in Build a Five <span aria-hidden="true" className="ix-arrow ml-1.5">→</span></button>
           )}
+          </div>
         </div>
       </div>
     </section>

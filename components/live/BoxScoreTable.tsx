@@ -1,5 +1,6 @@
 "use client";
 
+import HScroll from "@/components/HScroll";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "./Icons";
@@ -96,7 +97,8 @@ export default function BoxScoreTable({ caption, rows, incomplete, gameId }: { c
           <AlertIcon className="mr-1" />This player table is incomplete: its points don&rsquo;t add up to the team score yet. The final score above is verified.
         </p>
       )}
-      <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+      {/* A soft fade on the edge that has more columns; gone when everything fits (Dec 16 audit, finding 16). */}
+      <HScroll label={caption} hint={null} className="table-scroll">
         <table className="data-table">
           <caption className="sr-only">{caption}. Column headers sort the table.</caption>
           <thead>
@@ -149,7 +151,7 @@ export default function BoxScoreTable({ caption, rows, incomplete, gameId }: { c
             ))}
           </tbody>
         </table>
-      </div>
+      </HScroll>
     </div>
   );
 }

@@ -191,6 +191,17 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   badge/backdrop versions of the same era's artwork. Accepted limitation: the 2016-22 Jazz note's outline is faint in
   14px desktop badges (the team stays identifiable). No further logo or portrait changes without a demonstrated defect.
 
+## Implemented, awaiting owner review (desktop/mobile consistency audit, Dec 16) [139]
+- Approved: audit findings 1-8, minor 10-16, larger courts extended to Shot Patterns and Game Shooting DNA, and the
+  connected Shooting DNA mobile face-off. Finding 9 kept as is (phones show the historical match before the chart).
+- Shooting DNA preview: one takeaway per preset (owner's wording), band in small type, no subtitle or ring caption;
+  three compact columns from `matchColumns` (same numbers as `matchStory`); "Non-corner threes*" = the site's
+  above-the-break zone with its footnote; phones: both portraits in one team-coloured graphic with the ring over the
+  seam and high-contrast names (desktop face-off unchanged).
+- Courts: max-w-5xl on desktop; phones edge to edge, side by side, tap to enlarge (`CourtZoom`).
+- Not approved: a Compare Players redesign. A connected-face-off proposal for its mobile view awaits the owner.
+- Outstanding: live-preview portrait verification on real devices (see the report).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

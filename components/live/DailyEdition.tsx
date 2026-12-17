@@ -138,6 +138,8 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section aria-labelledby="trends-h" className="mt-12 min-w-0">
           <SectionHeading id="trends-h" aside={<span className="text-sm text-stone">Last {TREND_RECENT} games vs. all earlier games</span>}>Trending players</SectionHeading>
+          {/* Phones show both groups as compact grids, so the first one gets its own label too (owner, Dec 16 audit). */}
+          {trends.fallers.length > 0 && <h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-stone sm:hidden">Scoring more</h3>}
           <TrendRow rows={trends.risers} name={name} abbrev={abbrev} direction="up" />
           {trends.fallers.length > 0 && (
             <>
@@ -288,7 +290,7 @@ function emptyDateMessage(s: AssembledSeason, date: string, dates: string[]): st
 function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof trendingAsOf>["risers"]; name: (id: string) => string; abbrev: (id: string | null) => string; direction: "up" | "down" }) {
   if (rows.length === 0) return <p className="mt-3 text-sm text-stone-light">Not enough games yet.</p>;
   return (
-    <ol className="relative mt-3 grid auto-cols-[16.5rem] grid-flow-col gap-3 overflow-x-auto px-0.5 pb-2 pt-1 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
+    <ol className="relative mt-3 grid auto-cols-[16.5rem] grid-flow-col gap-3 overflow-x-auto px-0.5 pb-2 pt-1 max-sm:auto-cols-auto max-sm:grid-flow-row max-sm:grid-cols-2 max-sm:gap-2 max-sm:overflow-visible max-sm:pb-0 [@media(max-width:22.4em)]:grid-cols-1 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
       {rows.map((r) => {
         const n = name(r.playerId);
         const ab = abbrev(r.teamId);
@@ -298,21 +300,21 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
                 value); the change value pinned right. The whole card is the link. */}
             <Link
               href={`/players/${r.playerId}/current`}
-              className="ix-card group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-arena-panel/70 p-2.5 pr-3 xl:gap-x-2.5 xl:pr-2.5 2xl:gap-x-3 2xl:pr-3"
+              className="ix-card group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-2xl bg-arena-panel/70 p-2.5 pr-3 max-sm:gap-x-2 max-sm:p-2 max-sm:pr-2.5 xl:gap-x-2.5 xl:pr-2.5 2xl:gap-x-3 2xl:pr-3"
               aria-label={`${n}, ${ab}: ${r.recent.ppg.toFixed(1)} points per game in his last ${TREND_RECENT}, was ${r.prior.ppg.toFixed(1)} (${direction === "up" ? "up" : "down"} ${Math.abs(r.delta).toFixed(1)}). Open his current season.`}
               data-trend-card
             >
               {/* Team badge beside the team line (no logo behind the small photo). */}
-              <span className="relative row-span-2 w-12 xl:w-10 2xl:w-12">
+              <span className="relative row-span-2 w-12 max-sm:w-9 max-sm:self-start xl:w-10 2xl:w-12">
                 <PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} teamId={r.teamId} season="current" size={48} rounded="lg" decorative fluid />
               </span>
-              <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink 2xl:text-base" data-trend-name>{n}</span>
+              <span className="ix-title line-clamp-2 self-end text-[15px] font-semibold leading-tight text-ink max-sm:col-span-2 max-sm:text-[13.5px] 2xl:text-base" data-trend-name>{n}</span>
               {/* The change with its unit under it, so the name keeps its line. */}
-              <span className={`flex flex-col items-end self-end text-right font-display text-lg leading-none tabular 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
+              <span className={`flex flex-col items-end self-end text-right font-display text-lg leading-none tabular max-sm:col-span-2 max-sm:mt-1 max-sm:flex-row max-sm:items-baseline max-sm:gap-1 max-sm:self-start max-sm:text-left 2xl:text-xl ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>
                 <span><span className="mr-0.5 font-sans text-sm">{direction === "up" ? "↑" : "↓"}</span>{Math.abs(r.delta).toFixed(1)}</span>
-                <span className="mt-0.5 font-sans text-[10px] font-semibold tracking-[0.08em] text-stone-light">PPG</span>
+                <span className="mt-0.5 font-sans text-[10px] font-semibold tracking-[0.08em] text-stone-light max-sm:mt-0">PPG</span>
               </span>
-              <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
+              <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular max-sm:col-span-3 max-sm:mt-1 max-sm:whitespace-normal max-sm:text-[11px] max-sm:leading-snug [@media(max-width:22.4em)]:whitespace-nowrap xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
                 <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
               </span>
             </Link>

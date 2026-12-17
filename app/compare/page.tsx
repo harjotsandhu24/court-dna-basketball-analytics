@@ -601,6 +601,8 @@ function SideControls({ record, other, side, onSeason, changeHref }: { record: P
   const right = side === "b";
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3 ${right ? "items-end sm:justify-end" : "items-start"}`}>
+      {/* Phones: the two pickers sit side by side away from their players, so each names its player (Dec 16 audit, finding 15). */}
+      <span className="-mb-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:hidden" aria-hidden="true" data-compare-season-label={side}>{surname(record.player)}</span>
       <select
         aria-label={`Season for ${record.player}`}
         value={record.season}

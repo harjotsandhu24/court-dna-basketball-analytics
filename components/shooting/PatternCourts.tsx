@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
+import CourtZoom from "@/components/shooting/CourtZoom";
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, threeLineFor, threePointLinePath } from "@/lib/courtGeometry";
 import { COURT_BG, LINE_COLOR } from "@/lib/courtColors";
 import { decodeShots, loadPlayerShots, type Shot } from "@/lib/shotLocations";
@@ -37,12 +38,13 @@ export default function PatternCourts({ a, b }: { a: CourtSide; b: CourtSide }) 
           ))}
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-4">
+      <div className="-mx-2 mt-2 grid grid-cols-2 gap-1.5 sm:mx-0 sm:gap-5">
         <OneCourt side={a} view={view} />
         <OneCourt side={b} view={view} />
       </div>
       <p className="mt-2 text-xs text-stone">
         {view === "dots" ? "Filled circle: made. ×: missed. Same court and scale for both." : "Darker = a larger share of his shots, on the same fixed scale for both players."}
+        <span className="sm:hidden"> Tap a court to enlarge.</span>
       </p>
     </div>
   );
@@ -61,11 +63,13 @@ function OneCourt({ side, view }: { side: CourtSide; view: "dots" | "heat" }) {
   const shots = st?.key === key ? st.shots : null;
   return (
     <figure className="min-w-0" data-pattern-court={key}>
-      {view === "dots" ? (
-        <ShotCourtPreview shots={shots} season={side.season} label={`${side.label}: every recorded shot`} />
-      ) : (
-        <HeatCourt shots={shots} season={side.season} label={`${side.label}: where his shots came from`} />
-      )}
+      <CourtZoom label={`${side.label} court`} title={side.label} sub={side.sub}>
+        {view === "dots" ? (
+          <ShotCourtPreview shots={shots} season={side.season} label={`${side.label}: every recorded shot`} />
+        ) : (
+          <HeatCourt shots={shots} season={side.season} label={`${side.label}: where his shots came from`} />
+        )}
+      </CourtZoom>
       <figcaption className="mt-1.5 min-w-0">
         <span className="block truncate text-[13px] font-semibold text-ink sm:text-sm">{side.label}</span>
         <span className="block text-[11px] text-stone tabular sm:text-xs">{st?.error ? "Couldn’t load the shots." : side.sub}</span>

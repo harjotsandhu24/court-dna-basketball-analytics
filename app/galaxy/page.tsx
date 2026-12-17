@@ -30,6 +30,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";
 import FitName from "@/components/FitName";
+import { surname } from "@/lib/names";
 
 const ASPECT = 700 / 1000;
 const MAX_HEIGHT = 720;
@@ -325,6 +326,15 @@ function GalaxyPageInner() {
     return findClosestMatches(selectedEntry, pool, { ...windowFilters, onePerPlayer: true }, MATCH_COUNT);
   }, [selectedEntry, pool, windowFilters]);
 
+  /** Narrow maps (phones) label players by surname so names don't truncate or crowd each other; a surname shared by
+   * two players on show keeps the full name, and the side card always has it (owner, Dec 16 audit, finding 13). */
+  const mapName = useMemo(() => {
+    const shown = [selectedEntry?.player, ...neighbors.map((n) => n.player)].filter((x): x is string => !!x);
+    const count = new Map<string, number>();
+    for (const n of new Set(shown)) count.set(surname(n), (count.get(surname(n)) ?? 0) + 1);
+    return (full: string, narrow: boolean) => (narrow && (count.get(surname(full)) ?? 0) < 2 ? surname(full) : full);
+  }, [selectedEntry, neighbors]);
+
   // ---- canvas map -------------------------------------------------------
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -460,7 +470,8 @@ function GalaxyPageInner() {
         ctx.lineWidth = 1.5;
         ctx.stroke();
         if (i >= (size.w < 560 ? 2 : LABELLED_MATCHES)) return; // fewer labels on a narrow map
-        const tw = ctx.measureText(n.player).width;
+        const label = mapName(n.player, size.w < 560);
+        const tw = ctx.measureText(label).width;
         // Right of the dot first, then the opposite side; otherwise no label.
         const candidates: Rect[] = [
           { x: nx + 9, y: ny - 8, w: tw + 6, h: 16 },
@@ -476,9 +487,9 @@ function GalaxyPageInner() {
         labelRectsRef.current.set(playerSeasonKey(n.player_id, n.season), box);
         ctx.lineWidth = 3;
         ctx.strokeStyle = "rgba(11,13,18,0.9)";
-        ctx.strokeText(n.player, box.x + 3, ny);
+        ctx.strokeText(label, box.x + 3, ny);
         ctx.fillStyle = "#e7e4da";
-        ctx.fillText(n.player, box.x + 3, ny);
+        ctx.fillText(label, box.x + 3, ny);
       });
 
       // Reference player-season: an orange ring, a soft disc and a white dot.
@@ -508,7 +519,7 @@ function GalaxyPageInner() {
       ctx.arc(hx, hy, 6, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, hoveredPoint, matchRank, neighbors, pointByKey, view.season, view.window]);
+  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, hoveredPoint, matchRank, neighbors, mapName, pointByKey, view.season, view.window]);
 
   /** The one hit test: top-match labels first (they are drawn on the canvas),
    * then the nearest visible dot in rendered pixels, so a tap is forgiving
@@ -828,7 +839,7 @@ function GalaxyPageInner() {
               className="pointer-events-none absolute rounded-lg border border-line-strong bg-arena-panel-strong px-3 py-2 text-sm leading-tight shadow-xl"
               style={{ left: card.x, top: card.y, width: card.w }}
             >
-              <p className="truncate font-semibold text-ink-light">{selectedPoint.entry.player}</p>
+              <p className="truncate font-semibold text-ink-light" title={selectedPoint.entry.player}>{mapName(selectedPoint.entry.player, size.w < 560)}</p>
               <p className="tabular text-stone-light">{seasonLabel(selectedPoint.entry.season)}</p>
             </div>
           );
