@@ -207,6 +207,18 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   tighter 320 px rows; Trending lines may wrap in the 1280 px grid; Evolution axis gutter on phones.
 - Outstanding: live-preview portrait verification on real devices (see the report).
 
+## Implemented, awaiting owner review (Dec 17 brief, Phase 1) [141]
+- Career Explorer: season dropdown beside the arrows; Season-by-season rows pick the season (and bring the chart into
+  view); bars, values, year labels and whole columns already were one button each. All methods stay in step; view links
+  carry the selected season (a box-score-only season uses the latest analytics season before it).
+- Game DNA links with ?player= open at the top (the box-score row is still marked); only `#box-score` scrolls to it.
+- Player Evolution: each chart states its games above it; the shot chart says whether it uses the same games as the
+  performance chart; the selection follows the latest game until the visitor picks one; larger dots and a shaded column.
+- Shooting DNA wording: "most of their shots" only for a majority; a small largest gap is named, matching the homepage.
+- Current-season Compare: Career and Shot Chart links open 2026-27.
+- Research (Phase 3) and proposals (Phase 2) delivered for review; nothing from them is implemented
+  (`docs/shooting-dna-dec17-research.md`).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).
