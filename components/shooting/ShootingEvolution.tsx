@@ -70,7 +70,8 @@ export default function ShootingEvolution({ playerId, playerName, season, live }
       </div>
 
       <div ref={chart} className="mt-4 overflow-x-auto" data-evolution-chart>
-        <div className="relative flex h-56 items-end gap-[3px] sm:h-64 sm:gap-1.5" style={{ minWidth: `${Math.max(pts.length * 30, 280)}px` }} role="img" aria-label={`${meta.label} by season: ${pts.map((p) => `${seasonLabel(p.season)} ${p.value != null ? fmt(p.value) : "no recorded shots"}`).join(", ")}`}>
+        {/* Phones: a narrow gutter for the axis labels, so "40%" never sits on the first bar's value (Dec 16). */}
+        <div className="relative flex h-56 items-end gap-[3px] max-sm:pl-7 sm:h-64 sm:gap-1.5" style={{ minWidth: `${Math.max(pts.length * 30, 280)}px` }} role="img" aria-label={`${meta.label} by season: ${pts.map((p) => `${seasonLabel(p.season)} ${p.value != null ? fmt(p.value) : "no recorded shots"}`).join(", ")}`}>
           {ticks.map((t) => (
             <span key={t} aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-white/5" style={{ bottom: `calc(${(t / scaleMax) * 100}% * 0.78 + 1.75rem)` }}>
               <span className="absolute -top-2 left-0 text-[9px] text-stone tabular">{per36 ? t : `${Math.round(t * 100)}%`}</span>

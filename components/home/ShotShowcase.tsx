@@ -61,7 +61,7 @@ export default function ShotShowcase() {
   const href = `/shots?player=${preset.a.id}&season=${preset.a.season}#shooting-dna`;
 
   return (
-    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/30 p-4 sm:p-6" data-showcase="shots" data-shot-preset={pick}>
+    <section ref={ref} aria-labelledby="shot-show-h" className="ix-card ix-feature min-w-0 rounded-3xl bg-arena-panel/30 p-4 [@media(max-width:22.4em)]:p-3 sm:p-6" data-showcase="shots" data-shot-preset={pick}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright">Shooting DNA</p>
@@ -105,8 +105,9 @@ function Side({ p, right, framed, onKind }: { p: PatternProfile; right?: boolean
     <div className="face-side flex min-w-0 flex-col justify-start sm:justify-end" style={bg}>
       <div className={`flex min-w-0 flex-col items-center gap-2 pt-4 text-center xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 sm:px-3 ${right ? "sm:items-end sm:text-right xl:flex-row-reverse" : "sm:items-start sm:text-left"}`}>
         <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 px-2 pb-4 pt-[0.35rem] sm:px-0 xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          {/* Phones: high-contrast names in the shared graphic; from 640px the approved team-colour names. */}
-          <p className={`name-fit-box masthead font-display text-[1.35rem] leading-[0.92] text-ink sm:text-4xl xl:text-5xl ${right ? "sm:text-[var(--series-b)]" : "sm:text-[var(--series-a)]"}`} data-shot-name><FitName name={p.name} /></p>
+          {/* Phones: high-contrast names in the shared graphic; from 640px team-tinted names lifted toward white, so dark team
+              colours (Celtics and Bucks green) stay readable on their own backgrounds (owner, Dec 16). */}
+          <p className={`name-fit-box masthead font-display text-[1.35rem] leading-[0.92] text-ink sm:text-4xl xl:text-5xl ${right ? "sm:text-[color:color-mix(in_srgb,var(--series-b)_58%,white)]" : "sm:text-[color:color-mix(in_srgb,var(--series-a)_58%,white)]"}`} data-shot-name><FitName name={p.name} /></p>
           <p className={`mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light [@media(max-width:22.4em)]:gap-x-1 [@media(max-width:22.4em)]:text-[11px] sm:text-sm ${right ? "sm:justify-end" : "sm:justify-start"}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={team} season={p.season} size={18} /><span className="tabular">{seasonLabel(p.season)}</span></span><span className="whitespace-nowrap">· {teamLabel(p.team)}</span></p>
         </div>
         <div className={`stand order-1 flex w-full justify-center xl:order-none xl:w-auto ${right ? "sm:justify-end" : "sm:justify-start"}`}>
@@ -152,10 +153,14 @@ function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; h
           <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-court-orange-bright sm:text-xs" data-shot-band>{band}</p>
         </div>
       </div>
-      <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
+      {/* The portrait note stays one tap away (owner, Dec 16): a native disclosure, readable by screen readers. */}
+      <details className="ix-above mt-1.5 px-1 text-[11px] text-stone-light" data-shot-photo-note>
+        <summary className="inline-flex min-h-8 cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-ink-light">About the photos</summary>
+        <p className="pb-1">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
+      </details>
 
       {/* Courts use the card width (same size and scale for both); phones run them edge to edge and a tap enlarges one. */}
-      <div className="-mx-2 mt-4 sm:mx-auto sm:max-w-5xl">
+      <div className="-mx-2 mt-3 [@media(max-width:22.4em)]:-mx-1.5 sm:mx-auto sm:mt-4 sm:max-w-5xl">
         <div className="grid grid-cols-2 gap-1.5 sm:gap-5" data-shot-courts>
           {([[a, d.a], [b, d.b]] as const).map(([p, shots], i) => {
             const lbl = `${p.name}'s ${shots.length.toLocaleString("en-US")} recorded shots in ${seasonLabel(p.season)}`;
@@ -193,7 +198,7 @@ function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; h
 
 function StatCol({ c, first }: { c: StatColumn; first: boolean }) {
   return (
-    <div className={`flex min-w-0 items-center justify-between gap-3 px-4 py-3 [@media(max-width:22.4em)]:flex-col [@media(max-width:22.4em)]:items-start [@media(max-width:22.4em)]:gap-2 sm:flex-col sm:items-center sm:justify-start sm:gap-0 sm:px-5 sm:py-4 sm:text-center ${first ? "" : "border-t border-[var(--line)] sm:border-l sm:border-t-0"}`} data-shot-insight={c.key}>
+    <div className={`flex min-w-0 items-center justify-between gap-3 px-4 py-3 [@media(max-width:22.4em)]:flex-col [@media(max-width:22.4em)]:items-start [@media(max-width:22.4em)]:gap-1 [@media(max-width:22.4em)]:py-2.5 sm:flex-col sm:items-center sm:justify-start sm:gap-0 sm:px-5 sm:py-4 sm:text-center ${first ? "" : "border-t border-[var(--line)] sm:border-l sm:border-t-0"}`} data-shot-insight={c.key}>
       <div className="min-w-0 sm:contents">
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-stone-light sm:text-xs">{c.label}</p>
         <p className="mt-0.5 text-[13px] leading-snug text-stone-light sm:order-last sm:mt-1.5">{c.phrase}</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { displayArchetype } from "@/lib/archetypeRules";
+import { displayArchetype, sharedArchetypeLine as archetypeLine } from "@/lib/archetypeRules";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -92,24 +92,27 @@ export default function FeaturedMatchup({ eyebrow = "Compare Players", title = "
 
 function Side({ r, right, framed, onKind }: { r: PlayerSeasonRecord; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const [c1] = teamColors(r.team);
+  // Phones (owner, Dec 16): the Shooting DNA connected face-off: team colour behind the portrait top to bottom, centred
+  // high-contrast names. From 640px the approved sideways gradient and team-colour names are unchanged.
+  const bg = {
+    "--face-m": `linear-gradient(180deg, color-mix(in srgb, ${c1} 52%, transparent) 0%, color-mix(in srgb, ${c1} 30%, transparent) 58%, color-mix(in srgb, ${c1} 6%, transparent) 100%)`,
+    "--face-d": `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)`,
+  } as React.CSSProperties;
   return (
-    <div
-      className="flex min-w-0 flex-col justify-start sm:justify-end"
-      style={{ background: `linear-gradient(${right ? "270deg" : "90deg"}, color-mix(in srgb, ${c1} 46%, transparent) 0%, color-mix(in srgb, ${c1} 26%, transparent) 55%, transparent 100%)` }}
-    >
-      <div className={`flex min-w-0 flex-col gap-2 px-3 pt-4 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "items-end text-right xl:flex-row-reverse" : "items-start"}`}>
+    <div className="face-side flex min-w-0 flex-col justify-start sm:justify-end" style={bg}>
+      <div className={`flex min-w-0 flex-col items-center gap-2 pt-4 text-center sm:px-3 xl:flex-row xl:items-end xl:gap-0 xl:px-0 xl:pt-0 ${right ? "sm:items-end sm:text-right xl:flex-row-reverse" : "sm:items-start sm:text-left"}`}>
         {/* Painted above the photo with room for accents (Č, Ć sit above the capitals; the photo hid them, Dec 2026); taps
             still go through to the card's link (pointer-events), except on links of its own. */}
-        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 pb-4 pt-[0.35rem] [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
-          <p className={`name-fit-box masthead font-display text-xl leading-[0.92] sm:text-4xl xl:text-5xl ${right ? "text-[var(--series-b)]" : "text-[var(--series-a)]"}`}><FitName name={r.player} /></p>
-          <p className={`mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light sm:text-sm ${right ? "justify-end" : ""}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span></span><span className="whitespace-nowrap">· {teamLabel(r.team)}</span></p>
-          <p className="text-[11px] text-stone sm:text-sm">{displayArchetype(r)}</p>
+        <div className={`pointer-events-none relative z-10 order-2 w-full min-w-0 px-2 pb-4 pt-[0.35rem] sm:px-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto xl:order-none xl:w-auto xl:flex-1 xl:self-center xl:pb-6 xl:pt-0 ${right ? "xl:pr-8" : "xl:pl-8"}`}>
+          <p className={`name-fit-box masthead font-display text-[1.35rem] leading-[0.92] text-ink sm:text-4xl xl:text-5xl ${right ? "sm:text-[var(--series-b)]" : "sm:text-[var(--series-a)]"}`} data-matchup-name><FitName name={r.player} /></p>
+          <p className={`mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs text-ink-light [@media(max-width:22.4em)]:gap-x-1 [@media(max-width:22.4em)]:text-[11px] sm:text-sm ${right ? "sm:justify-end" : "sm:justify-start"}`}><span className="inline-flex items-center gap-1.5 whitespace-nowrap"><TeamLogo abbrev={r.team} season={r.season} size={18} /><span className="tabular">{r.season_label}</span></span><span className="whitespace-nowrap">· {teamLabel(r.team)}</span></p>
+          <p className="mt-0.5 text-[12px] text-ink-light sm:mt-0 sm:text-sm sm:text-stone" data-matchup-archetype>{displayArchetype(r)}</p>
         </div>
-        <div className={`stand order-1 flex w-full xl:order-none xl:w-auto ${right ? "justify-end" : "justify-start"}`}>
+        <div className={`stand order-1 flex w-full justify-center xl:order-none xl:w-auto ${right ? "sm:justify-end" : "sm:justify-start"}`}>
           {/* Phones: the portrait fills its half of the card (never wider), so the pair never overlaps. */}
           {/* No box behind the portrait (Dec 15): the half's own team colour is the backdrop, so the frame's wash is dropped; the
               logo stays behind the head, and the frame's edges fade (photo-blend-sides). */}
-          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--d": "280px" } as React.CSSProperties}>
+          <div className="photo-resp wide fluid photo-blend-sides [&_[data-portrait-stage]]:!hidden" style={{ "--m": "132px", "--mf": "240px", "--d": "280px" } as React.CSSProperties}>
             <PlayerPhoto playerId={r.player_id} name={r.player} team={r.team} season={r.season} size={280} shape="wide" rounded="lg" decorative priority bare preferCutout framed={framed} onKind={onKind} logoSide={right ? "right" : "left"} />
           </div>
         </div>
@@ -122,13 +125,14 @@ function Matchup({ pair, busy, href }: { pair: Pair; busy: boolean; href: string
   const { a, b } = pair;
   const raw = similarityIndex(a.vector, b.vector);
   const sim = Math.round(raw);
-  const band = styleMatchBand(raw).label;
+  const { label: band, band: bandKey } = styleMatchBand(raw);
+  const strong = bandKey === "very" || bandKey === "similar";
   const [sa, sb] = shortNames(a.player, b.player, a.season_label, b.season_label);
   const { similarities, differences } = explainMatch(sa, a.vector, sb, b.vector);
-  return <MatchupBody pair={pair} busy={busy} href={href} sim={sim} band={band} sa={sa} sb={sb} similarities={similarities} differences={differences} />;
+  return <MatchupBody pair={pair} busy={busy} href={href} sim={sim} band={band} strong={strong} sa={sa} sb={sb} similarities={similarities} differences={differences} />;
 }
 
-function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differences }: { pair: Pair; busy: boolean; href: string; sim: number; band: string; sa: string; sb: string; similarities: string[]; differences: string[] }) {
+function MatchupBody({ pair, busy, href, sim, band, strong, sa, sb, similarities, differences }: { pair: Pair; busy: boolean; href: string; sim: number; band: string; strong: boolean; sa: string; sb: string; similarities: string[]; differences: string[] }) {
   const { a, b } = pair;
   // Both portraits share one frame whenever either is a full-bleed photo, so the pair never looks assembled.
   const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
@@ -139,19 +143,27 @@ function MatchupBody({ pair, busy, href, sim, band, sa, sb, similarities, differ
     <div aria-busy={busy} className={`mt-3 transition-opacity duration-150 ${busy ? "opacity-70" : ""}`} style={seriesVars(a.team, b.team) as React.CSSProperties} data-series-a={pairColors(a.team, b.team).a} data-series-b={pairColors(a.team, b.team).b}>
       {/* The whole band is the entry into this exact comparison (one link; nothing else inside it is clickable). */}
       {/* Phones: score row on top, then the two players side by side (like the Compare page). From 640px: player, score, player. */}
-      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive grid grid-cols-2 items-stretch overflow-hidden rounded-3xl bg-arena-panel/70 [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-showcase="compare">
-        <Side r={a} framed={framed} onKind={kindA} />
-        <div className="order-first col-span-2 [@media(max-width:17.5em)]:col-span-1 flex items-center justify-center gap-3 border-b border-[var(--line)] px-4 py-3 sm:order-none sm:col-span-1 sm:flex-col sm:gap-0 sm:border-0 sm:px-4 sm:py-4" data-style-match-cell>
-          <div className="score-ring h-[5.25rem] w-[5.25rem] sm:h-36 sm:w-36" role="img" aria-label={`Style Match ${sim} out of 100: ${band}`}>
-            <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
-            <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
+      {/* Phones (owner, Dec 16): one connected graphic like Shooting DNA: both players side by side, the Style Match ring over
+          the seam, the band and archetypes beneath. From 640px: player, score, player, as before. */}
+      <div key={`${a.player_id}${a.season}${b.player_id}${b.season}`} className="arrive overflow-hidden rounded-3xl bg-arena-panel/70" data-showcase="compare">
+        <div className="relative grid grid-cols-2 items-stretch [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" data-matchup-faceoff>
+          <Side r={a} framed={framed} onKind={kindA} />
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex aspect-[2/0.73] translate-y-[6%] items-end justify-center [@media(max-width:17.5em)]:static [@media(max-width:17.5em)]:order-first [@media(max-width:17.5em)]:aspect-auto [@media(max-width:17.5em)]:translate-y-0 [@media(max-width:17.5em)]:py-3 sm:static sm:z-auto sm:aspect-auto sm:translate-y-0 sm:flex-col sm:items-center sm:justify-center sm:gap-0 sm:px-4 sm:py-4" data-style-match-cell>
+            <div className="score-ring h-[5.25rem] w-[5.25rem] shadow-[0_6px_24px_rgb(0_0_0/0.45)] sm:h-36 sm:w-36 sm:shadow-none" role="img" aria-label={`Style Match ${sim} out of 100: ${band}`}>
+              <span className="font-display text-4xl leading-none text-ink tabular sm:text-7xl">{sim}</span>
+              <span className="text-[10px] text-stone-light sm:text-xs">Style Match</span>
+            </div>
+            <span className="hidden flex-col items-center sm:flex">
+              <span className="mt-2 max-w-[10rem] text-center text-xs font-semibold leading-tight text-ink-light" aria-hidden="true" data-style-match-band>{band}</span>
+              <span className="ix-cta mt-2 text-xs font-semibold text-stone-light" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
+            </span>
           </div>
-          <span className="flex flex-col items-start sm:items-center">
-            <span className="max-w-[11rem] text-left text-sm font-semibold leading-tight text-ink-light sm:mt-2 sm:max-w-[10rem] sm:text-center sm:text-xs" aria-hidden="true" data-style-match-band>{band}</span>
-            <span className="ix-cta mt-1 text-xs font-semibold text-stone-light sm:mt-2" aria-hidden="true">Compare <span className="ix-arrow">→</span></span>
-          </span>
+          <Side r={b} right framed={framed} onKind={kindB} />
         </div>
-        <Side r={b} right framed={framed} onKind={kindB} />
+        <div className="border-t border-[var(--line)] px-4 py-3 text-center sm:hidden" aria-hidden="true" data-matchup-band-phone>
+          <p className={`font-display text-lg uppercase italic leading-tight tracking-wide ${strong ? "text-court-orange-bright" : "text-ink-light"}`}>{band}</p>
+          {archetypeLine(a, b) && <p className="mt-0.5 text-[13px] text-ink-light" data-matchup-archetypes>{archetypeLine(a, b)}</p>}
+        </div>
       </div>
       <p className="mt-2 px-1 text-[11px] text-stone-light">Photos are studio portraits from each player&rsquo;s playing career, so the jersey can be from another season; the season and team shown come from the data.</p>
 

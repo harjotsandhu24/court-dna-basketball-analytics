@@ -533,6 +533,15 @@ li a.inline-text-link {
    two players read as one broadcast graphic; from 640px the approved sideways gradients are unchanged. */
 .face-side { background: var(--face-m); }
 @media (min-width: 640px) { .face-side { background: var(--face-d); } }
+/* Phones only: portrait edges fade into the shared team colour (desktop keeps its approved frame). */
+@media (max-width: 639.98px) {
+  .photo-blend-sides-m {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%);
+    mask-image: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 10%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
 /* Masthead: Anton set at a slight forward slant, like a sports-page headline. Uppercase via the face itself. */
 .masthead { font-style: italic; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
 /* Section label: the masthead's slash at section size. Anton caps, so it reads as a sports-page rubric. */
