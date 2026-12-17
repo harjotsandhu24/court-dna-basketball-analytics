@@ -315,7 +315,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
                 <span className="mt-0.5 font-sans text-[10px] font-semibold tracking-[0.08em] text-stone-light max-sm:mt-0">PPG</span>
               </span>
               <span className="col-span-2 min-w-0 self-start whitespace-nowrap text-xs text-stone tabular max-sm:col-span-3 max-sm:mt-1 max-sm:whitespace-normal max-sm:text-[11px] max-sm:leading-snug [@media(max-width:22.4em)]:whitespace-nowrap xl:text-[11.5px] 2xl:text-xs" aria-hidden="true" data-trend-sub>
-                <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · {r.recent.ppg.toFixed(1)} PPG, was {r.prior.ppg.toFixed(1)}
+                <TeamLogo abbrev={ab} teamId={r.teamId} size={14} className="mr-1 align-[-2px]" />{ab} · <span className="whitespace-nowrap">{r.recent.ppg.toFixed(1)} PPG,</span> <span className="whitespace-nowrap">was {r.prior.ppg.toFixed(1)}</span>
               </span>
             </Link>
           </li>
