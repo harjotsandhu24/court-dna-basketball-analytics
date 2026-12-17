@@ -65,10 +65,10 @@ export default function BoxScoreTable({ caption, rows, incomplete, gameId }: { c
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the linked player from the URL
     if (p && /^\d{1,10}$/.test(p)) setFocus(p);
   }, []);
-  // ...and brings it into view once, when the link has no other target (#played-like goes to the match instead).
-  // Only with ?player=; a plain game link never scrolls.
+  // ...and brings it into view only when the link asks for the box score (#box-score). A "Game DNA" link with ?player=
+  // opens the game at the top, with the row still marked (owner, Dec 17: Game DNA used to land on the stat line).
   useEffect(() => {
-    if (!focus || window.location.hash) return;
+    if (!focus || window.location.hash !== "#box-score") return;
     const row = document.querySelector<HTMLElement>(`tr.box-focus[data-box-player="${focus}"]`);
     if (!row) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

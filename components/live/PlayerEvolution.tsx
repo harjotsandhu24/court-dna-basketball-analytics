@@ -30,7 +30,19 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
   // Opens on the latest game, with the longest window that can actually be compared (Last 10, else Last 5, else Season).
   const [win, setWinState] = useState<WindowKey>(() => defaultWindow(lines, latest));
   const [winChosen, setWinChosen] = useState(false);
-  const [sel, setSel] = useState(latest);
+  const [sel, setSelRaw] = useState(latest);
+  // A game picked by the visitor (or named in the link) stays selected. Otherwise the selection follows the latest game,
+  // also when newer data arrives after the first paint (owner, Dec 17: the page showed the new game in the log while the
+  // charts were still labelled with the previous one).
+  const picked = useRef(false);
+  const setSel = useCallback((v: number | ((prev: number) => number)) => {
+    picked.current = true;
+    setSelRaw(v);
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow the latest game until the visitor picks one
+    if (!picked.current) setSelRaw(lines.length - 1);
+  }, [lines.length]);
   const setWin = (k: WindowKey) => {
     setWinState(k);
     setWinChosen(true);
@@ -106,8 +118,10 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
               ))}
             </div>
           </div>
-          <p className="mt-1.5 text-xs text-stone">
-            {n == null ? "Every game this season" : `His last ${n} games`} through the selected game. The line, the averages below and the shot chart all use these games.
+          {/* What this chart shows, stated above it (owner, Dec 17). The shot chart has its own selection, labelled there. */}
+          <p className="mt-2 text-sm" data-chart-selection>
+            <span className="font-semibold text-ink">{windowName}</span>
+            <span className="text-stone"> · dots: each game · line: {n == null ? "season average so far" : `average across ${n} games`}</span>
           </p>
 
           <TrendVerdict cur={cur} prev={prev} n={n} have={windowAt(lines, sel, null).current.length - w.current.length} through={through} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />
@@ -139,7 +153,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
         </section>
 
         {/* Shooting profile */}
-        <ShotsSection playerId={playerId} available={shotsAvailable} historicalHref={historicalShotsHref ?? null} win={win} sel={selLine} isLatest={sel === latest} windowGames={w.current.length} />
+        <ShotsSection playerId={playerId} available={shotsAvailable} historicalHref={historicalShotsHref ?? null} win={win} sel={selLine} isLatest={sel === latest} windowGames={w.current.length} windowName={windowName} />
       </div>
 
       {/* What changed: the broader picture for the chosen games (the chart's own stat is described next to the chart) */}
@@ -349,7 +363,7 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full cursor-crosshair select-none"
+        className="block h-auto w-full cursor-pointer select-none"
         style={{ touchAction: "pan-y" }}
         tabIndex={0}
         role="slider"
@@ -376,8 +390,15 @@ function Timeline({ lines, perGame, rolling, metric, sel, setSel, windowLabel, p
         ))}
         <line x1={x(sel)} x2={x(sel)} y1={P.t} y2={H - P.b} stroke="var(--line-strong)" strokeWidth={1.5} />
         {/* Single games are the context (quiet dots); the rolling window is the story (bold line, soft fill, value tag). */}
+        {/* Any point in a game's column picks that game (nearest game by position, full chart height); the hovered column
+            is shaded so the target is visible (owner, Dec 17: dots needed precise aim). */}
+        {hover != null && hover !== sel && (() => {
+          const step = n > 1 ? (W - P.l - P.r) / (n - 1) : W - P.l - P.r;
+          const cw = Math.max(10, Math.min(48, step));
+          return <rect x={x(hover) - cw / 2} y={P.t} width={cw} height={H - P.t - P.b} rx={4} fill="var(--ink)" fillOpacity={0.05} data-evo-hover-col />;
+        })()}
         {hover != null && hover !== sel && <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={H - P.b} stroke="var(--line)" strokeWidth={1} />}
-        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 5 : i === hover ? 4.5 : 3.25} fill={i === sel || i === hover ? "var(--ink)" : "#8b95a8"} fillOpacity={i === sel || i === hover ? 1 : 0.7} />))}
+        {perGame.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={i === sel ? 5.5 : i === hover ? 5 : 4} fill={i === sel || i === hover ? "var(--ink)" : "#8b95a8"} fillOpacity={i === sel || i === hover ? 1 : 0.7} />))}
         {d && (() => {
           const pts = tween.map((v, i) => (v == null ? null : [x(i), y(v)] as const)).filter((p): p is readonly [number, number] => p != null);
           if (pts.length < 2 || pts.length !== tween.filter((v) => v != null).length) return null;
@@ -480,7 +501,7 @@ function WindowTable({ lines, sel, n }: { lines: EvolutionLine[]; sel: number; n
  * Shown straight away when the source has shot locations; otherwise says so and points to his past seasons' Shot
  * Profiles (never historical shots in place of this season's).
  */
-function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest, windowGames }: { playerId: string; available: boolean; historicalHref: string | null; win: WindowKey; sel: EvolutionLine; isLatest: boolean; windowGames: number }) {
+function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest, windowGames, windowName }: { playerId: string; available: boolean; historicalHref: string | null; win: WindowKey; sel: EvolutionLine; isLatest: boolean; windowGames: number; windowName: string }) {
   // Owner, Dec 15, 2026 (Phase A): the window stays the default; the whole season is one tap away.
   const [scope, setScope] = useState<"window" | "season" | "game">("window");
   const key = scope === "game" ? `g${sel.gameId}` : scope === "season" ? "season" : isLatest ? win : `${win}-${sel.gameId}`;
@@ -530,7 +551,13 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
           </div>
         )}
       </div>
-      {available && <p className="mt-1.5 text-xs text-stone" data-shot-label>{label}: every field-goal attempt with a recorded spot.</p>}
+      {/* The court's own selection, stated above it, and whether it matches the performance chart (owner, Dec 17). */}
+      {available && (
+        <div className="mt-2" data-shot-selection={scope}>
+          <p className="text-sm" data-shot-label><span className="font-semibold text-ink">{scope === "game" ? `Selected game: ${gameName}` : label}</span><span className="text-stone"> · recorded shots from {scope === "game" ? "that game only" : "those games"}</span></p>
+          <p className="text-xs text-stone" data-shot-same={scope === "window" ? "true" : "false"}>{scope === "window" ? "Same games as the performance chart." : `Not the same games as the performance chart (${windowName.charAt(0).toLowerCase()}${windowName.slice(1)}).`}</p>
+        </div>
+      )}
       <div className="mt-3">
         {!available ? (
           <div className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-stone-light" data-shots-unavailable>
