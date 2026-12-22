@@ -44,7 +44,9 @@ export const STYLE_SHORT: Record<TraitDimension, string> = {
 export const STYLE_REFERENCE = "that season’s rotation players (500+ minutes, 20+ games)";
 
 export interface StyleBand {
-  label: string;
+  /** Shown only for the distinctive bands (top or bottom 25%). Between the 26th and 74th the number speaks for itself:
+   *  "Above middle" / "Near middle" / "Below middle" added no context (owner, Dec 21). */
+  label: string | null;
   /** 0 = lowest band .. 6 = highest, for styling and tests. */
   level: number;
 }
@@ -53,9 +55,9 @@ export interface StyleBand {
 export function styleBand(v: number): StyleBand {
   if (v >= 90) return { label: "Top 10%", level: 6 };
   if (v >= 75) return { label: "Top 25%", level: 5 };
-  if (v > 60) return { label: "Above middle", level: 4 };
-  if (v >= 40) return { label: "Near middle", level: 3 };
-  if (v > 25) return { label: "Below middle", level: 2 };
+  if (v > 60) return { label: null, level: 4 };
+  if (v >= 40) return { label: null, level: 3 };
+  if (v > 25) return { label: null, level: 2 };
   if (v > 10) return { label: "Bottom 25%", level: 1 };
   return { label: "Bottom 10%", level: 0 };
 }
