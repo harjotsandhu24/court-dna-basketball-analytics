@@ -289,6 +289,7 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
           </div>
         </div>
       )}
+      <p className="max-w-3xl text-[13px] leading-relaxed text-ink-light" data-pattern-method-lead>Shot Patterns compares where players shoot and how often they shoot. It doesn&rsquo;t measure how well they shoot.</p>
       <details className="text-[13px] leading-relaxed text-stone-light" data-pattern-method>
         <summary className="disclosure-toggle">How Shot Patterns works</summary>
         <ul className="mt-2 max-w-3xl list-disc space-y-1.5 pl-4">

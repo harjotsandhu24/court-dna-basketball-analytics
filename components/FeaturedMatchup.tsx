@@ -193,7 +193,7 @@ function MatchupBody({ pair, busy, href, sim, band, strong, sa, sb, similarities
               <span className="text-ink-light"><span aria-hidden="true" className="compare-bar-b mr-1 inline-block h-2 w-2 rounded-sm align-middle" />{sb}</span>
             </p>
           </div>
-          <p className="mt-0.5 text-xs text-stone">Each player against everyone from his own season. 50 is average.</p>
+          <p className="mt-0.5 text-xs text-stone">Each player against everyone from his own season. 50 is the middle player.</p>
           <ul className="mt-4 flex flex-col gap-3">
             {TRAIT_DIMENSIONS.map((dim) => {
               const ar = a.traits[dim];

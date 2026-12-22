@@ -241,8 +241,8 @@ export default function MethodologyPage() {
           are the rating&rsquo;s measured inputs with the eligible-player average and his rank (see the archetype card
           numbers above): those are raw statistics, shown beside the bar rather than drawn on the percentile scale.
           Players under 500 minutes are placed on the same scale but aren&rsquo;t part of the group, so they are not ranked. The
-          bands beside each value (&ldquo;Top 10%&rdquo;, &ldquo;Near middle&rdquo;&hellip;) are fixed cut-offs of the
-          same number. Higher means more of that trait, not better: a low Three-Point Style is a player who rarely shoots
+          bands beside the distinctive values (&ldquo;Top 10%&rdquo;, &ldquo;Top 25%&rdquo;, &ldquo;Bottom 25%&rdquo;,
+          &ldquo;Bottom 10%&rdquo;) are fixed cut-offs of the same number; values between the 26th and 74th show the number alone. Higher means more of that trait, not better: a low Three-Point Style is a player who rarely shoots
           from deep. These replaced the earlier radar &ldquo;Court Print&rdquo;, which drew the same seven numbers as a
           shape.
         </p>

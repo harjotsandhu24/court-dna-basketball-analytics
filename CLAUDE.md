@@ -40,6 +40,16 @@ Minor fixes need no plan.
 - A failing test gets a root cause before it is called flaky or unrelated.
 
 ## Product principles (established decisions, not suggestions)
+**Advanced analytics behind the scenes. Simple basketball language on the screen. An effortless experience for
+everyone.** (owner, Dec 21, 2026) COURT DNA should feel like a professional basketball app with powerful analytics
+behind it, not an analytics dashboard about basketball. One interface serves three audiences: someone new to
+basketball, a casual NBA fan and an experienced fan who knows advanced stats. Every analytical section passes a
+three-second test (what happened, what makes it interesting, what it is compared against) and is layered:
+**Discovery** (the observation), **Evidence** (numbers, charts, comparisons), **Methodology** (exact calculations,
+thresholds, definitions, limitations, sources; expandable). Important qualifications stay visible. Always name the
+comparison group (league, that season's qualified players, historical seasons, his own earlier games). Never make
+frequency sound like ability, and keep shot selection and shooting accuracy separate.
+
 **Advanced analytics behind the scenes. Simple basketball language on the screen.** (owner, Dec 16, 2026)
 COURT DNA is a basketball discovery platform, not a statistical database or a research paper. A visitor should grasp
 the main discovery within five seconds without reading the methodology. Lead with interesting discoveries,

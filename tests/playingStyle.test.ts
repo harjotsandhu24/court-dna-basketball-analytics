@@ -30,12 +30,15 @@ describe("benchmarks are what the numbers mean", () => {
     expect(styleBand(90).label).toBe("Top 10%");
     expect(styleBand(89).label).toBe("Top 25%");
     expect(styleBand(75).label).toBe("Top 25%");
-    expect(styleBand(50).label).toBe("Near middle");
-    expect(styleBand(40).label).toBe("Near middle");
+    // owner, Dec 21: no "Above/Near/Below middle" labels; the 26th-74th show the number alone
+    expect(styleBand(74).label).toBeNull();
+    expect(styleBand(50).label).toBeNull();
+    expect(styleBand(26).label).toBeNull();
     expect(styleBand(25).label).toBe("Bottom 25%");
     expect(styleBand(10).label).toBe("Bottom 10%");
-    // the band uses the number shown, so 39.7 (shown "40th") isn't called "below middle"
-    expect(styleRows({ Efficiency: 39.7 }).find((x) => x.dim === "Efficiency")!.band!.label).toBe("Near middle");
+    // the band uses the number shown: 74.6 (shown "75th") is Top 25%, 10.4 (shown "10th") is Bottom 10%
+    expect(styleRows({ Efficiency: 74.6 }).find((x) => x.dim === "Efficiency")!.band!.label).toBe("Top 25%");
+    expect(styleRows({ Efficiency: 10.4 }).find((x) => x.dim === "Efficiency")!.band!.label).toBe("Bottom 10%");
   });
   it("ordinals", () => {
     expect([1, 2, 3, 11, 12, 13, 21, 22, 97, 100].map(ordinal)).toEqual(["1st", "2nd", "3rd", "11th", "12th", "13th", "21st", "22nd", "97th", "100th"]);

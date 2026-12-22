@@ -40,7 +40,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
     setSelRaw(v);
   }, []);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow the latest game until the visitor picks one
+    // Follow the latest game until the visitor picks one.
     if (!picked.current) setSelRaw(lines.length - 1);
   }, [lines.length]);
   const setWin = (k: WindowKey) => {
@@ -64,7 +64,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
       setWinChosen(true);
     } else if (gi >= 0) setWinState(defaultWindow(lines, gi));
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [lines]);
+  }, [lines, setSel]);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (metric !== "pts") q.set("metric", metric);
@@ -121,7 +121,7 @@ export default function PlayerEvolution({ playerId, playerName, lines, shotsAvai
           {/* What this chart shows, stated above it (owner, Dec 17). The shot chart has its own selection, labelled there. */}
           <p className="mt-2 text-sm" data-chart-selection>
             <span className="font-semibold text-ink">{windowName}</span>
-            <span className="text-stone"> · dots: each game · line: {n == null ? "season average so far" : `average across ${n} games`}</span>
+            <span className="text-stone"> · dots: each game · line: {n == null ? "season average so far" : `${n}-game average ending at each game`}</span>
           </p>
 
           <TrendVerdict cur={cur} prev={prev} n={n} have={windowAt(lines, sel, null).current.length - w.current.length} through={through} label={def.label} higherIsBetter={def.key === "tov" ? false : ["min", "fg3a", "fg3a_rate", "fta_rate"].includes(def.key) ? null : true} />

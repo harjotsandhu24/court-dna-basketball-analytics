@@ -219,6 +219,17 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
 - Research (Phase 3) and proposals (Phase 2) delivered for review; nothing from them is implemented
   (`docs/shooting-dna-dec17-research.md`).
 
+## Implemented, awaiting owner review (Dec 21 brief, stage 1: wording) [142]
+- Principle added to `CLAUDE.md`: "Advanced analytics behind the scenes. Simple basketball language on the screen. An
+  effortless experience for everyone." (three audiences, three-second test, Discovery / Evidence / Methodology).
+- Playing Style: no "Above/Near/Below middle" pills; top/bottom 25% bands kept; key says "50th = the middle of the group."
+- Homepage Compare preview: "50 is the middle player." (was "50 is average"; matches the Compare page).
+- Featured: "Compared with his usual scoring:"; Player Evolution line: "N-game average ending at each game"; Shot
+  Patterns: visible "compares where players shoot and how often they shoot. It doesn't measure how well they shoot."
+- Owner decision recorded (Dec 21 brief): custom two-player shooting comparisons are descriptive only; no percentile for
+  arbitrary pairs. The 500-shot season-to-date shortlist stays unimplemented until validated and approved.
+- Larger layout proposals from the Dec 21 audit await approval (see the stage-1 report).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

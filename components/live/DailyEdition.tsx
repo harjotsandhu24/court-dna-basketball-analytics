@@ -378,7 +378,7 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
             <p className="text-ink-light">{featuredWhy(story)}</p>
             <p className="mt-1.5">Game Score adds points, rebounds, assists, steals and blocks, and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night. If none qualifies, the night&rsquo;s highest Game Score is featured.</p>
             {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
-              <p className="mt-1.5" data-featured-delta>Scoring context: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It&rsquo;s extra context, not a featuring requirement.</p>
+              <p className="mt-1.5" data-featured-delta>Compared with his usual scoring: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It&rsquo;s extra context, not a featuring requirement.</p>
             )}
           </details>
         </div>
