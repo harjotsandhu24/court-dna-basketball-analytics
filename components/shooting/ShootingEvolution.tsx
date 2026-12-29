@@ -1,4 +1,5 @@
 "use client";
+import { nonzeroPct } from "@/lib/format";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +45,7 @@ export default function ShootingEvolution({ playerId, playerName, season, live }
   const per36 = metric === "per36";
   const top = Math.max(per36 ? 10 : 0.1, ...pts.map((p) => p.hi ?? 0), ...pts.map((p) => p.league ?? 0));
   const scaleMax = per36 ? Math.ceil(top / 5) * 5 : Math.min(1, Math.ceil(top * 10) / 10);
-  const fmt = (v: number) => (per36 ? v.toFixed(1) : v > 0 && v < 0.005 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
+  const fmt = (v: number) => (per36 ? v.toFixed(1) : nonzeroPct(v));
   const step = per36 ? 5 : scaleMax > 0.4 ? 0.2 : 0.1;
   const ticks = Array.from({ length: Math.floor(scaleMax / step + 1e-9) }, (_, i) => (i + 1) * step);
   const few = pts.filter((p) => p.note === "few");

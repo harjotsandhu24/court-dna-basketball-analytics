@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 import { metricOver, type MetricKey } from "./metrics";
 import type { PlayerGameLine } from "./types";
 
@@ -35,7 +36,7 @@ export interface Observation {
 }
 
 const one = (v: number) => v.toFixed(1);
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+const pct = (v: number) => nonzeroPct(v);
 
 function sentence(k: ChangeKey, move: Observation["move"], now: number, before: number): string {
   switch (k) {

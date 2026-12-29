@@ -5,7 +5,17 @@ export function fmt1(v: number | null | undefined): string {
 
 export function fmtPct(v: number | null | undefined, digits = 1): string {
   if (v == null || Number.isNaN(v)) return "—";
-  return `${(v * 100).toFixed(digits)}%`;
+  return nonzeroPct(v, digits);
+}
+
+/**
+ * A share or rate as a percentage (owner, Dec 29): a value that isn't zero never reads as 0%. If it would round to zero at
+ * the requested precision it gets one decimal (5 of 1,559 shots: 0.3%), and below 0.05% it reads "<0.1%".
+ */
+export function nonzeroPct(v: number, digits = 0): string {
+  const s = (v * 100).toFixed(digits);
+  if (v > 0 && Number(s) === 0) return v >= 0.0005 ? `${(v * 100).toFixed(1)}%` : "<0.1%";
+  return `${s}%`;
 }
 
 export function fmtInt(v: number | null | undefined): string {

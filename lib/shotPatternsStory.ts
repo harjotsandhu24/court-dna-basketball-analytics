@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * Shooting DNA results as
  * short basketball headlines with one or two big numbers, built from the same counts as lib/shotPatterns.ts. Nothing
@@ -6,7 +7,7 @@
 import { type EvolutionChange, type EvolutionPoint, type IdentityFact, type PatternProfile, type Zone7, ZONE_KEYS } from "./shotPatterns";
 import { surname } from "./names";
 
-const pc = (v: number) => (v > 0 && v < 0.005 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
+const pc = (v: number) => nonzeroPct(v);
 const share = (p: PatternProfile, i: number) => (p.n ? p.z[i] / p.n : 0);
 
 /** Fan words for the court zones. Above-the-break threes here are under 30 ft (deep threes are counted on their own). */

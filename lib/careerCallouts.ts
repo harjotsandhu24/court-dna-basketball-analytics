@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * "What changed" lines for the career page. A line is written only when the trait is present in both seasons it
  * compares; a missing value is never read as 0, so no false rise or fall can appear. Changes are in percentile points
@@ -48,7 +49,7 @@ export function plainCareerNote(seasons: readonly PlayerSeasonRecord[], firstNam
   };
   const early = q.slice(0, 3);
   const late = q.slice(-3);
-  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const pct = (x: number) => nonzeroPct(x);
   const options: Array<{ d: number; text: string }> = [];
   const r0 = avg(early, "percent_fga_from_x0_3_range"), r1 = avg(late, "percent_fga_from_x0_3_range");
   if (r0 != null && r1 != null) options.push({ d: Math.abs(r1 - r0), text: `${firstName} took ${r1 < r0 ? "fewer" : "more"} of his shots near the basket later in his career: about ${pct(r0)} came within 3 feet in his first three seasons, ${pct(r1)} in his last three.` });
@@ -99,8 +100,8 @@ export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerD
       return {
         kind: "shots",
         headline: best.k === "three" ? `He relied ${more ? "more" : "less"} on three-pointers later in his career.` : `He took ${more ? "more" : "fewer"} of his shots at the rim later in his career.`,
-        before: { label: all ? "First 3 seasons" : "First 3 qualified seasons", sub: span(early), value: `${Math.round(best.a * 100)}%`, share: best.a },
-        after: { label: all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: `${Math.round(best.b * 100)}%`, share: best.b },
+        before: { label: all ? "First 3 seasons" : "First 3 qualified seasons", sub: span(early), value: nonzeroPct(best.a), share: best.a },
+        after: { label: all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: nonzeroPct(best.b), share: best.b },
         measure: "Playing tendency · where his shots came from, not how well he made them",
         unit: best.k === "three" ? "Share of his shots taken from three (average of the three seasons)." : "Share of his shots taken within 3 feet (average of the three seasons).",
       };

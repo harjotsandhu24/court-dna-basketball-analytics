@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * Player vs eligible players, in actual numbers (owner, Phase 2 final review, Dec 10): for a measured statistic, the
  * player's value, the eligible-player AVERAGE and his RANK. Shared by the Playing Style rows and the archetype cards.
@@ -46,9 +47,9 @@ export const MEASURE: Partial<Record<ExplainStatKey, MeasureDef>> = {
   trb_pct: { name: "Rebound rate", short: "Rebound rate", fmt: (v) => `${v.toFixed(1)}%` },
   stl_pct: { name: "Steal rate", short: "Steal rate", fmt: (v) => `${v.toFixed(1)}%` },
   blk_pct: { name: "Block rate", short: "Block rate", fmt: (v) => `${v.toFixed(1)}%` },
-  rim: { name: "Shots within 3 feet", short: "Shots within 3 ft", fmt: (v) => `${Math.round(v * 100)}%` },
+  rim: { name: "Shots within 3 feet", short: "Shots within 3 ft", fmt: (v) => nonzeroPct(v) },
   ftr: { name: "Free-throw attempts per 10 shots", short: "FTA per 10 shots", fmt: (v) => (v * 10).toFixed(1) },
-  three: { name: "Shots from three", short: "Shots from three", fmt: (v) => `${Math.round(v * 100)}%` },
+  three: { name: "Shots from three", short: "Shots from three", fmt: (v) => nonzeroPct(v) },
   dist: { name: "Average shot distance", short: "Avg. shot distance", fmt: (v) => `${v.toFixed(1)} ft` },
 };
 

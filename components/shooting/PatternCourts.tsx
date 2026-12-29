@@ -43,7 +43,18 @@ export default function PatternCourts({ a, b }: { a: CourtSide; b: CourtSide }) 
         <OneCourt side={b} view={view} />
       </div>
       <p className="mt-2 text-xs text-stone">
-        {view === "dots" ? "Filled circle: made. ×: missed. Same court and scale for both." : "Darker = a larger share of his shots, on the same fixed scale for both players."}
+        {view === "dots" ? "Filled circle: made. ×: missed. Same court and scale for both." : (
+          // The fill gets brighter, not darker, as the share rises (owner, Dec 29: the legend said "darker"). Same
+          // opacity ramp as the cells: 0.08 + 0.87 × √(share ÷ 2%), full colour at 2% of his shots in one square.
+          <span data-heat-legend>
+            <span className="mr-2 inline-flex items-center gap-1.5 align-middle text-stone-light" aria-hidden="true">
+              Fewer
+              <span className="inline-block h-2 w-16 rounded-full ring-1 ring-white/10" style={{ background: `linear-gradient(to right, hsl(24 92% 55% / 0.08), hsl(24 92% 55% / 0.5) 50%, hsl(24 92% 55% / 0.95)), ${COURT_BG}` }} />
+              More
+            </span>
+            Brighter orange = more of his shots from that spot (share of his shots in each 2.5-ft square; full colour at 2% or more). Same scale for both players.
+          </span>
+        )}
         <span className="sm:hidden"> Tap a court to enlarge.</span>
       </p>
     </div>

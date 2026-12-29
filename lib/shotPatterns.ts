@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * Season Shooting DNA (Phase C, owner-approved Dec 15, 2026): Shot Patterns, Shooting Identity and Shooting Evolution.
  *
@@ -86,7 +87,7 @@ export function displayTeam(p: Pick<PatternProfile, "team" | "stints">): string 
 }
 
 /** Whole percent; under 1% keeps one decimal so a real share never reads as 0%. */
-const pc = (v: number) => (v > 0 && v < 0.005 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
+const pc = (v: number) => nonzeroPct(v);
 const ZONE_AT: Record<Zone7, string> = {
   rim: "at the rim", short: "from close range", mid: "from mid-range", long2: "on long twos", corner3: "on corner threes", ab3: "above the break", deep3: "on deep threes",
 };
