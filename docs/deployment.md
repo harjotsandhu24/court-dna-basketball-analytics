@@ -21,6 +21,7 @@ approval**; nothing here has been run against production.
 | `STYLE_CACHE_SECONDS` | 21600 | Shorter only for testing refreshes. |
 | `SITE_URL` | `https://courtdna.harjotsandhu.com` | The production domain, if different. |
 | `STYLE_REPLAY` | unset | Never in production (ignored there). |
+| `HISTORICAL_LOGOS` | on | `off` stops serving the stored historical team logos (`public/logos/historical/`); older eras show the team-colour field and team code. Current-franchise logos from the NBA's CDN are unaffected. Baked in at build time: redeploy after changing it. |
 
 `NEXT_PUBLIC_LIVE_ENABLED` is derived in `next.config.ts`; don't set it.
 
@@ -109,6 +110,11 @@ the owner has accepted that decision.
 
 These are owner decisions, not code defects. Each has a working fallback.
 
+**Owner decision, Dec 29, 2026:** the owner accepted the documented risks for items 1–4 below (third-party data,
+historical logos, photos and other identified permissions issues) for this independent, noncommercial portfolio project,
+and asked that attribution, source credits and non-affiliation disclaimers be kept. Recorded verbatim in
+`docs/APPROVED_DECISIONS.md`. These are accepted risks, not licences; each item's fallback switch still works.
+
 1. **Current-season data rights.** Unresolved; production defaults to off (above).
 2. **Shot-location redistribution.** Unresolved, carried over from Phase 7 (item 1 below).
 3. **Team logos.** Current logos load from the NBA's CDN; former identities (e.g. Sonics, Grizzlies
@@ -118,6 +124,10 @@ These are owner decisions, not code defects. Each has a working fallback.
    No licence to any of these marks has been granted; they're used to identify teams. *Options:*
    accept the risk with owner sign-off, ask for permission, or turn historical logos off (the
    card falls back to the plain team-colour field and team code) while keeping current-team logos.
+   **Owner decision (Dec 29, 2026):** keep them. COURT DNA is an independent, noncommercial analytics and portfolio
+   project and uses the logos solely to identify teams; the SportsLogos.net attribution on /credits and the footer's
+   non-affiliation disclaimer stay. The permissions question itself remains unresolved; if asked to remove them, set
+   `HISTORICAL_LOGOS=off` for Production and redeploy (no code change).
 4. **Player photos.** NBA, ESPN and Basketball-Reference headshots are loaded from those sites
    without a licence; background-removal masks derived from Basketball-Reference photos are stored
    in `public/photos/masks/`. Wikimedia Commons photos are credited and marked as changed

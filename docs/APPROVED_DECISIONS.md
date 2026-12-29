@@ -4,7 +4,7 @@ The settled product decisions and the review status of recent work. "Approved" m
 promoted here on the strength of passing tests alone. Bug-level detail and regression tests: `docs/qa/ISSUES.md` (row
 numbers in brackets). Working rules: `CLAUDE.md`.
 
-Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
+Last updated: Dec 29, 2026, owner approval of the final design and acceptance of documented risks; release to production. Earlier: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, PR #1 open and unmerged; production unchanged; Phase 3: Task 1 implemented, awaiting the owner's physical-iPhone sign-off; Task 2 implemented, awaiting the owner's final visual approval; shot-aware Game DNA research concluded, implementation deferred).
 
 **Phase 2 status (owner, Dec 11): implementation complete, with one explicitly unresolved issue (Tobias Harris,
 [105]). Not fully approved and not release-ready.** Release requires the independent pre-release audit below.
@@ -267,6 +267,18 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
 - Dec 29 pre-merge fixes [148]: one nonzero percentage rule across shot views; heat-map legend corrected (brighter =
   more shots); Career notes current-season fallbacks and view pills name the season they open; featured "best of the
   night" said once; Build a Five counts named exactly. Display only.
+- **Historical team logos, owner decision (Dec 29):** kept with SportsLogos.net attribution and the non-affiliation
+  disclaimer (independent, noncommercial portfolio project; logos only identify teams); `HISTORICAL_LOGOS=off` disables
+  them without a code change. Permissions remain unresolved and documented (`docs/deployment.md`, launch concern 3).
+- **Owner acceptance of documented risks (Dec 29, 2026, 14:00 PT), verbatim:** "COURT DNA is an independent,
+  noncommercial basketball analytics and portfolio project. I accept the documented risks associated with third-party
+  data, historical logos, and other identified permissions issues. Retain all existing features, designs, and assets.
+  Maintain proper attribution, source credits, and non-affiliation disclaimers. Document my acceptance and proceed with
+  the merge once all technical release checks pass." Covers: shot-location redistribution (shot files and Shot Patterns),
+  historical team logos, player photos and Basketball-Reference-derived cutouts, and current-season data terms
+  (`docs/live-data.md#rights`). The underlying permissions are accepted risks, not granted licences; attribution
+  (/credits), source credits and the footer's non-affiliation disclaimer stay. Switches: `HISTORICAL_LOGOS=off`,
+  `LIVE_DATA_PROVIDER=off`.
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 
