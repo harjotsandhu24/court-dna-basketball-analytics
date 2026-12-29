@@ -14,8 +14,9 @@ import { SEASON_MIN, SEASON_RANGE, seasonLabel as labelOf } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
 import {
   AB3_NOTE, accuracyRows, zoneScaleMax, displayTeam, explainMatch, identityFacts, isCloseMatch, MATCH_MIN_FGA, NO_CLOSE, patternBand, surname,
-  ZONE_KEYS, ZONE_LABEL, type EvolutionSeason, type IdentityFact, type PatternFile, type PatternProfile,
+  ZONE_KEYS, ZONE_LABEL, type EvolutionSeason, type IdentityFact, type IdentityKey, type PatternFile, type PatternProfile,
 } from "@/lib/shotPatterns";
+import type { GroupKey } from "@/lib/shootingDna";
 import { loadEvolutionFile, loadPatternFile } from "@/lib/shotPatternsData";
 import { matchColumns, matchStory, ZONE_FAN, ZONE_SHORT, type StatColumn } from "@/lib/shotPatternsStory";
 import { Side as FaceoffSide } from "@/components/home/ShotShowcase";
@@ -219,6 +220,7 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
     return () => { window.clearTimeout(t); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
   }, []);
   const cur = tabs.includes(tab) ? tab : tabs[0];
+  const [leadGroup, setLeadGroup] = useState<GroupKey | null>(null);
   // Shot Patterns has two actions (Dec 28 brief): find the closest historical shot patterns (validated percentile) or
   // compare any two players yourself (descriptive only, no score).
   const [mode, setMode] = useState<PatternMode>(() => (typeof window !== "undefined" && window.location.hash === "#shooting-compare" ? "compare" : "similar"));
@@ -239,12 +241,11 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
         {cur !== "patterns" && <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{TAB_QUESTION[cur]}</p>}
         {cur === "patterns" && <PatternsTab {...props} mode={mode} setMode={setMode} />}
         {cur === "identity" && (
-          <div className="space-y-5" data-identity-tab>
-            {!live && file && <IdentityBlock file={file} seasonLbl={seasonLbl} />}
-            <div>
-              <p className="mb-2 font-display text-lg uppercase italic tracking-wide text-ink">His shot mix</p>
-              <ShootingDna playerId={playerId} playerName={playerName} season={season} seasonLabel={seasonLbl} trustedFga={trustedFga} embedded />
-            </div>
+          <div className="space-y-6" data-identity-tab>
+            {/* Discovery first (owner, Dec 28): the season's most interesting supported fact leads, with where he shoots
+                beside it; the season's other standout measures follow as evidence. */}
+            <ShootingDna playerId={playerId} playerName={playerName} season={season} seasonLabel={seasonLbl} trustedFga={trustedFga} embedded team={file ? displayTeam(file.player) : live?.season.team ?? null} onLead={setLeadGroup} />
+            {!live && file && <IdentityBlock file={file} seasonLbl={seasonLbl} skip={leadGroup} />}
           </div>
         )}
         {cur === "evolution" && <ShootingEvolution playerId={playerId} playerName={playerName} season={season} live={live?.season ?? null} />}
@@ -253,19 +254,47 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
   );
 }
 
-function IdentityBlock({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
-  const { facts, tier } = identityFacts(file);
+/** The identity measure that is the same number as the shot-mix lead (that area's share of his shots). */
+const SAME_AS_LEAD: Partial<Record<GroupKey, IdentityKey>> = { three: "three", mid: "midall" };
+
+function IdentityBlock({ file, seasonLbl, skip }: { file: PatternFile; seasonLbl: string; skip: GroupKey | null }) {
+  const { facts: all, tier } = identityFacts(file, 6);
+  // The shot-mix bar above already shows his share of threes and of mid-range shots (marked when unusual), so those two
+  // measures aren't repeated here; the lead's own measure never is.
+  const facts = all.filter((f) => f.key !== "three" && f.key !== "midall" && (!skip || f.key !== SAME_AS_LEAD[skip])).slice(0, 4);
   return (
     <div data-identity-tier={tier}>
-      <p className="font-display text-lg uppercase italic tracking-wide text-ink">{tier === "standout" ? "What stands out" : tier === "tendency" ? "His clearest tendencies" : "A typical shot mix"}</p>
-      <p className="mt-1 text-[13px] text-stone-light">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
-      {facts.length ? <div className="mt-3"><FactList facts={facts} big /></div> : <p className="mt-2 text-sm text-ink-light">No single shooting measure was near either end of his season; the mix below shows where his shots came from.</p>}
+      <p className="font-display text-lg uppercase italic tracking-wide text-ink">{tier === "standout" ? "What else stands out" : tier === "tendency" ? "His clearest tendencies" : "Nothing else near either end"}</p>
+      <p className="mt-0.5 text-[13px] text-stone-light">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
+      {facts.length ? <div className="mt-3"><FactGrid facts={facts} /></div> : <p className="mt-2 text-sm text-ink-light">No single shooting measure was near either end of his season.</p>}
+      {facts.some((f) => f.key === "unast2") && <p className="mt-2 text-xs text-stone">Unassisted share: his made twos that no teammate assisted (Basketball-Reference); it doesn&rsquo;t say how each shot was created.</p>}
     </div>
+  );
+}
+
+/**
+ * Season facts as cards (owner, Dec 28 mockups): the number upright and large, what it is, and how it compares with the
+ * named group. Two across from small tablets up; one per row on narrow phones would waste the cards, so two there too.
+ */
+export function FactGrid({ facts }: { facts: IdentityFact[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2 sm:gap-3" data-fact-grid>
+      {facts.map((f) => (
+        <li key={f.key} className="min-w-0 rounded-2xl bg-arena-bg/45 p-3 ring-1 ring-white/10 sm:grid sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 sm:p-4 lg:grid-cols-[7.5rem_minmax(0,1fr)]" data-identity-fact={f.key}>
+          <span className="block font-sans text-[1.85rem] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-4xl">{f.figure}</span>
+          <span className="mt-1.5 block min-w-0 sm:mt-0">
+            <span className="block text-[13.5px] font-semibold leading-snug text-ink sm:text-[15px]">{f.what.charAt(0).toUpperCase() + f.what.slice(1)}</span>
+            <span className="mt-0.5 block text-[12px] leading-snug text-stone-light sm:text-[13px]">{f.vs.charAt(0).toUpperCase() + f.vs.slice(1)}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, setMode }: PanelProps & { mode: PatternMode; setMode: (m: PatternMode) => void }) {
   const [pick, setPick] = useState(0);
+  const [openCmp, setOpenCmp] = useState(false);
   if (file === undefined) return <div className="h-64 animate-pulse rounded-2xl bg-arena-bg/50" role="status" aria-label="Loading Shot Patterns" />;
   if (!file) {
     return (
@@ -281,68 +310,146 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, se
   const m = file.matches[i];
   const me = file.player;
   const modes = <PatternModes mode={mode} setMode={setMode} />;
-  if (mode === "compare") return <div className="space-y-6">{modes}<CompareAnyTwo file={file} /></div>;
+  if (mode === "compare") return <div className="space-y-6" data-pattern-width>{modes}<CompareAnyTwo file={file} /></div>;
+  const mWeak = weak || !isCloseMatch(m.pct!);
+  const openMethod = () => {
+    const d = document.querySelector<HTMLDetailsElement>("[data-pattern-method]");
+    if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  };
+  const method = (
+    <details className="text-[13px] leading-relaxed text-stone-light" data-pattern-method>
+      <summary className="disclosure-toggle">How Shot Patterns works</summary>
+      <ul className="mt-2 max-w-3xl list-disc space-y-1.5 pl-4">
+        <li>It compares where on the court a player took his shots (3-foot squares, both sides of the floor together, everything within 4 ft as one area) and how often he shot from each zone per 36 minutes. Accuracy is not part of it.</li>
+        <li>The shooting percentile says how close the two patterns are, compared with how close players come to their own next season: the 50th means as close as a typical player is to himself a year later. It is not a share of identical shots, shooting skill or overall playing style, and it isn&rsquo;t the Style Match or Game DNA percentile.</li>
+        <li>Bands (provisional): 90th and up very similar, 75th-89th similar, 50th-74th loosely similar; under the 50th there is no close match and the nearest season is shown for reference only.</li>
+        <li>The pool is every qualified season since {labelOf(SEASON_MIN)} (500+ minutes, 20+ games) with 200+ recorded shots; a season gets a match with {MATCH_MIN_FGA}+. Matches are other players. The method and its percentiles were fixed before testing on held-out players and untouched 2026-27 games.</li>
+        <li>Shot locations can&rsquo;t show defense, shot difficulty or why a shot was taken. Two players can take the same shots in very different roles.</li>
+      </ul>
+    </details>
+  );
+  // No close match (owner, Dec 28): his uniqueness is the discovery. His own card and what made the season unusual
+  // lead; the nearest seasons follow, quieter, for reference; the full comparison stays one tap away.
+  if (weak) {
+    return (
+      <div className="space-y-6" data-patterns-tab data-pattern-weak="true" data-pattern-width>
+        {modes}
+        <WeakDiscovery file={file} seasonLbl={seasonLbl} />
+        <div data-pattern-next>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Closest available · for reference only</p>
+          <AltCards matches={file.matches} pick={i} quiet onPick={(j) => { setPick(j); setOpenCmp(true); }} />
+        </div>
+        <details open={openCmp} onToggle={(e) => setOpenCmp((e.target as HTMLDetailsElement).open)} className="rounded-2xl bg-arena-bg/30 px-3 py-2 sm:px-4" data-pattern-weak-compare>
+          <summary className="disclosure-toggle text-sm"><span>Compare his shots with {m.name}, <span className="whitespace-nowrap">{labelOf(m.season)}</span></span></summary>
+          {openCmp && <div className="mt-4"><Comparison me={me} m={m} /></div>}
+        </details>
+        {method}
+      </div>
+    );
+  }
   return (
-    <div className="space-y-6" data-patterns-tab data-pattern-weak={weak ? "true" : undefined}>
+    <div className="space-y-6" data-patterns-tab data-pattern-width>
       {modes}
       <div>
         {/* What kind of result this is, then the connected face-off (the homepage graphic): his season left, the match
-            right, the validated percentile between them. A weak result is grey and says so. */}
+            right, the validated percentile between them. */}
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" aria-live="polite" data-pattern-selected={i + 1}>
-          {weak ? (i === 0 ? "Closest historical season · not a close match" : `#${i + 1} closest season · not a close match`) : i === 0 ? "His closest shooting match" : `#${i + 1} closest shooting match`}
+          {mWeak ? `#${i + 1} closest season · not a close match` : i === 0 ? "His closest shooting match" : `#${i + 1} closest shooting match`}
         </p>
         <Faceoff
           a={me}
           b={m}
-          weak={weak || !isCloseMatch(m.pct!)}
-          center={<PercentileRing pct={m.pct!} weak={weak || !isCloseMatch(m.pct!)} />}
-          story={weak || !isCloseMatch(m.pct!) ? NO_CLOSE : autoHeadline(me, m)}
-          band={weak || !isCloseMatch(m.pct!) ? "Shown for reference only" : (patternBand(m.pct!) ?? "")}
+          weak={mWeak}
+          center={<PercentileRing pct={m.pct!} weak={mWeak} />}
+          story={mWeak ? NO_CLOSE : autoHeadline(me, m)}
+          band={mWeak ? "Shown for reference only" : (patternBand(m.pct!) ?? "")}
         />
+        {/* What the percentile measures, beside it (owner, Dec 28), with the full method one tap away. */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-1" data-pattern-method-lead>
+          <p className="text-[13px] leading-snug text-ink-light">Shooting percentile: compares where they shoot and how often, not how well.</p>
+          <button type="button" onClick={openMethod} className="link-accent inline-flex min-h-11 items-center text-[13px] font-semibold">How the match works <span aria-hidden="true" className="ml-1">›</span></button>
+        </div>
       </div>
-      {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <Comparison me={me} m={m} />
       {file.matches.length > 1 && (
         <div data-pattern-next>
-          <p className="font-display text-sm uppercase italic tracking-wide text-stone-light">{weak ? "Nearest seasons" : "Closest shot patterns"} <span aria-hidden="true" className="text-court-orange">{"//"}</span></p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-3" role="group" aria-label="Closest shot patterns: pick one to compare">
-            {file.matches.map((x, j) => (
-              <button key={`${x.id}_${x.season}`} type="button" aria-pressed={j === i} onClick={() => setPick(j)} className={`flex min-h-14 min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left ${j === i ? "border-court-orange bg-court-orange/15" : "border-line bg-arena-bg/40 hover:border-line-strong"}`} data-pattern-option={j}>
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{x.name}</span>
-                  <span className="flex items-center gap-1 text-[11px] text-stone tabular">#{j + 1} · <TeamLogo abbrev={displayTeam(x)} season={x.season} size={13} />{labelOf(x.season)}</span>
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="block font-display text-xl italic leading-none text-court-orange-bright tabular">{ordinal(Math.round(x.pct!))}</span>
-                  <span className="block text-[9px] font-bold uppercase tracking-[0.1em] text-stone">percentile</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Closest shot patterns</p>
+          <AltCards matches={file.matches} pick={i} onPick={setPick} />
         </div>
       )}
-      <p className="max-w-3xl text-[13px] leading-relaxed text-ink-light" data-pattern-method-lead>We compare where players shoot and how often. This match does not measure how well they shoot.</p>
-      <details className="text-[13px] leading-relaxed text-stone-light" data-pattern-method>
-        <summary className="disclosure-toggle">How Shot Patterns works</summary>
-        <ul className="mt-2 max-w-3xl list-disc space-y-1.5 pl-4">
-          <li>It compares where on the court a player took his shots (3-foot squares, both sides of the floor together, everything within 4 ft as one area) and how often he shot from each zone per 36 minutes. Accuracy is not part of it.</li>
-          <li>The shooting percentile says how close the two patterns are, compared with how close players come to their own next season: the 50th means as close as a typical player is to himself a year later. It is not a share of identical shots, shooting skill or overall playing style, and it isn&rsquo;t the Style Match or Game DNA percentile.</li>
-          <li>Bands (provisional): 90th and up very similar, 75th-89th similar, 50th-74th loosely similar; under the 50th there is no close match and the nearest season is shown for reference only.</li>
-          <li>The pool is every qualified season since {labelOf(SEASON_MIN)} (500+ minutes, 20+ games) with 200+ recorded shots; a season gets a match with {MATCH_MIN_FGA}+. Matches are other players. The method and its percentiles were fixed before testing on held-out players and untouched 2026-27 games.</li>
-          <li>Shot locations can&rsquo;t show defense, shot difficulty or why a shot was taken. Two players can take the same shots in very different roles.</li>
-        </ul>
-      </details>
+      {method}
     </div>
   );
 }
 
-function WeakIntro({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
-  const { facts } = identityFacts(file);
+/**
+ * The closest seasons as the same cards as DNA Daily's "Also close" (team-colour band, portrait over his historical logo,
+ * condensed name, rank, season and team, the percentile on the right). Choosing one shows it above (or, for a season
+ * with no close match, in the comparison below). Quiet cards are greyer: reference only.
+ */
+function AltCards({ matches, pick, onPick, quiet = false }: { matches: PatternProfile[]; pick: number; onPick: (i: number) => void; quiet?: boolean }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-pattern-none-intro>
-      <p className="text-sm text-ink-light">Among qualified seasons in COURT DNA ({SEASON_RANGE}), none comes close to his mix of shot locations and shot volume; the nearest is shown below for reference only. What made his {seasonLbl} unusual:</p>
-      {facts.length > 0 && <div className="mt-3"><FactList facts={facts} big /></div>}
-      <p className="mt-2 text-xs text-stone">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
+    <ul className="mt-2 grid gap-2 md:grid-cols-3" role="group" aria-label="Closest shot patterns: pick one to compare" data-alt-cards>
+      {matches.map((x, j) => {
+        const team = displayTeam(x);
+        const close = isCloseMatch(x.pct!);
+        return (
+          <li key={`${x.id}_${x.season}`} className="min-w-0">
+            <button
+              type="button"
+              aria-pressed={j === pick}
+              onClick={() => onPick(j)}
+              className={`group relative grid min-h-[4.5rem] w-full min-w-0 grid-cols-[3.75rem_minmax(0,1fr)_5.25rem] items-center gap-x-2.5 overflow-hidden rounded-xl pl-2 pr-1 text-left ring-1 transition-shadow min-[360px]:grid-cols-[4.75rem_minmax(0,1fr)_6rem] min-[360px]:gap-x-3 ${quiet ? "saturate-[.55]" : ""} ${j === pick && !quiet ? "ring-2 ring-court-orange" : "ring-white/10 [@media(hover:hover)]:hover:ring-white/25"}`}
+              style={bandStyle(team, quiet ? 12 : 22)}
+              aria-label={`${x.name}, ${labelOf(x.season)} ${team}: #${j + 1} closest shot pattern, ${ordinal(Math.round(x.pct!))} percentile${close ? "" : ", not a close match"}`}
+              data-pattern-option={j}
+            >
+              <span className="self-end"><MatchPortrait x={{ id: x.id, name: x.name, team, season: x.season }} /></span>
+              <span className="min-w-0">
+                <span className="block font-display text-[15px] italic leading-tight text-ink [overflow-wrap:break-word] min-[360px]:text-base sm:text-lg">{x.name}</span>
+                <span className="flex flex-wrap items-center gap-x-1 text-xs text-stone-light tabular"><span className="whitespace-nowrap">#{j + 1} ·</span><span className="inline-flex items-center gap-x-1 whitespace-nowrap"><TeamLogo abbrev={team} season={x.season} size={13} /><span>{labelOf(x.season)}</span></span><span className="whitespace-nowrap">· {team}</span></span>
+              </span>
+              <span className="flex h-full flex-col items-center justify-center border-l border-white/10 text-center" data-pattern-option-pct={Math.round(x.pct!)}>
+                <span className={`font-display text-2xl uppercase italic leading-none tabular sm:text-[1.75rem] ${close ? "text-court-orange-bright/90" : "text-stone-light"}`}>{ordinal(Math.round(x.pct!))}</span>
+                <span className="mt-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink-light">percentile</span>
+                {!close && <span className="text-[9.5px] font-semibold uppercase leading-tight tracking-[0.04em] text-stone">Not close</span>}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * No close historical match (owner, Dec 28): his own card, "A shooting pattern of his own", then what made the season
+ * unusual from the existing Shooting Identity facts (same ranks, same group) as a two-by-two grid. With only milder
+ * tendencies, or none, it says so instead of inventing a standout.
+ */
+function WeakDiscovery({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
+  const me = file.player;
+  const team = displayTeam(me);
+  const { facts, tier } = identityFacts(file);
+  return (
+    <div className="space-y-5" data-pattern-none-intro data-identity-tier={tier}>
+      <div className="relative grid min-h-[7.5rem] grid-cols-[6.5rem_minmax(0,1fr)] items-end gap-x-3 overflow-hidden rounded-2xl pl-2 ring-1 ring-white/10 min-[400px]:grid-cols-[8rem_minmax(0,1fr)] sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-5" style={bandStyle(team, 22)} data-pattern-own-card>
+        <span className="self-end"><MatchPortrait x={{ id: me.id, name: me.name, team, season: me.season }} /></span>
+        <span className="min-w-0 self-center py-3 pr-3">
+          <span className="block font-display text-[1.7rem] uppercase italic leading-[0.95] tracking-wide text-ink [overflow-wrap:break-word] sm:text-5xl">{me.name}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-ink-light tabular"><TeamLogo abbrev={team} season={me.season} size={15} />{seasonLbl} · {team}</span>
+          <span className="mt-1.5 block text-[11px] font-bold uppercase tracking-[0.1em] text-stone-light" data-pattern-none-label>No close historical match</span>
+        </span>
+      </div>
+      <div>
+        <p className="font-display text-2xl uppercase italic leading-tight tracking-wide text-ink sm:text-[2rem]" data-pattern-own>A shooting pattern of his own</p>
+        <p className="mt-1 max-w-3xl text-[13.5px] leading-snug text-ink-light">
+          No qualified season in COURT DNA ({SEASON_RANGE}) comes close to his mix of shot locations and volume.
+          {" "}{tier === "standout" ? "What made it unusual:" : tier === "tendency" ? "Nothing reached either end of his season; these were his clearest tendencies:" : "No single measure was near either end of his season: it is the combination that is rare."}
+        </p>
+        {facts.length > 0 && <div className="mt-3"><FactGrid facts={facts} /></div>}
+        {facts.length > 0 && <p className="mt-2 text-xs text-stone">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.{facts.some((f) => f.key === "unast2") ? " Unassisted share: his made twos that no teammate assisted (Basketball-Reference); it doesn\u2019t say how each shot was created." : ""}</p>}
+      </div>
     </div>
   );
 }
@@ -366,14 +473,16 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
   return (
     <div className="space-y-5" data-pattern-comparison={`${m.id}_${m.season}`} data-pattern-custom={custom ? "true" : undefined}>
       <EvidenceRows a={me} b={m} />
-      <div className="max-w-5xl">
+      {/* Courts centred at a capped width: full width would make each half-court over 600 px tall. */}
+      <div className="mx-auto max-w-5xl">
       <PatternCourts
         a={{ id: me.id, season: me.season, name: me.name, label: `${me.name} ${labelOf(me.season)}`, sub: `${me.n.toLocaleString("en-US")} shots · ${me.per36.toFixed(1)} per 36 min` }}
         b={{ id: m.id, season: m.season, name: m.name, label: `${m.name} ${labelOf(m.season)}`, sub: `${m.n.toLocaleString("en-US")} shots · ${m.per36.toFixed(1)} per 36 min` }}
       />
       </div>
       {/* Detail on demand (owner, Dec 28): every zone, the plain-words reasons and the accuracy stay one tap away. */}
-      <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-breakdown>
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+      <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px] lg:open:col-span-2" data-pattern-breakdown>
         <summary className="disclosure-toggle">Full shot breakdown</summary>
         <div className="mt-3 max-w-2xl" data-pattern-zones data-zone-scale={scaleMax}>
           <p className="flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Share of each player&rsquo;s shots · bars on one scale (0-{Math.round(scaleMax * 100)}%)</span></p>
@@ -402,7 +511,7 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
           <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
         </div>
       </details>
-      <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-accuracy>
+      <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px] lg:open:col-span-2" data-pattern-accuracy>
         <summary className="disclosure-toggle">Shooting accuracy · {custom ? "not part of this comparison" : "not part of the match"}</summary>
         {acc.length ? (
           <table className="mt-2 w-full max-w-xl text-left tabular">
@@ -416,6 +525,7 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
         ) : <p className="mt-2 text-stone-light">No zone where both took 75+ shots.</p>}
         <p className="mt-2 text-xs text-stone">Field-goal percentage in zones where both took 75+ shots. Same kinds of shots can come with very different accuracy.</p>
       </details>
+      </div>
     </div>
   );
 }
@@ -613,8 +723,29 @@ function EvidenceRows({ a, b }: { a: PatternProfile; b: PatternProfile }) {
     if (g) cols.push({ key: "differ", zone: g.k, label: ZONE_SHORT[g.k], phrase: `${g.sb > g.sa ? bn : an} took ${Math.abs(g.sb - g.sa) < 0.03 ? "slightly " : ""}more`, a: { label: an, value: pctText(g.sa) }, b: { label: bn, value: pctText(g.sb) } });
   }
   return (
-    <div className="max-w-3xl" data-pattern-evidence>
-      <div className="overflow-hidden rounded-2xl bg-arena-panel/60">
+    <div data-pattern-evidence>
+      {/* Desktop and tablets (owner, Dec 28 mockup): the three comparisons as equal cards across the full width, each
+          with its label, both numbers named, and the plain-words difference. */}
+      <ul className="hidden gap-3 md:grid md:grid-cols-3" data-pattern-evidence-cards>
+        {cols.map((c) => {
+          const per36 = c.key === "often";
+          return (
+            <li key={`${c.key}-${c.zone ?? ""}`} className="flex min-w-0 flex-col rounded-2xl bg-arena-panel/60 px-4 pb-3.5 pt-3 text-center ring-1 ring-white/[0.08]" data-pattern-card={c.key}>
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-light">{per36 ? "Shots per 36 minutes" : c.label.replace("*", "")}</span>
+              <span className="mt-2 grid grid-cols-2 gap-2">
+                {[{ v: c.a.value, n: an, tone: "text-[var(--series-a)]" }, { v: c.b.value, n: bn, tone: "text-[var(--series-b)]" }].map((x) => (
+                  <span key={x.n} className="min-w-0">
+                    <span className="block font-sans text-[2rem] font-bold leading-none tracking-tight text-ink tabular-nums lg:text-[2.5rem]">{x.v}</span>
+                    <span className={`mt-1 block truncate text-xs font-semibold ${x.tone}`}>{x.n}</span>
+                  </span>
+                ))}
+              </span>
+              <span className="mt-2 text-[12.5px] leading-snug text-stone-light">{c.phrase}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="overflow-hidden rounded-2xl bg-arena-panel/60 md:hidden">
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-end gap-2 border-b border-[var(--line)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em]">
           <span className="truncate text-[var(--series-a)]">{an}</span>
           <span className="text-center text-stone">Compared</span>
@@ -634,7 +765,7 @@ function EvidenceRows({ a, b }: { a: PatternProfile; b: PatternProfile }) {
           );
         })}
       </div>
-      <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-stone">
+      <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-stone md:mt-2">
         Shots per 36 minutes: shot attempts adjusted for playing time.{cols.some((c) => c.zone === "ab3") ? ` ${AB3_NOTE}` : ""}
       </p>
     </div>

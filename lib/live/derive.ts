@@ -409,7 +409,7 @@ export function featuredInsights(f: FeaturedStory): FeaturedInsight[] {
     out.push({ figure: "Best of the night", label: f.higher === 0 ? "Highest overall game rating tonight, and the season's best so far." : "Highest overall game rating tonight.", kind: "pick" });
   } else if (f.kind === "rare" && f.standout) {
     const m = f.standout.matching;
-    out.push({ figure: m === 1 ? "Only one" : `Only ${fmtInt(m)}`, label: `${m === 1 ? "performance" : "performances"} this season reached ${standoutReachedList(f.standout)}.`, kind: "rarity" });
+    out.push({ figure: m === 1 ? "Only one" : `Only ${fmtInt(m)}`, label: `${m === 1 ? "performance" : "performances"} this season recorded at least ${standoutReachedList(f.standout)}.`, kind: "rarity" });
     out.push(f.higher === 0
       ? { figure: "#1", label: "Overall game rating this season so far.", kind: "rating" }
       : { figure: `Top ${featuredTopShare(f)}`, label: "Overall game rating this season.", kind: "rating" });
@@ -461,7 +461,7 @@ export function featuredWhy(f: FeaturedStory): string {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     const m = f.standout.matching;
-    return `${base} ${m === 1 ? `It was the only player game this season to reach ${list}.` : `Only ${fmtInt(m)} player games this season reached ${list}.`}`;
+    return `${base} ${m === 1 ? `It was the only player game this season to reach ${list}.` : `Only ${fmtInt(m)} player games this season recorded at least ${list}.`}`;
   }
   return base;
 }
@@ -476,7 +476,7 @@ export function featuredTakeaway(f: FeaturedStory): string {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     const m = f.standout.matching;
-    const rare = m === 1 ? `The season's only performance with ${list}.` : `Only ${fmtInt(m)} performances this season reached ${list}.`;
+    const rare = m === 1 ? `The season's only performance with ${list}.` : `Only ${fmtInt(m)} performances this season recorded at least ${list}.`;
     return `${rare} Overall, better than ${percentText(f)} of the season's performances.`;
   }
   if (f.kind === "exceptional") {

@@ -63,6 +63,8 @@ export function plainCareerNote(seasons: readonly PlayerSeasonRecord[], firstNam
 export interface CareerDiscovery {
   kind: "shots" | "rank" | "best";
   headline: string;
+  /** What kind of number this is, in plain words (owner, Dec 28): a tendency, a relative rank or an actual statistic. */
+  measure: string;
   /** Before and after, with what each covers; absent for "best" (one season). */
   before?: { label: string; sub: string; value: string; share?: number };
   after?: { label: string; sub: string; value: string; share?: number };
@@ -99,7 +101,8 @@ export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerD
         headline: best.k === "three" ? `He relied ${more ? "more" : "less"} on three-pointers later in his career.` : `He took ${more ? "more" : "fewer"} of his shots at the rim later in his career.`,
         before: { label: all ? "First 3 seasons" : "First 3 qualified seasons", sub: span(early), value: `${Math.round(best.a * 100)}%`, share: best.a },
         after: { label: all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: `${Math.round(best.b * 100)}%`, share: best.b },
-        unit: best.k === "three" ? "Share of his shots taken from three (average of the three seasons)" : "Share of his shots taken within 3 feet (average of the three seasons)",
+        measure: "Playing tendency · where his shots came from, not how well he made them",
+        unit: best.k === "three" ? "Share of his shots taken from three (average of the three seasons)." : "Share of his shots taken within 3 feet (average of the three seasons).",
       };
     }
   }
@@ -117,13 +120,16 @@ export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerD
     const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
     return {
       kind: "rank",
-      headline: `${DIMENSION_DISPLAY_LABEL[top.dim]} ${top.delta > 0 ? "rose" : "fell"} from his first qualified season to his last.`,
+      // A percentile says where he ranked among that season's players, not how many points (or blocks) he had, and
+      // higher means more of it, not better basketball (owner, Dec 28: "Scoring fell" read as fewer points).
+      headline: `His ${DIMENSION_DISPLAY_LABEL[top.dim].toLowerCase()} rank ${top.delta > 0 ? "rose" : "fell"} relative to other eligible players.`,
+      measure: "Relative rank · compared with each season's other players, not his raw totals",
       before: { label: "First qualified season", sub: top.first.season_label, value: ord(a) },
       after: { label: "Last qualified season", sub: top.last.season_label, value: ord(b) },
-      unit: "Percentile among that season's eligible players (500+ minutes, 20+ games). 50th is the middle; higher means more of it, not better.",
+      unit: `${DIMENSION_DISPLAY_LABEL[top.dim]} percentile among eligible players in each season (500+ minutes, 20+ games). 50th is the middle; higher means more of it than other players, not better basketball.`,
     };
   }
   const q2 = seasons.filter((s) => s.qualified !== false && s.basic.pts != null);
   const bestPts = [...q2].sort((x, y) => (y.basic.pts ?? 0) - (x.basic.pts ?? 0))[0];
-  return bestPts ? { kind: "best", headline: `His best scoring season was ${bestPts.season_label}, at ${bestPts.basic.pts!.toFixed(1)} points per game.`, unit: "Points per game, qualified seasons" } : null;
+  return bestPts ? { kind: "best", headline: `His best scoring season was ${bestPts.season_label}, at ${bestPts.basic.pts!.toFixed(1)} points per game.`, measure: "Actual statistic · points per game", unit: "His highest points per game among his qualified seasons (500+ minutes, 20+ games)." } : null;
 }

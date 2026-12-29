@@ -192,6 +192,9 @@ export interface IdentityFact {
   key: IdentityKey;
   figure: string;
   caption: string;
+  /** the caption in two parts, for cards: what the number is, and how it compares with the season's group */
+  what: string;
+  vs: string;
   /** how far toward either end of the season's group, 0.5-1 */
   strength: number;
 }
@@ -238,8 +241,9 @@ export function identityFacts(f: Pick<PatternFile, "identity" | "player">, max =
     const [v, below, above, n] = r;
     const high = below >= above;
     const strength = (high ? below : above) / n;
-    const caption = `${high ? d.high : d.low}, ${rankWords(r, high, d.key === "per36" ? "count" : "share")}${d.base}`;
-    return [{ key: d.key, group: d.group, figure: d.figure(v), caption, strength, high }];
+    const vs = rankWords(r, high, d.key === "per36" ? "count" : "share");
+    const caption = `${high ? d.high : d.low}, ${vs}${d.base}`;
+    return [{ key: d.key, group: d.group, figure: d.figure(v), caption, what: `${high ? d.high : d.low}${d.key === "unast2" ? "" : d.base}`, vs, strength, high }];
   }).sort((x, y) => y.strength - x.strength);
   const pick = (min: number) => {
     const used = new Set<string>();
@@ -247,7 +251,7 @@ export function identityFacts(f: Pick<PatternFile, "identity" | "player">, max =
     for (const x of all) {
       if (x.strength < min || used.has(x.group)) continue;
       used.add(x.group);
-      out.push({ key: x.key, figure: x.figure, caption: x.caption, strength: x.strength });
+      out.push({ key: x.key, figure: x.figure, caption: x.caption, what: x.what, vs: x.vs, strength: x.strength });
       if (out.length >= max) break;
     }
     return out;

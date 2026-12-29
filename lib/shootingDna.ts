@@ -107,7 +107,19 @@ export interface Observation {
 /** The headline as structured display data (same values as `headline`), so each kind of insight gets its own layout. */
 export type ShootingDnaLead =
   | { type: "accuracy"; zone: ShotZoneKey; zoneLabel: string; player: number; league: number }
-  | { type: "share"; figure: string; caption: string; group: GroupKey | null };
+  | { type: "share"; figure: string; caption: string; group: GroupKey | null; title?: string; context?: string };
+
+/**
+ * The discovery line above an unusual share (owner, Dec 28): plain basketball words for what the existing ranks already
+ * show. Only used when the share is unusual for the season (90th percentile or beyond either way); describes where he
+ * shoots, never how well or why.
+ */
+export const TENDENCY_TITLE: Record<GroupKey, { high: string; low: string }> = {
+  close: { high: "He does his damage inside", low: "He rarely shoots near the basket" },
+  mid: { high: "He lives in the mid-range", low: "He skips the mid-range" },
+  three: { high: "He lives beyond the arc", low: "He rarely shoots threes" },
+};
+export const CORNER_TITLE = { high: "A corner-three shooter", low: "Few of his threes come from the corners" };
 
 export interface ShootingDnaSummary {
   status: "ok" | "limited" | "too_few";
@@ -141,6 +153,7 @@ export interface SummaryInput {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const fmt = (n: number) => n.toLocaleString("en-US");
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const ZONE_LABEL: Record<ShotZoneKey, string> = Object.fromEntries([...BANDS, DEEP_BAND].map((b) => [b.key, b.label])) as Record<ShotZoneKey, string>;
 const ACCURACY_LABEL: Record<ShotZoneKey, string> = {
   x0_3: "at the rim (0–3 ft)", x3_10: "from 3–10 ft", x10_16: "from 10–16 ft", x16_3p: "on long twos (16 ft to the 3-point line)", x3p: "on threes inside 30 ft", x3d: "on threes from 30+ ft",
@@ -229,17 +242,21 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
 
   // Headline: a same-season tendency at the 95th percentile or beyond comes first; then an accuracy note; then an
   // unusual corner share; then a weaker tendency (90th-94th); otherwise his most common shot area.
+  // Which tendency (owner, Dec 28): when he is unusual both ways, the story is what he does, not what he avoids, so an
+  // unusually high share leads over an unusually low one (Giannis 2026-27: 71% within 10 ft, not "only 12% threes").
+  // Same ranks and thresholds; only the choice between two already-unusual shares changes.
   type Lead = "tendency" | "accuracy" | "corner" | "common";
+  const tend = unusual.find((u) => u.high) ?? unusual[0];
   const strong = unusual[0] && unusual[0].strength >= 95;
-  const lead: Lead = strong ? "tendency" : best ? "accuracy" : cornerFact && cornerFact.strength >= 95 ? "corner" : unusual[0] ? "tendency" : cornerFact ? "corner" : "common";
+  const lead: Lead = strong ? "tendency" : best ? "accuracy" : cornerFact && cornerFact.strength >= 95 ? "corner" : tend ? "tendency" : cornerFact ? "corner" : "common";
   const ordered = [...GROUP_ORDER].sort((a, b) => share(b) - share(a));
   const headline =
-    lead === "tendency" ? tendencyShort(unusual[0])
+    lead === "tendency" ? tendencyShort(tend!)
     : lead === "accuracy" ? accHeadline
     : lead === "corner" ? cornerShort
     : `${pct(share(ordered[0]))} of his shots ${SHOT_SENTENCE[ordered[0]][0]}.`;
   const kicker = lead === "tendency" || lead === "corner" ? `Unusual for ${seasonLabel}` : lead === "accuracy" ? `Well above the ${seasonLabel} league rate` : canCompare ? `Nothing unusual in his shot mix for ${seasonLabel}` : null;
-  const headGroup = lead === "tendency" ? unusual[0].g : lead === "common" ? ordered[0] : null;
+  const headGroup = lead === "tendency" ? tend!.g : lead === "common" ? ordered[0] : null;
 
   const obs: Observation[] = [];
   const short = (g: GroupKey) => (g === "mid" ? "mid-range (10 ft–3-pt line)" : g === "close" ? "within 10 ft" : "threes");
@@ -272,8 +289,8 @@ export function shootingDnaSummary(input: SummaryInput): ShootingDnaSummary {
 
   const leadData: ShootingDnaLead =
     lead === "accuracy" && best ? { type: "accuracy", zone: best.z, zoneLabel: ACCURACY_LABEL[best.z], player: best.fg, league: best.lg }
-    : lead === "tendency" ? { type: "share", figure: pct(share(unusual[0].g)), caption: `of his shots ${SHOT_SENTENCE[unusual[0].g][0]}`, group: unusual[0].g }
-    : lead === "corner" && cornerFact ? { type: "share", figure: pct(cornerFact.cs), caption: "of his three-point attempts came from the corners", group: null }
+    : lead === "tendency" ? { type: "share", figure: pct(share(tend!.g)), caption: `of his shots ${SHOT_SENTENCE[tend!.g][0]}`, group: tend!.g, title: TENDENCY_TITLE[tend!.g][tend!.high ? "high" : "low"], context: `${cap(compare(tend!.r, tend!.high))} players with ${MIN_COMPARE_FGA}+ shots in ${seasonLabel}.` }
+    : lead === "corner" && cornerFact ? { type: "share", figure: pct(cornerFact.cs), caption: "of his three-point attempts came from the corners", group: null, title: CORNER_TITLE[cornerFact.high ? "high" : "low"], context: `${cap(compare(cornerFact.r, cornerFact.high))} players with ${MIN_THREES}+ threes in ${seasonLabel}.` }
     : { type: "share", figure: pct(share(ordered[0])), caption: `of his shots ${SHOT_SENTENCE[ordered[0]][0]}`, group: ordered[0] };
 
   return {

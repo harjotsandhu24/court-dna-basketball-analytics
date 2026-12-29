@@ -1,3 +1,5 @@
+import PlayerPhoto from "@/components/PlayerPhoto";
+import { bandStyle } from "@/components/live/PlayedLike";
 import type { GroupKey, ShootingDnaSummary, ShootingProfile } from "@/lib/shootingDna";
 
 /**
@@ -18,13 +20,8 @@ const BAR: { key: GroupKey; label: string; bar: string; text: string }[] = [
 /** Statistical figures: upright sans, bold, tabular digits. */
 const NUM = "font-sans font-bold tabular-nums tracking-tight";
 
-const ROW_TAG: Record<string, string> = {
-  scoring: "Points from made field goals",
-  accuracy: "Accuracy",
-  threes: "Three-point attempts",
-};
 
-export default function ShootingDnaVisual({ summary, profile, playerName, compact = false }: { summary: ShootingDnaSummary; profile: ShootingProfile | null; playerName?: string; compact?: boolean }) {
+export default function ShootingDnaVisual({ summary, profile, playerName, compact = false, playerId, team }: { summary: ShootingDnaSummary; profile: ShootingProfile | null; playerName?: string; compact?: boolean; playerId?: string; team?: string | null }) {
   const lead = summary.lead;
   // Same rounding as the summary (Math.round of attempts / located shots); each share is rounded on its own.
   const mix = profile && profile.n > 0 ? BAR.map((b) => ({ ...b, share: profile.groups[b.key].attempts / profile.n, pct: Math.round((profile.groups[b.key].attempts / profile.n) * 100) })) : null;
@@ -44,39 +41,48 @@ export default function ShootingDnaVisual({ summary, profile, playerName, compac
 
   return (
     <div className="min-w-0" data-shooting-visual data-shooting-lead={lead?.type ?? "none"}>
+      <div className={compact ? "" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-8"}>
+      <div className="min-w-0">
+      {compact ? (
+        <>
       {summary.kicker && <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-shooting-kicker>{summary.kicker}</p>}
-
-      {/* The headline sentence stays for screen readers; the layout below shows the same facts. */}
-      <p className="sr-only" data-shooting-headline>{summary.headline}</p>
-
-      {lead?.type === "accuracy" ? (
-        <div className="mt-2" data-shooting-insight="accuracy" aria-hidden="true">
-          <p className="text-sm font-semibold text-ink">Shooting accuracy {lead.zoneLabel}</p>
-          <div className="mt-2 grid grid-cols-2 gap-x-5">
-            {[
-              { label: who, v: lead.player, fill: "bg-court-orange", tone: "text-court-orange-bright" },
-              { label: "League average", v: lead.league, fill: "bg-[#8fa3bf]", tone: "text-ink-light" },
-            ].map((x) => (
-              <div key={x.label} className="min-w-0">
-                <p className={`${NUM} ${compact ? "text-2xl" : "text-[1.75rem]"} leading-none ${x.tone}`}>{(x.v * 100).toFixed(1)}%</p>
-                <p className="mt-1 truncate text-xs text-stone-light">{x.label}</p>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${x.fill}`} style={{ width: `${x.v * 100}%` }} /></div>
-              </div>
-            ))}
+  
+        {/* The headline sentence stays for screen readers; the layout below shows the same facts. */}
+        <p className="sr-only" data-shooting-headline>{summary.headline}</p>
+  
+        {lead?.type === "accuracy" ? (
+          <div className="mt-2" data-shooting-insight="accuracy" aria-hidden="true">
+            <p className="text-sm font-semibold text-ink">Shooting accuracy {lead.zoneLabel}</p>
+            <div className="mt-2 grid grid-cols-2 gap-x-5">
+              {[
+                { label: who, v: lead.player, fill: "bg-court-orange", tone: "text-court-orange-bright" },
+                { label: "League average", v: lead.league, fill: "bg-[#8fa3bf]", tone: "text-ink-light" },
+              ].map((x) => (
+                <div key={x.label} className="min-w-0">
+                  <p className={`${NUM} ${compact ? "text-2xl" : "text-[1.75rem]"} leading-none ${x.tone}`}>{(x.v * 100).toFixed(1)}%</p>
+                  <p className="mt-1 truncate text-xs text-stone-light">{x.label}</p>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${x.fill}`} style={{ width: `${x.v * 100}%` }} /></div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs font-semibold text-court-orange-bright" data-shooting-gap>About {Math.round(gap)} more makes per 100 attempts than the league <span className="font-normal text-stone-light">({gap.toFixed(1)} percentage points)</span></p>
           </div>
-          <p className="mt-2 text-xs font-semibold text-court-orange-bright" data-shooting-gap>About {Math.round(gap)} more makes per 100 attempts than the league <span className="font-normal text-stone-light">({gap.toFixed(1)} percentage points)</span></p>
-        </div>
-      ) : lead?.type === "share" ? (
-        <div className="mt-2" data-shooting-insight="share" aria-hidden="true">
-          <p className={`${NUM} ${compact ? "text-[2.5rem]" : "text-5xl"} leading-none text-court-orange-bright`} data-shooting-figure>{lead.figure}</p>
-          <p className={`mt-1.5 font-semibold leading-snug text-ink ${compact ? "text-sm" : "text-[15px]"}`}>{lead.caption.charAt(0).toUpperCase() + lead.caption.slice(1)}.</p>
-        </div>
+        ) : lead?.type === "share" ? (
+          <div className="mt-2" data-shooting-insight="share" aria-hidden="true">
+            <p className={`${NUM} ${compact ? "text-[2.5rem]" : "text-5xl"} leading-none text-court-orange-bright`} data-shooting-figure>{lead.figure}</p>
+            <p className={`mt-1.5 font-semibold leading-snug text-ink ${compact ? "text-sm" : "text-[15px]"}`}>{lead.caption.charAt(0).toUpperCase() + lead.caption.slice(1)}.</p>
+          </div>
+        ) : (
+          <p className="mt-1 text-[15px] font-semibold leading-snug text-ink" aria-hidden="true">{summary.headline}</p>
+        )}
+        </>
       ) : (
-        <p className="mt-1 text-[15px] font-semibold leading-snug text-ink" aria-hidden="true">{summary.headline}</p>
+        <LeadCard summary={summary} who={who} gap={gap} playerId={playerId} playerName={playerName} team={team} />
       )}
-
+      </div>
+      <div className="min-w-0">
       {mix && (
-        <div className="mt-4 border-t border-white/10 pt-3" data-shooting-mix>
+        <div className={compact ? "mt-4 border-t border-white/10 pt-3" : "pt-1"} data-shooting-mix>
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-light">Where he shoots <span className="font-normal normal-case tracking-normal text-stone">· share of shot attempts</span></p>
           <div className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`Shot attempts: ${mix.map((m) => `${m.pct}% ${m.label.toLowerCase()}`).join(", ")}`}>
             {mix.map((m) => m.share > 0 && <span key={m.key} className={`${m.bar} h-full first:rounded-l-full last:rounded-r-full`} style={{ width: `${m.share * 100}%` }} />)}
@@ -94,15 +100,73 @@ export default function ShootingDnaVisual({ summary, profile, playerName, compac
       )}
 
       {rows.length > 0 && (
-        <ul className="mt-3 space-y-2.5 border-t border-white/10 pt-3" data-shooting-observations>
+        <ul className={`mt-3 space-y-3 border-t border-white/10 pt-3 ${compact ? "" : "lg:space-y-0 lg:divide-y lg:divide-white/10 lg:pt-0"}`} data-shooting-observations>
           {rows.map((o) => (
-            <li key={o.tag + o.text} className="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-2" data-shooting-observation={o.kind}>
-              <span className={`${NUM} text-lg leading-none text-court-orange-bright`} aria-hidden="true">{o.figure}</span>
-              <span className="min-w-0 text-[13px] leading-snug text-ink-light"><span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-stone">{ROW_TAG[o.kind] ?? o.tag}</span><span className="sr-only">{o.figure} </span>{o.caption}</span>
+            <li key={o.tag + o.text} className={`grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-x-3 ${compact ? "" : "sm:grid-cols-[6rem_minmax(0,1fr)] lg:py-3"}`} data-shooting-observation={o.kind}>
+              <span className={`${NUM} ${compact ? "text-lg" : "text-2xl sm:text-3xl"} leading-none text-court-orange-bright`} aria-hidden="true">{o.figure}</span>
+              <span className="min-w-0 text-[13.5px] leading-snug">
+                <span className="sr-only">{o.figure} </span>
+                <span className="block font-semibold text-ink">{o.caption ? o.caption.charAt(0).toUpperCase() + o.caption.slice(1) : o.text}</span>
+                {o.kind === "scoring" && <span className="mt-0.5 block text-[12px] text-stone-light" data-shooting-ft>Made twos and threes only; free throws aren&rsquo;t counted</span>}
+              </span>
             </li>
           ))}
         </ul>
       )}
+      </div>
+      </div>
+    </div>
+  );
+}
+
+const LEAD_TONE: Record<GroupKey, string> = { three: "text-court-orange-bright", close: "text-[#9cc3e6]", mid: "text-stone-light" };
+
+/**
+ * The discovery (owner, Dec 28): the season's most interesting supported fact as a card, in plain words first ("He does
+ * his damage inside"), the number large and upright, what it is a share of, and who he is compared with. The title only
+ * appears when the share is unusual for the season; otherwise the kicker says nothing stood out and nothing is invented.
+ */
+function LeadCard({ summary, who, gap, playerId, playerName, team }: { summary: ShootingDnaSummary; who: string; gap: number; playerId?: string; playerName?: string; team?: string | null }) {
+  const lead = summary.lead;
+  const portrait = !!playerId && lead?.type === "share";
+  return (
+    <div className="relative flex h-full min-h-[11rem] flex-col overflow-hidden rounded-2xl bg-arena-bg/50 p-4 ring-1 ring-white/10 sm:p-5" style={team && lead?.type === "share" ? bandStyle(team, 22) : undefined} data-shooting-hero>
+      {portrait && (
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-[7.5rem] min-[400px]:w-[8.5rem] sm:w-44 [mask-image:linear-gradient(to_left,#000_65%,transparent)]" data-shooting-portrait>
+          <PlayerPhoto playerId={playerId!} name={playerName ?? who} team={team ?? null} size={260} shape="wide" decorative fluid bare preferCutout />
+        </span>
+      )}
+      <div className={`relative ${portrait ? "pr-[6.5rem] min-[400px]:pr-[7.5rem] sm:pr-40" : ""}`}>
+        {summary.kicker && <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-shooting-kicker>{summary.kicker}</p>}
+        <p className="sr-only" data-shooting-headline>{summary.headline}</p>
+        {lead?.type === "share" && lead.title && <p className="mt-1 font-display text-2xl uppercase italic leading-[1.05] tracking-wide text-ink sm:text-[2rem]" data-shooting-title>{lead.title}</p>}
+        {lead?.type === "accuracy" ? (
+          <div className="mt-2" data-shooting-insight="accuracy" aria-hidden="true">
+            <p className="text-[15px] font-semibold text-ink">Shooting accuracy {lead.zoneLabel}</p>
+            <div className="mt-3 grid grid-cols-2 gap-x-5">
+              {[
+                { label: who, v: lead.player, fill: "bg-court-orange", tone: "text-court-orange-bright" },
+                { label: "League average", v: lead.league, fill: "bg-[#8fa3bf]", tone: "text-ink-light" },
+              ].map((x) => (
+                <div key={x.label} className="min-w-0">
+                  <p className={`${NUM} text-4xl leading-none sm:text-5xl ${x.tone}`}>{(x.v * 100).toFixed(1)}%</p>
+                  <p className="mt-1 truncate text-xs text-stone-light">{x.label}</p>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${x.fill}`} style={{ width: `${x.v * 100}%` }} /></div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[13px] font-semibold text-court-orange-bright" data-shooting-gap>About {Math.round(gap)} more makes per 100 attempts than the league <span className="font-normal text-stone-light">({gap.toFixed(1)} percentage points)</span></p>
+          </div>
+        ) : lead?.type === "share" ? (
+          <div className="mt-2" data-shooting-insight="share" aria-hidden="true">
+            <p className={`${NUM} text-6xl leading-none sm:text-7xl ${lead.group ? LEAD_TONE[lead.group] : "text-court-orange-bright"}`} data-shooting-figure>{lead.figure}</p>
+            <p className="mt-2 text-[15px] font-semibold leading-snug text-ink sm:text-lg">{lead.caption.charAt(0).toUpperCase() + lead.caption.slice(1)}.</p>
+            {lead.context && <p className="mt-1.5 text-[12.5px] leading-snug text-ink-light" data-shooting-context>{lead.context}</p>}
+          </div>
+        ) : (
+          <p className="mt-1 text-[15px] font-semibold leading-snug text-ink" aria-hidden="true">{summary.headline}</p>
+        )}
+      </div>
     </div>
   );
 }
