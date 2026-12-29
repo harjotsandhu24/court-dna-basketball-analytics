@@ -26,7 +26,8 @@ import FitName from "@/components/FitName";
 import PlayerViews from "@/components/nav/PlayerViews";
 import SearchContext from "@/components/nav/SearchContext";
 import { surname } from "@/lib/names";
-import { LIVE_SEASON, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveSeasonPayload } from "@/lib/liveSeason";
+import { LIVE_SEASON, liveSeasonMissReason, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveMissReason, type LiveSeasonPayload } from "@/lib/liveSeason";
+import { careerFallback, careerFallbackText } from "@/lib/careerFallback";
 
 const BACK = (
   <Link href="/" className="btn btn-secondary min-h-11 px-4 py-2 text-sm">Back to DNA Daily</Link>
@@ -79,21 +80,22 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   // A current-season link that opens a completed season instead must say so (owner, Dec 29): either this deployment has
   // no current-season data, or he has no games this season.
   const [askedLive] = useState(() => typeof window !== "undefined" && seasonParam(new URLSearchParams(window.location.search).get("season")) === LIVE_SEASON);
-  const [liveMissing, setLiveMissing] = useState(false);
-  // "retired": his last season ended before the current one, so "yet" and "latest completed" would be wrong (owner, Dec 29).
-  const fellBack = askedLive && (!liveSeasonsOn() || !wantsLive || liveMissing) ? (!wantsLive ? "retired" : liveSeasonsOn() ? "none" : "off") : null;
+  const [missReason, setMissReason] = useState<LiveMissReason | undefined>(undefined);
+  const fellBack = careerFallback({ asked: askedLive, liveOn: liveSeasonsOn(), reason: missReason, lastSeason: records[records.length - 1].season });
   useEffect(() => {
-    if (!wantsLive) return;
-    let on = true;
     const asked = seasonParam(new URLSearchParams(window.location.search).get("season")) === LIVE_SEASON;
+    // A current-season link always asks the season API, so "no games" is confirmed rather than assumed from his last
+    // season (owner, Dec 29); otherwise only recent players load it.
+    if (!wantsLive && !(asked && liveSeasonsOn())) return;
+    let on = true;
     loadLiveSeason(playerId)
       .then((p) => {
         if (!on) return;
         setLive(p);
         if (asked && p) setActiveIdx(done.length);
-        else if (asked) { setLiveMissing(true); window.history.replaceState(window.history.state, "", window.location.pathname); }
+        else if (asked) { setMissReason(liveSeasonMissReason(playerId) ?? "error"); window.history.replaceState(window.history.state, "", window.location.pathname); }
       })
-      .catch(() => { if (on && asked) setLiveMissing(true); });
+      .catch(() => { if (on && asked) setMissReason("error"); });
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per player (the component is keyed by player)
   }, []);
@@ -154,9 +156,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
       {/* The same player's other views (replaces the header's profile / current-season buttons). */}
       {fellBack && !noCurrent && (
         <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-fell-back={fellBack}>
-          {fellBack === "retired"
-            ? `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games in COURT DNA. This shows ${done[done.length - 1].season_label}, his most recent season.`
-            : `${fellBack === "off" ? `${seasonLabel(LIVE_SEASON)} so far isn\u2019t available here` : `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games yet`}, so this shows ${done[done.length - 1].season_label}, his latest completed season.`}
+          {careerFallbackText(fellBack, anchor.player, done[done.length - 1].season_label)}
         </p>
       )}
       {noCurrent && (
