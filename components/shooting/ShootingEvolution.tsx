@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { seasonLabel } from "@/lib/config";
 import {
-  EVOLUTION_METRICS, EVOLUTION_MIN_FGA, evolutionChanges, evolutionSeries, type EvolutionFile, type EvolutionMetric,
+  AB3_NOTE, EVOLUTION_METRICS, EVOLUTION_MIN_FGA, evolutionChanges, evolutionSeries, type EvolutionFile, type EvolutionMetric,
   type EvolutionSeason,
 } from "@/lib/shotPatterns";
 import { loadEvolutionFile } from "@/lib/shotPatternsData";
@@ -69,6 +69,7 @@ export default function ShootingEvolution({ playerId, playerName, season, live }
         ))}
       </div>
 
+      {metric === "ab3" && <p className="mt-2 text-xs text-stone" data-ab3-note>{AB3_NOTE}</p>}
       <div ref={chart} className="mt-4 overflow-x-auto" data-evolution-chart>
         {/* Phones: a narrow gutter for the axis labels, so "40%" never sits on the first bar's value (Dec 16). */}
         <div className="relative flex h-56 items-end gap-[3px] max-sm:pl-7 sm:h-64 sm:gap-1.5" style={{ minWidth: `${Math.max(pts.length * 30, 280)}px` }} role="img" aria-label={`${meta.label} by season: ${pts.map((p) => `${seasonLabel(p.season)} ${p.value != null ? fmt(p.value) : "no recorded shots"}`).join(", ")}`}>

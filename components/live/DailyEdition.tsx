@@ -87,9 +87,23 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
         <FreshnessNote f={fresh} className="mt-2" />
       </div>
 
+      {/* A compact jump bar (owner, Dec 28): plain links to the sections this edition has; not sticky, so it never covers
+          content, and it scrolls sideways on narrow phones instead of wrapping into a second block. */}
+      <nav aria-label="On this page" className="mt-4 -mx-1 flex gap-1.5 overflow-x-auto px-1 pr-6 [mask-image:linear-gradient(to_right,#000_85%,transparent)] [scrollbar-width:none] sm:pr-1 sm:[mask-image:none]" data-jump-bar>
+        {[
+          { href: "#featured", label: "Featured", on: true },
+          { href: "#trending", label: "Trending", on: !!storyDate },
+          { href: "#standouts", label: "Standouts", on: !!storyDate },
+          { href: "#matchups", label: "Matchups", on: upcoming.length > 0 },
+          { href: "#explore", label: "Explore", on: true },
+        ].filter((x) => x.on).map((x) => (
+          <a key={x.href} href={x.href} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-white/10 px-3 text-[13px] font-semibold text-ink-light transition-colors hover:border-court-orange/60 hover:text-ink sm:px-3.5" data-jump={x.href.slice(1)}>{x.label}</a>
+        ))}
+      </nav>
+
       {/* Featured performances (owner, Dec 15): one spread. The strongest is the lead story in the approved editorial
           treatment; the others follow beneath it as smaller versions of the same story. Order is the visual hierarchy. */}
-      <section className="mt-6 min-w-0" aria-labelledby="featured-h" data-featured>
+      <section id="featured" className="mt-6 min-w-0 scroll-mt-20" aria-labelledby="featured-h" data-featured>
         <SectionHeading
           id="featured-h"
           aside={incomplete && slate && stories.length > 0 ? (
@@ -115,7 +129,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
             <div className="mt-3 overflow-hidden rounded-3xl bg-arena-panel/80 ring-1 ring-white/5" data-featured-grid={stories.length}>
               <LeadStory s={s} story={stories[0]} storyDate={storyDate} name={name} />
               {stories.length > 1 && (
-                <div className={`grid divide-y divide-white/5 border-t border-white/5 ${stories.length === 3 ? "lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:divide-x lg:divide-y-0" : ""}`} data-featured-supporting={stories.length - 1}>
+                <div className={`grid divide-y-[6px] divide-arena-bg border-t-[6px] border-arena-bg ${stories.length === 3 ? "lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:divide-x-[6px] lg:divide-y-0" : ""}`} data-featured-supporting={stories.length - 1}>
                   {stories.slice(1).map((f, i) => (
                     <SupportingStory key={f.performance.line.gameId + f.performance.line.playerId} s={s} story={f} index={i + 1} storyDate={storyDate} wide={stories.length === 2} name={name} />
                   ))}
@@ -136,7 +150,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Trending players: faces first, the change in one number */}
       {storyDate && (
-        <section aria-labelledby="trends-h" className="mt-12 min-w-0">
+        <section id="trending" aria-labelledby="trends-h" className="mt-12 min-w-0 scroll-mt-20 border-t border-white/[0.06] pt-8">
           <SectionHeading id="trends-h" aside={<span className="text-sm text-stone">Last {TREND_RECENT} games vs. all earlier games</span>}>Trending players</SectionHeading>
           {/* Phones show both groups as compact grids, so the first one gets its own label too (owner, Dec 16 audit). */}
           {trends.fallers.length > 0 && <h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-stone sm:hidden">Scoring more</h3>}
@@ -155,7 +169,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Standouts: the full night's leaderboard, kept compact */}
       {storyDate && (
-        <section aria-labelledby="standouts-h" className="group/so mt-12 min-w-0">
+        <section id="standouts" aria-labelledby="standouts-h" className="group/so mt-12 min-w-0 scroll-mt-20 border-t border-white/[0.06] pt-8">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
           <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other rare stat lines, ranked by how few performances this season matched them.</p>
           {incomplete && slate && (
@@ -254,7 +268,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
 
       {/* Tonight's matchups */}
       {upcoming.length > 0 && (
-        <section aria-labelledby="matchups-h" className="mt-12">
+        <section id="matchups" aria-labelledby="matchups-h" className="mt-12 scroll-mt-20 border-t border-white/[0.06] pt-8">
           <SectionHeading id="matchups-h" aside={<span className="text-sm text-stone">Records before tip-off</span>}>{isToday ? "Tonight's matchups" : "Matchups"}</SectionHeading>
           <ul className="mt-3 grid gap-x-10 border-t border-line md:grid-cols-2">
             {upcoming.map((g) => (

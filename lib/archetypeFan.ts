@@ -207,7 +207,11 @@ export function archetypeLead(rec: Pick<PlayerSeasonRecord, "archetype" | "pos_g
   }
   // strengths first; comparisons share one "than the average eligible player", near-average ones one "as the average …"
   const parts = [...strong, ...plain, ...(more.length ? [`${join(more)} ${THAN_AVG}`] : []), ...(near.length ? [`${join(near)} ${NEAR_AVG}`] : [])];
-  return `${noun} who ${join(parts)}${tail}.`;
+  // Archetypes open to every position (Primary Creator, Two-Way Scorer, Connector) describe what he does, not his listed
+  // position: a power forward is grouped as a Big, but Tatum or Durant creating offense isn't "a big man" (owner, Dec 28,
+  // wording only; the grouping and the archetype rules are unchanged).
+  const who = ex.rule.groups ? noun : "A player";
+  return `${who} who ${join(parts)}${tail}.`;
 }
 
 /** Labelled per-game context for a rating (box score only; not the rating's measure). */

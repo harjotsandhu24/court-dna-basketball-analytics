@@ -41,12 +41,12 @@ describe("Shooting DNA preview: takeaways and compact columns (finding 1)", () =
     expect(cols.map((c) => [c.label, c.a.value, c.b.value, c.phrase])).toEqual([
       ["Mid-range", "15%", "16%", "Similar shot selection"],
       ["Shots per 36 min", "19.0", "18.9", "Nearly identical volume"],
-      ["Non-corner threes*", "21%", "23%", "Booker took slightly more"],
+      ["Above-the-break threes*", "21%", "23%", "Booker took slightly more"],
     ]);
   });
 
   it("'Non-corner threes' is the site's above-the-break zone: not corner, under 30 ft, deep threes separate", () => {
-    expect(ZONE_SHORT.ab3).toBe("Non-corner threes*");
+    expect(ZONE_SHORT.ab3).toBe("Above-the-break threes*"); // owner, Dec 28: one name site-wide (same zone)
     expect(NON_CORNER_NOTE).toMatch(/under 30 ft/);
     expect(NON_CORNER_NOTE).toMatch(/Deep threes \(30\+ ft\) are counted separately/);
     // The frozen build script: threes are deep at 30+ ft first, then corner (y <= 9.2 ft), and everything else is ab3.

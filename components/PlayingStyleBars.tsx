@@ -49,9 +49,12 @@ export default function PlayingStyleBars({
   const reference = !eligible || smallSample;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const rows = styleRows(traits);
-  // What stands out (Dec 28 brief): his most distinctive traits, i.e. the ranked rows in the group's top or bottom 25%,
-  // farthest from the 50th first, at most two. A compact line, not another card; every bar below stays.
-  const standouts = reference ? [] : rows.filter((r) => r.shown != null && r.band?.label).sort((x, y) => Math.abs(y.shown! - 50) - Math.abs(x.shown! - 50)).slice(0, 2);
+  // Distinctive traits stand out inside the bars themselves (owner, Dec 28: no separate line repeating the numbers):
+  // ranked rows in the group's top or bottom 25% keep the full orange bar, an orange value and a filled band; the
+  // others are drawn quieter. With none distinctive, or an unranked season, every bar stays full.
+  const distinct = (r: (typeof rows)[number]) => !reference && r.shown != null && !!r.band?.label;
+  const anyDistinct = rows.some(distinct);
+  const quiet = (r: (typeof rows)[number]) => anyDistinct && !distinct(r);
   const measures = (dim: string): Compared[] =>
     stats ? (RATING_INPUTS[dim as TraitDimension] ?? []).map((k) => compare(k, stats[k], averages?.[k])).filter((c): c is Compared => c != null) : [];
   const grid = inlineMeans
@@ -70,20 +73,7 @@ export default function PlayingStyleBars({
         )}
         <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>50th = the middle of the group. Tendencies, not quality: higher means more of it, not better.</p>
       </div>
-      {!reference && rows.some((r) => r.shown != null) && (
-        <div className="mt-3" data-style-standout>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">{standouts.length ? "Stands out" : "Balanced"}</p>
-          <p className="mt-0.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px] leading-snug text-ink">
-            {standouts.length
-              ? standouts.map((r) => (
-                  <span key={r.dim} className="whitespace-nowrap" data-style-standout-trait={r.dim}>
-                    <strong className="font-semibold">{r.label}</strong> {ordinal(r.shown!)} <span className="text-stone">({r.band!.label!.toLowerCase()})</span>
-                  </span>
-                ))
-              : "No category in the top or bottom 25% of the group."}
-          </p>
-        </div>
-      )}
+
 
       {/* The bar scale, aligned with the bars: 0, 50, 100. */}
       <div className={`mt-3 hidden items-end gap-x-3 text-[11px] text-stone sm:grid ${grid}`} aria-hidden="true">
@@ -106,6 +96,7 @@ export default function PlayingStyleBars({
             className={`grid items-center gap-x-3 gap-y-1.5 border-b border-white/5 py-2.5 last:border-b-0 ${grid}`}
             data-style-row={r.dim}
             data-style-value={r.value ?? ""}
+            data-style-distinct={distinct(r) ? "true" : undefined}
           >
             <span className="sr-only">{r.value == null ? `${r.label}: unavailable.` : reference ? `${r.label}: ${ordinal(r.shown!)} percentile, a reference placement on the ${seasonLabel} scale (not ranked).` : `${r.label}: ${ordinal(r.shown!)} percentile${r.band!.label ? `, ${r.band!.label.toLowerCase()}` : ""} among ${seasonLabel} eligible players.`}</span>
             {stats && measures(r.dim).length ? (
@@ -129,14 +120,14 @@ export default function PlayingStyleBars({
             )}
             {/* Phones: value and band share the label's line; the bar runs full width below. */}
             <span className="flex items-center gap-2 justify-self-end sm:hidden" aria-hidden="true">
-              {r.shown == null ? <span className="text-xs text-stone">Unavailable</span> : <span className="font-display text-lg leading-none text-ink tabular"><Ord n={r.shown} /></span>}
-              {r.band && (reference || r.band.label) && <span className="rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light" data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span>}
+              {r.shown == null ? <span className="text-xs text-stone">Unavailable</span> : <span className={`font-display text-lg leading-none tabular ${distinct(r) ? "text-court-orange-bright" : "text-ink"}`}><Ord n={r.shown} /></span>}
+              {r.band && (reference || r.band.label) && <span className={`rounded-full border px-2 py-0.5 text-[11px] leading-tight ${distinct(r) ? "border-court-orange/60 bg-court-orange/15 font-semibold text-court-orange-bright" : "border-line-strong text-stone-light"}`} data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span>}
             </span>
             <span className="relative col-span-2 h-3 sm:col-span-1" aria-hidden="true" data-style-track data-testid={r.value == null ? "trait-bar-missing" : undefined}>
               <span className={`absolute inset-0 rounded-full bg-arena-panel-strong ${r.value == null ? "border border-dashed border-line-strong bg-transparent" : ""}`} />
               {r.value != null && (
                 <motion.span
-                  className="absolute inset-y-0 left-0 rounded-full bg-court-orange-bright"
+                  className={`absolute inset-y-0 left-0 rounded-full ${quiet(r) ? "bg-court-orange-bright/45" : "bg-court-orange-bright"}`}
                   data-style-fill
                   initial={reduce ? false : { width: 0 }}
                   animate={{ width: `${r.value}%` }}
@@ -146,9 +137,9 @@ export default function PlayingStyleBars({
               {/* The 50th percentile of the rating (a percentile mark, not the eligible-player average, which is a raw stat). */}
               <span className="absolute -inset-y-1.5 left-1/2 w-0 border-l-[1.5px] border-dashed border-white/40" data-style-median />
             </span>
-            <span className="hidden text-right font-display text-xl leading-none text-ink tabular sm:block" aria-hidden="true">{r.shown == null ? "—" : <Ord n={r.shown} />}</span>
+            <span className={`hidden text-right font-display text-xl leading-none tabular sm:block ${distinct(r) ? "text-court-orange-bright" : "text-ink"}`} aria-hidden="true">{r.shown == null ? "—" : <Ord n={r.shown} />}</span>
             <span className="hidden sm:block" aria-hidden="true">
-              {r.band ? (reference || r.band.label) && <span className="inline-block whitespace-nowrap rounded-full border border-line-strong px-2 py-0.5 text-[11px] leading-tight text-stone-light" data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
+              {r.band ? (reference || r.band.label) && <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-tight ${distinct(r) ? "border-court-orange/60 bg-court-orange/15 font-semibold text-court-orange-bright" : "border-line-strong text-stone-light"}`} data-style-band={reference ? "reference" : r.band.label}>{reference ? "Reference" : r.band.label}</span> : <span className="text-xs text-stone">Unavailable</span>}
             </span>
             {inlineMeans && <span className="hidden text-xs leading-snug text-stone xl:block" aria-hidden="true">{r.means}</span>}
             {stats && open[r.dim] && (

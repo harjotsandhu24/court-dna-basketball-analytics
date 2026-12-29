@@ -451,7 +451,8 @@ describe("evidence hierarchy (CLAUDE.md): tier 2 observations when no top-15 sta
   });
   it("ordinary specialist: Grayson Allen 2025-26 shows the inputs the lead names (usage, not points per 100)", () => {
     const f = fan(find(2026, "Grayson Allen"));
-    expect(f.lead).toBe("A guard who rarely turns the ball over and is a primary scoring option.");
+    // Primary Creator is open to every position: neutral noun (owner, Dec 28), not his listed position
+    expect(f.lead).toBe("A player who rarely turns the ball over and is a primary scoring option.");
     expect(f.observations.map((o) => o.key)).toEqual(["usg", "tov_pct"]);
   });
   it("exceptional players keep tier 1 only: Gilgeous-Alexander 2025-26 and Gobert's approved per-game lines", () => {

@@ -60,12 +60,12 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   return [match, often, differ];
 }
 
-/** Short zone labels for the compact columns. "Non-corner threes" (the owner's example wording, kept) is the site's above-the-break zone: threes that are
+/** Short zone labels for the compact columns. "Above-the-break threes" (owner, Dec 28: one name site-wide; the same zone as the preview's former "Non-corner threes"): threes that are
  * not corner threes and are under 30 ft (deep threes are their own zone), so it always carries the footnote. */
 export const ZONE_SHORT: Record<Zone7, string> = {
-  rim: "At the rim", short: "Close range", mid: "Mid-range", long2: "Long twos", corner3: "Corner threes", ab3: "Non-corner threes*", deep3: "Deep threes (30+ ft)",
+  rim: "At the rim", short: "Close range", mid: "Mid-range", long2: "Long twos", corner3: "Corner threes", ab3: "Above-the-break threes*", deep3: "Deep threes (30+ ft)",
 };
-export const NON_CORNER_NOTE = "*Non-corner threes: threes from outside the corners, under 30 ft. Deep threes (30+ ft) are counted separately.";
+export const NON_CORNER_NOTE = "*Above-the-break threes: threes from outside the corners, under 30 ft. Deep threes (30+ ft) are counted separately.";
 
 export interface StatColumn {
   key: StoryCard["key"];

@@ -236,10 +236,13 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   Playing Style ("Stands out" line), What made this special (visible reason tag), Game Shooting DNA (biggest supported
   change first), Shooting Identity (league gap as makes per 100), Shooting DNA "Find similar players" / "Compare any two"
   (descriptive only), Player Evolution game log without the duplicate column.
-- Homepage restructuring: NOT built. Desktop + phone proposal (claude.ai/artifact/TtkH7vwjb7tC3GHHHiHTNo) awaits review;
-  lead chart and main historical comparison stay visible in it.
-- Open: "Non-corner threes*" (homepage preview, owner's example) vs "Above-the-break" elsewhere; Tatum/LeBron/Durant
-  and other listed PFs described as "big man" and, for Big-only archetypes, classified through PF → Big.
+- Dec 28 refinements [144], approved and built: homepage spacing, section hairlines, story separation band, consistent
+  headers, "Why they match / Where they differ / Also close", a compact non-sticky jump bar (no "Story 1 of 2" labels;
+  lead-plus-two, lead chart, reveals and the five previews unchanged); Shooting DNA lighter copy, pair portraits and
+  discovery first; Playing Style emphasis inside the bars; one name + explanation for above-the-break threes; featured
+  "Top X%" from his rank; zone bar scales that hold every share; "A player who…" for all-position archetypes.
+- Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
+  2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
