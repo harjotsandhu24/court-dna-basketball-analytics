@@ -80,7 +80,8 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   // no current-season data, or he has no games this season.
   const [askedLive] = useState(() => typeof window !== "undefined" && seasonParam(new URLSearchParams(window.location.search).get("season")) === LIVE_SEASON);
   const [liveMissing, setLiveMissing] = useState(false);
-  const fellBack = askedLive && (!liveSeasonsOn() || !wantsLive || liveMissing) ? (liveSeasonsOn() ? "none" : "off") : null;
+  // "retired": his last season ended before the current one, so "yet" and "latest completed" would be wrong (owner, Dec 29).
+  const fellBack = askedLive && (!liveSeasonsOn() || !wantsLive || liveMissing) ? (!wantsLive ? "retired" : liveSeasonsOn() ? "none" : "off") : null;
   useEffect(() => {
     if (!wantsLive) return;
     let on = true;
@@ -153,7 +154,9 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
       {/* The same player's other views (replaces the header's profile / current-season buttons). */}
       {fellBack && !noCurrent && (
         <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-fell-back={fellBack}>
-          {fellBack === "off" ? `${seasonLabel(LIVE_SEASON)} so far isn\u2019t available here` : `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games yet`}, so this shows {done[done.length - 1].season_label}, his latest completed season.
+          {fellBack === "retired"
+            ? `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games in COURT DNA. This shows ${done[done.length - 1].season_label}, his most recent season.`
+            : `${fellBack === "off" ? `${seasonLabel(LIVE_SEASON)} so far isn\u2019t available here` : `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games yet`}, so this shows ${done[done.length - 1].season_label}, his latest completed season.`}
         </p>
       )}
       {noCurrent && (

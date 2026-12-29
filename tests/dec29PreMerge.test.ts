@@ -39,6 +39,9 @@ describe("Career Explorer current-season links", () => {
   it("say when a completed season opens instead", () => {
     expect(s).toContain("data-career-fell-back={fellBack}");
     expect(s).toContain("his latest completed season.");
+    // A retired player gets no "yet" and no "latest completed" (owner, Dec 29).
+    expect(s).toContain("games in COURT DNA. This shows ${done[done.length - 1].season_label}, his most recent season.");
+    expect(s).toContain('(!wantsLive ? "retired" : liveSeasonsOn() ? "none" : "off")');
   });
   it("view pills name the season they open when it isn't the one on screen", () => {
     const v = src("components/nav/PlayerViews.tsx");
