@@ -179,10 +179,11 @@ async function FinalGame({ s, g, periods }: { s: AssembledSeason; g: LiveGame; p
   const teamOf = (pid: string) => teamView(s.teams, lines.find((l) => l.playerId === pid)?.teamId ?? null).abbrev;
   const LABEL = { pts: "points", reb: "rebounds", ast: "assists" } as const;
   // Daily DNA Match for the game's players with a large enough sample (most points first, at most eight).
+  const linkedId = (id: string) => { const h = historicalLink(id, s.players.get(id)?.name ?? null); return h.status === "linked" ? h.courtDnaId : null; };
   const shooters: GameShooter[] = lines
     .filter((l) => l.type === "regular_season" && (l.fga ?? 0) >= MIN_GAME_SHOTS)
     .sort((a, b) => (b.fga ?? 0) - (a.fga ?? 0) || a.playerId.localeCompare(b.playerId))
-    .map((l) => ({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), fga: l.fga ?? 0 }));
+    .map((l) => ({ playerId: l.playerId, name: name(l.playerId), team: teamOf(l.playerId), fga: l.fga ?? 0, courtDnaId: linkedId(l.playerId) }));
   const matchEntries: GameMatchEntry[] = [];
   if (!incomplete) {
     for (const l of [...lines].filter((l) => l.min != null && l.min >= 20).sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || a.playerId.localeCompare(b.playerId)).slice(0, 10)) {

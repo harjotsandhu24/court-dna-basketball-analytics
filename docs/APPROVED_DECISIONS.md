@@ -230,6 +230,17 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   arbitrary pairs. The 500-shot season-to-date shortlist stays unimplemented until validated and approved.
 - Larger layout proposals from the Dec 21 audit await approval (see the stage-1 report).
 
+## Implemented, awaiting owner review (Dec 28: stage 2) [143]
+- Approved by the owner Dec 28 and built: navigation (Player Map Career keeps the season; Game Shooting DNA opens the
+  linked player and links to his season, Shot Profile and Career), shot-zone names (identical zones only), discovery-first
+  Playing Style ("Stands out" line), What made this special (visible reason tag), Game Shooting DNA (biggest supported
+  change first), Shooting Identity (league gap as makes per 100), Shooting DNA "Find similar players" / "Compare any two"
+  (descriptive only), Player Evolution game log without the duplicate column.
+- Homepage restructuring: NOT built. Desktop + phone proposal (claude.ai/artifact/TtkH7vwjb7tC3GHHHiHTNo) awaits review;
+  lead chart and main historical comparison stay visible in it.
+- Open: "Non-corner threes*" (homepage preview, owner's example) vs "Above-the-break" elsewhere; Tatum/LeBron/Durant
+  and other listed PFs described as "big man" and, for Big-only archetypes, classified through PF → Big.
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

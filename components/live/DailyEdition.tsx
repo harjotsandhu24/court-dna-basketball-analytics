@@ -16,7 +16,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredInsights, featuredReasonLine, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -452,7 +452,8 @@ async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; st
                   </h3>
                   <Byline sp={sp} name={spName} />
                   <StatLine sp={sp} extra={extra} team={spTeam} opp={spOpp} storyDate={storyDate} />
-                  <p className="mt-3 max-w-md text-[14px] leading-snug text-ink-light sm:text-[15px] sm:leading-relaxed" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
+                  <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright sm:text-xs" data-featured-reason-tag>{featuredReasonTag(story)}</p>
+                  <p className="mt-1 max-w-md text-[14px] leading-snug text-ink-light sm:text-[15px] sm:leading-relaxed" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
                 </div>
                 <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-2 sm:col-span-1 sm:col-start-2 sm:self-start sm:pb-9 sm:pl-4 sm:pr-6 sm:pt-5" />
                 {/* This performance region (portrait, headline, text) opens the exact game in Game DNA with his line
@@ -535,7 +536,8 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
           </h3>
           <Byline sp={sp} name={spName} />
           <StatLine sp={sp} extra={extraStats(story)} team={spTeam} opp={spOpp} storyDate={storyDate} small />
-          <p className="mt-2 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright" data-featured-reason-tag>{featuredReasonTag(story)}</p>
+          <p className="mt-1 max-w-md text-[13px] leading-snug text-ink-light sm:text-sm" data-featured-why><RarityText text={featuredTakeaway(story)} /></p>
         </div>
         <StoryActions story={story} sp={sp} playerName={spName} className="col-span-2 px-4 pb-3 sm:col-span-1 sm:col-start-2 sm:self-end sm:pb-4 sm:pl-2 sm:pr-6 sm:pt-4" />
         <Link href={gameHref} className="ix-hit" aria-label={`Open ${spName}'s ${sp.line.pts}-point game in Game DNA`} tabIndex={-1} data-story-hit />

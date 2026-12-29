@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
 import CourtZoom from "@/components/shooting/CourtZoom";
 import { HeatCourt } from "@/components/shooting/PatternCourts";
@@ -17,11 +18,13 @@ export interface GameShooter {
   name: string;
   team: string;
   fga: number;
+  /** His COURT DNA id when the identity link is confirmed: adds Shot Profile and Career links for 2026-27. */
+  courtDnaId?: string | null;
 }
 
 const fileOf = (packed: string): ShotFile => ({ v: 2, s: packed, attempts: packed.length / 5 }) as unknown as ShotFile;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-const NOUN = { rim: "shots at the rim", short: "shots from 3-10 ft", mid: "mid-range shots (10-16 ft)", long2: "long twos", corner3: "corner threes", ab3: "above-the-break threes", deep3: "deep threes (30+ ft)" } as const;
+const NOUN = { rim: "shots at the rim", short: "close-range shots (3–10 ft)", mid: "mid-range shots (10–16 ft)", long2: "long twos", corner3: "corner threes", ab3: "above-the-break threes", deep3: "deep threes (30+ ft)" } as const;
 
 /**
  * Game Shooting DNA (Phase C): one player's shots tonight against his own season, under the unchanged overall match.
@@ -33,6 +36,12 @@ export default function GameShootingDna({ gameId, players }: { gameId: string; p
   const [basis, setBasis] = useState<"before" | "season">("before");
   const [st, setSt] = useState<{ key: string; d: GameShootingPayload | null; error?: boolean } | null>(null);
   const key = `${gameId}/${sel}`;
+  useEffect(() => {
+    // Arriving for one player (a story's "?player=" link) opens his shooting, as "Played most like" already does.
+    const p = new URLSearchParams(window.location.search).get("player");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the starting player from the URL
+    if (p && players.some((x) => x.playerId === p)) setSel(p);
+  }, [players]);
   useEffect(() => {
     if (!sel) return;
     let on = true;
@@ -66,6 +75,13 @@ export default function GameShootingDna({ gameId, players }: { gameId: string; p
         ) : (
           <Body d={d} b={b} basis={basis} setBasis={setBasis} name={who.name} />
         )}
+        {cur && (
+          <nav aria-label={`More on ${who.name}`} className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-arena-line/60 pt-3 text-sm" data-game-shooting-links>
+            <Link href={`/players/${who.playerId}/current?game=${gameId}`} className="link-accent inline-flex min-h-11 items-center">{surname(who.name)}&rsquo;s season <span aria-hidden="true" className="ml-1">→</span></Link>
+            {who.courtDnaId && <Link href={`/shots?player=${who.courtDnaId}&season=${LIVE_SEASON}`} className="link-accent inline-flex min-h-11 items-center" data-game-shooting-profile>{seasonLabel(LIVE_SEASON)} Shot Profile <span aria-hidden="true" className="ml-1">→</span></Link>}
+            {who.courtDnaId && <Link href={`/career/${who.courtDnaId}?season=${LIVE_SEASON}`} className="link-accent inline-flex min-h-11 items-center">Career <span aria-hidden="true" className="ml-1">→</span></Link>}
+          </nav>
+        )}
       </div>
     </div>
   );
@@ -75,6 +91,13 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
   const n = d.game.shots;
   const usual = useMemo(() => b.usual ?? (b.shots ? b.z.map((x) => x / b.shots) : null), [b]);
   const lines = useMemo(() => (usual ? zoneLines(d.game.z, usual) : null), [d, usual]);
+  // The discovery: his biggest supported change in where he shot (same zoneLines rule as the list), only when the night
+  // was judged. The verdict stays visible above it.
+  const top = useMemo(() => {
+    if (!lines || !n || (b.verdict !== "unusual" && b.verdict !== "usual")) return null;
+    return [...lines.more, ...lines.fewer].sort((x, y) => Math.abs(y.game / n - y.usual) - Math.abs(x.game / n - x.usual))[0] ?? null;
+  }, [lines, n, b.verdict]);
+  const rest = lines ? { more: lines.more.filter((l) => l !== top), fewer: lines.fewer.filter((l) => l !== top) } : null;
   const gameShots = useMemo(() => decodeShots(fileOf(d.game.packed)), [d]);
   const baseShots = useMemo(() => decodeShots(fileOf(b.packed)), [b]);
   const last = surname(name);
@@ -84,7 +107,14 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
     <div data-game-shooting-verdict={b.verdict} data-game-shooting-basis={basis} data-game-shooting-p={b.p ?? undefined}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`font-display text-2xl uppercase italic leading-tight tracking-wide sm:text-3xl ${tone}`}>{VERDICT_TEXT[b.verdict]}</p>
+          {top ? (
+            <>
+              <p className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${tone}`} data-game-shooting-kicker>{b.verdict === "usual" ? "Within his usual range overall" : VERDICT_TEXT[b.verdict]}</p>
+              <p className="mt-1 font-display text-2xl uppercase italic leading-tight tracking-wide text-ink sm:text-3xl" data-game-shooting-headline>{top.extra > 0 ? "More" : "Fewer"} {NOUN[top.zone]} than usual</p>
+            </>
+          ) : (
+            <p className={`font-display text-2xl uppercase italic leading-tight tracking-wide sm:text-3xl ${tone}`} data-game-shooting-headline>{VERDICT_TEXT[b.verdict]}</p>
+          )}
           <p className="mt-1 text-sm text-ink-light">
             {n} recorded shot{n === 1 ? "" : "s"} tonight against {b.shots.toLocaleString("en-US")} in his {b.games} {basis === "before" ? "games before this one" : "other games this season"}.
           </p>
@@ -94,6 +124,15 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
           <button type="button" aria-pressed={basis === "season"} onClick={() => setBasis("season")} className={`seg min-h-10 text-xs ${basis === "season" ? "seg-on" : ""}`} data-game-shooting-basis-option="season">Whole season</button>
         </div>
       </div>
+      {top && (
+        <div className="mt-4 max-w-md" data-game-shooting-top={top.zone}>
+          <div className="flex items-end justify-between gap-4">
+            <p><span className="block font-display text-5xl italic leading-none text-court-orange-bright tabular">{pct(top.game / n)}</span><span className="mt-1 block text-sm font-semibold text-ink">Tonight <span className="font-normal text-stone">· {top.game} of {n}</span></span></p>
+            <p className="text-right"><span className="block font-display text-5xl italic leading-none text-ink tabular">{pct(top.usual)}</span><span className="mt-1 block text-sm text-stone-light">{basis === "before" ? "Before this game" : "Whole season · not tonight"}</span></p>
+          </div>
+          <p className="mt-2 text-[13px] text-stone">Share of his shots that were {NOUN[top.zone]}.</p>
+        </div>
+      )}
       {basis === "season" && <p className="mt-2 text-xs text-stone" data-game-shooting-retro>Looking back: every other game of his {seasonLabel(LIVE_SEASON)} season so far, including games played after this one. This game is left out.</p>}
 
       <div className="-mx-2 mt-4 grid max-w-5xl grid-cols-2 gap-1.5 sm:mx-0 sm:gap-5" data-game-shooting-courts>
@@ -111,10 +150,10 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
         </figure>
       </div>
 
-      {lines && (lines.more.length > 0 || lines.fewer.length > 0) && (
+      {rest && (rest.more.length > 0 || rest.fewer.length > 0) && (
         <ul className="mt-4 space-y-1.5" data-game-shooting-changes>
-          {lines.more.map((l) => <li key={l.zone} className="text-[14.5px] leading-snug text-ink-light">More {NOUN[l.zone]} than usual: {l.game} of {n} ({pct(l.game / n)}) against his usual {pct(l.usual)}.</li>)}
-          {lines.fewer.map((l) => <li key={l.zone} className="text-[14.5px] leading-snug text-ink-light">Fewer {NOUN[l.zone]} than usual: {l.game} of {n} ({pct(l.game / n)}) against his usual {pct(l.usual)}.</li>)}
+          {rest.more.map((l) => <li key={l.zone} className="text-[14.5px] leading-snug text-ink-light">More {NOUN[l.zone]} than usual: {l.game} of {n} ({pct(l.game / n)}) against his usual {pct(l.usual)}.</li>)}
+          {rest.fewer.map((l) => <li key={l.zone} className="text-[14.5px] leading-snug text-ink-light">Fewer {NOUN[l.zone]} than usual: {l.game} of {n} ({pct(l.game / n)}) against his usual {pct(l.usual)}.</li>)}
         </ul>
       )}
 

@@ -595,8 +595,13 @@ function ShotsSection({ playerId, available, historicalHref, win, sel, isLatest,
   );
 }
 
+const BOX_COLUMNS: ReadonlySet<MetricKey> = new Set<MetricKey>(["pts", "reb", "ast", "min", "tov"]);
+
 function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine[]; sel: number; setSel: (i: number) => void; metric: MetricKey; perGame: Array<number | null> }) {
   const def = METRIC_BY_KEY[metric];
+  // The selected chart stat gets its own column only when the box-score columns don't already show it (PTS, REB, AST,
+  // MIN and TOV did appear twice, e.g. "42" and "42.0").
+  const extra = !BOX_COLUMNS.has(metric);
   return (
     <section aria-labelledby="log-h" className="mt-10">
       <h2 id="log-h" className="text-lg font-semibold text-ink">Game log</h2>
@@ -608,7 +613,7 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
               <th scope="col" className="sticky-col">Date</th><th scope="col">Opp</th><th scope="col">Result</th>
               <th scope="col" className="num">MIN</th><th scope="col" className="num">PTS</th><th scope="col" className="num">REB</th><th scope="col" className="num">AST</th>
               <th scope="col" className="num">FG</th><th scope="col" className="num">3P</th><th scope="col" className="num">FT</th><th scope="col" className="num">TOV</th>
-              <th scope="col" className="num">{def.short}</th><th scope="col"><span className="sr-only">Links</span></th>
+              {extra && <th scope="col" className="num" data-log-metric-col>{def.short}</th>}<th scope="col"><span className="sr-only">Links</span></th>
             </tr>
           </thead>
           <tbody>
@@ -629,7 +634,7 @@ function GameLog({ lines, sel, setSel, metric, perGame }: { lines: EvolutionLine
                 <td className="num">{l.fg3m ?? "—"}-{l.fg3a ?? "—"}</td>
                 <td className="num">{l.ftm ?? "—"}-{l.fta ?? "—"}</td>
                 <td className="num">{l.tov ?? "—"}</td>
-                <td className="num text-ink">{formatMetric(metric, perGame[i])}</td>
+                {extra && <td className="num text-ink">{formatMetric(metric, perGame[i])}</td>}
                 <td><Link href={`/game/${l.gameId}`} className="link-quiet text-xs">Game <span aria-hidden="true">→</span></Link></td>
               </tr>
             ))}

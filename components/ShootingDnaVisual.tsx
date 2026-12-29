@@ -64,7 +64,7 @@ export default function ShootingDnaVisual({ summary, profile, playerName, compac
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs font-semibold text-court-orange-bright" data-shooting-gap>{gap.toFixed(1)} percentage points above the league average</p>
+          <p className="mt-2 text-xs font-semibold text-court-orange-bright" data-shooting-gap>About {Math.round(gap)} more makes per 100 attempts than the league <span className="font-normal text-stone-light">({gap.toFixed(1)} percentage points)</span></p>
         </div>
       ) : lead?.type === "share" ? (
         <div className="mt-2" data-shooting-insight="share" aria-hidden="true">

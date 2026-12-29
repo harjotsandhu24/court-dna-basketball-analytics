@@ -17,19 +17,19 @@ import { surname } from "./names";
 export const ZONE_KEYS = ["rim", "short", "mid", "long2", "corner3", "ab3", "deep3"] as const;
 export type Zone7 = (typeof ZONE_KEYS)[number];
 export const ZONE_LABEL: Record<Zone7, string> = {
-  rim: "Rim (0-3 ft)",
-  short: "Short (3-10 ft)",
-  mid: "Mid-range (10-16 ft)",
-  long2: "Long two (16 ft to the line)",
+  rim: "At the rim (0–3 ft)",
+  short: "Close range (3–10 ft)",
+  mid: "Mid-range (10–16 ft)",
+  long2: "Long two (16 ft to the 3-point line)",
   corner3: "Corner three",
   ab3: "Above-the-break three",
   deep3: "Deep three (30+ ft)",
 };
 /** "took X% of his shots ___" */
 const ZONE_PHRASE: Record<Zone7, string> = {
-  rim: "at the rim (0-3 ft)",
-  short: "from 3-10 ft",
-  mid: "from mid-range (10-16 ft)",
+  rim: "at the rim (0–3 ft)",
+  short: "from close range (3–10 ft)",
+  mid: "from mid-range (10–16 ft)",
   long2: "as long twos",
   corner3: "as corner threes",
   ab3: "as above-the-break threes",
@@ -88,7 +88,7 @@ export function displayTeam(p: Pick<PatternProfile, "team" | "stints">): string 
 /** Whole percent; under 1% keeps one decimal so a real share never reads as 0%. */
 const pc = (v: number) => (v > 0 && v < 0.005 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`);
 const ZONE_AT: Record<Zone7, string> = {
-  rim: "at the rim", short: "from 3-10 ft", mid: "from mid-range", long2: "on long twos", corner3: "on corner threes", ab3: "above the break", deep3: "on deep threes",
+  rim: "at the rim", short: "from close range", mid: "from mid-range", long2: "on long twos", corner3: "on corner threes", ab3: "above the break", deep3: "on deep threes",
 };
 const share = (p: PatternProfile, i: number) => (p.n ? p.z[i] / p.n : 0);
 
@@ -196,8 +196,8 @@ const IDENTITY: { key: IdentityKey; figure: (v: number) => string; high: string;
   { key: "deep_of3", figure: pc, high: "of his threes came from 30+ ft", low: "of his threes came from 30+ ft", base: " (end-of-period heaves included)", group: "deep" },
   { key: "midall", figure: pc, high: "of his shots came from mid-range (10 ft to the line)", low: "of his shots came from mid-range (10 ft to the line)", base: "", group: "mid" },
   { key: "z_long2", figure: pc, high: "of his shots were long twos", low: "of his shots were long twos", base: "", group: "mid" },
-  { key: "z_rim", figure: pc, high: "of his shots came at the rim (0-3 ft)", low: "of his shots came at the rim (0-3 ft)", base: "", group: "close" },
-  { key: "z_short", figure: pc, high: "of his shots came from 3-10 ft", low: "of his shots came from 3-10 ft", base: "", group: "close" },
+  { key: "z_rim", figure: pc, high: "of his shots came at the rim (0–3 ft)", low: "of his shots came at the rim (0–3 ft)", base: "", group: "close" },
+  { key: "z_short", figure: pc, high: "of his shots came from close range (3–10 ft)", low: "of his shots came from close range (3–10 ft)", base: "", group: "close" },
   { key: "unast2", figure: pc, high: "of his made twos were unassisted", low: "of his made twos were unassisted", base: " (Basketball-Reference)", group: "creation" },
 ];
 
@@ -276,9 +276,9 @@ export interface EvolutionFile {
 
 export const EVOLUTION_METRICS = [
   { key: "three", label: "Three-point shots", short: "Threes", noun: "three-point share" },
-  { key: "rim", label: "Rim (0-3 ft)", short: "Rim", noun: "share of shots at the rim" },
-  { key: "short", label: "Short (3-10 ft)", short: "Short", noun: "share of shots from 3-10 ft" },
-  { key: "mid", label: "Mid-range (10-16 ft)", short: "Mid", noun: "share of mid-range shots (10-16 ft)" },
+  { key: "rim", label: "At the rim (0–3 ft)", short: "Rim", noun: "share of shots at the rim" },
+  { key: "short", label: "Close range (3–10 ft)", short: "Close", noun: "share of close-range shots (3–10 ft)" },
+  { key: "mid", label: "Mid-range (10–16 ft)", short: "Mid", noun: "share of mid-range shots (10–16 ft)" },
   { key: "long2", label: "Long twos", short: "Long 2", noun: "share of long twos" },
   { key: "corner3", label: "Corner threes", short: "Corner", noun: "share of corner threes" },
   { key: "ab3", label: "Above-the-break threes", short: "Above break", noun: "share of above-the-break threes" },

@@ -415,6 +415,15 @@ export function featuredInsights(f: FeaturedStory): FeaturedInsight[] {
   return out;
 }
 
+/** The reason the card qualified, as a short visible tag (Dec 28 brief, "What made this special"): the rule that chose
+ *  it, nothing else. Rule B names both requirements; points above his average never appears here (context only). */
+export function featuredReasonTag(f: FeaturedStory): string {
+  if (f.kind === "fallback") return "Best of the night";
+  const top = f.higher === 0 ? "#1 this season so far" : `Top ${featuredTopShare(f)} this season`;
+  if (f.kind === "rare" && f.standout) return `Rare stat line + ${f.higher === 0 ? "#1 this season so far" : `top ${featuredTopShare(f)} this season`}`;
+  return top;
+}
+
 /** Why the card was chosen, in one plain sentence under the figures (rule B says both requirements were met). */
 export function featuredReasonLine(f: FeaturedStory): string | null {
   if (f.kind === "rare") return "Featured for both: a rare stat line and one of the season's top-rated games.";

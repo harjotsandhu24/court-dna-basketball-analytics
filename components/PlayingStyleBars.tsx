@@ -49,6 +49,9 @@ export default function PlayingStyleBars({
   const reference = !eligible || smallSample;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const rows = styleRows(traits);
+  // What stands out (Dec 28 brief): his most distinctive traits, i.e. the ranked rows in the group's top or bottom 25%,
+  // farthest from the 50th first, at most two. A compact line, not another card; every bar below stays.
+  const standouts = reference ? [] : rows.filter((r) => r.shown != null && r.band?.label).sort((x, y) => Math.abs(y.shown! - 50) - Math.abs(x.shown! - 50)).slice(0, 2);
   const measures = (dim: string): Compared[] =>
     stats ? (RATING_INPUTS[dim as TraitDimension] ?? []).map((k) => compare(k, stats[k], averages?.[k])).filter((c): c is Compared => c != null) : [];
   const grid = inlineMeans
@@ -67,6 +70,21 @@ export default function PlayingStyleBars({
         )}
         <p className="mt-0.5 font-semibold text-ink-light" data-style-tendency>50th = the middle of the group. Tendencies, not quality: higher means more of it, not better.</p>
       </div>
+      {!reference && rows.some((r) => r.shown != null) && (
+        <div className="mt-3" data-style-standout>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">{standouts.length ? "Stands out" : "Balanced"}</p>
+          <p className="mt-0.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px] leading-snug text-ink">
+            {standouts.length
+              ? standouts.map((r) => (
+                  <span key={r.dim} className="whitespace-nowrap" data-style-standout-trait={r.dim}>
+                    <strong className="font-semibold">{r.label}</strong> {ordinal(r.shown!)} <span className="text-stone">({r.band!.label!.toLowerCase()})</span>
+                  </span>
+                ))
+              : "No category in the top or bottom 25% of the group."}
+          </p>
+        </div>
+      )}
+
       {/* The bar scale, aligned with the bars: 0, 50, 100. */}
       <div className={`mt-3 hidden items-end gap-x-3 text-[11px] text-stone sm:grid ${grid}`} aria-hidden="true">
         <span />
