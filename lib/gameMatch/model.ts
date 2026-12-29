@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * Daily DNA Match: which historical player-season did ONE game most resemble?
  *
@@ -418,7 +419,7 @@ const UNIT: Record<GameFeature, (v: number) => string> = {
   usg_percent: (v) => `${v.toFixed(0)}% of team plays`,
   ts_percent: (v) => `${(v * 100).toFixed(0)}% true shooting`,
   f_tr: (v) => `${(v * 100).toFixed(0)} free throws per 100 shots`,
-  percent_fga_from_x3p_range: (v) => `${(v * 100).toFixed(0)}% of shots from three`,
+  percent_fga_from_x3p_range: (v) => `${nonzeroPct(v)} of shots from three`,
   ast_percent: (v) => `assists on ${v.toFixed(0)}% of teammates' baskets`,
   tov_percent: (v) => `${v.toFixed(0)} turnovers per 100 plays`,
   trb_percent: (v) => `${v.toFixed(0)}% of available rebounds`,

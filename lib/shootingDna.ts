@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 /**
  * Shooting DNA (Shot Profiles, V1; owner-approved Dec 14, 2026). A short, plain-English summary of a player-season's
  * located shots: where they come from, what is unusual against the same NBA season, where his field-goal points come
@@ -152,7 +153,7 @@ export interface SummaryInput {
 }
 
 // A small share that isn't zero keeps a decimal (owner, Dec 29: Shaq's 0.1% of threes is not "0%").
-export const sharePct = (x: number) => (x > 0 && x < 0.005 ? (x < 0.0005 ? "<0.1%" : `${(x * 100).toFixed(1)}%`) : `${Math.round(x * 100)}%`);
+export const sharePct = (x: number) => nonzeroPct(x);
 const pct = sharePct;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

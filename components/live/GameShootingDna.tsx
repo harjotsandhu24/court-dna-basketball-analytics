@@ -1,4 +1,5 @@
 "use client";
+import { nonzeroPct } from "@/lib/format";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -23,7 +24,7 @@ export interface GameShooter {
 }
 
 const fileOf = (packed: string): ShotFile => ({ v: 2, s: packed, attempts: packed.length / 5 }) as unknown as ShotFile;
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+const pct = (v: number) => nonzeroPct(v);
 const NOUN = { rim: "shots at the rim", short: "close-range shots (3–10 ft)", mid: "mid-range shots (10–16 ft)", long2: "long twos", corner3: "corner threes", ab3: "above-the-break threes", deep3: "deep threes (30+ ft)" } as const;
 
 /**

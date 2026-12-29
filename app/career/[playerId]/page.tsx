@@ -76,6 +76,11 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
     ? [...done, { season: live.season, season_label: live.season_label, team: live.team, pts: live.basic.basic.pts, rec: null, basic: live.basic, smallSample: false, live: { through: live.dataThrough, g: live.basic.g } }]
     : done;
   const [activeIdx, setActiveIdx] = useState(() => initialIndex(done));
+  // A current-season link that opens a completed season instead must say so (owner, Dec 29): either this deployment has
+  // no current-season data, or he has no games this season.
+  const [askedLive] = useState(() => typeof window !== "undefined" && seasonParam(new URLSearchParams(window.location.search).get("season")) === LIVE_SEASON);
+  const [liveMissing, setLiveMissing] = useState(false);
+  const fellBack = askedLive && (!liveSeasonsOn() || !wantsLive || liveMissing) ? (liveSeasonsOn() ? "none" : "off") : null;
   useEffect(() => {
     if (!wantsLive) return;
     let on = true;
@@ -85,9 +90,9 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         if (!on) return;
         setLive(p);
         if (asked && p) setActiveIdx(done.length);
-        else if (asked) window.history.replaceState(window.history.state, "", window.location.pathname);
+        else if (asked) { setLiveMissing(true); window.history.replaceState(window.history.state, "", window.location.pathname); }
       })
-      .catch(() => {});
+      .catch(() => { if (on && asked) setLiveMissing(true); });
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per player (the component is keyed by player)
   }, []);
@@ -146,6 +151,11 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
         </div>
       </header>
       {/* The same player's other views (replaces the header's profile / current-season buttons). */}
+      {fellBack && !noCurrent && (
+        <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-fell-back={fellBack}>
+          {fellBack === "off" ? `${seasonLabel(LIVE_SEASON)} so far isn\u2019t available here` : `${anchor.player} has no ${seasonLabel(LIVE_SEASON)} games yet`}, so this shows {done[done.length - 1].season_label}, his latest completed season.
+        </p>
+      )}
       {noCurrent && (
         <p role="status" className="mb-2 text-sm text-court-orange-bright" data-career-no-current>{anchor.player} has no {seasonLabel(SEASON_MAX + 1)} games in COURT DNA, so this is his career instead.</p>
       )}
@@ -170,7 +180,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
                 aria-label="Choose a season"
                 value={activeIdx}
                 onChange={(e) => pick(parseInt(e.target.value, 10))}
-                className="min-h-11 w-[8.25rem] rounded-md border border-line-strong bg-arena-panel px-2 py-1.5 text-center font-display text-lg leading-none text-ink tabular outline-none focus:border-court-orange"
+                className="min-h-11 w-auto min-w-[8.25rem] max-w-full rounded-md border border-line-strong bg-arena-panel px-2.5 py-1.5 text-center font-display text-lg leading-none text-ink tabular outline-none focus:border-court-orange"
                 data-career-season-select
               >
                 {seasons.map((s, i) => <option key={s.season} value={i}>{s.season_label}{s.live ? " (so far)" : ""}</option>)}

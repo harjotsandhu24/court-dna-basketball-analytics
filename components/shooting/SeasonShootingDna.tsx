@@ -1,4 +1,5 @@
 "use client";
+import { nonzeroPct } from "@/lib/format";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -43,7 +44,7 @@ export function usePatternFile(playerId: string, season: number, enabled: boolea
   return st?.key === key ? st.file : undefined;
 }
 
-const pctText = (v: number) => `${Math.round(v * 100)}%`;
+const pctText = (v: number) => nonzeroPct(v);
 const who = (p: PatternProfile) => `${p.name} ${labelOf(p.season)}`;
 
 /**

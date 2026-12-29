@@ -1,3 +1,4 @@
+import { nonzeroPct } from "@/lib/format";
 import type { ShotDna } from "@/lib/types";
 
 /**
@@ -114,7 +115,7 @@ export function toggleZone(current: ShotZoneKey | null, clicked: ShotZoneKey): S
 }
 
 export function fmtPct(v: number | null | undefined, digits = 0): string {
-  return v == null ? "—" : `${(v * 100).toFixed(digits)}%`;
+  return v == null ? "—" : nonzeroPct(v, digits);
 }
 
 /** Fill scale for zones AND the legend (single source of truth). Share saturates at 40%. */
