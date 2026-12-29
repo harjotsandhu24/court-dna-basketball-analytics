@@ -16,7 +16,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReachedList, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -118,10 +118,14 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
           <>
             {/* Same incomplete-night status as Standouts: featured cards come from finished games only and may change. */}
             {incomplete && slate && (
-              <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-featured-incomplete>
-                <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
-                {stories.length === 1 ? "This featured performance may change" : "These featured performances may change"} as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.
-              </p>
+              <details className="group/inc mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 text-sm text-ink-light" data-featured-incomplete>
+                {/* One short line (owner, Dec 28); the full qualification is one tap away, never removed. */}
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                  <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final</strong><span aria-hidden="true" className="text-stone">·</span><span>{stories.length === 1 ? "This pick may change" : "Rankings may change"}</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="ml-auto h-4 w-4 shrink-0 text-stone-light transition-transform group-open/inc:rotate-180" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+                </summary>
+                <p className="pb-2">{stories.length === 1 ? "This featured performance may change" : "These featured performances may change"} as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.</p>
+              </details>
             )}
             <p className="mt-1 text-sm text-stone" data-featured-count>
               {featuredIntro(stories, incomplete)}
@@ -171,12 +175,15 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section id="standouts" aria-labelledby="standouts-h" className="group/so mt-12 min-w-0 scroll-mt-20 border-t border-white/[0.06] pt-8">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
-          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other rare stat lines, ranked by how few performances this season matched them.</p>
+          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other standout stat lines, ranked by how few performances this season reached the same numbers.</p>
           {incomplete && slate && (
-            <p className="mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 py-2 text-sm text-ink-light" data-standouts-incomplete>
-              <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final.</strong>{" "}
-              These rankings may change as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.
-            </p>
+            <details className="group/sinc mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 text-sm text-ink-light" data-standouts-incomplete>
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                <strong className="font-semibold text-ink tabular">{slate.final} of {plural(slate.total, "game")} final</strong><span aria-hidden="true" className="text-stone">·</span><span>Rankings may change</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="ml-auto h-4 w-4 shrink-0 text-stone-light transition-transform group-open/sinc:rotate-180" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <p className="pb-2">These rankings may change as the remaining games{slate.awaitingBox > 0 ? " and box scores" : ""} come in; only finished games are included.</p>
+            </details>
           )}
           {standouts.length === 0 ? (
             <p className="mt-3 text-sm text-stone-light" data-standouts-empty>No other performance from these games has qualified yet.</p>
@@ -216,10 +223,22 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                       </span>
                     ))}
                   </p>
-                  {/* p.matching counts this season's player games that reached every number in this line, this one included. */}
-                  <p className="col-span-3 text-[13px] leading-snug text-stone-light md:col-span-1" data-standout-rarity>
-                    <span className="mr-1 font-display text-xl leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance like this all season" : "performances like this all season"}
-                  </p>
+                  {/* p.matching counts this season's player games that reached every qualifying number in this line (this one
+                      included), not identical lines. Owner, Dec 28: "Only" in orange only where the existing rarity rule
+                      for a rare line holds (at most FEATURED_RULE.rareShare of the season's games); otherwise a plain count. */}
+                  {(() => {
+                    const rare = p.matching / p.pool <= FEATURED_RULE.rareShare;
+                    const what = standoutReachedList(p);
+                    return (
+                      <p className="col-span-3 text-[13px] leading-snug text-stone-light md:col-span-1" data-standout-rarity={rare ? "rare" : "count"}>
+                        {rare ? (
+                          <><span className="mr-1 font-display text-xl leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance" : "performances"} this season reached {what}.</>
+                        ) : (
+                          <><span className="mr-1 font-semibold text-ink tabular">{n}</span>{p.matching === 1 ? "performance" : "performances"} this season reached {what}.</>
+                        )}
+                      </p>
+                    );
+                  })()}
                   {top ? (
                     <div className="col-span-3 grid min-h-[3.75rem] grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-xl pl-1.5 pr-3 md:col-span-1" style={{ backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(top.team)[0]} ${weak ? 14 : 30}%, transparent) 0%, transparent 85%)` }} data-standout-match data-standout-weak={weak ? "true" : undefined}>
                       <span className="photo-fade-edge self-end" data-portrait="small"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={64} shape="wide" rounded="lg" decorative fluid bare preferCutout /></span>
@@ -304,7 +323,30 @@ function emptyDateMessage(s: AssembledSeason, date: string, dates: string[]): st
 function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof trendingAsOf>["risers"]; name: (id: string) => string; abbrev: (id: string | null) => string; direction: "up" | "down" }) {
   if (rows.length === 0) return <p className="mt-3 text-sm text-stone-light">Not enough games yet.</p>;
   return (
-    <ol className="relative mt-3 grid auto-cols-[16.5rem] grid-flow-col gap-3 overflow-x-auto px-0.5 pb-2 pt-1 max-sm:auto-cols-auto max-sm:grid-flow-row max-sm:grid-cols-2 max-sm:gap-2 max-sm:overflow-visible max-sm:pb-0 [@media(max-width:22.4em)]:grid-cols-1 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
+    <>
+    {/* Phones (owner, Dec 28): one compact row per player, the whole row the link into his Player Evolution, so no card
+        sits alone in a two-column grid. Same players, order, numbers and links as the cards from 640 px. */}
+    <ol className="mt-2 border-t border-white/[0.06] sm:hidden" aria-label={direction === "up" ? "Scoring more" : "Scoring less"} data-trend-rows>
+      {rows.map((r) => {
+        const n = name(r.playerId);
+        const ab = abbrev(r.teamId);
+        const sign = direction === "up" ? "+" : "\u2212";
+        return (
+          <li key={r.playerId} className="border-b border-white/[0.06]">
+            <Link href={`/players/${r.playerId}/current`} className="group grid min-h-14 grid-cols-[2.75rem_minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2" aria-label={`${n}, ${ab}: ${r.prior.ppg.toFixed(1)} to ${r.recent.ppg.toFixed(1)} points per game, ${direction === "up" ? "up" : "down"} ${Math.abs(r.delta).toFixed(1)}. Open his Player Evolution.`} data-trend-row>
+              <span className="photo-fade-edge self-end" aria-hidden="true"><PlayerPhoto playerId={photoIdFor(r.playerId, n)} name={n} team={ab} teamId={r.teamId} season="current" size={48} rounded="lg" decorative fluid bare preferCutout /></span>
+              <span className="min-w-0" aria-hidden="true">
+                <span className="block text-[15px] font-semibold leading-tight text-ink [overflow-wrap:anywhere] group-hover:text-court-orange-bright" data-trend-name>{n}</span>
+                <span className="mt-0.5 block text-[12.5px] text-stone-light tabular"><TeamLogo abbrev={ab} teamId={r.teamId} size={13} className="mr-1 align-[-2px]" />{ab} · {r.prior.ppg.toFixed(1)} <span className="text-stone">→</span> {r.recent.ppg.toFixed(1)} PPG</span>
+              </span>
+              <span className={`text-right font-display text-2xl leading-none tabular ${direction === "up" ? "text-court-orange-bright" : "text-stone-light"}`} aria-hidden="true" data-trend-delta>{sign}{Math.abs(r.delta).toFixed(1)}<span className="ml-0.5 font-sans text-[10px] font-semibold tracking-[0.08em] text-stone-light">PPG</span></span>
+              <span aria-hidden="true" className="text-lg text-stone">›</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+    <ol className="relative mt-3 grid auto-cols-[16.5rem] grid-flow-col gap-3 overflow-x-auto px-0.5 pb-2 pt-1 max-sm:hidden xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-5 xl:overflow-visible" tabIndex={0} aria-label={direction === "up" ? "Scoring more" : "Scoring less"}>
       {rows.map((r) => {
         const n = name(r.playerId);
         const ab = abbrev(r.teamId);
@@ -336,6 +378,7 @@ function TrendRow({ rows, name, abbrev, direction }: { rows: ReturnType<typeof t
         );
       })}
     </ol>
+    </>
   );
 }
 
@@ -450,7 +493,7 @@ async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; st
                     team-colour wash and diagonal stripe, a large clear logo in the upper left, and the headshot drawn 1.32x the
                     column's width (head higher, never taller than the column), standing on the card's edge and shifted 16% of the
                     column toward the text so the logo stays in open space. */}
-                <div className="story-photo relative flex min-h-[10rem] items-end overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] sm:row-span-2 sm:min-h-[20rem] sm:justify-start sm:pt-5 sm:[container-type:size] sm:[mask-image:linear-gradient(to_bottom,#000_80%,transparent),linear-gradient(to_right,#000_88%,transparent)] sm:[mask-composite:intersect] sm:[-webkit-mask-composite:source-in]">
+                <div className="story-photo relative flex min-h-[10rem] items-end overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] max-sm:[mask-image:linear-gradient(to_bottom,#000_70%,transparent),linear-gradient(to_right,#000_72%,transparent)] max-sm:[mask-composite:intersect] sm:row-span-2 sm:min-h-[20rem] sm:justify-start sm:pt-5 sm:[container-type:size] sm:[mask-image:linear-gradient(to_bottom,#000_80%,transparent),linear-gradient(to_right,#000_88%,transparent)] sm:[mask-composite:intersect] sm:[-webkit-mask-composite:source-in]">
                   <span aria-hidden="true" className="portrait-stage pointer-events-none absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 54%, color-mix(in srgb, ${teamColors(spTeam.abbrev)[1]} 22%, transparent) 61%, transparent 61%), linear-gradient(90deg, color-mix(in srgb, ${teamColors(spTeam.abbrev)[0]} 55%, transparent) 0%, transparent 70%)` }} data-portrait-stage="" />
                   <TeamWatermark teamId={spTeam.id} abbrev={spTeam.abbrev} className="left-[3%] top-[5%] aspect-square w-[50%]" />
                   <div className="absolute bottom-0 left-0 z-10 aspect-[1040/760] w-[150%] -translate-x-[18%] sm:left-1/2 sm:w-[min(132%,calc((100cqh-0.5rem)*1040/760))] sm:translate-x-[calc(-50%+16cqi)]" data-story-scale="1.32">

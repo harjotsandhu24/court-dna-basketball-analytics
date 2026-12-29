@@ -9,7 +9,7 @@ import ScoringTimeline from "@/components/career/ScoringTimeline";
 import { seasonChange, signed, type SeasonChange } from "@/lib/playingStyle";
 import StatusPanel from "@/components/StatusPanel";
 import { loadCareerView, type CareerView } from "@/lib/dataLoader";
-import { careerCallouts, CALLOUT_NOTE, plainCareerNote } from "@/lib/careerCallouts";
+import { careerCallouts, careerDiscovery, CALLOUT_NOTE } from "@/lib/careerCallouts";
 import { parseCareerRoute } from "@/lib/routes";
 import { resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
 import { useLoad } from "@/lib/useLoad";
@@ -107,7 +107,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
   const prevRec = rec && recIdx > 0 ? records[recIdx - 1] : null;
   const callouts = careerCallouts(records);
   const firstName = records[0].player.split(" ")[0];
-  const plainNote = plainCareerNote(records, firstName);
+  const discovery = careerDiscovery(records);
   const change = rec ? seasonChange(records, recIdx) : null;
   const basicBetween = prevRec ? seasons.filter((t) => t.basic && t.season > prevRec.season && t.season < rec!.season) : [];
   const pick = (i: number) => {
@@ -185,15 +185,40 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
 
       <SelectedSeason active={active} rec={rec} prevRec={prevRec} benchmarks={view.benchmarks} explain={view.explain} averages={view.averages} change={change} basicBetween={basicBetween} first={activeIdx === 0} playerId={playerId} live={active.live ? live : null} previous={active.live ? done[done.length - 1] : null} />
 
-      {(callouts.length > 0 || plainNote) && (
-        <div className="mb-10 border-y border-line py-5">
+      {(callouts.length > 0 || discovery) && (
+        <div className="mb-10 border-y border-line py-5" data-career-summary>
           <h2 className="section-label mb-3"><span aria-hidden="true" className="mr-2 text-court-orange">/</span>Across his career</h2>
-          {plainNote && <p className="mb-3 max-w-2xl text-[15px] text-ink" data-career-note>{plainNote}</p>}
-          {callouts.length > 0 && <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-stone">Style ranks, first to last season</p>}
-          <ul className="flex flex-col gap-1.5 text-sm text-ink-light">
-            {callouts.map((c, i) => <li key={i}>• {c}</li>)}
-          </ul>
-          <p className="mt-3 text-xs text-stone-light">{CALLOUT_NOTE}</p>
+          {/* Discovery first (owner, Dec 28): one change the data supports, with before and after; the style ranks stay
+              one tap away. Same calculations as before (careerDiscovery reuses them); nothing is forced. */}
+          {discovery && (
+            <div className="max-w-xl rounded-2xl border border-white/10 bg-arena-panel/50 p-4 sm:p-5" data-career-discovery={discovery.kind}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">How his game changed</p>
+              <p className="mt-1.5 text-[19px] font-semibold leading-snug text-ink sm:text-xl">{discovery.headline}</p>
+              {discovery.before && discovery.after && (
+                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3">
+                  {[discovery.before, null, discovery.after].map((x, i) => x == null ? (
+                    <span key={i} aria-hidden="true" className="pb-3 text-2xl text-stone">→</span>
+                  ) : (
+                    <div key={i} className={`min-w-0 ${i === 2 ? "text-right" : ""}`}>
+                      <p className="text-[13px] text-stone-light">{x.label}<span className="block text-[11.5px] text-stone tabular">{x.sub}</span></p>
+                      <p className={`mt-1 font-display text-5xl leading-none tabular ${i === 2 ? "text-court-orange-bright" : "text-[#9fb3d9]"}`}>{x.value}</p>
+                      {x.share != null && <div className={`mt-2 h-2 overflow-hidden rounded-full bg-white/10 ${i === 2 ? "flex justify-end" : ""}`}><div className={`h-full rounded-full ${i === 2 ? "bg-court-orange" : "bg-[#9fb3d9]"}`} style={{ width: `${Math.min(100, x.share * 100)}%` }} /></div>}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p className="mt-3 text-[12.5px] leading-snug text-stone">{discovery.unit}</p>
+            </div>
+          )}
+          {callouts.length > 0 && (
+            <details className="mt-4 text-sm" data-career-ranks>
+              <summary className="disclosure-toggle">Style ranks, first to last season</summary>
+              <ul className="mt-2 flex flex-col gap-1.5 text-ink-light">
+                {callouts.map((c, i) => <li key={i}>• {c}</li>)}
+              </ul>
+              <p className="mt-3 text-xs text-stone-light">{CALLOUT_NOTE}</p>
+            </details>
+          )}
         </div>
       )}
 

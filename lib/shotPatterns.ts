@@ -155,7 +155,9 @@ export function explainMatch(a: PatternProfile, b: PatternProfile): MatchExplana
     const g = gaps[0];
     const more = g.d > 0 ? bn : an, less = g.d > 0 ? an : bn;
     const hi = Math.max(share(a, g.i), share(b, g.i)), lo = Math.min(share(a, g.i), share(b, g.i));
-    differ.push(`No zone differs by ${Math.round(DIFFER_MIN * 100)} points or more. The biggest gap is small: ${more} took slightly more of his shots ${ZONE_PHRASE[g.k]}, ${pc(hi)} to ${less}'s ${pc(lo)}.`);
+    // One decimal here (owner, Dec 28): whole percents read 25% vs 22%, which looks like 3 points beside "under 3".
+    const p1 = (v: number) => `${(v * 100).toFixed(1)}%`;
+    differ.push(`The biggest gap is small: ${more} took slightly more of his shots ${ZONE_PHRASE[g.k]}, ${p1(hi)} to ${less}'s ${p1(lo)} (${((hi - lo) * 100).toFixed(1)} points).`);
   }
 
   const r = b.per36 / a.per36;

@@ -79,9 +79,10 @@ describe("responsive fixes", () => {
     expect(src("components/home/LineupShowcase.tsx")).toMatch(/max-lg:order-first" data-five-intro/);
   });
 
-  it("Trending Players is a two-column grid on phones with both groups labelled (finding 4)", () => {
+  it("Trending Players: compact rows on phones (owner, Dec 28, replacing the finding-4 grid) with both groups labelled", () => {
     const s = src("components/live/DailyEdition.tsx");
-    expect(s).toContain("max-sm:grid-cols-2");
+    expect(s).toContain('className="mt-2 border-t border-white/[0.06] sm:hidden"');
+    expect(s).toContain("max-sm:hidden xl:auto-cols-auto");
     expect(s).toContain(">Scoring more</h3>");
     expect(s).toContain(">Scoring less</h3>");
   });

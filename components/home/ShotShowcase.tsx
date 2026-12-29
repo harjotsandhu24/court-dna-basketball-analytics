@@ -93,7 +93,8 @@ export default function ShotShowcase() {
   );
 }
 
-function Side({ p, right, framed, onKind }: { p: PatternProfile; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
+/** One side of the connected face-off; the full Shot Patterns view uses the same graphic (owner, Dec 28). */
+export function Side({ p, right, framed, onKind }: { p: PatternProfile; right?: boolean; framed: boolean; onKind: (k: "cutout" | "portrait" | "tile") => void }) {
   const team = displayTeam(p);
   const [c1] = teamColors(team);
   const bg = {
@@ -190,7 +191,11 @@ function Comparison({ preset, d, href }: { preset: ShotMatchPreset; d: Loaded; h
         {cols.map((c, i) => <StatCol key={c.key} c={c} first={i === 0} />)}
       </div>
       {nonCorner && <p className="mt-1.5 px-1 text-[11px] text-stone" data-shot-noncorner>{NON_CORNER_NOTE}</p>}
-      <Link href={href} className="ix-above btn btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>Explore full Shooting DNA <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+      {/* Two different actions (owner, Dec 28): why the model found this match, or a comparison the visitor picks. */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href={href} className="ix-above btn btn-primary inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-shooting-link>See why they match <span aria-hidden="true" className="ix-arrow ml-1">→</span></Link>
+        <Link href={href.replace("#shooting-dna", "#shooting-compare")} className="ix-above btn btn-secondary inline-flex min-h-11 w-full items-center justify-center px-5 text-sm sm:w-auto" data-showcase-compare-link>Compare any two players <span aria-hidden="true" className="ml-1">→</span></Link>
+      </div>
       <p className="mt-2 text-xs text-stone">Shooting percentile: how close two players&rsquo; shot charts are (where they shot and how often), not how well they shot.</p>
     </div>
   );

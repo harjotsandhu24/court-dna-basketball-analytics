@@ -241,6 +241,14 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   lead-plus-two, lead chart, reveals and the five previews unchanged); Shooting DNA lighter copy, pair portraits and
   discovery first; Playing Style emphasis inside the bars; one name + explanation for above-the-break threes; featured
   "Top X%" from his rank; zone bar scales that hold every share; "A player who…" for all-position archetypes.
+- Dec 28 discovery-first mobile refinement [145], plan approved by the owner and built: featured portrait fade and one
+  reveal (percentile and rank explained in "How the match works"), concise incomplete-night status; phone-only Trending
+  rows linking to Player Evolution (desktop unchanged); Standouts counts with orange "Only" only under the existing 0.1%
+  rarity rule; Shot Chart | Shooting DNA views of one selection (deep links, refresh, Back, ?vs and season kept),
+  homepage face-off as the Shooting DNA layout for both Find similar (percentile) and Compare any two (no score),
+  evidence rows, "Full shot breakdown" / "Shooting accuracy" disclosures; Career Explorer "How his game changed" lead
+  from existing calculations only (shot-selection change, else largest style-rank change, else best scoring season),
+  style ranks in a disclosure. No engine, threshold, ranking or classification changed.
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 
