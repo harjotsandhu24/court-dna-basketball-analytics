@@ -40,7 +40,7 @@ describe("zone bar scales hold every displayed share", () => {
     const a = src("components/shooting/SeasonShootingDna.tsx"), g = src("components/live/GameShootingDna.tsx");
     expect(a).not.toMatch(/\/ 0\.5\) \* 100/);
     expect(g).not.toMatch(/\/ 0\.6\) \* 100/);
-    expect(a).toContain("Bars on one scale (0-{Math.round(scaleMax * 100)}% of his shots).");
+    expect(a).toContain("bars on one scale (0-{Math.round(scaleMax * 100)}%)");
     expect(g).toContain("Both bars on one scale (0-{Math.round(scaleMax * 100)}% of his shots).");
   });
 });
@@ -72,11 +72,10 @@ describe("archetype wording: no 'big man' for archetypes open to every position 
 
 describe("Shooting DNA presentation", () => {
   const s = src("components/shooting/SeasonShootingDna.tsx");
-  it("a chosen pair leads with both portraits, their team logos and the biggest supported difference", () => {
-    expect(s).toContain("<PairHeader a={me} b={pf.player} />\n          <PairDiscovery a={me} b={pf.player} />");
-    expect(s.indexOf("<PairDiscovery")).toBeLessThan(s.indexOf("<Comparison me={me} m={pf.player} custom />"));
-    expect(s).toContain("relied more on ${ZONE_FAN[k].noun}");
-    expect(s).toContain("Nearly the same shot mix: no area differs by 3 points or more");
+  it("a chosen pair uses the homepage face-off with VS (no score) and leads with its biggest difference", () => {
+    expect(s).toContain('<Faceoff a={me} b={pf.player} weak={false} center={<VsRing />} story={pairHeadline(me, pf.player)} band="Your comparison · no similarity score" />');
+    expect(s.indexOf("<Faceoff a={me} b={pf.player}")).toBeLessThan(s.indexOf("<Comparison me={me} m={pf.player} custom />"));
+    expect(s).toContain("relied more on ${ZONE_FAN[g.k].noun}");
   });
 });
 

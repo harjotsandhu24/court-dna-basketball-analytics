@@ -11,7 +11,7 @@ import SearchContext from "@/components/nav/SearchContext";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import ShotDna from "@/components/ShotDna";
-import SeasonShootingDnaPanel, { ShotPatternsReveal, usePatternFile } from "@/components/shooting/SeasonShootingDna";
+import SeasonShootingDnaPanel, { DNA_HASHES, ShotPatternsReveal, usePatternFile } from "@/components/shooting/SeasonShootingDna";
 import { zoneCounts7, type EvolutionSeason } from "@/lib/shotPatterns";
 import { decodeShots } from "@/lib/shotLocations";
 import { findPlayerSeason, loadPlayersIndex } from "@/lib/dataLoader";
@@ -25,6 +25,13 @@ import { SEASON_MAX, SEASON_MIN, SEASON_RANGE } from "@/lib/config";
 import { LIVE_SEASON, liveRecord, liveSeasonsOn, loadLiveSeason, throughLabel, type LiveSeasonPayload } from "@/lib/liveSeason";
 
 const ID_RE = /^[a-z.'-]{1,9}\d{2}$/;
+const isDna = (h: string) => DNA_HASHES.includes(h);
+/** What follows ?player=&season= when either changes: the Compare context, a chosen comparison (?vs=) and the view. */
+function tailFor(keep: string): string {
+  if (typeof window === "undefined") return keep;
+  const vs = new URLSearchParams(window.location.search).get("vs");
+  return `${keep}${vs ? `&vs=${encodeURIComponent(vs)}` : ""}${window.location.hash}`;
+}
 
 /**
  * Shot Profiles: choose a player, choose a season, explore the shots. The court is the site's Shooting Profile
@@ -41,6 +48,26 @@ function ShotsInner() {
   // Opened from a two-player Compare (?compare=a_season,b_season): kept while exploring here, with a link back to it.
   const pair = parseCompareContext(params.get("compare"));
   const keep = pair ? `&compare=${pair.raw}` : "";
+  // A chosen comparison (?vs=) and the open view (#shooting-dna, #shooting-compare...) stay when the player or season
+  // changes, so both views keep the same selections (owner, Dec 28).
+  const tail = () => tailFor(keep);
+  // Shot Chart | Shooting DNA: two views of the same player and season. Any Shooting DNA address opens the second.
+  // The server can't see the hash, so the first render is always the chart and the address is read after hydration
+  // (reading it during render caused a hydration mismatch on every Shooting DNA link).
+  const [view, setView] = useState<"chart" | "dna">("chart");
+  useEffect(() => {
+    const sync = () => setView(isDna(window.location.hash) ? "dna" : "chart");
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, []);
+  const pickView = (v: "chart" | "dna") => {
+    if (v === view) return;
+    // A history entry per switch, so Back returns to the other view; no hash for the chart (its plain address).
+    window.history.pushState(window.history.state, "", v === "dna" ? `${window.location.pathname}${window.location.search}#shooting-dna` : `${window.location.pathname}${window.location.search}`);
+    setView(v);
+  };
   const playerId = linked ? qp! : SHOT_FEATURE.id;
   const [index, setIndex] = useState<PlayersIndex | null>(null);
   useEffect(() => {
@@ -73,7 +100,7 @@ function ShotsInner() {
   const season = linked ? (waitLive || (qs === LIVE_SEASON && livePayload) ? LIVE_SEASON : resolvePlayerSeason(done, qs).season) : SHOT_FEATURE.season;
   const isLive = season === LIVE_SEASON;
   useEffect(() => {
-    if (linked && entry && !waitLive && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}${keep}`, { scroll: false });
+    if (linked && entry && !waitLive && season != null && qs !== season) router.replace(`/shots?player=${playerId}&season=${season}${tailFor(keep)}`, { scroll: false });
   }, [linked, entry, waitLive, season, qs, playerId, router, keep]);
 
   const key = season ? `${playerId}_${season}` : null;
@@ -104,7 +131,7 @@ function ShotsInner() {
     return { season: LIVE_SEASON, team: livePayload.team, g: livePayload.basic.g, mp: livePayload.minutes, n: livePayload.file.attempts, z, live: { through: throughLabel(livePayload.dataThrough) } };
   }, [isLive, livePayload]);
 
-  const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}${keep}`, { scroll: false });
+  const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}${tail()}`, { scroll: false });
   // The way back, while the player on screen is one of the pair (names from the players index).
   const back = pair && index && (pair.a.id === playerId || pair.b.id === playerId) && index[pair.a.id] && index[pair.b.id]
     ? { href: `/compare?a=${pair.a.id}_${pair.a.season}&b=${pair.b.id}_${pair.b.season}`, label: compareBackLabel(pair, index[pair.a.id].name, index[pair.b.id].name) }
@@ -113,13 +140,7 @@ function ShotsInner() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader title="Shot Profiles" eyebrow="Where players take their shots" sub="See where NBA players shoot, make and miss." />
-      {/* Shooting DNA is below the player and season pickers; this link makes it findable from the top (owner, Dec 15). */}
-      {rec?.shot_dna.locations && (
-        <a href="#shooting-dna" className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-court-orange-bright hover:underline" data-shots-dna-jump>
-          <span className="rounded bg-court-orange/15 px-1.5 py-0.5 text-[10.5px] uppercase tracking-[0.08em]">Shooting DNA</span>
-          {rec.player}&rsquo;s {rec.season_label} shooting summary <span aria-hidden="true">↓</span>
-        </a>
-      )}
+
 
       {/* Step 1 and 2: the player and the season */}
       <div className="grid gap-3 rounded-3xl bg-arena-panel/60 p-4 sm:p-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" data-shots-controls>
@@ -155,11 +176,29 @@ function ShotsInner() {
         </div>
       )}
 
+      {/* Shot Chart | Shooting DNA (owner, Dec 28): two views of the same player and season, one tap apart, so nobody has
+          to scroll past the court to find Shooting DNA. Shooting DNA is offered when the season has located shots. */}
+      {rec?.shot_dna.locations && (
+        <div id="shot-views" role="tablist" aria-label="Shot Profiles view" className="mt-5 grid scroll-mt-20 grid-cols-2 gap-1.5 sm:max-w-md" data-shot-views>
+          {(["chart", "dna"] as const).map((v) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} aria-controls={`shot-view-${v}`} onClick={() => pickView(v)} className={`min-h-12 rounded-xl border px-3 text-[15px] font-semibold transition-colors ${view === v ? "border-court-orange bg-court-orange text-arena-bg" : "border-white/10 bg-arena-panel/60 text-ink hover:border-court-orange/60"}`} data-shot-view={v}>
+              {v === "chart" ? "Shot Chart" : "Shooting DNA"}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === "dna" && rec?.shot_dna.locations && (
+        <div id="shot-view-dna" role="tabpanel" className="mt-4 min-w-0">
+          <SeasonShootingDnaPanel key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLbl={isLive ? `${rec.season_label} so far` : rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} live={liveEvolution ? { season: liveEvolution } : null} file={isLive ? null : patternFile} located={rec.shot_dna.locations.attempts} qualified={!!rec.qualified} />
+        </div>
+      )}
+
       {/* Step 3: the shots */}
       {/* Order (owner, Dec 15, Phase C): player card, the concise Shooting DNA match reveal, the interactive court, then the
           full Shooting DNA (Shot Patterns, Shooting Identity, Shooting Evolution) across the width. Wide screens keep the
           court on the left with the card and the reveal beside it (explicit grid positions); phones read top to bottom. */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      {view === "chart" && (
+      <div id="shot-view-chart" role={rec?.shot_dna.locations ? "tabpanel" : undefined} className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <aside className="min-w-0 lg:col-start-2 lg:row-start-1" aria-label="Player-season">
           <div className="rounded-3xl bg-arena-panel/60 p-4 sm:p-5">
             <div className="flex items-center gap-3">
@@ -206,12 +245,8 @@ function ShotsInner() {
             <div className="mx-auto aspect-[5/4] w-full max-w-[760px] animate-pulse rounded-md bg-arena-panel" role="status" aria-label="Loading shots" />
           )}
         </div>
-        {rec?.shot_dna.locations && (
-          <div className="min-w-0 lg:col-span-2">
-            <SeasonShootingDnaPanel key={key!} playerId={rec.player_id} playerName={rec.player} season={rec.season} seasonLbl={isLive ? `${rec.season_label} so far` : rec.season_label} trustedFga={rec.shot_dna.locations.trusted_fga ?? null} live={liveEvolution ? { season: liveEvolution } : null} file={isLive ? null : patternFile} located={rec.shot_dna.locations.attempts} qualified={!!rec.qualified} />
-          </div>
-        )}
       </div>
+      )}
     </div>
   );
 }

@@ -189,7 +189,10 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(pl).toContain("sm:grid-cols-[5.5rem_minmax(0,1fr)_7rem]");
     expect(pl).not.toMatch(/truncate font-display text-base italic/); // full names, no truncation
     expect(fs.readFileSync("components/FeaturedMatchup.tsx", "utf8")).toContain("photo-resp wide fluid photo-blend-sides");
-    expect(src).toContain("performances like this all season");
+    // Dec 28: what the count means, in words; "Only" only under the existing 0.1% rare-line rule
+    expect(src).toContain("this season reached {what}.");
+    expect(src).toContain("p.matching / p.pool <= FEATURED_RULE.rareShare");
+    expect(src).not.toContain("like this all season");
     expect(src).not.toContain("matching player-games");
     expect(src.match(/<RarityText text=\{featuredTakeaway\(story\)\} \/>/g)?.length).toBe(2);
     expect(src).toMatch(/>PPG<\/span>/);
@@ -201,7 +204,9 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(show).toContain("#shooting-dna`");
     expect(fs.readFileSync("components/shooting/SeasonShootingDna.tsx", "utf8")).toContain('<section id="shooting-dna"');
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain('id={embedded ? undefined : "shooting-dna"}');
-    expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain('href="#shooting-dna"');
+    // Dec 28: Shot Chart | Shooting DNA switch on Shot Profiles; any Shooting DNA address opens that view
+    expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain("data-shot-views");
+    expect(fs.readFileSync("app/shots/page.tsx", "utf8")).toContain("DNA_HASHES.includes(h)");
   });
   it("Shooting DNA visual: the summary's own figures, attempts bar from the same counts, field-goal points labelled", () => {
     const v = fs.readFileSync("components/ShootingDnaVisual.tsx", "utf8");
@@ -215,9 +220,12 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     const page = fs.readFileSync("app/shots/page.tsx", "utf8");
     expect(page.indexOf('aria-label="Player-season"')).toBeLessThan(page.indexOf("<ShotPatternsReveal key"));
     expect(page.indexOf("<ShotPatternsReveal key")).toBeLessThan(page.indexOf("data-shots-court"));
-    expect(page.indexOf("data-shots-court")).toBeLessThan(page.indexOf("<SeasonShootingDnaPanel key"));
+    // Dec 28: the full Shooting DNA is its own view, opened by the switch above the court (not under it)
+    expect(page.indexOf("data-shot-views")).toBeLessThan(page.indexOf("<SeasonShootingDnaPanel key"));
+    expect(page.indexOf('view === "dna"')).toBeLessThan(page.indexOf('view === "chart"'));
     expect(fs.readFileSync("components/ShootingDna.tsx", "utf8")).toContain("<ShootingDnaVisual summary={s}");
-    expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">Explore full Shooting DNA <");
+    expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">See why they match <"); // Dec 28: two distinct actions
+    expect(fs.readFileSync("components/home/ShotShowcase.tsx", "utf8")).toContain(">Compare any two players <");
   });
   it("supporting stories line up across the three-story spread (subgrid rows)", () => {
     expect(src).toContain("lg:grid-rows-[auto_1fr]");

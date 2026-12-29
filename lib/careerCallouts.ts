@@ -29,7 +29,7 @@ export function careerCallouts(seasons: Seasonal[]): string[] {
   return rows.slice(0, 4).map((d) => {
     // Plain words for a season-relative percentile: "ahead of 87% of players that season" (shown as both ends).
     const a = Math.round(d.first.traits[d.dim] as number), b = Math.round(d.last.traits[d.dim] as number);
-    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"}: ahead of ${a}% of players in ${d.first.season_label}, ${b}% in ${d.last.season_label}`;
+    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"}: ahead of ${a}% of that season's eligible players in ${d.first.season_label}, ${b}% in ${d.last.season_label}`;
   });
 }
 
@@ -58,4 +58,72 @@ export function plainCareerNote(seasons: readonly PlayerSeasonRecord[], firstNam
   if (best && best.d >= 0.05) return best.text;
   const top = [...q].filter((s) => s.basic.pts != null).sort((a, b) => (b.basic.pts ?? 0) - (a.basic.pts ?? 0))[0];
   return top ? `${firstName}'s best scoring season was ${top.season_label}, at ${top.basic.pts!.toFixed(1)} points per game.` : null;
+}
+
+export interface CareerDiscovery {
+  kind: "shots" | "rank" | "best";
+  headline: string;
+  /** Before and after, with what each covers; absent for "best" (one season). */
+  before?: { label: string; sub: string; value: string; share?: number };
+  after?: { label: string; sub: string; value: string; share?: number };
+  /** What the numbers are, in plain words, with the comparison group where there is one. */
+  unit: string;
+}
+
+/**
+ * The career page's lead (owner, Dec 28): one data-supported change, using only the existing calculations, in this
+ * order: the shot-selection change plainCareerNote already states (5+ points between his first and last three qualified
+ * seasons); else the largest style-rank change careerCallouts already lists (15+ percentile points, first to last
+ * season); else his best scoring season. Nothing new is computed and no storyline is forced.
+ */
+export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerDiscovery | null {
+  const q = seasons.filter((s) => s.qualified !== false);
+  if (q.length >= 6) {
+    const avg = (rows: readonly PlayerSeasonRecord[], k: "percent_fga_from_x0_3_range" | "percent_fga_from_x3p_range") => {
+      const v = rows.map((r) => r.shot_dna?.[k]).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+      return v.length === rows.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
+    const early = q.slice(0, 3), late = q.slice(-3);
+    const all = q.length === seasons.length;
+    const span = (rows: readonly PlayerSeasonRecord[]) => `${rows[0].season_label} to ${rows[rows.length - 1].season_label}`;
+    const opts: { d: number; k: "rim" | "three"; a: number; b: number }[] = [];
+    const r0 = avg(early, "percent_fga_from_x0_3_range"), r1 = avg(late, "percent_fga_from_x0_3_range");
+    if (r0 != null && r1 != null) opts.push({ d: Math.abs(r1 - r0), k: "rim", a: r0, b: r1 });
+    const t0 = avg(early, "percent_fga_from_x3p_range"), t1 = avg(late, "percent_fga_from_x3p_range");
+    if (t0 != null && t1 != null) opts.push({ d: Math.abs(t1 - t0), k: "three", a: t0, b: t1 });
+    const best = opts.sort((x, y) => y.d - x.d)[0];
+    if (best && best.d >= 0.05) {
+      const more = best.b > best.a;
+      return {
+        kind: "shots",
+        headline: best.k === "three" ? `He relied ${more ? "more" : "less"} on three-pointers later in his career.` : `He took ${more ? "more" : "fewer"} of his shots at the rim later in his career.`,
+        before: { label: all ? "First 3 seasons" : "First 3 qualified seasons", sub: span(early), value: `${Math.round(best.a * 100)}%`, share: best.a },
+        after: { label: all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: `${Math.round(best.b * 100)}%`, share: best.b },
+        unit: best.k === "three" ? "Share of his shots taken from three (average of the three seasons)" : "Share of his shots taken within 3 feet (average of the three seasons)",
+      };
+    }
+  }
+  // Ranked (qualified) seasons only, so the lead never rests on a reference placement.
+  const rows = TRAIT_DIMENSIONS.flatMap((dim) => {
+    const withDim = seasons.filter((s) => s.qualified !== false && has(s.traits[dim]));
+    if (withDim.length < 2) return [];
+    const first = withDim[0], last = withDim[withDim.length - 1];
+    const delta = (last.traits[dim] as number) - (first.traits[dim] as number);
+    return Math.abs(delta) >= CALLOUT_THRESHOLD ? [{ dim, delta, first, last }] : [];
+  }).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+  const top = rows[0];
+  if (top) {
+    const a = Math.round(top.first.traits[top.dim] as number), b = Math.round(top.last.traits[top.dim] as number);
+    const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+    return {
+      kind: "rank",
+      headline: `${DIMENSION_DISPLAY_LABEL[top.dim]} ${top.delta > 0 ? "rose" : "fell"} from his first qualified season to his last.`,
+      before: { label: "First qualified season", sub: top.first.season_label, value: ord(a) },
+      after: { label: "Last qualified season", sub: top.last.season_label, value: ord(b) },
+      unit: "Percentile among that season's eligible players (500+ minutes, 20+ games). 50th is the middle; higher means more of it, not better.",
+    };
+  }
+  const q2 = seasons.filter((s) => s.qualified !== false && s.basic.pts != null);
+  const bestPts = [...q2].sort((x, y) => (y.basic.pts ?? 0) - (x.basic.pts ?? 0))[0];
+  return bestPts ? { kind: "best", headline: `His best scoring season was ${bestPts.season_label}, at ${bestPts.basic.pts!.toFixed(1)} points per game.`, unit: "Points per game, qualified seasons" } : null;
 }

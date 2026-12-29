@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import FitName from "@/components/FitName";
 import TeamLogo from "@/components/TeamLogo";
 import ShootingDna from "@/components/ShootingDna";
@@ -17,7 +17,10 @@ import {
   ZONE_KEYS, ZONE_LABEL, type EvolutionSeason, type IdentityFact, type PatternFile, type PatternProfile,
 } from "@/lib/shotPatterns";
 import { loadEvolutionFile, loadPatternFile } from "@/lib/shotPatternsData";
-import { ZONE_FAN } from "@/lib/shotPatternsStory";
+import { matchColumns, matchStory, ZONE_FAN, ZONE_SHORT, type StatColumn } from "@/lib/shotPatternsStory";
+import { Side as FaceoffSide } from "@/components/home/ShotShowcase";
+import { seriesVars } from "@/lib/teamChartColors";
+import { SHOT_MATCH_PRESETS } from "@/lib/showcase";
 
 /* ------------------------------------------------------------------ data */
 
@@ -158,7 +161,7 @@ export function ShotPatternsReveal({ file, seasonLbl }: { file: PatternFile; sea
         </div>
       )}
       <a href="#shooting-dna" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-court-orange-bright hover:underline" data-pattern-jump>
-        {weak ? "What makes his shooting unusual" : "Compare their shooting"} <span aria-hidden="true" className="ml-1">↓</span>
+        {weak ? "What makes his shooting unusual" : "See why they match"} <span aria-hidden="true" className="ml-1">→</span>
       </a>
     </section>
   );
@@ -172,7 +175,9 @@ const TAB_SHORT: Record<Tab, string> = { patterns: "Patterns", identity: "Identi
 /** The simple question each view answers (owner, Dec 16): shown under the tabs. */
 // Shot Patterns needs no heading: its two buttons carry the two questions (owner, Dec 28).
 const TAB_QUESTION: Partial<Record<Tab, string>> = { identity: "What makes his shooting different?", evolution: "How has his shooting changed?" };
-const TAB_HASH: Record<string, Tab> = { "#shot-patterns": "patterns", "#shooting-identity": "identity", "#shooting-evolution": "evolution" };
+const TAB_HASH: Record<string, Tab> = { "#shot-patterns": "patterns", "#shooting-compare": "patterns", "#shooting-identity": "identity", "#shooting-evolution": "evolution" };
+/** Every address that opens the Shooting DNA view on Shot Profiles (owner, Dec 28: Shot Chart | Shooting DNA). */
+export const DNA_HASHES = ["#shooting-dna", ...Object.keys(TAB_HASH)];
 
 export interface PanelProps {
   playerId: string;
@@ -201,7 +206,7 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
   useEffect(() => {
     const h = window.location.hash;
     if (!(TAB_HASH[h] || h === "#shooting-dna")) return;
-    const go = () => document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
+    const go = () => (document.getElementById("shot-views") ?? document.getElementById("shooting-dna"))?.scrollIntoView({ block: "start" });
     requestAnimationFrame(go);
     // The court and player card above can finish loading after the first scroll and push the section down: land on it
     // again once, unless the visitor has started scrolling himself.
@@ -216,7 +221,7 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
   const cur = tabs.includes(tab) ? tab : tabs[0];
   // Shot Patterns has two actions (Dec 28 brief): find the closest historical shot patterns (validated percentile) or
   // compare any two players yourself (descriptive only, no score).
-  const [mode, setMode] = useState<PatternMode>("similar");
+  const [mode, setMode] = useState<PatternMode>(() => (typeof window !== "undefined" && window.location.hash === "#shooting-compare" ? "compare" : "similar"));
   return (
     <section id="shooting-dna" className="scroll-mt-24 rounded-3xl bg-arena-panel/60 px-3 pb-4 pt-4 sm:p-6" aria-labelledby="season-dna-h" data-season-shooting-dna data-tab={cur}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
@@ -280,15 +285,22 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, se
   return (
     <div className="space-y-6" data-patterns-tab data-pattern-weak={weak ? "true" : undefined}>
       {modes}
-      {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <div>
-        {/* The tab's question heading already asks who shoots like him, so the closest match needs no second label
-            (owner, Dec 16 audit, finding 8); other picks and weak matches keep theirs. */}
-        <p className={`mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone ${!weak && i === 0 ? "sr-only" : ""}`} aria-live="polite" data-pattern-selected={i + 1}>
-          {weak ? (i === 0 ? "Closest available, for reference only" : `#${i + 1} closest, for reference only`) : i === 0 ? "Closest shot pattern" : `#${i + 1} closest shot pattern`}
+        {/* What kind of result this is, then the connected face-off (the homepage graphic): his season left, the match
+            right, the validated percentile between them. A weak result is grey and says so. */}
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone" aria-live="polite" data-pattern-selected={i + 1}>
+          {weak ? (i === 0 ? "Closest historical season · not a close match" : `#${i + 1} closest season · not a close match`) : i === 0 ? "His closest shooting match" : `#${i + 1} closest shooting match`}
         </p>
-        <PatternBand p={m} weak={weak || !isCloseMatch(m.pct!)} eyebrow={matchEyebrow(m.pct!, i + 1)} big href={shotsHref(m)} />
+        <Faceoff
+          a={me}
+          b={m}
+          weak={weak || !isCloseMatch(m.pct!)}
+          center={<PercentileRing pct={m.pct!} weak={weak || !isCloseMatch(m.pct!)} />}
+          story={weak || !isCloseMatch(m.pct!) ? NO_CLOSE : autoHeadline(me, m)}
+          band={weak || !isCloseMatch(m.pct!) ? "Shown for reference only" : (patternBand(m.pct!) ?? "")}
+        />
       </div>
+      {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <Comparison me={me} m={m} />
       {file.matches.length > 1 && (
         <div data-pattern-next>
@@ -309,7 +321,7 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, se
           </div>
         </div>
       )}
-      <p className="max-w-3xl text-[13px] leading-relaxed text-ink-light" data-pattern-method-lead>Shot Patterns compares where players shoot and how often they shoot. It doesn&rsquo;t measure how well they shoot.</p>
+      <p className="max-w-3xl text-[13px] leading-relaxed text-ink-light" data-pattern-method-lead>We compare where players shoot and how often. This match does not measure how well they shoot.</p>
       <details className="text-[13px] leading-relaxed text-stone-light" data-pattern-method>
         <summary className="disclosure-toggle">How Shot Patterns works</summary>
         <ul className="mt-2 max-w-3xl list-disc space-y-1.5 pl-4">
@@ -327,9 +339,8 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, se
 function WeakIntro({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
   const { facts } = identityFacts(file);
   return (
-    <div className="rounded-2xl border border-court-orange/35 bg-court-orange/[0.06] p-4 sm:p-5" data-pattern-none-intro>
-      <p className="font-display text-2xl uppercase italic leading-tight tracking-wide text-court-orange-bright sm:text-3xl">{NO_CLOSE}</p>
-      <p className="mt-1 text-sm text-ink-light">Among qualified seasons in COURT DNA ({SEASON_RANGE}), none comes close to his mix of shot locations and shot volume; the nearest is shown below for reference only. What made his {seasonLbl} unusual:</p>
+    <div className="rounded-2xl border border-white/10 bg-arena-bg/40 p-4 sm:p-5" data-pattern-none-intro>
+      <p className="text-sm text-ink-light">Among qualified seasons in COURT DNA ({SEASON_RANGE}), none comes close to his mix of shot locations and shot volume; the nearest is shown below for reference only. What made his {seasonLbl} unusual:</p>
       {facts.length > 0 && <div className="mt-3"><FactList facts={facts} big /></div>}
       <p className="mt-2 text-xs text-stone">Compared with the {file.cohort} players with {MATCH_MIN_FGA}+ recorded shots in {seasonLbl}.</p>
     </div>
@@ -345,9 +356,7 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
   const alike = custom
     ? e.match.filter((l) => !l.startsWith("Their shots spread across the court in a similar way") && !(sameTopFar && (l.startsWith("Their most common shot area was the same") || l.startsWith("Both took most of their shots"))))
     : e.match;
-  // A chosen pair already leads with its biggest difference (PairDiscovery, same sort): don't say it twice here.
-  const leadGap = Math.max(...ZONE_KEYS.map((_, i) => Math.abs(m.z[i] / m.n - me.z[i] / me.n)));
-  const differ = custom && leadGap >= 0.03 ? (e.differ.length > 1 ? e.differ.slice(1) : ["No other area differs by 3 points or more."]) : e.differ;
+  const differ = e.differ;
   const acc = useMemo(() => accuracyRows(me, m), [me, m]);
   // One scale for both players that always holds the largest share shown (owner, Dec 28: Harden's 51% on a "0-50%" scale).
   const scaleMax = zoneScaleMax([...me.z.map((x) => x / me.n), ...m.z.map((x) => x / m.n)], 0.5);
@@ -356,40 +365,45 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
   const an = sameName ? `${A} ${labelOf(me.season)}` : A, bn = sameName ? `${B} ${labelOf(m.season)}` : B;
   return (
     <div className="space-y-5" data-pattern-comparison={`${m.id}_${m.season}`} data-pattern-custom={custom ? "true" : undefined}>
+      <EvidenceRows a={me} b={m} />
       <div className="max-w-5xl">
       <PatternCourts
         a={{ id: me.id, season: me.season, name: me.name, label: `${me.name} ${labelOf(me.season)}`, sub: `${me.n.toLocaleString("en-US")} shots · ${me.per36.toFixed(1)} per 36 min` }}
         b={{ id: m.id, season: m.season, name: m.name, label: `${m.name} ${labelOf(m.season)}`, sub: `${m.n.toLocaleString("en-US")} shots · ${m.per36.toFixed(1)} per 36 min` }}
       />
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <Why title={custom ? "Where they’re alike" : "Why their shooting patterns match"} tone="match" lines={alike.length ? alike : ["No shot area stands out for both of them."]} data="match" />
-        <Why title={custom ? "Other differences" : "Where they differ"} tone="differ" lines={differ} data="differ" />
-        <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
-      </div>
-      <div className="max-w-2xl" data-pattern-zones data-zone-scale={scaleMax}>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Share of shots by zone</p>
-        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[13rem_minmax(0,1fr)]">
-          <span className="sr-only">Zone</span><span className="sr-only">Shares</span>
-          {ZONE_KEYS.map((k, i) => {
-            const a = me.z[i] / me.n, b = m.z[i] / m.n;
-            return (
-              <div key={k} className="contents" data-pattern-zone={k}>
-                <span className="col-span-2 text-ink-light sm:col-span-1">{ZONE_LABEL[k]}</span>
-                <span className="col-span-2 grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-2 gap-y-0.5 sm:col-span-1">
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${Math.min(100, (a / scaleMax) * 100)}%` }} /></span>
-                  <span className="text-right text-ink tabular">{pctText(a)}</span>
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (b / scaleMax) * 100)}%` }} /></span>
-                  <span className="text-right text-ink-light tabular">{pctText(b)}</span>
-                </span>
-              </div>
-            );
-          })}
+      {/* Detail on demand (owner, Dec 28): every zone, the plain-words reasons and the accuracy stay one tap away. */}
+      <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-breakdown>
+        <summary className="disclosure-toggle">Full shot breakdown</summary>
+        <div className="mt-3 max-w-2xl" data-pattern-zones data-zone-scale={scaleMax}>
+          <p className="flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Share of each player&rsquo;s shots · bars on one scale (0-{Math.round(scaleMax * 100)}%)</span></p>
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[13rem_minmax(0,1fr)]">
+            <span className="sr-only">Zone</span><span className="sr-only">Shares</span>
+            {ZONE_KEYS.map((k, i) => {
+              const a = me.z[i] / me.n, b = m.z[i] / m.n;
+              return (
+                <div key={k} className="contents" data-pattern-zone={k}>
+                  <span className="col-span-2 text-ink-light sm:col-span-1">{ZONE_LABEL[k]} <span className="text-stone tabular">({me.z[i]} · {m.z[i]} shots)</span></span>
+                  <span className="col-span-2 grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-2 gap-y-0.5 sm:col-span-1">
+                    <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${Math.min(100, (a / scaleMax) * 100)}%` }} /></span>
+                    <span className="text-right text-ink tabular">{pctText(a)}</span>
+                    <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (b / scaleMax) * 100)}%` }} /></span>
+                    <span className="text-right text-ink-light tabular">{pctText(b)}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs text-stone">{AB3_NOTE}</p>
         </div>
-        <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Bars on one scale (0-{Math.round(scaleMax * 100)}% of his shots). {AB3_NOTE}</span></p>
-      </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <Why title={custom ? "Where they\u2019re alike" : "Why their shooting patterns match"} tone="match" lines={alike.length ? alike : ["No shot area stands out for both of them."]} data="match" />
+          <Why title={custom ? "Other differences" : "Where they differ"} tone="differ" lines={differ} data="differ" />
+          <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
+        </div>
+      </details>
       <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-accuracy>
-        <summary className="disclosure-toggle">How well they made them · {custom ? "not part of this comparison" : "not part of the match"}</summary>
+        <summary className="disclosure-toggle">Shooting accuracy · {custom ? "not part of this comparison" : "not part of the match"}</summary>
         {acc.length ? (
           <table className="mt-2 w-full max-w-xl text-left tabular">
             <thead><tr className="text-[11px] uppercase tracking-[0.06em] text-stone"><th className="py-1 font-semibold">Zone</th><th className="py-1 text-right font-semibold">{an}</th><th className="py-1 text-right font-semibold">{bn}</th></tr></thead>
@@ -447,7 +461,17 @@ function PatternModes({ mode, setMode }: { mode: PatternMode; setMode: (m: Patte
  */
 function CompareAnyTwo({ file }: { file: PatternFile }) {
   const me = file.player;
-  const [other, setOther] = useState<{ id: string; name: string; season: number } | null>(null);
+  // The chosen player-season lives in the address (?vs=id_season), so refresh, Back and a shared link keep the pair.
+  const [other, setOther] = useState<{ id: string; name: string; season: number } | null>(() => {
+    if (typeof window === "undefined") return null;
+    const m = /^([a-z0-9]+)_(\d{4})$/.exec(new URLSearchParams(window.location.search).get("vs") ?? "");
+    return m ? { id: m[1], name: "", season: parseInt(m[2], 10) } : null;
+  });
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (other) u.searchParams.set("vs", `${other.id}_${other.season}`); else u.searchParams.delete("vs");
+    if (u.href !== window.location.href) window.history.replaceState(window.history.state, "", u.href);
+  }, [other]);
   const [avail, setAvail] = useState<{ id: string; seasons: number[] } | null>(null);
   const otherId = other?.id ?? null;
   useEffect(() => {
@@ -463,6 +487,7 @@ function CompareAnyTwo({ file }: { file: PatternFile }) {
   const self = other != null && other.id === me.id && season === me.season;
   const pf = usePatternFile(other?.id ?? "", season ?? 0, other != null && season != null && !self);
   const listed = other && season != null ? file.matches.find((x) => x.id === other.id && x.season === season) : undefined;
+  const otherName = pf?.player.name || other?.name || "";
   return (
     <div className="space-y-5" data-compare-any-two>
       <div className="max-w-xl">
@@ -477,11 +502,11 @@ function CompareAnyTwo({ file }: { file: PatternFile }) {
       </div>
       {other && seasons === null && <div className="h-10 max-w-xl animate-pulse rounded-xl bg-arena-bg/50" role="status" aria-label="Loading his seasons" />}
       {other && seasons?.length === 0 && (
-        <p className="max-w-xl text-sm text-ink-light" data-compare-none>{other.name} has no season with {MATCH_MIN_FGA}+ recorded shots in a qualified season (500+ minutes, 20+ games), so there is no shot pattern to compare.</p>
+        <p className="max-w-xl text-sm text-ink-light" data-compare-none>{otherName || "That player"} has no season with {MATCH_MIN_FGA}+ recorded shots in a qualified season (500+ minutes, 20+ games), so there is no shot pattern to compare.</p>
       )}
       {other && season != null && seasons && seasons.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-compare-pick>
-          <p className="text-sm font-semibold text-ink">{other.name}</p>
+          <p className="text-sm font-semibold text-ink">{otherName}</p>
           <label className="flex items-center gap-2 text-sm text-stone-light">
             <span>Season</span>
             <select value={season} onChange={(e) => setOther({ ...other, season: parseInt(e.target.value, 10) })} className="min-h-11 rounded-lg border border-white/15 bg-arena-bg px-2 text-ink" data-compare-season>
@@ -497,9 +522,8 @@ function CompareAnyTwo({ file }: { file: PatternFile }) {
         <p className="text-sm text-stone-light">Couldn&rsquo;t load that season&rsquo;s shots.</p>
       ) : (
         <>
-          <PairHeader a={me} b={pf.player} />
-          <PairDiscovery a={me} b={pf.player} />
-          {listed && <p className="text-sm text-ink-light" data-compare-listed>{other.name} {labelOf(season)} is also one of {surname(me.name)}&rsquo;s closest shot patterns: <span className="font-semibold text-court-orange-bright">{ordinal(Math.round(listed.pct!))} percentile</span>.</p>}
+          <Faceoff a={me} b={pf.player} weak={false} center={<VsRing />} story={pairHeadline(me, pf.player)} band="Your comparison · no similarity score" />
+          {listed && <p className="text-sm text-ink-light" data-compare-listed>{otherName} {labelOf(season)} is also one of {surname(me.name)}&rsquo;s closest shot patterns: <span className="font-semibold text-court-orange-bright">{ordinal(Math.round(listed.pct!))} percentile</span>.</p>}
           <Comparison me={me} m={pf.player} custom />
           <Link href={`/compare?a=${me.id}_${me.season}&b=${pf.player.id}_${pf.player.season}`} className="link-accent inline-flex min-h-11 items-center text-sm" data-compare-overall>Compare their overall playing style <span aria-hidden="true" className="ml-1">→</span></Link>
         </>
@@ -508,58 +532,111 @@ function CompareAnyTwo({ file }: { file: PatternFile }) {
   );
 }
 
-/** "Tatum vs. Harden": both portraits with their team's historical logo, names and seasons. */
-function PairHeader({ a, b }: { a: PatternProfile; b: PatternProfile }) {
-  const A = surname(a.name), B = surname(b.name);
-  const same = a.season === b.season;
+/* ------------------------------------------------------------------ the face-off (shared with the homepage) */
+
+/** The homepage's connected face-off (owner, Dec 28): the selected season left, the other right, team colours behind
+ *  the portraits, the centre (percentile or VS) on the seam, one headline and its label under them. */
+function Faceoff({ a, b, center, story, band, weak }: { a: PatternProfile; b: PatternProfile; center: React.ReactNode; story: string; band: string; weak: boolean }) {
+  const ta = displayTeam(a), tb = displayTeam(b);
+  const [kinds, setKinds] = useState<{ a: string; b: string }>({ a: "tile", b: "tile" });
+  const kindA = useCallback((k: string) => setKinds((s) => (s.a === k ? s : { ...s, a: k })), []);
+  const kindB = useCallback((k: string) => setKinds((s) => (s.b === k ? s : { ...s, b: k })), []);
+  const framed = kinds.a === "portrait" || kinds.b === "portrait";
   return (
-    <div data-compare-header>
-      <p className="font-display text-2xl uppercase italic leading-none tracking-wide text-ink sm:text-3xl">{A === B ? `${A} ${labelOf(a.season)} vs. ${labelOf(b.season)}` : `${A} vs. ${B}`}</p>
-      <p className="mt-1 text-[13px] text-stone-light">{same ? `${labelOf(a.season)} season` : `${labelOf(a.season)} and ${labelOf(b.season)}`} · side by side, no similarity score</p>
-      <div className="mt-3 grid max-w-xl grid-cols-2 gap-3">
-        {[a, b].map((p, i) => {
-          const team = displayTeam(p);
-          return (
-            <div key={i} className="min-w-0" data-compare-side={i ? "b" : "a"}>
-              <MatchPortrait x={{ id: p.id, name: p.name, team, season: p.season }} />
-              <p className="mt-1.5 text-sm font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{p.name}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-stone tabular"><TeamLogo abbrev={team} season={p.season} size={14} />{team} · {labelOf(p.season)}</p>
-            </div>
-          );
-        })}
+    <div style={seriesVars(ta, tb) as React.CSSProperties} data-pattern-faceoff={weak ? "weak" : "close"}>
+      <div className={`overflow-hidden rounded-3xl bg-arena-panel/70 ${weak ? "saturate-[.55]" : ""}`}>
+        <div className="relative grid grid-cols-2 items-stretch [@media(max-width:17.5em)]:grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <FaceoffSide p={a} framed={framed} onKind={kindA} />
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex aspect-[2/0.73] translate-y-[6%] items-end justify-center [@media(max-width:17.5em)]:static [@media(max-width:17.5em)]:order-first [@media(max-width:17.5em)]:aspect-auto [@media(max-width:17.5em)]:translate-y-0 [@media(max-width:17.5em)]:py-3 sm:static sm:z-auto sm:aspect-auto sm:translate-y-0 sm:flex-col sm:items-center sm:justify-center sm:px-4 sm:py-4" data-pattern-ring>
+            {center}
+          </div>
+          <FaceoffSide p={b} right framed={framed} onKind={kindB} />
+        </div>
+        <div className="border-t border-[var(--line)] px-4 py-3 text-center sm:py-4">
+          <p className={`font-display text-xl uppercase italic leading-tight tracking-wide sm:text-3xl ${weak ? "text-ink-light" : "text-ink"}`} data-pattern-story>{story}</p>
+          {band && <p className={`mt-1 text-[11px] font-bold uppercase tracking-[0.1em] sm:text-xs ${weak ? "text-stone-light" : "text-court-orange-bright"}`} data-pattern-band>{band}</p>}
+        </div>
       </div>
     </div>
   );
 }
 
-/**
- * The discovery first (owner, Dec 28): the biggest gap in where they shot, as two large numbers on one bar scale; with
- * no gap of 3 points or more, their shared most common area instead. Same shares as the zone breakdown below.
- */
-function PairDiscovery({ a, b }: { a: PatternProfile; b: PatternProfile }) {
+function PercentileRing({ pct, weak }: { pct: number; weak: boolean }) {
+  const v = Math.round(pct);
+  return (
+    <div className={`score-ring h-[5.25rem] w-[5.25rem] shadow-[0_6px_24px_rgb(0_0_0/0.45)] sm:h-36 sm:w-36 sm:shadow-none ${weak ? "!border-stone/60" : ""}`} role="img" aria-label={`Shooting percentile: ${ordinal(v)}${weak ? ", not a close match" : ""}`} data-pattern-pct={v}>
+      <span className={`font-display text-[1.85rem] leading-none tabular sm:text-6xl ${weak ? "text-ink-light" : "text-court-orange-bright"}`}>{ordinal(v)}</span>
+      <span className="mt-0.5 text-center text-[8px] font-bold uppercase leading-tight tracking-[0.1em] text-ink sm:text-[10px]">Shooting<br />percentile</span>
+    </div>
+  );
+}
+
+/** A chosen pair has no score: the centre says so instead of showing a number. */
+function VsRing() {
+  return (
+    <div className="score-ring h-[4.5rem] w-[4.5rem] shadow-[0_6px_24px_rgb(0_0_0/0.45)] sm:h-28 sm:w-28 sm:shadow-none" role="img" aria-label="Versus: a side-by-side comparison with no similarity score" data-pattern-vs>
+      <span className="font-display text-[1.7rem] italic leading-none text-ink sm:text-5xl">VS</span>
+    </div>
+  );
+}
+
+/** The automatic match's headline: the owner's written line for the four homepage pairs, else the existing story card. */
+function autoHeadline(a: PatternProfile, b: PatternProfile): string {
+  const preset = SHOT_MATCH_PRESETS.find((x) => x.a.id === a.id && x.a.season === a.season && x.b.id === b.id && x.b.season === b.season);
+  return preset?.story ?? matchStory(a, b)[0]?.title ?? "";
+}
+
+/** A chosen pair's headline: its biggest difference in where they shot (shares with one decimal where it is close). */
+function pairHeadline(a: PatternProfile, b: PatternProfile): string {
   const sa = a.z.map((x) => x / a.n), sb = b.z.map((x) => x / b.n);
-  const gaps = ZONE_KEYS.map((k, i) => ({ k, i, d: sb[i] - sa[i] })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-  const g = gaps[0];
-  const differ = Math.abs(g.d) >= 0.03;
+  const g = ZONE_KEYS.map((k, i) => ({ k, i, d: sb[i] - sa[i] })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d))[0];
   const A = surname(a.name), B = surname(b.name);
   const an = A === B ? `${A} ${labelOf(a.season)}` : A, bn = A === B ? `${B} ${labelOf(b.season)}` : B;
-  const i = differ ? g.i : sa.indexOf(Math.max(...sa));
-  const k = ZONE_KEYS[i];
-  const head = differ ? `${g.d > 0 ? bn : an} relied more on ${ZONE_FAN[k].noun}` : `Nearly the same shot mix: no area differs by 3 points or more`;
-  const scale = zoneScaleMax([sa[i], sb[i]], 0.5);
+  if (Math.abs(g.d) < 0.03) return "Nearly the same shot mix";
+  return `${g.d > 0 ? bn : an} relied more on ${ZONE_FAN[g.k].noun}`;
+}
+
+/**
+ * The evidence (owner, Dec 28): both players named above their columns, then the existing three choices (matchColumns:
+ * the shared or most common zone, shot volume, the biggest other difference) as aligned rows with one shared label.
+ */
+function EvidenceRows({ a, b }: { a: PatternProfile; b: PatternProfile }) {
+  const A = surname(a.name), B = surname(b.name);
+  const an = A === B ? `${A} ${labelOf(a.season)}` : A, bn = A === B ? `${B} ${labelOf(b.season)}` : B;
+  // matchColumns can name one zone twice (most common for both and also the biggest gap, as for Tatum and Harden):
+  // keep its first row and fill the place with the next-largest gap in another zone, worded the same way.
+  const cols: StatColumn[] = [];
+  for (const c of matchColumns(a, b)) if (!c.zone || !cols.some((x) => x.zone === c.zone)) cols.push(c);
+  if (cols.length < 3) {
+    const used = new Set(cols.map((c) => c.zone));
+    const g = ZONE_KEYS.map((k, i) => ({ k, sa: a.z[i] / a.n, sb: b.z[i] / b.n })).filter((x) => !used.has(x.k)).sort((x, y) => Math.abs(y.sb - y.sa) - Math.abs(x.sb - x.sa))[0];
+    if (g) cols.push({ key: "differ", zone: g.k, label: ZONE_SHORT[g.k], phrase: `${g.sb > g.sa ? bn : an} took ${Math.abs(g.sb - g.sa) < 0.03 ? "slightly " : ""}more`, a: { label: an, value: pctText(g.sa) }, b: { label: bn, value: pctText(g.sb) } });
+  }
   return (
-    <div className="max-w-xl border-t border-white/10 pt-4" data-compare-discovery={k} data-compare-differ={differ ? "true" : "false"}>
-      <p className="text-[17px] font-semibold leading-snug text-ink">{head}</p>
-      <div className="mt-3 grid grid-cols-2 gap-4">
-        {[{ n: an, v: sa[i], c: "bg-court-orange", t: "text-court-orange-bright" }, { n: bn, v: sb[i], c: "bg-[#9fb3d9]", t: "text-ink" }].map((x) => (
-          <div key={x.n} className="min-w-0">
-            <p className="text-xs text-stone-light">{x.n}</p>
-            <p className={`mt-0.5 font-display text-4xl italic leading-none tabular ${x.t}`}>{pctText(x.v)}</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${x.c}`} style={{ width: `${Math.min(100, (x.v / scale) * 100)}%` }} /></div>
-          </div>
-        ))}
+    <div className="max-w-3xl" data-pattern-evidence>
+      <div className="overflow-hidden rounded-2xl bg-arena-panel/60">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-end gap-2 border-b border-[var(--line)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em]">
+          <span className="truncate text-[var(--series-a)]">{an}</span>
+          <span className="text-center text-stone">Compared</span>
+          <span className="truncate text-right text-[var(--series-b)]">{bn}</span>
+        </div>
+        {cols.map((c) => {
+          const per36 = c.key === "often";
+          return (
+            <div key={`${c.key}-${c.zone ?? ""}`} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-2 border-b border-[var(--line)] px-4 py-3 last:border-b-0" data-pattern-row={c.key}>
+              <span className="text-2xl font-bold leading-none text-ink tabular sm:text-3xl">{c.a.value}</span>
+              <span className="min-w-0 text-center">
+                <span className="block text-[13.5px] font-semibold leading-tight text-ink">{per36 ? "Shots per 36 minutes" : c.label.replace("*", "")}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-stone-light">{c.phrase}</span>
+              </span>
+              <span className="text-right text-2xl font-bold leading-none text-ink tabular sm:text-3xl">{c.b.value}</span>
+            </div>
+          );
+        })}
       </div>
-      <p className="mt-2 text-xs text-stone">Share of all their shots {differ ? "from this area" : `from their most common area, ${ZONE_FAN[k].noun}`}.{k === "ab3" ? ` ${AB3_NOTE}` : ""}</p>
+      <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-stone">
+        Shots per 36 minutes: shot attempts adjusted for playing time.{cols.some((c) => c.zone === "ab3") ? ` ${AB3_NOTE}` : ""}
+      </p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ describe("Shooting DNA wording (§15)", () => {
     expect(e.match[0]).toBe("Their most common shot area was the same, above the break (non-corner threes inside 30 ft): 31% and 32%.".replace(/above the break \(non-corner threes inside 30 ft\)/, e.match[0].match(/same, (.*):/)![1]));
   });
   it("names the small rim gap the homepage shows, instead of only 'no zone differs'", () => {
-    expect(e.differ[0]).toMatch(/^No zone differs by 3 points or more\. The biggest gap is small: Tatum took slightly more of his shots .*25% to Irving's 22%\.$/);
+    expect(e.differ[0]).toMatch(/^The biggest gap is small: Tatum took slightly more of his shots .*24\.8% to Irving's 22\.4% \(2\.4 points\)\.$/); // Dec 28: one decimal, so it can't read as 3 points
   });
 });
 

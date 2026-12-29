@@ -107,11 +107,12 @@ describe("4. Shooting DNA: find similar players vs compare any two", () => {
   it("a chosen pair is descriptive: no score computed, no 'similar' claim, a listed match keeps its validated percentile", () => {
     const fn = s.slice(s.indexOf("function CompareAnyTwo"));
     expect(fn).not.toMatch(/percentileOf|patternPercentile|distance\(/);
-    expect(fn).toContain("side by side, no similarity score");
+    expect(fn).toContain('band="Your comparison · no similarity score"');
+    expect(fn).toContain("center={<VsRing />}");
     expect(fn).not.toContain("Put any player beside"); // Dec 28: no intro paragraph
     expect(fn).toContain("file.matches.find((x) => x.id === other.id && x.season === season)");
     expect(s).toContain('!l.startsWith("Their shots spread across the court in a similar way")');
-    expect(s).toContain('custom ? "Where they’re alike" : "Why their shooting patterns match"');
+    expect(s).toContain('custom ? "Where they\\u2019re alike" : "Why their shooting patterns match"');
   });
 });
 

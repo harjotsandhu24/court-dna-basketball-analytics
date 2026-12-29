@@ -197,7 +197,9 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
         )}
         <details className="text-[12.5px] leading-snug text-stone [&[open]]:basis-full" data-resemblance-help>
           <summary className="disclosure-toggle">How the match works</summary>
-          <p className="max-w-3xl">One game against full-season averages since {seasonLabel(SEASON_MIN)}. We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>
+          {/* The percentile and the rank in words (owner, Dec 28): here, not repeated under "Why they match". */}
+          {m.resemblance != null && <p className="max-w-3xl text-ink-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}\u2019s ${m.seasonLabel}`, false)} The rank, #1 of {view.pool.toLocaleString("en-US")} seasons, means no other eligible past season was closer; the percentile says how close that is compared with normal nights. Neither is a share of identical games.</p>}
+          <p className="mt-1.5 max-w-3xl">One game against full-season averages since {seasonLabel(SEASON_MIN)}. We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>
           <p className="mt-1.5 max-w-3xl">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; 77%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
         </details>
       </div>
@@ -291,7 +293,6 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
             {resemblanceSentence(m, weak)}
             {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
           </p>
-          {lead && m.resemblance != null && <p className="mt-1.5 text-[13px] leading-snug text-stone-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}’s ${m.seasonLabel}`, false)}</p>}
         </div>
         {diff && (
           <div className={`min-w-0 border-l-2 border-[#f0a6a6]/60 pl-3 ${lead ? "" : "hidden sm:block"}`}>

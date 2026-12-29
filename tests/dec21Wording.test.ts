@@ -53,7 +53,7 @@ describe("plain labels (§4, §5, §7, §8)", () => {
   });
   it("Shot Patterns says up front: where, how often, not how well", () => {
     const s = src("components/shooting/SeasonShootingDna.tsx");
-    expect(s).toContain("Shot Patterns compares where players shoot and how often they shoot. It doesn&rsquo;t measure how well they shoot.");
+    expect(s).toContain("We compare where players shoot and how often. This match does not measure how well they shoot."); // owner, Dec 28 wording
     expect(s.indexOf("data-pattern-method-lead")).toBeLessThan(s.indexOf("How Shot Patterns works"));
   });
   it("the Dec 21 principle is in the permanent project rules", () => {
