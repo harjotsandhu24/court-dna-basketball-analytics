@@ -141,6 +141,12 @@ export function zoneShooting(summary: LocationsSummary, zone: ShotZoneKey) {
 const cache = new Map<string, Promise<ShotFile>>();
 const TIMEOUT_MS = 15000;
 
+/** A shot file that didn't come from public/data (the season in progress, read from the current-season source). */
+export function primeShotFile(f: ShotFile): void {
+  decodeShots(f); // validate shape once, like a fetched file
+  cache.set(`${f.season}/${f.player_id}`, Promise.resolve(f));
+}
+
 export function loadPlayerShots(playerId: string, season: number): Promise<ShotFile> {
   const key = `${season}/${playerId}`;
   const hit = cache.get(key);

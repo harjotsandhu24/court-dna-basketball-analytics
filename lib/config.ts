@@ -10,13 +10,24 @@
  * explanation of every value below.
  */
 
-export const SEASON_MIN = 1997; // 1996-97
-export const SEASON_MAX = 2026; // 2025-26
+import meta from "../public/data/meta.json";
+
+/**
+ * The completed seasons in the archive, read from the exported data itself (public/data/meta.json, written by
+ * analysis/step6_export_frontend_data.py), so every range and count on the site follows the data actually shipped.
+ * Season numbers are END years (1997 = 1996-97). The live season in progress (lib/live) is never part of this range.
+ */
+export const SEASON_MIN: number = meta.season_range[0]; // 1996-97 in the current export
+export const SEASON_MAX: number = meta.season_range[1]; // 2025-26 in the current export
 
 export function seasonLabel(seasonEndYear: number): string {
   const start = seasonEndYear - 1;
   return `${start}-${String(seasonEndYear).slice(-2)}`;
 }
+
+/** The archive's span in words, derived from SEASON_MIN/SEASON_MAX so copy updates when a season is added. */
+export const SEASON_COUNT = SEASON_MAX - SEASON_MIN + 1;
+export const SEASON_RANGE = `${seasonLabel(SEASON_MIN)} to ${seasonLabel(SEASON_MAX)}`;
 
 export const GALAXY_MIN_MINUTES = 500;
 export const GALAXY_MIN_GAMES = 20;
@@ -46,6 +57,10 @@ export const SIMILARITY_FEATURES: readonly string[] = FEATURE_GROUPS.flatMap((g)
 export const FEATURE_WEIGHTS: Readonly<Record<string, number>> = Object.fromEntries(
   FEATURE_GROUPS.flatMap((g) => g.features.map((f) => [f, g.weight / g.features.length])),
 );
+
+/** Winsorization percentiles, applied within each season's qualified cohort before standardizing (step3). */
+export const WINSOR_LOWER_PCTILE = 0.01;
+export const WINSOR_UPPER_PCTILE = 0.99;
 
 export const SIMILARITY_SCALE = 20;
 export const ERA_WINDOW_SEASONS = 5;

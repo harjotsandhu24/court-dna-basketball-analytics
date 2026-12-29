@@ -5,6 +5,7 @@
  * Similarity rankings and qualification rules are not touched here.
  */
 import { zToApproxPercentile } from "./stats";
+import { playerSeasonOptions } from "./playerSeasons";
 import type { PlayerSeasonRecord, PlayersIndexEntry } from "./types";
 
 export const SMALL_SAMPLE_LABEL = "Small sample";
@@ -12,7 +13,7 @@ export const SMALL_SAMPLE_NOTE = "Limited playing time. These stats may be less 
 
 /** Every season Explore offers for this player, oldest first. */
 export function lineupSeasons(entry: Pick<PlayersIndexEntry, "seasons">): number[] {
-  return [...entry.seasons].sort((a, b) => a - b);
+  return playerSeasonOptions(entry, "lineup");
 }
 
 /** Latest available season: the default when no season is specified. */
@@ -79,7 +80,8 @@ export function lineupObservations(selected: PlayerSeasonRecord[], scores: Recor
     const usg = lineupValue(p, "__ball_dominance");
     return play != null && usg != null && play >= 70 && usg >= 70;
   }).length;
-  if (highUsageCreators >= 2) obs.push(`Several selected players handle the ball and create shots often (${highUsageCreators} of ${selected.length})`);
+  // The count is the description (owner, Dec 29: "Several … (5 of 5)" when all of them qualified).
+  if (highUsageCreators >= 2) obs.push(highUsageCreators === selected.length ? `All ${selected.length} selected players handle the ball and create shots often` : `${highUsageCreators} of the ${selected.length} selected players handle the ball and create shots often`);
 
   const per = scores["Perimeter Profile"];
   const reb = scores["Rebounding"];
@@ -88,7 +90,8 @@ export function lineupObservations(selected: PlayerSeasonRecord[], scores: Recor
   if (per != null && per >= 65) obs.push("The lineup takes a lot of three-point shots");
   if (reb != null && reb < 40) obs.push("Fewer rebounds than most players in the dataset");
   if (def != null && def >= 65) obs.push("The lineup produces a high number of steals and blocks");
-  if (rim != null && rim >= 65) obs.push("Several selected players attack the basket often");
+  // A lineup average, not a count of players, so it says what the average shows.
+  if (rim != null && rim >= 65) obs.push("The lineup attacks the basket often");
 
   const posGroups = selected.map((p) => p.pos_group);
   if (new Set(posGroups).size === 1) obs.push(`All selected players share one position group (${posGroups[0]})`);

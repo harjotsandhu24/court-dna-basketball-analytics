@@ -35,7 +35,7 @@ export default function TraitBars({ traits, compact = false }: TraitBarsProps) {
               className={`w-full overflow-hidden rounded-full bg-arena-panel-strong ${compact ? "h-1.5" : "h-2"} ${missing ? "border border-dashed border-line-strong" : ""}`}
             >
               {!missing && <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-court-orange-deep to-court-orange-bright"
+                className="h-full rounded-full bg-court-orange-bright"
                 initial={reduceMotion ? false : { width: 0 }}
                 animate={{ width: `${val}%` }}
                 transition={reduceMotion ? { duration: 0 } : { duration: 0.7, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}

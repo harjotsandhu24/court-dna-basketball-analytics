@@ -81,6 +81,12 @@ describe("lineup scores", () => {
     expect(hasMissingLineupStats(a)).toBe(false);
   });
 
+  it("names the real count when only some players qualify", () => {
+    const players = Array.from({ length: 5 }, (_, i) => rec({ player_id: `p${i}`, pos_group: i < 2 ? "Guard" : "Big", traits: { Playmaking: i < 3 ? 90 : 20 }, usg: 2 }));
+    const obs = lineupObservations(players, lineupScores(players)!);
+    expect(obs).toContain("3 of the 5 selected players handle the ball and create shots often");
+  });
+
   it("treats missing usage as unavailable, but a real value of 0 as a value", () => {
     expect(lineupValue(rec({ usg: null }), "__ball_dominance")).toBeNull();
     expect(lineupValue(rec({ usg: undefined }), "__ball_dominance")).not.toBeNull();
@@ -93,8 +99,10 @@ describe("lineup scores", () => {
       const obs = lineupObservations(players, lineupScores(players)!);
       expect(obs).toContain("All selected players share one position group (Guard)");
       expect(obs.join(" ")).not.toMatch(/\bfive\b/i);
-      expect(obs).toContain(`Several selected players handle the ball and create shots often (${n} of ${n})`);
-      expect(obs).toContain("Several selected players attack the basket often");
+      // Owner, Dec 29: the wording follows the actual count, including when all of them qualify.
+      expect(obs).toContain(`All ${n} selected players handle the ball and create shots often`);
+      expect(obs).toContain("The lineup attacks the basket often");
+      expect(obs.join(" ")).not.toMatch(/Several/);
     }
   });
 

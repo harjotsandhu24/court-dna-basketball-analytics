@@ -1,0 +1,15 @@
+import index from "@/public/data/players_index.json";
+import { seasonLabel } from "@/lib/config";
+import { ogCard, OG_SIZE } from "@/lib/ogCard";
+
+export const size = OG_SIZE;
+export const contentType = "image/png";
+export const alt = "A player's season on COURT DNA";
+const IDX = index as unknown as Record<string, { name: string; seasons: number[] }>;
+
+export default async function Image({ params }: { params: Promise<{ playerId: string; season: string }> }) {
+  const { playerId, season } = await params;
+  const e = IDX[playerId];
+  const s = Number(season);
+  return e && e.seasons.includes(s) ? ogCard(e.name, `${seasonLabel(s)} playing style and closest historical matches`) : ogCard("COURT DNA", "Compare NBA players by how they play");
+}

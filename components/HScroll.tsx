@@ -14,7 +14,8 @@ export default function HScroll({
 }: {
   children: React.ReactNode;
   label: string;
-  hint?: string;
+  /** null: the edge fades only, no hint line. */
+  hint?: string | null;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export default function HScroll({
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-arena-bg to-transparent" />
         )}
       </div>
-      {(edges.left || edges.right) && <p className="mt-1 text-xs text-stone">{hint}</p>}
+      {hint && (edges.left || edges.right) && <p className="mt-1 text-xs text-stone">{hint}</p>}
     </div>
   );
 }

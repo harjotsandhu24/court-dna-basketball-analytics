@@ -53,3 +53,20 @@ def is_aggregate_team_row(team_value: str) -> bool:
     if not isinstance(team_value, str):
         return False
     return len(team_value) >= 3 and team_value[0].isdigit() and team_value.endswith("TM")
+
+
+# Cyrillic letters that look identical to Latin ones, mapped back to Latin inside names otherwise written in Latin
+# script (Dec 2026: Basketball-Reference spells Egor Dëmin with a Cyrillic "ё", which broke search for "Demin", the
+# display font and the current-season identity link). Genuine accents are kept (ё -> ë); an all-Cyrillic name is left
+# alone. Mirrors lib/latinName.ts.
+_HOMOGLYPHS = str.maketrans({
+    "а": "a", "е": "e", "ё": "ë", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ї": "ï", "ј": "j", "ѕ": "s", "һ": "h",
+    "А": "A", "В": "B", "Е": "E", "Ё": "Ë", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X", "І": "I", "Ї": "Ï", "Ј": "J", "Ѕ": "S",
+})
+
+
+def latin_homoglyphs(name):
+    import re
+    if not isinstance(name, str) or not re.search(r"[Ѐ-ӿ]", name) or not re.search(r"[A-Za-zÀ-ɏ]", name):
+        return name
+    return name.translate(_HOMOGLYPHS)

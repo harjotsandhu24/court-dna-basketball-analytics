@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { COURT_BG, LINE_COLOR, MADE_COLOR, MISSED_COLOR } from "@/lib/courtColors";
 import type { ShotDna as ShotDnaData } from "@/lib/types";
 import { loadShotBaselines, type ShotBaselines } from "@/lib/dataLoader";
 import {
@@ -30,13 +31,9 @@ import {
 import { isHoverPointer, placeTooltip, previewZone, tooltipContent, type CountBasis } from "@/lib/shotTooltip";
 import { BASKET, COURT_H, COURT_W, DEEP_R, RADII, ZONE_ORDER, SHORT_LINE_LAST_SEASON, boundaryPathsFor, threeLineFor, threePointLinePath, zonePathsFor } from "@/lib/courtGeometry";
 
-const COURT_BG = "#111820";
-const LINE_COLOR = "#64748B";
 const HOVER_COLOR = "#93C5FD";
 const SELECT_COLOR = "#60A5FA";
 const UNAVAILABLE = "Shot locations aren’t available for this season.";
-const MADE_COLOR = "#5eead4";
-const MISSED_COLOR = "#fb923c";
 const DOT_R = 3.2;
 const FILTERS: { key: ShotFilter; label: string }[] = [
   { key: "all", label: "All" },
@@ -89,11 +86,20 @@ export default function ShotDna({
   season,
   playerId,
   compact = false,
+  defaultDots = false,
+  wide = false,
+  liveSource,
 }: {
   data: ShotDnaData;
   season?: number;
   playerId?: string;
   compact?: boolean;
+  /** Shot Profiles: every recorded shot is on from the start (the visitor can still switch them off). */
+  defaultDots?: boolean;
+  /** Let the court grow past its usual 520 px cap (the Shot Profiles page). */
+  wide?: boolean;
+  /** A season in progress (current-season source): its own source note and data-through date in "About this data". */
+  liveSource?: { through: string; games: number };
 }) {
   const uid = useId().replace(/:/g, "");
   const clipId = `shotdna-clip-${uid}`;
@@ -108,7 +114,7 @@ export default function ShotDna({
   if (uiState.data !== data) setUi(ui);
   const { zone, filter } = ui;
   const [baselines, setBaselines] = useState<ShotBaselines | null>(null);
-  const [wantDots, setWantDots] = useState(false);
+  const [wantDots, setWantDots] = useState(defaultDots);
   const [retry, setRetry] = useState(0);
   const [shotState, setShotState] = useState<{ key: string; retry: number; status: "ok" | "error"; shots?: Shot[] } | null>(null);
 
@@ -213,10 +219,25 @@ export default function ShotDna({
     const el = (t as Element | null)?.closest?.("[data-zone]");
     return (el?.getAttribute("data-zone") as ShotZoneKey | null) ?? null;
   };
+  // One active zone at a time, and the most recent input wins: moving the mouse into a zone replaces a keyboard preview,
+  // and focusing or activating a zone with the keyboard drops the pointer preview (a mouse resting over Rim must not
+  // keep showing Rim after the keyboard picks Deep threes). Highlight, tooltip and aria-describedby all follow `preview`.
   const setHover = (k: ShotZoneKey | null) =>
-    setUi((u) => (u.data !== data ? u : u.hover === k ? u : { ...u, hover: k, dismissed: k != null ? false : u.dismissed }));
+    setUi((u) => (u.data !== data ? u : u.hover === k ? u : { ...u, hover: k, focus: k != null ? null : u.focus, dismissed: k != null ? false : u.dismissed }));
   const setFocus = (k: ShotZoneKey | null) =>
-    setUi((u) => (u.data !== data ? u : u.focus === k ? u : { ...u, focus: k, dismissed: k != null ? false : u.dismissed }));
+    setUi((u) => (u.data !== data ? u : u.focus === k && u.hover == null ? u : { ...u, focus: k, hover: k != null ? null : u.hover, dismissed: k != null ? false : u.dismissed }));
+  /** Anchor the tooltip at a zone's label point (keyboard has no pointer position). */
+  const anchorAt = (k: ShotZoneKey) => {
+    const svg = svgRef.current;
+    const m = svg?.getScreenCTM();
+    if (svg && m) {
+      const p = svg.createSVGPoint();
+      p.x = ANCHOR[k].x;
+      p.y = ANCHOR[k].y;
+      const c = p.matrixTransform(m);
+      pointer.current = { x: c.x, y: c.y };
+    }
+  };
 
   const targetProps = (k: ShotZoneKey) => {
     const v = views[k];
@@ -231,19 +252,11 @@ export default function ShotDna({
       "data-zone": k,
       onClick: () => choose(k),
       onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(k); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); anchorAt(k); setFocus(k); choose(k); }
       },
       onFocus: (e: React.FocusEvent<SVGPathElement>) => {
         if (!e.currentTarget.matches(":focus-visible")) return;
-        const svg = svgRef.current;
-        const m = svg?.getScreenCTM();
-        if (svg && m) {
-          const p = svg.createSVGPoint();
-          p.x = ANCHOR[k].x;
-          p.y = ANCHOR[k].y;
-          const c = p.matrixTransform(m);
-          pointer.current = { x: c.x, y: c.y };
-        }
+        anchorAt(k);
         setFocus(k);
       },
       onBlur: () => setUi((u) => (u.focus === k ? { ...u, focus: null } : u)),
@@ -289,19 +302,24 @@ export default function ShotDna({
 
       {dotsOn && (
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2" data-testid="dot-controls">
-          <div role="group" aria-label="Which shots to show" className="inline-flex overflow-hidden rounded-full border border-line text-xs">
+          {/* Phase 2: this only changes which marks are drawn; the zone numbers always count every attempt, and say so. */}
+          <span className="inline-flex items-center gap-2">
+          <span className="text-[11px] text-stone" aria-hidden="true" data-testid="filter-draw-label">Draw</span>
+          <div role="group" aria-label="Which shots to draw on the court (zone numbers always count every attempt)" className="inline-flex overflow-hidden rounded-full border border-line text-xs">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
                 type="button"
                 aria-pressed={filter === f.key}
                 onClick={() => setUi((u) => (u.data !== data ? u : { ...u, filter: f.key }))}
-                className={`px-3 py-1 ${filter === f.key ? "bg-[#ffb27a]/25 text-ink" : "text-ink-light"}`}
+                // Touch screens get a full 44px target; mouse screens keep the compact pill.
+                className={`px-3 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-4 ${filter === f.key ? "bg-[#ffb27a]/25 text-ink" : "text-ink-light"}`}
               >
                 {f.label}
               </button>
             ))}
           </div>
+          </span>
           <span className="inline-flex items-center gap-3 text-[11px] text-stone-light" aria-label="Legend: made and missed shots" data-testid="dot-legend">
             <span className="inline-flex items-center gap-1">
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill={MADE_COLOR} /></svg>Made
@@ -316,7 +334,7 @@ export default function ShotDna({
       <svg
         ref={svgRef}
         viewBox={`0 0 ${COURT_W} ${COURT_H}`}
-        className="mx-auto block w-full max-w-[520px] rounded-md border border-line"
+        className={`mx-auto block w-full rounded-md border border-line ${wide ? "max-w-[760px]" : "max-w-[520px]"}`}
         style={{ background: COURT_BG }}
         role="group"
         aria-label="Shooting profile half-court by zone"
@@ -401,6 +419,7 @@ export default function ShotDna({
             <div className="font-semibold text-ink">{tip.title}</div>
             <div className="tabular">{tip.counts}</div>
             {tip.shooting && <div className="tabular">{tip.shooting}</div>}
+            {dotsOn && filter !== "all" && <div className="mt-0.5 text-[11px] text-stone" data-testid="tooltip-scope">Zone totals: made and missed (only {filter} shots are drawn)</div>}
           </div>,
           document.body,
         )}
@@ -440,8 +459,8 @@ export default function ShotDna({
       </div>
 
       <details className="mt-2 text-[11px] text-stone-light" data-testid="about-data">
-        <summary className="cursor-pointer text-ink-light">About this data</summary>
-        <AboutData data={data} loc={loc} baseline={baseline} baselines={baselines} shotBaseline={shotBaseline} season={season} compact={compact} />
+        <summary className="py-3.5 cursor-pointer text-ink-light">About this data</summary>
+        <AboutData data={data} loc={loc} baseline={baseline} baselines={baselines} shotBaseline={shotBaseline} season={season} compact={compact} liveSource={liveSource} />
       </details>
     </div>
   );
@@ -521,9 +540,9 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compact }: {
+function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compact, liveSource }: {
   data: ShotDnaData; loc: LocationsSummary | null; baseline: SeasonBaseline | null; baselines: ShotBaselines | null;
-  shotBaseline: ShotBaseline | null; season?: number; compact: boolean;
+  shotBaseline: ShotBaseline | null; season?: number; compact: boolean; liveSource?: { through: string; games: number };
 }) {
   void compact;
   const label = season != null ? `${season - 1}–${String(season).slice(2)}` : "this season";
@@ -533,7 +552,7 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
       {loc ? (
         <>
           <p>
-            <strong className="text-ink-light">Exact shot locations, {label} regular season.</strong> Zone counts, shares and shooting % are counted directly from each recorded shot
+            <strong className="text-ink-light">Exact shot locations, {label} regular season{liveSource ? ` so far (season in progress: ${liveSource.games} game${liveSource.games === 1 ? "" : "s"} through ${liveSource.through})` : ""}.</strong> Zone counts, shares and shooting % are counted directly from each recorded shot
             (distance from the hoop; three-pointers by shot type, heaves included). Playoffs are not included.
             {loc.status === "exact"
               ? <> Recorded attempts and makes match the season totals ({fmtN(loc.attempts)} / {fmtN(loc.makes)}).</>
@@ -554,10 +573,17 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
           <p data-testid="about-deep-threes">
             <strong className="text-ink-light">Deep threes</strong> are recorded three-point attempts 30 feet or more from the basket (measured from the recorded coordinates); “Three-pointers” are those under 30 feet, and the two add up to every three-point attempt. Deep threes include end-of-period heaves, so they are not all intentional deep shooting. Shots beyond the drawn court are counted in their zone and never moved.
           </p>
+          {liveSource ? (
+            <p data-testid="about-live-source">
+              Source: the NBA&rsquo;s play-by-play for this season, read from llimllib/nba_data, the same feed as DNA Daily and Game DNA. Its shots use the same coordinates, zones and 30-foot line as the completed seasons, and they update as games finish.
+              Recorded and box-score attempts can differ by a shot: the play-by-play occasionally credits a shot to a teammate or records one the box score doesn&rsquo;t; nothing is moved or adjusted.
+            </p>
+          ) : (
           <p>
             Source: stats.nba.com shot-chart detail, read from a Parquet mirror (Hugging Face cdechoch/nba-data-archive, collected by Vladislav Shufinskiy; the mirror states an Apache-2.0 licence).
             The mirror’s licence does not settle NBA.com’s own terms. Players were matched to Basketball-Reference by team, attempts, makes and games, never by name alone.
           </p>
+          )}
         </>
       ) : (
         <>
@@ -570,9 +596,9 @@ function AboutData({ data, loc, baseline, baselines, shotBaseline, season, compa
           </p>
         </>
       )}
-      <p>
+      {!liveSource && <p>
         Average shot distance {data.avg_dist_fga != null ? `${data.avg_dist_fga.toFixed(1)} ft` : "—"} · assisted 2PT {fmtPct(data.percent_assisted_x2p_fg)} · assisted 3PT {fmtPct(data.percent_assisted_x3p_fg)} (Basketball-Reference).
-      </p>
+      </p>}
     </div>
   );
 }
