@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { VIEW_LABEL, VIEW_ORDER, viewTarget, type PlayerView } from "@/lib/playerViews";
+import { seasonLabel } from "@/lib/config";
 
 const SHORT: Record<PlayerView, string> = { dna: "DNA", career: "Career", shots: "Shots", compare: "Compare", games: "Games" };
 
@@ -69,12 +70,16 @@ export default function PlayerViews({ playerId, name, season, latestSeason, curr
               const on = v === current;
               const href = on && selfHref ? selfHref : t.ok ? t.href : selfHref ?? "#";
               const full = VIEW_LABEL[v];
+              // A view that opens another season than the one on screen says which (owner, Dec 29: from 2026-27 so far,
+              // Player DNA opens his latest completed season).
+              const target = t.ok && !on ? targetSeason(t.href) : null;
+              const other = target != null && target !== season ? seasonLabel(target) : null;
               return (
                 <li key={v} className="shrink-0">
                   <Link
                     href={href}
                     aria-current={on ? "page" : undefined}
-                    aria-label={on ? `${full} (this page)` : `${name}: ${full}`}
+                    aria-label={on ? `${full} (this page)` : `${name}: ${full}${other ? `, ${other} (his latest completed season)` : ""}`}
                     className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium transition-colors sm:text-sm ${
                       on ? "border-court-orange/60 bg-court-orange/15 text-court-orange-bright" : "border-white/10 bg-arena-panel/80 text-ink-light hover:border-white/25 hover:text-white"
                     }`}
@@ -82,6 +87,7 @@ export default function PlayerViews({ playerId, name, season, latestSeason, curr
                   >
                     <span className="sm:hidden">{SHORT[v]}</span>
                     <span className="hidden sm:inline">{full}</span>
+                    {other && <span className="ml-1 text-[11.5px] text-stone tabular sm:text-xs" data-player-view-season>· {other}</span>}
                   </Link>
                 </li>
               );
@@ -94,4 +100,10 @@ export default function PlayerViews({ playerId, name, season, latestSeason, curr
       </div>
     </nav>
   );
+}
+
+/** The season a view's address opens, if it names one (/player/id/2026, ?season=2027, &season=2026, ?a=id_2026). */
+function targetSeason(href: string): number | null {
+  const m = href.match(/^\/player\/[^/]+\/(\d{4})/) ?? href.match(/[?&]season=(\d{4})/) ?? href.match(/[?&]a=[^&_]+_(\d{4})/);
+  return m ? Number(m[1]) : null;
 }
