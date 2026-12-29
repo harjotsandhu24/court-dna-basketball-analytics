@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { loadShotBaselines } from "@/lib/dataLoader";
 import { decodeShots, loadPlayerShots } from "@/lib/shotLocations";
-import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES, MIN_ZONE_FGA, shootingDnaSummary, shootingProfile, type SeasonBenchmark, type ShootingDnaSummary, type ShootingProfile } from "@/lib/shootingDna";
+import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES, MIN_ZONE_FGA, shootingDnaSummary, shootingProfile, type SeasonBenchmark, type GroupKey, type ShootingDnaSummary, type ShootingProfile } from "@/lib/shootingDna";
 import ShootingDnaVisual from "@/components/ShootingDnaVisual";
 
 /**
@@ -32,7 +32,7 @@ export function primeBenchmark(season: number, bench: SeasonBenchmark | null): v
   benchCache.set(season, p);
 }
 
-export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga, embedded = false }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null; embedded?: boolean }) {
+export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga, embedded = false, team, onLead }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null; embedded?: boolean; team?: string | null; onLead?: (group: GroupKey | null) => void }) {
   const key = `${season}/${playerId}`;
   const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);
 
@@ -53,6 +53,9 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
   // Arriving from a "Shooting DNA" link (homepage, #shooting-dna): the section only exists once its data loads, so the
   // browser's own jump can miss it; scroll once when it appears.
   const ready = !!cur?.summary;
+  // The lead's shot area, so the facts below it on the same tab don't repeat its number.
+  const leadGroup = cur?.summary?.lead?.type === "share" ? cur.summary.lead.group : null;
+  useEffect(() => { onLead?.(leadGroup); }, [leadGroup, onLead]);
   useEffect(() => {
     if (!embedded && ready && typeof window !== "undefined" && window.location.hash === "#shooting-dna") document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
   }, [ready, embedded]);
@@ -76,7 +79,7 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
         </div>
       ) : (
         <>
-          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} playerName={playerName} /></div>
+          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} playerName={playerName} playerId={playerId} team={team} /></div>
           <details className="mt-1 text-xs leading-relaxed text-stone-light" data-shooting-method>
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink-light underline decoration-dotted underline-offset-4">How this is calculated</summary>
             {s.details.length > 0 && (
@@ -97,7 +100,7 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
               <li>Corner threes are threes taken below the break, where the line runs straight (at most {(CORNER_Y_MAX / 10).toFixed(1)} ft above the hoop); compared once he has {MIN_THREES}+ threes.</li>
               <li>Field-goal points count made twos and threes; free throws aren&rsquo;t included.</li>
               <li>An accuracy note needs {MIN_ZONE_FGA}+ attempts in a zone and a rate at least {ACCURACY_Z} standard errors above the league&rsquo;s for that zone that season. Luck alone would clear that bar about once in 160 tries per zone, or roughly once in 30 across all the zones checked, so it is good evidence, not proof. Threes from 30+ ft are left out because heaves can&rsquo;t be separated. Only the strongest zone is shown.</li>
-              <li>The top line is the most distinctive supported fact: a shot-area share beyond the 95th (or below the 5th) percentile first, then an accuracy note, then an unusual corner share, then a share beyond the 90th/10th percentile; otherwise his most common shot area. The rows below don&rsquo;t repeat its number.</li>
+              <li>The top line is the most distinctive supported fact: a shot-area share beyond the 95th (or below the 5th) percentile first, then an accuracy note, then an unusual corner share, then a share beyond the 90th/10th percentile; otherwise his most common shot area, with no headline claim. When one share is unusually high and another unusually low, the high one leads: where he shoots says more than where he doesn&rsquo;t. The rows below don&rsquo;t repeat its number.</li>
               <li>Under {MIN_SUMMARY_FGA} located shots there is no summary; under {MIN_COMPARE_FGA}, only where his shots came from.</li>
               <li>Shot locations can&rsquo;t show defense, shot difficulty or why a shot was taken, so nothing here says so.</li>
               {s.withheld.map((w) => <li key={w} data-shooting-withheld>{w}</li>)}

@@ -64,9 +64,11 @@ describe("Shooting DNA: representative seasons", () => {
     const c = s.Curry.lead as { player: number; league: number };
     expect((c.player * 100).toFixed(1)).toBe("45.3");
     expect((c.league * 100).toFixed(1)).toBe("35.9");
-    expect(s.Lillard.lead).toEqual({ type: "share", figure: "4%", caption: "of his three-point attempts came from the corners", group: null });
-    expect(s.DeRozan.lead).toEqual({ type: "share", figure: "55%", caption: "of his shots came from mid-range (10 ft to the 3-point line)", group: "mid" });
-    expect(s.Shaq.lead).toEqual({ type: "share", figure: "91%", caption: "of his shots came within 10 ft of the basket", group: "close" });
+    expect(s.Lillard.lead).toMatchObject({ type: "share", figure: "4%", caption: "of his three-point attempts came from the corners", group: null, title: "Few of his threes come from the corners" });
+    expect(s.DeRozan.lead).toMatchObject({ type: "share", figure: "55%", caption: "of his shots came from mid-range (10 ft to the 3-point line)", group: "mid", title: "He lives in the mid-range" });
+    expect(s.Shaq.lead).toMatchObject({ type: "share", figure: "91%", caption: "of his shots came within 10 ft of the basket", group: "close", title: "He does his damage inside" });
+    // The comparison group is named beside the discovery (owner, Dec 28).
+    expect((s.Shaq.lead as { context: string }).context).toMatch(/^A higher share than \d+% of players with 300\+ shots in 1999-00\.$/);
     // Rows carry the same figure their text starts with, and a caption without it.
     for (const who of Object.keys(s)) for (const o of s[who].observations.filter((x) => x.figure)) {
       expect(o.text).toContain(o.figure!);
@@ -139,5 +141,19 @@ describe("Shooting DNA: safeguards", () => {
     const near = summary(2016, "curryst01"); // 1,596 of 1,598
     expect(near.coverageNote).toMatch(/1,596 of his 1,598/);
     expect(near.status).toBe("ok");
+  });
+});
+
+// Owner, Dec 28 (approved rule): when a season is unusual both ways, the discovery is what he does (the high share),
+// not what he avoids. Same ranks and thresholds; across every fixture season, a tendency lead is never a low share
+// while a high one is also unusual.
+describe("Shooting DNA: high share leads over low", () => {
+  it("never leads with a low share when a high share is also unusual", () => {
+    for (const [id, season] of CASES) {
+      const x = summary(season, id);
+      if (x.lead?.type !== "share" || !x.lead.group) continue;
+      const high = x.observations.some((o) => o.kind === "selection" && /unusually high/.test(o.text));
+      if (high) expect(x.lead.title).toMatch(/inside|beyond the arc|mid-range/);
+    }
   });
 });

@@ -190,7 +190,7 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
     expect(pl).not.toMatch(/truncate font-display text-base italic/); // full names, no truncation
     expect(fs.readFileSync("components/FeaturedMatchup.tsx", "utf8")).toContain("photo-resp wide fluid photo-blend-sides");
     // Dec 28: what the count means, in words; "Only" only under the existing 0.1% rare-line rule
-    expect(src).toContain("this season reached {what}.");
+    expect(src).toContain("this season recorded at least {what}.");
     expect(src).toContain("p.matching / p.pool <= FEATURED_RULE.rareShare");
     expect(src).not.toContain("like this all season");
     expect(src).not.toContain("matching player-games");
@@ -211,7 +211,7 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
   it("Shooting DNA visual: the summary's own figures, attempts bar from the same counts, field-goal points labelled", () => {
     const v = fs.readFileSync("components/ShootingDnaVisual.tsx", "utf8");
     expect(v).toContain("profile.groups[b.key].attempts / profile.n");
-    expect(v).toContain('scoring: "Points from made field goals"');
+    expect(v).toContain("free throws aren&rsquo;t counted"); // field-goal points labelled (Dec 28: under the row)
     expect(v).toContain("share of shot attempts");
     expect(v).toContain('const NUM = "font-sans font-bold tabular-nums tracking-tight";'); // upright statistical figures
     expect(v).toContain('lead?.type === "accuracy"');
@@ -324,7 +324,7 @@ describe("What made this special? follows the selection rule (owner, Dec 16)", (
     const f = { ...base, kind: "rare", standout: { matching: 6, pool: 5000, reached: [{ key: "pts", value: 23 }, { key: "ast", value: 14 }] } } as unknown as import("@/lib/live/derive").FeaturedStory;
     const x = featuredInsights(f);
     expect(x[0].figure).toBe("Only 6");
-    expect(x[0].label).toBe("performances this season reached 23 points and 14 assists.");
+    expect(x[0].label).toBe("performances this season recorded at least 23 points and 14 assists.");
     expect(x[1]).toEqual({ figure: "Top 2.4%", label: "Overall game rating this season.", kind: "rating" });
     expect(featuredReasonLine(f)).toBe("Featured for both: a rare stat line and one of the season's top-rated games.");
   });

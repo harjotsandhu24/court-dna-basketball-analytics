@@ -277,7 +277,8 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
             <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap"><TeamLogo abbrev={m.team} season={m.season} size={lead ? 20 : 16} /><span className="tabular" data-match-season>{m.seasonLabel}</span>
             <span className="text-stone">·</span>
             <span>{m.team}</span>
-            <span aria-hidden="true" className="ix-arrow ml-0.5 text-sm text-stone">→</span></span>
+            {/* The whole band is the link; on phones the arrow crowded the team and the percentile (owner, Dec 28). */}
+            <span aria-hidden="true" className="ml-1 hidden sm:inline" data-match-arrow><span className="ix-arrow text-sm text-stone">→</span></span></span>
           </span>
           {lead && <span className="mt-1.5 hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:block lg:hidden" data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={1}>{rank}</span>}
         </span>

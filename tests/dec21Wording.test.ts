@@ -53,8 +53,10 @@ describe("plain labels (§4, §5, §7, §8)", () => {
   });
   it("Shot Patterns says up front: where, how often, not how well", () => {
     const s = src("components/shooting/SeasonShootingDna.tsx");
-    expect(s).toContain("We compare where players shoot and how often. This match does not measure how well they shoot."); // owner, Dec 28 wording
-    expect(s.indexOf("data-pattern-method-lead")).toBeLessThan(s.indexOf("How Shot Patterns works"));
+    // owner, Dec 28 refinement: the line sits beside the percentile, under the face-off
+    expect(s).toContain("Shooting percentile: compares where they shoot and how often, not how well.");
+    // rendered before the method disclosure ({method} is placed last in the tab)
+    expect(s.indexOf("data-pattern-method-lead")).toBeLessThan(s.lastIndexOf("{method}"));
   });
   it("the Dec 21 principle is in the permanent project rules", () => {
     expect(src("CLAUDE.md")).toContain("An effortless experience for\neveryone.");

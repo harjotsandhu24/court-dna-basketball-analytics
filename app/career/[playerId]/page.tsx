@@ -191,27 +191,32 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
           {/* Discovery first (owner, Dec 28): one change the data supports, with before and after; the style ranks stay
               one tap away. Same calculations as before (careerDiscovery reuses them); nothing is forced. */}
           {discovery && (
-            <div className="max-w-xl rounded-2xl border border-white/10 bg-arena-panel/50 p-4 sm:p-5" data-career-discovery={discovery.kind}>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">How his game changed</p>
-              <p className="mt-1.5 text-[19px] font-semibold leading-snug text-ink sm:text-xl">{discovery.headline}</p>
-              {discovery.before && discovery.after && (
-                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3">
-                  {[discovery.before, null, discovery.after].map((x, i) => x == null ? (
-                    <span key={i} aria-hidden="true" className="pb-3 text-2xl text-stone">→</span>
-                  ) : (
-                    <div key={i} className={`min-w-0 ${i === 2 ? "text-right" : ""}`}>
-                      <p className="text-[13px] text-stone-light">{x.label}<span className="block text-[11.5px] text-stone tabular">{x.sub}</span></p>
-                      <p className={`mt-1 font-display text-5xl leading-none tabular ${i === 2 ? "text-court-orange-bright" : "text-[#9fb3d9]"}`}>{x.value}</p>
-                      {x.share != null && <div className={`mt-2 h-2 overflow-hidden rounded-full bg-white/10 ${i === 2 ? "flex justify-end" : ""}`}><div className={`h-full rounded-full ${i === 2 ? "bg-court-orange" : "bg-[#9fb3d9]"}`} style={{ width: `${Math.min(100, x.share * 100)}%` }} /></div>}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <p className="mt-3 text-[12.5px] leading-snug text-stone">{discovery.unit}</p>
+            <div className="grid gap-x-10 gap-y-4 rounded-2xl border border-white/10 bg-arena-panel/50 p-4 sm:p-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.5fr)] lg:items-center" data-career-discovery={discovery.kind}>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-court-orange-bright">How his game changed</p>
+                <p className="mt-1.5 text-[19px] font-semibold leading-snug text-ink sm:text-2xl lg:text-[1.75rem] lg:leading-tight">{discovery.headline}</p>
+                <p className="mt-2 text-[12.5px] leading-snug text-stone" data-career-measure>{discovery.measure}</p>
+              </div>
+              <div className="min-w-0">
+                {discovery.before && discovery.after && (
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:gap-6">
+                    {[discovery.before, null, discovery.after].map((x, i) => x == null ? (
+                      <span key={i} aria-hidden="true" className="pb-3 text-2xl text-stone sm:text-3xl">→</span>
+                    ) : (
+                      <div key={i} className={`min-w-0 ${i === 2 ? "text-right" : ""}`}>
+                        <p className="text-[13px] text-stone-light sm:text-sm">{x.label}<span className="block text-[11.5px] text-stone tabular sm:inline sm:text-[13px]"><span className="hidden sm:inline"> · </span>{x.sub}</span></p>
+                        <p className={`mt-1 font-display text-5xl leading-none tabular sm:text-6xl lg:text-7xl ${i === 2 ? "text-court-orange-bright" : "text-[#9fb3d9]"}`}>{x.value}</p>
+                        {x.share != null && <div className={`mt-2 h-2 overflow-hidden rounded-full bg-white/10 ${i === 2 ? "flex justify-end" : ""}`}><div className={`h-full rounded-full ${i === 2 ? "bg-court-orange" : "bg-[#9fb3d9]"}`} style={{ width: `${Math.min(100, x.share * 100)}%` }} /></div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <p className={`text-[12.5px] leading-snug text-stone-light sm:text-[13px] ${discovery.before ? "mt-3" : ""}`}>{discovery.unit}</p>
+              </div>
             </div>
           )}
           {callouts.length > 0 && (
-            <details className="mt-4 text-sm" data-career-ranks>
+            <details className="mt-3 rounded-2xl border border-white/10 bg-arena-bg/30 px-4 py-1 text-sm" data-career-ranks>
               <summary className="disclosure-toggle">Style ranks, first to last season</summary>
               <ul className="mt-2 flex flex-col gap-1.5 text-ink-light">
                 {callouts.map((c, i) => <li key={i}>• {c}</li>)}

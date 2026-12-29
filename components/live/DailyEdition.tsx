@@ -175,7 +175,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
       {storyDate && (
         <section id="standouts" aria-labelledby="standouts-h" className="group/so mt-12 min-w-0 scroll-mt-20 border-t border-white/[0.06] pt-8">
           <SectionHeading id="standouts-h" aside={<span className="text-sm text-stone">{formatLeagueDate(storyDate, { weekday: true })}</span>}>{incomplete ? "Standouts so far" : "Standout performances"}</SectionHeading>
-          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other standout stat lines, ranked by how few performances this season reached the same numbers.</p>
+          <p className="mt-1 text-sm text-stone" data-standouts-intro>The night&rsquo;s other standout stat lines, ranked by how few performances this season recorded at least the same numbers.</p>
           {incomplete && slate && (
             <details className="group/sinc mt-2 rounded-lg border border-court-orange/40 bg-court-orange/10 px-3 text-sm text-ink-light" data-standouts-incomplete>
               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
@@ -232,9 +232,9 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                     return (
                       <p className="col-span-3 text-[13px] leading-snug text-stone-light md:col-span-1" data-standout-rarity={rare ? "rare" : "count"}>
                         {rare ? (
-                          <><span className="mr-1 font-display text-xl leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance" : "performances"} this season reached {what}.</>
+                          <><span className="mr-1 font-display text-xl leading-none text-court-orange-bright tabular">{p.matching === 1 ? "Only one" : `Only ${n}`}</span> {p.matching === 1 ? "performance" : "performances"} this season recorded at least {what}.</>
                         ) : (
-                          <><span className="mr-1 font-semibold text-ink tabular">{n}</span>{p.matching === 1 ? "performance" : "performances"} this season reached {what}.</>
+                          <><span className="mr-1 font-semibold text-ink tabular">{n}</span>{p.matching === 1 ? "performance" : "performances"} this season recorded at least {what}.</>
                         )}
                       </p>
                     );

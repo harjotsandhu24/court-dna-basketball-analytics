@@ -249,6 +249,14 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   evidence rows, "Full shot breakdown" / "Shooting accuracy" disclosures; Career Explorer "How his game changed" lead
   from existing calculations only (shot-selection change, else largest style-rank change, else best scoring season),
   style ranks in a disclosure. No engine, threshold, ranking or classification changed.
+- Dec 28 final visual and statistical refinement [146], plan approved by the owner: Shooting DNA on one shared width
+  (percentile explained under the face-off, evidence as three cards from tablets up, rows on phones, courts centred at a
+  capped width, alternatives as DNA Daily match cards); no close match leads with "A shooting pattern of his own" (his card
+  and the existing Shooting Identity facts, nearest seasons quieter "for reference only", comparison one tap away);
+  Shooting Identity discovery card first. **Approved rule:** when one shot-area share is unusually high and another
+  unusually low (both already at the 90th/10th percentile), the high one leads. Career Explorer rank changes worded as
+  ranks with a measure label (tendency / relative rank / actual statistic), full-width card; Standouts "recorded at
+  least"; featured arrow desktop-only. Same calculations, thresholds and engines.
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 

@@ -22,6 +22,7 @@ describe("career discovery", () => {
     expect(d.headline).toMatch(/more on three-pointers/);
     expect(d.before).toMatchObject({ label: "First 3 seasons", value: "20%" });
     expect(d.after).toMatchObject({ label: "Last 3 seasons", value: "40%" });
+    expect(d.measure).toMatch(/^Playing tendency/);
   });
   it("falls back to the largest style-rank change, naming the comparison group", () => {
     const s = [rec(0, { traits: { Rebounding: 80, Scoring: 50 } }), rec(1, { traits: { Rebounding: 40, Scoring: 60 } })];
@@ -29,13 +30,18 @@ describe("career discovery", () => {
     expect(d.kind).toBe("rank");
     expect(d.before?.value).toBe("80th");
     expect(d.after?.value).toBe("40th");
-    expect(d.unit).toMatch(/that season's eligible players \(500\+ minutes, 20\+ games\)/);
+    // Owner, Dec 28: a percentile change is worded as a rank, never as a change in his totals or in quality.
+    expect(d.headline).toBe("His rebounding rank fell relative to other eligible players.");
+    expect(d.measure).toMatch(/^Relative rank/);
+    expect(d.unit).toMatch(/eligible players in each season \(500\+ minutes, 20\+ games\)/);
+    expect(d.unit).toMatch(/not better basketball/);
   });
   it("forces no storyline: with no real change it states the best scoring season", () => {
     const s = [rec(0, { pts: 12 }), rec(1, { pts: 18.44 }), rec(2, { pts: 15 })];
     const d = careerDiscovery(s)!;
     expect(d.kind).toBe("best");
     expect(d.headline).toMatch(/18\.4 points per game/);
+    expect(d.measure).toMatch(/^Actual statistic/);
     expect(d.before).toBeUndefined();
   });
 });
