@@ -13,10 +13,11 @@ import { ordinal } from "@/lib/gameMatch/strength";
 import { SEASON_MIN, SEASON_RANGE, seasonLabel as labelOf } from "@/lib/config";
 import { teamLabel } from "@/lib/format";
 import {
-  accuracyRows, displayTeam, explainMatch, identityFacts, isCloseMatch, MATCH_MIN_FGA, NO_CLOSE, patternBand, surname,
+  AB3_NOTE, accuracyRows, zoneScaleMax, displayTeam, explainMatch, identityFacts, isCloseMatch, MATCH_MIN_FGA, NO_CLOSE, patternBand, surname,
   ZONE_KEYS, ZONE_LABEL, type EvolutionSeason, type IdentityFact, type PatternFile, type PatternProfile,
 } from "@/lib/shotPatterns";
 import { loadEvolutionFile, loadPatternFile } from "@/lib/shotPatternsData";
+import { ZONE_FAN } from "@/lib/shotPatternsStory";
 
 /* ------------------------------------------------------------------ data */
 
@@ -169,7 +170,8 @@ type Tab = "patterns" | "identity" | "evolution";
 const TAB_LABEL: Record<Tab, string> = { patterns: "Shot Patterns", identity: "Shooting Identity", evolution: "Shooting Evolution" };
 const TAB_SHORT: Record<Tab, string> = { patterns: "Patterns", identity: "Identity", evolution: "Evolution" };
 /** The simple question each view answers (owner, Dec 16): shown under the tabs. */
-const TAB_QUESTION: Record<Tab, string> = { patterns: "Who shoots like him?", identity: "What makes his shooting different?", evolution: "How has his shooting changed?" };
+// Shot Patterns needs no heading: its two buttons carry the two questions (owner, Dec 28).
+const TAB_QUESTION: Partial<Record<Tab, string>> = { identity: "What makes his shooting different?", evolution: "How has his shooting changed?" };
 const TAB_HASH: Record<string, Tab> = { "#shot-patterns": "patterns", "#shooting-identity": "identity", "#shooting-evolution": "evolution" };
 
 export interface PanelProps {
@@ -198,7 +200,18 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
   const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" ? TAB_HASH[window.location.hash] : undefined) ?? tabs[0]);
   useEffect(() => {
     const h = window.location.hash;
-    if (TAB_HASH[h] || h === "#shooting-dna") requestAnimationFrame(() => document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" }));
+    if (!(TAB_HASH[h] || h === "#shooting-dna")) return;
+    const go = () => document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(go);
+    // The court and player card above can finish loading after the first scroll and push the section down: land on it
+    // again once, unless the visitor has started scrolling himself.
+    let moved = false;
+    const stop = () => { moved = true; };
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    window.addEventListener("keydown", stop, { once: true });
+    const t = window.setTimeout(() => { if (!moved) go(); }, 1200);
+    return () => { window.clearTimeout(t); window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop); };
   }, []);
   const cur = tabs.includes(tab) ? tab : tabs[0];
   // Shot Patterns has two actions (Dec 28 brief): find the closest historical shot patterns (validated percentile) or
@@ -218,7 +231,7 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
         ))}
       </div>
       <div id={`dna-panel-${cur}`} role="tabpanel" aria-labelledby={`dna-tab-${cur}`} className="mt-4 min-w-0">
-        <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{cur === "patterns" && mode === "compare" ? "How do two players’ shot patterns differ?" : TAB_QUESTION[cur]}</p>
+        {cur !== "patterns" && <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{TAB_QUESTION[cur]}</p>}
         {cur === "patterns" && <PatternsTab {...props} mode={mode} setMode={setMode} />}
         {cur === "identity" && (
           <div className="space-y-5" data-identity-tab>
@@ -262,8 +275,8 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, se
   const i = Math.min(pick, file.matches.length - 1);
   const m = file.matches[i];
   const me = file.player;
-  const modes = <PatternModes mode={mode} setMode={setMode} name={surname(me.name)} />;
-  if (mode === "compare") return <div className="space-y-6">{modes}<CompareAnyTwo file={file} seasonLbl={seasonLbl} /></div>;
+  const modes = <PatternModes mode={mode} setMode={setMode} />;
+  if (mode === "compare") return <div className="space-y-6">{modes}<CompareAnyTwo file={file} /></div>;
   return (
     <div className="space-y-6" data-patterns-tab data-pattern-weak={weak ? "true" : undefined}>
       {modes}
@@ -332,7 +345,12 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
   const alike = custom
     ? e.match.filter((l) => !l.startsWith("Their shots spread across the court in a similar way") && !(sameTopFar && (l.startsWith("Their most common shot area was the same") || l.startsWith("Both took most of their shots"))))
     : e.match;
+  // A chosen pair already leads with its biggest difference (PairDiscovery, same sort): don't say it twice here.
+  const leadGap = Math.max(...ZONE_KEYS.map((_, i) => Math.abs(m.z[i] / m.n - me.z[i] / me.n)));
+  const differ = custom && leadGap >= 0.03 ? (e.differ.length > 1 ? e.differ.slice(1) : ["No other area differs by 3 points or more."]) : e.differ;
   const acc = useMemo(() => accuracyRows(me, m), [me, m]);
+  // One scale for both players that always holds the largest share shown (owner, Dec 28: Harden's 51% on a "0-50%" scale).
+  const scaleMax = zoneScaleMax([...me.z.map((x) => x / me.n), ...m.z.map((x) => x / m.n)], 0.5);
   const A = surname(me.name), B = surname(m.name);
   const sameName = A === B;
   const an = sameName ? `${A} ${labelOf(me.season)}` : A, bn = sameName ? `${B} ${labelOf(m.season)}` : B;
@@ -346,10 +364,10 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Why title={custom ? "Where they’re alike" : "Why their shooting patterns match"} tone="match" lines={alike.length ? alike : ["No shot area stands out for both of them."]} data="match" />
-        <Why title="Where they differ" tone="differ" lines={e.differ} data="differ" />
+        <Why title={custom ? "Other differences" : "Where they differ"} tone="differ" lines={differ} data="differ" />
         <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
       </div>
-      <div className="max-w-2xl" data-pattern-zones>
+      <div className="max-w-2xl" data-pattern-zones data-zone-scale={scaleMax}>
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-stone">Share of shots by zone</p>
         <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[13rem_minmax(0,1fr)]">
           <span className="sr-only">Zone</span><span className="sr-only">Shares</span>
@@ -359,16 +377,16 @@ function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternP
               <div key={k} className="contents" data-pattern-zone={k}>
                 <span className="col-span-2 text-ink-light sm:col-span-1">{ZONE_LABEL[k]}</span>
                 <span className="col-span-2 grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-2 gap-y-0.5 sm:col-span-1">
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${Math.min(100, (a / 0.5) * 100)}%` }} /></span>
+                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${Math.min(100, (a / scaleMax) * 100)}%` }} /></span>
                   <span className="text-right text-ink tabular">{pctText(a)}</span>
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (b / 0.5) * 100)}%` }} /></span>
+                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (b / scaleMax) * 100)}%` }} /></span>
                   <span className="text-right text-ink-light tabular">{pctText(b)}</span>
                 </span>
               </div>
             );
           })}
         </div>
-        <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Bars on one scale (0-50% of his shots).</span></p>
+        <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Bars on one scale (0-{Math.round(scaleMax * 100)}% of his shots). {AB3_NOTE}</span></p>
       </div>
       <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-accuracy>
         <summary className="disclosure-toggle">How well they made them · {custom ? "not part of this comparison" : "not part of the match"}</summary>
@@ -404,10 +422,10 @@ function Why({ title, lines, tone, data }: { title: string; lines: string[]; ton
 
 export type PatternMode = "similar" | "compare";
 
-function PatternModes({ mode, setMode, name }: { mode: PatternMode; setMode: (m: PatternMode) => void; name: string }) {
+function PatternModes({ mode, setMode }: { mode: PatternMode; setMode: (m: PatternMode) => void }) {
   const items: [PatternMode, string, string][] = [
-    ["similar", "Find similar players", `The closest historical shot patterns to ${name}’s`],
-    ["compare", "Compare any two", "Pick a player and season to put beside him"],
+    ["similar", "Find similar players", "Who shoots like him?"],
+    ["compare", "Compare any two", "How do they shoot differently?"],
   ];
   return (
     <div className="grid grid-cols-2 gap-1.5 sm:max-w-xl" role="group" aria-label="Shot Patterns" data-pattern-modes>
@@ -427,7 +445,7 @@ function PatternModes({ mode, setMode, name }: { mode: PatternMode; setMode: (m:
  * match. Descriptive only: no similarity score is computed for a chosen pair (Dec 17 research: the frozen percentile
  * misleads for arbitrary pairs). If the pick happens to be one of his listed matches, that validated percentile is named.
  */
-function CompareAnyTwo({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
+function CompareAnyTwo({ file }: { file: PatternFile }) {
   const me = file.player;
   const [other, setOther] = useState<{ id: string; name: string; season: number } | null>(null);
   const [avail, setAvail] = useState<{ id: string; seasons: number[] } | null>(null);
@@ -448,9 +466,7 @@ function CompareAnyTwo({ file, seasonLbl }: { file: PatternFile; seasonLbl: stri
   return (
     <div className="space-y-5" data-compare-any-two>
       <div className="max-w-xl">
-        <p className="text-[13.5px] leading-relaxed text-ink-light">Put any player beside {me.name} ({seasonLbl}): where each one shot and how often, side by side. <span className="text-stone-light">No similarity score here; only his closest matches have a Shot Patterns percentile.</span></p>
         <PlayerAutocomplete
-          className="mt-3"
           seasonPool="all"
           preferredSeason={me.season}
           clearOnSelect
@@ -481,11 +497,69 @@ function CompareAnyTwo({ file, seasonLbl }: { file: PatternFile; seasonLbl: stri
         <p className="text-sm text-stone-light">Couldn&rsquo;t load that season&rsquo;s shots.</p>
       ) : (
         <>
+          <PairHeader a={me} b={pf.player} />
+          <PairDiscovery a={me} b={pf.player} />
           {listed && <p className="text-sm text-ink-light" data-compare-listed>{other.name} {labelOf(season)} is also one of {surname(me.name)}&rsquo;s closest shot patterns: <span className="font-semibold text-court-orange-bright">{ordinal(Math.round(listed.pct!))} percentile</span>.</p>}
           <Comparison me={me} m={pf.player} custom />
           <Link href={`/compare?a=${me.id}_${me.season}&b=${pf.player.id}_${pf.player.season}`} className="link-accent inline-flex min-h-11 items-center text-sm" data-compare-overall>Compare their overall playing style <span aria-hidden="true" className="ml-1">→</span></Link>
         </>
       ))}
+    </div>
+  );
+}
+
+/** "Tatum vs. Harden": both portraits with their team's historical logo, names and seasons. */
+function PairHeader({ a, b }: { a: PatternProfile; b: PatternProfile }) {
+  const A = surname(a.name), B = surname(b.name);
+  const same = a.season === b.season;
+  return (
+    <div data-compare-header>
+      <p className="font-display text-2xl uppercase italic leading-none tracking-wide text-ink sm:text-3xl">{A === B ? `${A} ${labelOf(a.season)} vs. ${labelOf(b.season)}` : `${A} vs. ${B}`}</p>
+      <p className="mt-1 text-[13px] text-stone-light">{same ? `${labelOf(a.season)} season` : `${labelOf(a.season)} and ${labelOf(b.season)}`} · side by side, no similarity score</p>
+      <div className="mt-3 grid max-w-xl grid-cols-2 gap-3">
+        {[a, b].map((p, i) => {
+          const team = displayTeam(p);
+          return (
+            <div key={i} className="min-w-0" data-compare-side={i ? "b" : "a"}>
+              <MatchPortrait x={{ id: p.id, name: p.name, team, season: p.season }} />
+              <p className="mt-1.5 text-sm font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{p.name}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-stone tabular"><TeamLogo abbrev={team} season={p.season} size={14} />{team} · {labelOf(p.season)}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The discovery first (owner, Dec 28): the biggest gap in where they shot, as two large numbers on one bar scale; with
+ * no gap of 3 points or more, their shared most common area instead. Same shares as the zone breakdown below.
+ */
+function PairDiscovery({ a, b }: { a: PatternProfile; b: PatternProfile }) {
+  const sa = a.z.map((x) => x / a.n), sb = b.z.map((x) => x / b.n);
+  const gaps = ZONE_KEYS.map((k, i) => ({ k, i, d: sb[i] - sa[i] })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  const g = gaps[0];
+  const differ = Math.abs(g.d) >= 0.03;
+  const A = surname(a.name), B = surname(b.name);
+  const an = A === B ? `${A} ${labelOf(a.season)}` : A, bn = A === B ? `${B} ${labelOf(b.season)}` : B;
+  const i = differ ? g.i : sa.indexOf(Math.max(...sa));
+  const k = ZONE_KEYS[i];
+  const head = differ ? `${g.d > 0 ? bn : an} relied more on ${ZONE_FAN[k].noun}` : `Nearly the same shot mix: no area differs by 3 points or more`;
+  const scale = zoneScaleMax([sa[i], sb[i]], 0.5);
+  return (
+    <div className="max-w-xl border-t border-white/10 pt-4" data-compare-discovery={k} data-compare-differ={differ ? "true" : "false"}>
+      <p className="text-[17px] font-semibold leading-snug text-ink">{head}</p>
+      <div className="mt-3 grid grid-cols-2 gap-4">
+        {[{ n: an, v: sa[i], c: "bg-court-orange", t: "text-court-orange-bright" }, { n: bn, v: sb[i], c: "bg-[#9fb3d9]", t: "text-ink" }].map((x) => (
+          <div key={x.n} className="min-w-0">
+            <p className="text-xs text-stone-light">{x.n}</p>
+            <p className={`mt-0.5 font-display text-4xl italic leading-none tabular ${x.t}`}>{pctText(x.v)}</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${x.c}`} style={{ width: `${Math.min(100, (x.v / scale) * 100)}%` }} /></div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-stone">Share of all their shots {differ ? "from this area" : `from their most common area, ${ZONE_FAN[k].noun}`}.{k === "ab3" ? ` ${AB3_NOTE}` : ""}</p>
     </div>
   );
 }

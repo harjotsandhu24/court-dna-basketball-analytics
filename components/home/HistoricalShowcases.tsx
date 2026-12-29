@@ -11,7 +11,7 @@ import ShotShowcase from "./ShotShowcase";
  */
 export default function HistoricalShowcases({ heading = true }: { heading?: boolean }) {
   return (
-    <div className="mt-12">
+    <div id="explore" className="mt-12 scroll-mt-20">
       {heading && (
         <div className="mb-5 border-t border-white/5 pt-8">
           <p className="masthead font-display text-3xl leading-none text-ink sm:text-4xl">{SEASON_COUNT} seasons of player DNA<span aria-hidden="true" className="ml-2 text-court-orange">/</span></p>

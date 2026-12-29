@@ -242,7 +242,7 @@ describe("DNA Daily refinement (owner, Dec 14): source checks", () => {
   it("featured performances are one spread: the lead story, then smaller supporting stories, no rank badges", () => {
     expect(src).toContain("<LeadStory s={s} story={stories[0]}");
     expect(src).toContain("stories.slice(1).map(");
-    expect(src).toMatch(/stories\.length === 3 \? "lg:grid-cols-2 lg:grid-rows-\[auto_1fr\] lg:divide-x lg:divide-y-0" : ""/);
+    expect(src).toMatch(/stories\.length === 3 \? "lg:grid-cols-2 lg:grid-rows-\[auto_1fr\] lg:divide-x-\[6px\] lg:divide-y-0" : ""/); // Dec 28: a 6px band of page background separates stories
     expect(src).toContain("data-featured-supporting={stories.length - 1}");
     expect(src).toContain("data-story-chart-toggle");
   });
@@ -281,11 +281,16 @@ describe("featured intro matches the rules that chose the cards", () => {
 });
 
 describe("featuredTopShare (What made this special?)", () => {
-  it("is the complement of the rounded percentile featuredWhy states", async () => {
+  // Owner, Dec 28: one rank-based rounding, so "Top X%" agrees with "Only N earned a higher rating" (Maxey: 31 of
+  // 10,526 higher -> rank 32 -> 0.30% -> "Top 0.3%"; the old complement of a floored percentile gave 0.4%).
+  it("is his rank's share of the season, (higher + 1) / pool", async () => {
     const { featuredTopShare } = await import("@/lib/live/derive");
-    expect(featuredTopShare({ percentile: 99.77 })).toBe("0.3%");
-    expect(featuredTopShare({ percentile: 99.5 })).toBe("0.5%");
-    expect(featuredTopShare({ percentile: 97.6 })).toBe("3%");
+    expect(featuredTopShare({ higher: 31, pool: 10526 })).toBe("0.3%");
+    expect(featuredTopShare({ higher: 11, pool: 5000 })).toBe("0.2%");
+    expect(featuredTopShare({ higher: 24, pool: 5000 })).toBe("0.5%");
+    expect(featuredTopShare({ higher: 0, pool: 5000 })).toBe("0.1%");
+    expect(featuredTopShare({ higher: 119, pool: 5000 })).toBe("2.4%");
+    expect(featuredTopShare({ higher: 700, pool: 5000 })).toBe("14%");
   });
 });
 
@@ -303,7 +308,7 @@ describe("What made this special? follows the selection rule (owner, Dec 16)", (
   it("exceptional: Top X% of the season", async () => {
     const { featuredInsights, featuredReasonLine } = await import("@/lib/live/derive");
     const f = { ...base, kind: "exceptional", percentile: 99.77, higher: 11 } as unknown as import("@/lib/live/derive").FeaturedStory;
-    expect(featuredInsights(f)[0]).toEqual({ figure: "Top 0.3%", label: "One of the season's highest-rated performances.", kind: "rating" });
+    expect(featuredInsights(f)[0]).toEqual({ figure: "Top 0.2%", label: "One of the season's highest-rated performances.", kind: "rating" });
     expect(featuredReasonLine(f)).toBeNull();
   });
   it("rare line: Only N plus Top X%, and says both requirements were met", async () => {
@@ -312,7 +317,7 @@ describe("What made this special? follows the selection rule (owner, Dec 16)", (
     const x = featuredInsights(f);
     expect(x[0].figure).toBe("Only 6");
     expect(x[0].label).toBe("performances this season reached 23 points and 14 assists.");
-    expect(x[1]).toEqual({ figure: "Top 3%", label: "Overall game rating this season.", kind: "rating" });
+    expect(x[1]).toEqual({ figure: "Top 2.4%", label: "Overall game rating this season.", kind: "rating" });
     expect(featuredReasonLine(f)).toBe("Featured for both: a rare stat line and one of the season's top-rated games.");
   });
 });

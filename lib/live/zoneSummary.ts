@@ -12,7 +12,7 @@ export const ZONE_SHORT: Record<ShotZoneKey, string> = {
   x3_10: "Close range",
   x10_16: "Mid-range",
   x16_3p: "Long twos",
-  x3p: "Threes",
+  x3p: "Threes under 30 ft",
   x3d: "Deep threes",
 };
 

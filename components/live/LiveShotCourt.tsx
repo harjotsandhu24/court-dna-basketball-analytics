@@ -153,7 +153,7 @@ export default function LiveShotCourt({ data, label, updating = false, ui: uiPro
                     className={`flex min-h-11 w-full flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors ${pinned === z.zone ? "border-[#60A5FA] bg-arena-panel" : "border-line bg-arena-bg/40"}`}
                     data-zone-chip={z.zone}
                   >
-                    <span className="truncate text-xs text-stone-light">{ZONE_SHORT[z.zone]}</span>
+                    <span className="max-w-full text-xs leading-tight text-stone-light">{ZONE_SHORT[z.zone]}</span>
                     <span className="font-display text-2xl leading-none text-ink tabular" data-zone-pct>{updating ? "…" : z.pct != null ? `${Math.round(z.pct * 100)}%` : `${z.made}/${z.att}`}</span>
                     <span className="text-[11px] text-stone tabular">{updating ? "updating" : z.pct != null ? `${z.made} of ${z.att}` : "too few for a %"}</span>
                   </button>

@@ -8,7 +8,7 @@ import { HeatCourt } from "@/components/shooting/PatternCourts";
 import { decodeShots, type ShotFile } from "@/lib/shotLocations";
 import { surname } from "@/lib/names";
 import { MIN_BASE_GAMES, MIN_BASE_SHOTS, MIN_GAME_SHOTS, VERDICT_TEXT, zoneLines } from "@/lib/gameShooting";
-import { ZONE_KEYS, ZONE_LABEL } from "@/lib/shotPatterns";
+import { AB3_NOTE, ZONE_KEYS, ZONE_LABEL, zoneScaleMax } from "@/lib/shotPatterns";
 import { LIVE_SEASON } from "@/lib/liveSeason";
 import { seasonLabel } from "@/lib/config";
 import type { GameShootingBaseline, GameShootingPayload } from "@/lib/live/gameShootingServer";
@@ -99,6 +99,8 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
   }, [lines, n, b.verdict]);
   const rest = lines ? { more: lines.more.filter((l) => l !== top), fewer: lines.fewer.filter((l) => l !== top) } : null;
   const gameShots = useMemo(() => decodeShots(fileOf(d.game.packed)), [d]);
+  // The bar scale holds the largest share shown, tonight or usual (a 70% night no longer overflows a 0-60% scale).
+  const scaleMax = zoneScaleMax([...(n ? d.game.z.map((x) => x / n) : []), ...(usual ?? [])], 0.6);
   const baseShots = useMemo(() => decodeShots(fileOf(b.packed)), [b]);
   const last = surname(name);
   const tone = b.verdict === "unusual" ? "text-court-orange-bright" : b.verdict === "usual" ? "text-[#8fd6b4]" : "text-stone-light";
@@ -165,15 +167,15 @@ function Body({ d, b, basis, setBasis, name }: { d: GameShootingPayload; b: Game
               <li key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-x-3 text-[13px]" data-game-shooting-zone={k}>
                 <span className="text-ink-light">{ZONE_LABEL[k]}</span>
                 <span className="grid grid-cols-[minmax(0,1fr)_6.75rem] items-center gap-x-2 gap-y-1">
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${n ? Math.min(100, (d.game.z[i] / n / 0.6) * 100) : 0}%` }} /></span>
+                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-court-orange" style={{ width: `${n ? Math.min(100, (d.game.z[i] / n / scaleMax) * 100) : 0}%` }} /></span>
                   <span className="text-right text-ink tabular">{d.game.z[i]} of {n} · {n ? pct(d.game.z[i] / n) : "—"}</span>
-                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (usual[i] / 0.6) * 100)}%` }} /></span>
+                  <span className="h-2 rounded-full bg-arena-bg/70"><span className="block h-2 rounded-full bg-[#9fb3d9]" style={{ width: `${Math.min(100, (usual[i] / scaleMax) * 100)}%` }} /></span>
                   <span className="text-right text-ink-light tabular">usual {pct(usual[i])}</span>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-stone">Orange: tonight (shots and share). Blue: his usual share. Both bars on one scale (0-60% of his shots).</p>
+          <p className="mt-2 text-xs text-stone">Orange: tonight (shots and share). Blue: his usual share. Both bars on one scale (0-{Math.round(scaleMax * 100)}% of his shots). {AB3_NOTE}</p>
         </div>
       )}
 

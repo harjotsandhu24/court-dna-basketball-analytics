@@ -54,28 +54,33 @@ describe("2. one name per zone, only where the definitions are identical", () =>
   it("distinct zones stay distinct: above-the-break threes are not 'three-pointers' (which include corners)", () => {
     expect(ZONE_LABEL.ab3).toBe("Above-the-break three");
     expect(BANDS.find((b) => b.key === "x3p")!.label).toBe("Three-pointers");
-    expect(ZONE_SHORT.ab3).toBe("Non-corner threes*"); // owner's preview wording, kept with its footnote
+    expect(ZONE_SHORT.ab3).toBe("Above-the-break threes*"); // Dec 28: one name; the footnote explains it
   });
 });
 
 describe("3. discovery first", () => {
-  it("Playing Style: a compact 'Stands out' line with his top/bottom-25% traits, every bar kept", () => {
+  it("Playing Style: distinctive traits stand out inside the bars (no separate line repeating numbers), all seven kept", () => {
     const r = season(2020).find((x) => x.player === "Jayson Tatum")!;
     const h = renderToStaticMarkup(createElement(PlayingStyleBars, { traits: r.traits, seasonLabel: r.season_label, eligible: eligibleSeason(r), inlineMeans: false }));
-    expect(text(h.split('data-style-standout="true"')[1].split("</div>")[0])).toMatch(/Stands out .*Scoring 94th \(top 10%\).*Steals &amp; Blocks 83rd \(top 25%\)/);
+    expect(h).not.toContain("data-style-standout");
     expect(h.match(/data-style-value=/g)!.length).toBe(7);
+    const distinct = [...h.matchAll(/data-style-row="([^"]+)"[^>]*data-style-distinct="true"/g)].map((m) => m[1]);
+    expect(distinct.sort()).toEqual(["Defensive Activity", "Scoring"].sort());
+    expect(h).toContain("bg-court-orange-bright/45");
+    expect(text(h)).toContain("Percentile vs. 2019-20 eligible players");
   });
-  it("Playing Style: no standout line for a reference (unranked) season", () => {
+  it("Playing Style: no emphasis for a reference (unranked) season", () => {
     const r = season(2020).find((x) => x.player === "Jayson Tatum")!;
     const h = renderToStaticMarkup(createElement(PlayingStyleBars, { traits: r.traits, seasonLabel: r.season_label, eligible: false, inlineMeans: false }));
-    expect(h).not.toContain("data-style-standout");
+    expect(h).not.toContain("data-style-distinct");
+    expect(h).not.toContain("bg-court-orange-bright/45");
   });
   it("What made this special: the visible tag is the rule that chose the card", () => {
     const base = { gameScore: 40, pool: 10526, standout: null } as unknown as FeaturedStory;
     expect(featuredReasonTag({ ...base, kind: "fallback", percentile: 90, higher: 400 })).toBe("Best of the night");
-    expect(featuredReasonTag({ ...base, kind: "exceptional", percentile: 99.66, higher: 31 })).toBe("Top 0.4% this season");
+    expect(featuredReasonTag({ ...base, kind: "exceptional", percentile: 99.66, higher: 31 })).toBe("Top 0.3% this season");
     expect(featuredReasonTag({ ...base, kind: "exceptional", percentile: 100, higher: 0 })).toBe("#1 this season so far");
-    expect(featuredReasonTag({ ...base, kind: "rare", percentile: 98.2, higher: 190, standout: { matching: 4, reached: [] } as never })).toBe("Rare stat line + top 2% this season");
+    expect(featuredReasonTag({ ...base, kind: "rare", percentile: 98.2, higher: 190, standout: { matching: 4, reached: [] } as never })).toBe("Rare stat line + top 1.8% this season");
     expect(src("components/live/DailyEdition.tsx").match(/data-featured-reason-tag/g)?.length).toBe(2);
   });
   it("Game Shooting DNA leads with his biggest supported zone change (same zoneLines rule), verdict kept above it", () => {
@@ -95,12 +100,15 @@ describe("4. Shooting DNA: find similar players vs compare any two", () => {
   it("two clearly named actions", () => {
     expect(s).toContain('["similar", "Find similar players"');
     expect(s).toContain('["compare", "Compare any two"');
-    expect(s).toContain("How do two players’ shot patterns differ?");
+    expect(s).toContain('["similar", "Find similar players", "Who shoots like him?"]');
+    expect(s).toContain('["compare", "Compare any two", "How do they shoot differently?"]');
+    expect(s.match(/Who shoots like him\?/g)?.length).toBe(1); // the buttons carry the question; no repeated heading
   });
   it("a chosen pair is descriptive: no score computed, no 'similar' claim, a listed match keeps its validated percentile", () => {
     const fn = s.slice(s.indexOf("function CompareAnyTwo"));
     expect(fn).not.toMatch(/percentileOf|patternPercentile|distance\(/);
-    expect(fn).toContain("No similarity score here");
+    expect(fn).toContain("side by side, no similarity score");
+    expect(fn).not.toContain("Put any player beside"); // Dec 28: no intro paragraph
     expect(fn).toContain("file.matches.find((x) => x.id === other.id && x.season === season)");
     expect(s).toContain('!l.startsWith("Their shots spread across the court in a similar way")');
     expect(s).toContain('custom ? "Where they’re alike" : "Why their shooting patterns match"');

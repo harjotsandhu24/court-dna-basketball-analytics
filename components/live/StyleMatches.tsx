@@ -179,7 +179,7 @@ function OpenView({ season, nbaId, name, historicalId, snapshots, updatedAt, tea
           {snapshots.length > 1 && first !== snap && firstMatches[0] && (
             <Evolution name={name} first={first} snap={snap} firstTop={firstMatches[0]} top={top} matches={matches} />
           )}
-          <h3 className="mt-8 text-sm font-semibold text-ink-light">Next closest</h3>
+          <h3 className="mt-8 text-sm font-semibold text-ink-light">Also close</h3>
           <ol className="mt-2 divide-y divide-line border-y border-line" data-testid="style-list">
             {matches.slice(1).map((m, i) => (
               <li key={`${m.player_id}_${m.season}`} className="ix-row group relative -mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 py-2.5 text-sm">

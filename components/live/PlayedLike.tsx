@@ -72,7 +72,7 @@ function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: st
   return (
     <div className="mt-3 space-y-3" data-match-why>
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">In common</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">Why they match</p>
         <p className="mt-1 text-[15px] leading-snug text-ink-light sm:text-base" data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
           {resemblanceSentence(m, weak)}
           {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
@@ -81,7 +81,7 @@ function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: st
       </div>
       {diff && (
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Biggest difference</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Where they differ</p>
           <p className="mt-1 text-[15px] leading-snug text-ink-light sm:text-base" data-match-different={diff.feature} title={values(diff)}>
             {diff.text}.<span className="sr-only"> ({values(diff)})</span>
           </p>
@@ -286,7 +286,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
       <div className={`grid border-t border-white/5 ${lead ? "gap-4 px-4 py-4 sm:grid-cols-2 sm:gap-8 sm:px-5" : "gap-2.5 px-3 py-3"}`} data-match-why>
         {lead && <p className="-mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:hidden" data-match-rank-phone>{rank}</p>}
         <div className="min-w-0 border-l-2 border-[#8fd6b4]/60 pl-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">In common</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">Why they match</p>
           <p className={`mt-1 leading-snug text-ink-light ${lead ? "text-[15px]" : "text-sm"}`} data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
             {resemblanceSentence(m, weak)}
             {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
@@ -295,7 +295,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
         </div>
         {diff && (
           <div className={`min-w-0 border-l-2 border-[#f0a6a6]/60 pl-3 ${lead ? "" : "hidden sm:block"}`}>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Biggest difference</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Where they differ</p>
             <p className={`mt-1 leading-snug text-ink-light ${lead ? "text-[15px]" : "text-sm"}`} data-match-different={diff.feature} title={values(diff)}>
               {diff.text}.<span className="sr-only"> ({values(diff)})</span>
             </p>
@@ -310,7 +310,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
 function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: boolean }) {
   return (
     <div className="mt-4" data-match-alternatives>
-      <p className="font-display text-sm uppercase italic tracking-wide text-stone-light">Next closest <span aria-hidden="true" className="text-court-orange">{"//"}</span></p>
+      <p className="font-display text-sm uppercase italic tracking-wide text-stone-light">Also close <span aria-hidden="true" className="text-court-orange">{"//"}</span></p>
       <ul className={`mt-2 grid gap-2 ${cols ? "md:grid-cols-2 md:gap-3" : ""}`}>
         {matches.map((x, i) => {
           const s = x.resemblance != null ? matchStrength(x.resemblance) : null;

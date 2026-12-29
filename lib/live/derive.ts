@@ -364,18 +364,26 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
 
 const fmtInt = (x: number) => x.toLocaleString("en-US");
 
-/** "higher than 99.9% of" (one decimal from the 99th percentile up, so the top games aren't all "99%"). */
-function percentText(p: number): string {
-  return p >= 99 ? `${(Math.floor(p * 10) / 10).toFixed(1)}%` : `${Math.floor(p)}%`;
-}
-
 /**
- * "Top X%" for "What made this special?": the complement of the same rounded percentile featuredWhy states ("higher
- * than 99.7%" -> "0.3%"), so the two never disagree. Display only; nothing is selected on it.
+ * One rounding for every featured figure (owner, Dec 28: Maxey showed "Top 0.4%" beside "Only 31 of 10,526 earned a
+ * higher rating"). His rank is higher + 1 (ties share the rank), so his share of the season is (higher + 1) / pool:
+ * 32 / 10,526 = 0.30% -> "Top 0.3%". Under 10% it has one decimal (at least 0.1%), so rounding moves it by 0.05
+ * points at most (a whole number would turn 1.33% into "Top 1%"); from 10% a whole number. "Better than"
+ * is its complement ("99.7%"), so the takeaway, the tag and the exact rules agree. Display only: selection still uses
+ * the stored percentile and FEATURED_RULE, unchanged.
  */
-export function featuredTopShare(f: Pick<FeaturedStory, "percentile">): string {
-  const p = f.percentile;
-  return p >= 99 ? `${(100 - Math.floor(p * 10) / 10).toFixed(1)}%` : `${100 - Math.floor(p)}%`;
+function topShareValue(f: Pick<FeaturedStory, "higher" | "pool">): number {
+  const r = (100 * (f.higher + 1)) / Math.max(1, f.pool);
+  return r < 10 ? Math.max(0.1, Math.round(r * 10) / 10) : Math.round(r);
+}
+export function featuredTopShare(f: Pick<FeaturedStory, "higher" | "pool">): string {
+  const v = topShareValue(f);
+  return v < 10 ? `${v.toFixed(1)}%` : `${v}%`;
+}
+/** "higher than 99.7% of": the complement of featuredTopShare. */
+function percentText(f: Pick<FeaturedStory, "higher" | "pool">): string {
+  const v = topShareValue(f);
+  return v < 10 ? `${(100 - v).toFixed(1)}%` : `${100 - v}%`;
 }
 
 /** Plain one-line description of Game Score for "What made this special?" (owner, Dec 16; exact rules sit below it). */
@@ -448,7 +456,7 @@ export function featuredWhy(f: FeaturedStory): string {
       ? `${gs}, the night's highest. Early in the season one performance is featured until there are enough games to compare.`
       : `${gs}, the night's highest. Nobody met the usual featuring requirements tonight.`;
   }
-  const base = `${gs}, higher than ${percentText(f.percentile)} of this season's ${fmtInt(f.pool)} player games.`;
+  const base = `${gs}, higher than ${percentText(f)} of this season's ${fmtInt(f.pool)} player games.`;
   if (f.kind === "rare" && f.standout) {
     const parts = f.standout.reached.map((r) => `${r.value} ${CATEGORY_WORD[r.key][r.value === 1 ? 0 : 1]}`);
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -469,7 +477,7 @@ export function featuredTakeaway(f: FeaturedStory): string {
     const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     const m = f.standout.matching;
     const rare = m === 1 ? `The season's only performance with ${list}.` : `Only ${fmtInt(m)} performances this season reached ${list}.`;
-    return `${rare} Overall, better than ${percentText(f.percentile)} of the season's performances.`;
+    return `${rare} Overall, better than ${percentText(f)} of the season's performances.`;
   }
   if (f.kind === "exceptional") {
     if (f.higher === 0) return `The best performance of the season so far, out of ${fmtInt(f.pool)}.`;

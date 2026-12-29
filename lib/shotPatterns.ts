@@ -172,6 +172,12 @@ export function seasonShort(season: number): string {
 }
 
 /** Accuracy (separate from the match): zones where both took MIN_ZONE_FGA+ attempts. */
+/** One plain explanation of the above-the-break zone, used wherever it is shown (owner, Dec 28). */
+export const AB3_NOTE = "Above-the-break threes: threes from outside the corners, under 30 ft. Deep threes (30+ ft) are counted separately.";
+
+/** A shared bar scale: at least `floor`, else the largest share shown rounded up to the next 10%, so no bar is cut off. */
+export const zoneScaleMax = (shares: number[], floor: number) => Math.max(floor, Math.ceil(Math.max(0, ...shares) * 10) / 10);
+
 export function accuracyRows(a: PatternProfile, b: PatternProfile): { zone: Zone7; a: number; b: number; na: number; nb: number }[] {
   return ZONE_KEYS.map((zone, i) => ({ zone, i }))
     .filter(({ i }) => a.z[i] >= MIN_ZONE_FGA && b.z[i] >= MIN_ZONE_FGA)
