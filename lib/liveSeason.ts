@@ -19,6 +19,10 @@ export const LIVE_SEASON = SEASON_MAX + 1;
 export const liveSeasonsOn = (): boolean => process.env.NEXT_PUBLIC_LIVE_ENABLED === "1";
 
 const cache = new Map<string, Promise<LiveSeasonPayload | null>>();
+/** Why a player's season in progress is missing, as the season API reported it (owner, Dec 29: never guess). */
+export type LiveMissReason = "disabled" | "not_linked" | "no_games" | "error";
+const missReason = new Map<string, LiveMissReason>();
+export const liveSeasonMissReason = (playerId: string): LiveMissReason | undefined => (liveSeasonsOn() ? missReason.get(playerId) : "disabled");
 
 /** His season in progress, or null when there is none to show (current-season data off, not linked, no games). */
 export function loadLiveSeason(playerId: string): Promise<LiveSeasonPayload | null> {
@@ -26,8 +30,12 @@ export function loadLiveSeason(playerId: string): Promise<LiveSeasonPayload | nu
   const hit = cache.get(playerId);
   if (hit) return hit;
   const p = fetch(`/api/live/season/${playerId}`).then(async (r) => {
-    if (r.status === 404 || r.status === 400) return null;
-    if (!r.ok) throw new Error(`season in progress ${r.status}`);
+    if (r.status === 404 || r.status === 400) {
+      const reason = (await r.json().catch(() => null))?.reason;
+      missReason.set(playerId, reason === "disabled" || reason === "not_linked" || reason === "no_games" ? reason : "error");
+      return null;
+    }
+    if (!r.ok) { missReason.set(playerId, "error"); throw new Error(`season in progress ${r.status}`); }
     const payload = (await r.json()) as LiveSeasonPayload;
     prime(payload);
     return payload;
