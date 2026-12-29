@@ -151,7 +151,9 @@ export interface SummaryInput {
   league: ShotBaseline | null;
 }
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
+// A small share that isn't zero keeps a decimal (owner, Dec 29: Shaq's 0.1% of threes is not "0%").
+export const sharePct = (x: number) => (x > 0 && x < 0.005 ? (x < 0.0005 ? "<0.1%" : `${(x * 100).toFixed(1)}%`) : `${Math.round(x * 100)}%`);
+const pct = sharePct;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const ZONE_LABEL: Record<ShotZoneKey, string> = Object.fromEntries([...BANDS, DEEP_BAND].map((b) => [b.key, b.label])) as Record<ShotZoneKey, string>;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { loadShotBaselines } from "@/lib/dataLoader";
 import { decodeShots, loadPlayerShots } from "@/lib/shotLocations";
 import { ACCURACY_Z, CORNER_Y_MAX, MIN_COMPARE_FGA, MIN_SUMMARY_FGA, MIN_THREES, MIN_ZONE_FGA, shootingDnaSummary, shootingProfile, type SeasonBenchmark, type GroupKey, type ShootingDnaSummary, type ShootingProfile } from "@/lib/shootingDna";
+import type { IdentityLead } from "@/lib/shotPatterns";
 import ShootingDnaVisual from "@/components/ShootingDnaVisual";
 
 /**
@@ -32,7 +33,7 @@ export function primeBenchmark(season: number, bench: SeasonBenchmark | null): v
   benchCache.set(season, p);
 }
 
-export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga, embedded = false, team, onLead }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null; embedded?: boolean; team?: string | null; onLead?: (group: GroupKey | null) => void }) {
+export default function ShootingDna({ playerId, playerName, season, seasonLabel, trustedFga, embedded = false, team, onLead, seasonLead }: { playerId: string; playerName?: string; season: number; seasonLabel: string; trustedFga: number | null; embedded?: boolean; team?: string | null; onLead?: (group: GroupKey | null) => void; seasonLead?: IdentityLead | null }) {
   const key = `${season}/${playerId}`;
   const [state, setState] = useState<{ key: string; summary?: ShootingDnaSummary; profile?: ShootingProfile; failed?: boolean } | null>(null);
 
@@ -79,7 +80,7 @@ export default function ShootingDna({ playerId, playerName, season, seasonLabel,
         </div>
       ) : (
         <>
-          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} playerName={playerName} playerId={playerId} team={team} /></div>
+          <div className="mt-2"><ShootingDnaVisual summary={s} profile={cur?.profile ?? null} playerName={playerName} playerId={playerId} team={team} seasonLead={seasonLead} /></div>
           <details className="mt-1 text-xs leading-relaxed text-stone-light" data-shooting-method>
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink-light underline decoration-dotted underline-offset-4">How this is calculated</summary>
             {s.details.length > 0 && (

@@ -257,6 +257,13 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   unusually low (both already at the 90th/10th percentile), the high one leads. Career Explorer rank changes worded as
   ranks with a measure label (tendency / relative rank / actual statistic), full-width card; Standouts "recorded at
   least"; featured arrow desktop-only. Same calculations, thresholds and engines.
+- Dec 29 final polish [147], owner-approved: **Shooting Identity ordering rule** — an untied, high-end season leader among
+  the season's 300+ shot players (existing ranks; deep threes excluded) leads the tab ("He led the season in shot volume",
+  Harden 24.0), outranking the shot-mix and accuracy notes, which stay as supporting evidence (234 of 7,499 seasons).
+  Count-aware fact grids (three across on wide screens; odd last card full width on phones); no-close-match headline
+  states (standouts / clearest tendencies / "No close historical match" with no rarity claim); phones show the closest
+  reference season, the comparison, then "Other reference seasons"; small nonzero shares keep a decimal (Shaq 0.1%);
+  court captions wrap; percentile line states the calibration ("closer than N% of players are to their own next season").
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 

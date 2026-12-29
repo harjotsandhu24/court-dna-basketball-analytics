@@ -71,7 +71,8 @@ function OneCourt({ side, view }: { side: CourtSide; view: "dots" | "heat" }) {
         )}
       </CourtZoom>
       <figcaption className="mt-1.5 min-w-0">
-        <span className="block truncate text-[13px] font-semibold text-ink sm:text-sm">{side.label}</span>
+        {/* Names and seasons wrap at narrow widths instead of being cut off (owner, Dec 29; 320 px). */}
+        <span className="block text-[13px] font-semibold leading-snug text-ink [overflow-wrap:break-word] sm:text-sm">{side.label.replace(/ (\d{4}-\d{2})$/, "")}{/ \d{4}-\d{2}$/.test(side.label) && <> <span className="whitespace-nowrap">{side.label.slice(-7)}</span></>}</span>
         <span className="block text-[11px] text-stone tabular sm:text-xs">{st?.error ? "Couldn’t load the shots." : side.sub}</span>
       </figcaption>
     </figure>

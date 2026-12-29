@@ -54,7 +54,7 @@ describe("plain labels (§4, §5, §7, §8)", () => {
   it("Shot Patterns says up front: where, how often, not how well", () => {
     const s = src("components/shooting/SeasonShootingDna.tsx");
     // owner, Dec 28 refinement: the line sits beside the percentile, under the face-off
-    expect(s).toContain("Shooting percentile: compares where they shoot and how often, not how well.");
+    expect(s).toContain("It compares where and how often they shoot, not how well.");
     // rendered before the method disclosure ({method} is placed last in the tab)
     expect(s.indexOf("data-pattern-method-lead")).toBeLessThan(s.lastIndexOf("{method}"));
   });
