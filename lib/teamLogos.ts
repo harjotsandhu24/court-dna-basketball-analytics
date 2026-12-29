@@ -254,6 +254,11 @@ export const HISTORICAL_LOGOS: Readonly<Record<string, readonly HistoricalLogo[]
   ],
 };
 
+/** The stored era logos can be switched off with HISTORICAL_LOGOS=off (next.config.ts bakes it into the client). */
+export function historicalLogosOn(): boolean {
+  return process.env.NEXT_PUBLIC_HISTORICAL_LOGOS !== "0";
+}
+
 export function historicalLogoUrl(file: string): string {
   return `/logos/historical/${file}.webp`;
 }
@@ -281,7 +286,7 @@ export function teamLogoInfo(opts: LogoQuery): { src: string; kind: "current" | 
     return has(CURRENT_TEAM_IDS, ab) ? { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "current" } : null;
   }
   const season = opts.season;
-  const hist = has(HISTORICAL_LOGOS, ab) ? HISTORICAL_LOGOS[ab].find((e) => season >= e.from && season <= e.to) : undefined;
+  const hist = historicalLogosOn() && has(HISTORICAL_LOGOS, ab) ? HISTORICAL_LOGOS[ab].find((e) => season >= e.from && season <= e.to) : undefined;
   if (hist) return { src: historicalLogoUrl((opts.use === "badge" && hist.badge) || (opts.use === "backdrop" && hist.backdrop) || hist.file), kind: "historical" };
   if (has(LOGO_SINCE, ab) && season >= LOGO_SINCE[ab]) return { src: logoUrl(CURRENT_TEAM_IDS[ab]), kind: "exact" };
   if (has(IDENTITY_SINCE, ab) && season >= IDENTITY_SINCE[ab]) {
