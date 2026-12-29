@@ -264,6 +264,9 @@ Last updated: Dec 14, 2026, final consistency pass [126] (branch `court-dna-2`, 
   states (standouts / clearest tendencies / "No close historical match" with no rarity claim); phones show the closest
   reference season, the comparison, then "Other reference seasons"; small nonzero shares keep a decimal (Shaq 0.1%);
   court captions wrap; percentile line states the calibration ("closer than N% of players are to their own next season").
+- Dec 29 pre-merge fixes [148]: one nonzero percentage rule across shot views; heat-map legend corrected (brighter =
+  more shots); Career notes current-season fallbacks and view pills name the season they open; featured "best of the
+  night" said once; Build a Five counts named exactly. Display only.
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 

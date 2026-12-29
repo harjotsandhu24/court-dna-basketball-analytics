@@ -40,6 +40,11 @@ describe("Career Explorer current-season links", () => {
     expect(s).toContain("data-career-fell-back={fellBack}");
     expect(s).toContain("his latest completed season.");
   });
+  it("view pills name the season they open when it isn't the one on screen", () => {
+    const v = src("components/nav/PlayerViews.tsx");
+    expect(v).toContain("const other = target != null && target !== season ? seasonLabel(target) : null;");
+    expect(v).toContain("data-player-view-season");
+  });
   it("the season dropdown sizes to '2026-27 (so far)' instead of clipping it", () => {
     expect(s).toContain("w-auto min-w-[8.25rem]");
     expect(s).not.toContain('className="min-h-11 w-[8.25rem]');
