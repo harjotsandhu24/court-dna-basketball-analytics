@@ -7,6 +7,7 @@ import TeamLogo from "@/components/TeamLogo";
 import ShootingDna from "@/components/ShootingDna";
 import PatternCourts from "@/components/shooting/PatternCourts";
 import ShootingEvolution from "@/components/shooting/ShootingEvolution";
+import PlayerAutocomplete from "@/components/PlayerAutocomplete";
 import { bandStyle, MatchPortrait } from "@/components/live/PlayedLike";
 import { ordinal } from "@/lib/gameMatch/strength";
 import { SEASON_MIN, SEASON_RANGE, seasonLabel as labelOf } from "@/lib/config";
@@ -15,7 +16,7 @@ import {
   accuracyRows, displayTeam, explainMatch, identityFacts, isCloseMatch, MATCH_MIN_FGA, NO_CLOSE, patternBand, surname,
   ZONE_KEYS, ZONE_LABEL, type EvolutionSeason, type IdentityFact, type PatternFile, type PatternProfile,
 } from "@/lib/shotPatterns";
-import { loadPatternFile } from "@/lib/shotPatternsData";
+import { loadEvolutionFile, loadPatternFile } from "@/lib/shotPatternsData";
 
 /* ------------------------------------------------------------------ data */
 
@@ -200,6 +201,9 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
     if (TAB_HASH[h] || h === "#shooting-dna") requestAnimationFrame(() => document.getElementById("shooting-dna")?.scrollIntoView({ block: "start" }));
   }, []);
   const cur = tabs.includes(tab) ? tab : tabs[0];
+  // Shot Patterns has two actions (Dec 28 brief): find the closest historical shot patterns (validated percentile) or
+  // compare any two players yourself (descriptive only, no score).
+  const [mode, setMode] = useState<PatternMode>("similar");
   return (
     <section id="shooting-dna" className="scroll-mt-24 rounded-3xl bg-arena-panel/60 px-3 pb-4 pt-4 sm:p-6" aria-labelledby="season-dna-h" data-season-shooting-dna data-tab={cur}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
@@ -214,8 +218,8 @@ export default function SeasonShootingDnaPanel(props: PanelProps) {
         ))}
       </div>
       <div id={`dna-panel-${cur}`} role="tabpanel" aria-labelledby={`dna-tab-${cur}`} className="mt-4 min-w-0">
-        <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{TAB_QUESTION[cur]}</p>
-        {cur === "patterns" && <PatternsTab {...props} />}
+        <p className="mb-3 font-display text-xl uppercase italic tracking-wide text-court-orange-bright sm:text-2xl" data-dna-question>{cur === "patterns" && mode === "compare" ? "How do two players’ shot patterns differ?" : TAB_QUESTION[cur]}</p>
+        {cur === "patterns" && <PatternsTab {...props} mode={mode} setMode={setMode} />}
         {cur === "identity" && (
           <div className="space-y-5" data-identity-tab>
             {!live && file && <IdentityBlock file={file} seasonLbl={seasonLbl} />}
@@ -242,7 +246,7 @@ function IdentityBlock({ file, seasonLbl }: { file: PatternFile; seasonLbl: stri
   );
 }
 
-function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelProps) {
+function PatternsTab({ file, located, qualified, seasonLbl, playerName, mode, setMode }: PanelProps & { mode: PatternMode; setMode: (m: PatternMode) => void }) {
   const [pick, setPick] = useState(0);
   if (file === undefined) return <div className="h-64 animate-pulse rounded-2xl bg-arena-bg/50" role="status" aria-label="Loading Shot Patterns" />;
   if (!file) {
@@ -258,8 +262,11 @@ function PatternsTab({ file, located, qualified, seasonLbl, playerName }: PanelP
   const i = Math.min(pick, file.matches.length - 1);
   const m = file.matches[i];
   const me = file.player;
+  const modes = <PatternModes mode={mode} setMode={setMode} name={surname(me.name)} />;
+  if (mode === "compare") return <div className="space-y-6">{modes}<CompareAnyTwo file={file} seasonLbl={seasonLbl} /></div>;
   return (
     <div className="space-y-6" data-patterns-tab data-pattern-weak={weak ? "true" : undefined}>
+      {modes}
       {weak && <WeakIntro file={file} seasonLbl={seasonLbl} />}
       <div>
         {/* The tab's question heading already asks who shoots like him, so the closest match needs no second label
@@ -316,14 +323,21 @@ function WeakIntro({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }
   );
 }
 
-function Comparison({ me, m }: { me: PatternProfile; m: PatternProfile }) {
+function Comparison({ me, m, custom = false }: { me: PatternProfile; m: PatternProfile; custom?: boolean }) {
   const e = useMemo(() => explainMatch(me, m), [me, m]);
+  // A pair the visitor chose: describe, never imply the method found them alike ("spread across the court in a similar
+  // way" is only said of listed matches).
+  const top = (p: PatternProfile) => p.z.indexOf(Math.max(...p.z));
+  const sameTopFar = top(me) === top(m) && Math.abs(me.z[top(me)] / me.n - m.z[top(m)] / m.n) >= 0.05;
+  const alike = custom
+    ? e.match.filter((l) => !l.startsWith("Their shots spread across the court in a similar way") && !(sameTopFar && (l.startsWith("Their most common shot area was the same") || l.startsWith("Both took most of their shots"))))
+    : e.match;
   const acc = useMemo(() => accuracyRows(me, m), [me, m]);
   const A = surname(me.name), B = surname(m.name);
   const sameName = A === B;
   const an = sameName ? `${A} ${labelOf(me.season)}` : A, bn = sameName ? `${B} ${labelOf(m.season)}` : B;
   return (
-    <div className="space-y-5" data-pattern-comparison={`${m.id}_${m.season}`}>
+    <div className="space-y-5" data-pattern-comparison={`${m.id}_${m.season}`} data-pattern-custom={custom ? "true" : undefined}>
       <div className="max-w-5xl">
       <PatternCourts
         a={{ id: me.id, season: me.season, name: me.name, label: `${me.name} ${labelOf(me.season)}`, sub: `${me.n.toLocaleString("en-US")} shots · ${me.per36.toFixed(1)} per 36 min` }}
@@ -331,7 +345,7 @@ function Comparison({ me, m }: { me: PatternProfile; m: PatternProfile }) {
       />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <Why title="Why their shooting patterns match" tone="match" lines={e.match} data="match" />
+        <Why title={custom ? "Where they’re alike" : "Why their shooting patterns match"} tone="match" lines={alike.length ? alike : ["No shot area stands out for both of them."]} data="match" />
         <Why title="Where they differ" tone="differ" lines={e.differ} data="differ" />
         <Why title="How often they shoot" tone="volume" lines={[e.volume]} data="volume" />
       </div>
@@ -357,7 +371,7 @@ function Comparison({ me, m }: { me: PatternProfile; m: PatternProfile }) {
         <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-stone"><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-court-orange align-middle" />{an}</span><span><span aria-hidden="true" className="mr-1 inline-block h-2 w-3 rounded-full bg-[#9fb3d9] align-middle" />{bn}</span><span>Bars on one scale (0-50% of his shots).</span></p>
       </div>
       <details className="rounded-2xl bg-arena-bg/40 px-3 py-2 text-[13px]" data-pattern-accuracy>
-        <summary className="disclosure-toggle">How well they made them · not part of the match</summary>
+        <summary className="disclosure-toggle">How well they made them · {custom ? "not part of this comparison" : "not part of the match"}</summary>
         {acc.length ? (
           <table className="mt-2 w-full max-w-xl text-left tabular">
             <thead><tr className="text-[11px] uppercase tracking-[0.06em] text-stone"><th className="py-1 font-semibold">Zone</th><th className="py-1 text-right font-semibold">{an}</th><th className="py-1 text-right font-semibold">{bn}</th></tr></thead>
@@ -382,6 +396,96 @@ function Why({ title, lines, tone, data }: { title: string; lines: string[]; ton
       <ul className="mt-1 space-y-1.5">
         {lines.map((l) => <li key={l} className="text-[14.5px] leading-snug text-ink-light">{l}</li>)}
       </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ two actions: find similar / compare any two */
+
+export type PatternMode = "similar" | "compare";
+
+function PatternModes({ mode, setMode, name }: { mode: PatternMode; setMode: (m: PatternMode) => void; name: string }) {
+  const items: [PatternMode, string, string][] = [
+    ["similar", "Find similar players", `The closest historical shot patterns to ${name}’s`],
+    ["compare", "Compare any two", "Pick a player and season to put beside him"],
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-1.5 sm:max-w-xl" role="group" aria-label="Shot Patterns" data-pattern-modes>
+      {items.map(([k, t, sub]) => (
+        <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={`min-h-14 rounded-xl border px-3 py-2 text-left transition-colors ${mode === k ? "border-court-orange bg-court-orange/15" : "border-white/10 bg-arena-bg/40 hover:bg-arena-bg/70"}`} data-pattern-mode={k}>
+          <span className="block text-sm font-semibold leading-tight text-ink">{t}</span>
+          <span className="mt-0.5 block text-[11.5px] leading-tight text-stone-light">{sub}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Compare any two (Dec 28 brief): the visitor picks a second player-season with a Shot Patterns profile (qualified,
+ * MATCH_MIN_FGA+ recorded shots) and sees both side by side with the same courts, zone shares and volume as a listed
+ * match. Descriptive only: no similarity score is computed for a chosen pair (Dec 17 research: the frozen percentile
+ * misleads for arbitrary pairs). If the pick happens to be one of his listed matches, that validated percentile is named.
+ */
+function CompareAnyTwo({ file, seasonLbl }: { file: PatternFile; seasonLbl: string }) {
+  const me = file.player;
+  const [other, setOther] = useState<{ id: string; name: string; season: number } | null>(null);
+  const [avail, setAvail] = useState<{ id: string; seasons: number[] } | null>(null);
+  const otherId = other?.id ?? null;
+  useEffect(() => {
+    if (!otherId) return;
+    let on = true;
+    loadEvolutionFile(otherId)
+      .then((f) => on && setAvail({ id: otherId, seasons: (f?.seasons ?? []).filter((x) => x.match && !x.live).map((x) => x.season) }))
+      .catch(() => on && setAvail({ id: otherId, seasons: [] }));
+    return () => { on = false; };
+  }, [otherId]);
+  const seasons = other && avail?.id === other.id ? avail.seasons : null;
+  const season = other && seasons?.length ? (seasons.includes(other.season) ? other.season : seasons[seasons.length - 1]) : null;
+  const self = other != null && other.id === me.id && season === me.season;
+  const pf = usePatternFile(other?.id ?? "", season ?? 0, other != null && season != null && !self);
+  const listed = other && season != null ? file.matches.find((x) => x.id === other.id && x.season === season) : undefined;
+  return (
+    <div className="space-y-5" data-compare-any-two>
+      <div className="max-w-xl">
+        <p className="text-[13.5px] leading-relaxed text-ink-light">Put any player beside {me.name} ({seasonLbl}): where each one shot and how often, side by side. <span className="text-stone-light">No similarity score here; only his closest matches have a Shot Patterns percentile.</span></p>
+        <PlayerAutocomplete
+          className="mt-3"
+          seasonPool="all"
+          preferredSeason={me.season}
+          clearOnSelect
+          label={`Compare ${surname(me.name)} with`}
+          placeholder={`Compare ${surname(me.name)} with…`}
+          onSelect={(p) => setOther({ id: p.id, name: p.name, season: p.season })}
+        />
+      </div>
+      {other && seasons === null && <div className="h-10 max-w-xl animate-pulse rounded-xl bg-arena-bg/50" role="status" aria-label="Loading his seasons" />}
+      {other && seasons?.length === 0 && (
+        <p className="max-w-xl text-sm text-ink-light" data-compare-none>{other.name} has no season with {MATCH_MIN_FGA}+ recorded shots in a qualified season (500+ minutes, 20+ games), so there is no shot pattern to compare.</p>
+      )}
+      {other && season != null && seasons && seasons.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-compare-pick>
+          <p className="text-sm font-semibold text-ink">{other.name}</p>
+          <label className="flex items-center gap-2 text-sm text-stone-light">
+            <span>Season</span>
+            <select value={season} onChange={(e) => setOther({ ...other, season: parseInt(e.target.value, 10) })} className="min-h-11 rounded-lg border border-white/15 bg-arena-bg px-2 text-ink" data-compare-season>
+              {seasons.map((x) => <option key={x} value={x}>{labelOf(x)}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+      {self && <p className="text-sm text-ink-light">That&rsquo;s the season on screen. Pick another season or player.</p>}
+      {other && season != null && !self && (pf === undefined ? (
+        <div className="h-64 animate-pulse rounded-2xl bg-arena-bg/50" role="status" aria-label="Loading his shots" />
+      ) : !pf ? (
+        <p className="text-sm text-stone-light">Couldn&rsquo;t load that season&rsquo;s shots.</p>
+      ) : (
+        <>
+          {listed && <p className="text-sm text-ink-light" data-compare-listed>{other.name} {labelOf(season)} is also one of {surname(me.name)}&rsquo;s closest shot patterns: <span className="font-semibold text-court-orange-bright">{ordinal(Math.round(listed.pct!))} percentile</span>.</p>}
+          <Comparison me={me} m={pf.player} custom />
+          <Link href={`/compare?a=${me.id}_${me.season}&b=${pf.player.id}_${pf.player.season}`} className="link-accent inline-flex min-h-11 items-center text-sm" data-compare-overall>Compare their overall playing style <span aria-hidden="true" className="ml-1">→</span></Link>
+        </>
+      ))}
     </div>
   );
 }

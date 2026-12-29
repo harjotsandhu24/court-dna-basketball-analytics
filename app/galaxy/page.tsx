@@ -943,10 +943,10 @@ function GalaxyPageInner() {
                 Compare
               </Link>
             ) : (
-              <Link href={`/career/${selectedEntry.player_id}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm">Career</Link>
+              <Link href={`/career/${selectedEntry.player_id}?season=${selectedEntry.season}`} className="btn btn-secondary min-h-11 px-3 py-2 text-center text-sm">Career</Link>
             )}
           </div>
-          <Link href={`/career/${selectedEntry.player_id}`} className="mt-2 inline-flex min-h-9 items-center text-sm text-stone hover:text-court-orange-bright">Career explorer →</Link>
+          <Link href={`/career/${selectedEntry.player_id}?season=${selectedEntry.season}`} className="mt-2 inline-flex min-h-9 items-center text-sm text-stone hover:text-court-orange-bright">Career explorer →</Link>
 
           <h2 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-light">Closest playing styles</h2>
           <p className="text-xs text-stone-light">Across {rangeLabel} · Style Match out of 100 (similarity, not a %) · select one to compare</p>

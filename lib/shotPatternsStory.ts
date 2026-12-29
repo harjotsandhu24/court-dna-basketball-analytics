@@ -12,8 +12,8 @@ const share = (p: PatternProfile, i: number) => (p.n ? p.z[i] / p.n : 0);
 /** Fan words for the court zones. Above-the-break threes here are under 30 ft (deep threes are counted on their own). */
 export const ZONE_FAN: Record<Zone7, { title: string; noun: string }> = {
   rim: { title: "at the rim", noun: "shots at the rim" },
-  short: { title: "close to the basket (3-10 ft)", noun: "shots from 3-10 ft" },
-  mid: { title: "from mid-range (10-16 ft)", noun: "mid-range shots" },
+  short: { title: "from close range (3–10 ft)", noun: "close-range shots (3–10 ft)" },
+  mid: { title: "from mid-range (10–16 ft)", noun: "mid-range shots" },
   long2: { title: "as long twos", noun: "long twos" },
   corner3: { title: "as corner threes", noun: "corner threes" },
   ab3: { title: "as above-the-break threes", noun: "above-the-break threes" },
@@ -60,10 +60,10 @@ export function matchStory(a: PatternProfile, b: PatternProfile): StoryCard[] {
   return [match, often, differ];
 }
 
-/** Short zone labels for the compact columns. "Non-corner threes" is the site's above-the-break zone: threes that are
+/** Short zone labels for the compact columns. "Non-corner threes" (the owner's example wording, kept) is the site's above-the-break zone: threes that are
  * not corner threes and are under 30 ft (deep threes are their own zone), so it always carries the footnote. */
 export const ZONE_SHORT: Record<Zone7, string> = {
-  rim: "At the rim", short: "3-10 ft", mid: "Mid-range", long2: "Long twos", corner3: "Corner threes", ab3: "Non-corner threes*", deep3: "Deep threes (30+ ft)",
+  rim: "At the rim", short: "Close range", mid: "Mid-range", long2: "Long twos", corner3: "Corner threes", ab3: "Non-corner threes*", deep3: "Deep threes (30+ ft)",
 };
 export const NON_CORNER_NOTE = "*Non-corner threes: threes from outside the corners, under 30 ft. Deep threes (30+ ft) are counted separately.";
 
