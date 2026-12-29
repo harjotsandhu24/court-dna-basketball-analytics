@@ -227,6 +227,40 @@ function rankWords(r: NonNullable<Rank>, high: boolean, kind: "share" | "count")
   return `${high ? "more" : "fewer"} than ${p}% of players that season`;
 }
 
+/** The season-extreme headline for a measure that can lead Shooting Identity (plain words, no ability claim). */
+const LEAD_TITLE: Partial<Record<IdentityKey, string>> = {
+  per36: "He led the season in shot volume",
+  three: "He led the season in three-point share",
+  z_ab3: "He led the season in above-the-break threes",
+  z_corner3: "He led the season in corner-three share",
+  midall: "He led the season in mid-range share",
+  z_long2: "He led the season in long-two share",
+  z_rim: "He led the season in shots at the rim",
+  z_short: "He led the season in close-range share",
+  unast2: "He led the season in unassisted twos",
+};
+
+export interface IdentityLead { key: IdentityKey; kicker: string; title: string; figure: string; caption: string; context: string }
+
+/**
+ * Which identity measure, if any, leads Shooting Identity (owner, Dec 29, approved): a season extreme outranks the
+ * shot-mix and accuracy notes, because "the most of any player" is the clearest discovery there is. Only the existing
+ * season ranks, and only when it is (1) the single highest value among the season's 300+ shot players, with no tie,
+ * (2) the high end (what he did, not what he avoided: a 0% share can be shared by dozens), and (3) a measure with a plain
+ * headline (end-of-period heaves keep deep threes out). Volume first, then shares in the existing order.
+ */
+export function identityLead(f: Pick<PatternFile, "identity" | "player" | "cohort">, seasonLbl: string): IdentityLead | null {
+  for (const d of IDENTITY) {
+    const title = LEAD_TITLE[d.key];
+    const r = f.identity[d.key];
+    if (!title || !r || r[3] < 50) continue;
+    const [v, below, above, n] = r;
+    if (above !== 0 || below !== n - 1) continue;
+    return { key: d.key, kicker: `Unusual for ${seasonLbl}`, title, figure: d.figure(v), caption: d.high, context: `The ${d.key === "per36" ? "most" : "highest share"} among the ${n} players with ${MATCH_MIN_FGA}+ recorded shots in ${seasonLbl}.` };
+  }
+  return null;
+}
+
 /**
  * What made his shooting unusual against his own season (three-tier evidence, as elsewhere on COURT DNA): measures at or
  * beyond the 90th / 10th percentile of the season's 300+ shot players, most extreme first, at most one per kind of shot

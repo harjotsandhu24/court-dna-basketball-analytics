@@ -33,7 +33,7 @@ describe("Shooting DNA layout", () => {
   const s = src("components/shooting/SeasonShootingDna.tsx");
   it("explains the percentile beside it, with the method one tap away", () => {
     const close = s.slice(s.indexOf("<PercentileRing pct={m.pct!} weak={mWeak} />"));
-    expect(close.indexOf("Shooting percentile: compares where they shoot and how often, not how well.")).toBeGreaterThan(0);
+    expect(close.indexOf("It compares where and how often they shoot, not how well.")).toBeGreaterThan(0);
     expect(close.indexOf("How the match works")).toBeLessThan(close.indexOf("<Comparison me={me} m={m} />"));
   });
   it("keeps the phone rows and adds equal cards from tablets up; alternatives use the DNA Daily match cards", () => {
