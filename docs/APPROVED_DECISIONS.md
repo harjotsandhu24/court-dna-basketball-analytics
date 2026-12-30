@@ -295,6 +295,20 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   `portraitFace`, `portraitAspect`, then any studio cut-out, else null); `playedLikeNote` carries DNA Daily's own
   no-match wording (`playedLikeUnavailable`). Additive; existing fields and version unchanged.
 
+## Implemented, awaiting owner review (Dec 29: DNA Daily calendar)
+- The edition date opens a date picker (components/live/DateCalendar.tsx); Previous / Today / Next unchanged. Day, month
+  and year views; a popover on wider screens, a bottom sheet with 44px targets on phones (one-handed).
+- Range from the data source, not hard-coded (lib/live/calendarRange.ts): the seasons all six DNA Daily tables cover
+  (metadata), then the first and last competitive games on those schedules (currently Nov 1, 1996 to the last scheduled
+  date). Outside it, dates are disabled.
+- Day marks from the same season data as the pages (lib/live/calendar.ts): results / still coming in (today, yesterday) /
+  upcoming / results unavailable (an earlier game day without published results); no mark = no games.
+  `GET /api/daily/calendar/[season]`, cached 15 minutes like the other live routes. Tests: tests/dailyCalendar.test.ts.
+- Owner preview review (Dec 29): approved. Previous / Today / Next stay on one row down to ~240px (the portfolio embed on
+  a 320px phone renders at ~256px): `[data-date-links]` padding below 300px in globals.css; the date shrinks to 22px
+  there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
+  "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).
