@@ -18,6 +18,7 @@ import {
   hasMissingLineupStats,
   isSmallSampleSeason,
   lineupObservations,
+  lineupTakeaway,
   lineupScores,
   lineupSeasons,
 } from "@/lib/lineup";
@@ -624,7 +625,8 @@ export default function BuildAFivePage() {
                 const top = DIMENSIONS.map((d) => ({ d, v: dimensionScores[d.key] })).filter((x): x is { d: (typeof DIMENSIONS)[number]; v: number } => x.v != null).sort((a, b) => b.v - a.v).slice(0, 3);
                 if (!top.length) return null;
                 // Phase 2: the takeaway leads (an observation from the scores, else the scores' own top two), then the numbers.
-                const takeaway = observations[0] ? `${observations[0]}.` : `This group leans most on ${top[0].d.label.toLowerCase()}${top[1] ? ` and ${top[1].d.label.toLowerCase()}` : ""}.`;
+                // Dec 30 audit: the lead describes the style the scores show (most and least), never a warning.
+                const takeaway = lineupTakeaway(dimensionScores) ?? "";
                 return (
                   <div className={`transition-opacity ${staleNote ? "opacity-60" : ""}`}>
                     <p className="mb-3 text-base font-medium leading-snug text-ink" data-lineup-takeaway>{takeaway}</p>

@@ -101,7 +101,7 @@ export function buildFeaturedFeed(
     reasonTag: featuredReasonTag(story),
     player: { name: opts.name, surname: surname(opts.name), nbaId: sp.line.playerId, team: team.abbrev, colors: teamColors(team.abbrev) },
     portrait: opts.portrait,
-    line: { pts: sp.line.pts ?? 0, reb: sp.line.reb ?? null, ast: sp.line.ast ?? null, stl: sp.line.stl ?? null, blk: sp.line.blk ?? null },
+    line: { pts: sp.line.pts as number /* a featured line always has points: its Game Score needs them */, reb: sp.line.reb ?? null, ast: sp.line.ast ?? null, stl: sp.line.stl ?? null, blk: sp.line.blk ?? null },
     game: {
       id: sp.game.id,
       opponent: opp.abbrev,

@@ -25,11 +25,11 @@ describe("career discovery", () => {
     expect(d.measure).toMatch(/^Playing tendency/);
   });
   it("falls back to the largest style-rank change, naming the comparison group", () => {
-    const s = [rec(0, { traits: { Rebounding: 80, Scoring: 50 } }), rec(1, { traits: { Rebounding: 40, Scoring: 60 } })];
+    const s = [80, 78, 42, 38].map((r, i) => rec(i, { traits: { Rebounding: r, Scoring: 50 + i } }));
     const d = careerDiscovery(s)!;
     expect(d.kind).toBe("rank");
-    expect(d.before?.value).toBe("80th");
-    expect(d.after?.value).toBe("40th");
+    expect(d.before).toMatchObject({ label: "First 2 qualified seasons", value: "79th" });
+    expect(d.after).toMatchObject({ label: "Last 2 qualified seasons", value: "40th" });
     // Owner, Dec 28: a percentile change is worded as a rank, never as a change in his totals or in quality.
     expect(d.headline).toBe("His rebounding rank fell relative to other eligible players.");
     expect(d.measure).toMatch(/^Relative rank/);
@@ -43,5 +43,18 @@ describe("career discovery", () => {
     expect(d.headline).toMatch(/18\.4 points per game/);
     expect(d.measure).toMatch(/^Actual statistic/);
     expect(d.before).toBeUndefined();
+  });
+  // Owner, Dec 30 audit: careers that began before 1996-97, and players still playing.
+  it("says 'since 1996-97' for a career that began before the data, and 'recent' for one still going", () => {
+    const career = (from: number, to: number) => ({ from_year: from, to_year: to });
+    const pre = [0.2, 0.2, 0.2, 0.3, 0.4, 0.4, 0.4].map((t, i) => ({ ...rec(i, { three: t }), season: 1997 + i, career: career(1990, 2003) }) as unknown as PlayerSeasonRecord);
+    const d = careerDiscovery(pre)!;
+    expect(d.before?.label).toBe("First 3 seasons since 1996-97");
+    expect(d.headline).toBe("He relied more on three-pointers later in his career.");
+    const live = [0.2, 0.2, 0.2, 0.3, 0.4, 0.4, 0.4].map((t, i) => ({ ...rec(i, { three: t }), season: 2020 + i, career: career(2020, 2026) }) as unknown as PlayerSeasonRecord);
+    const e = careerDiscovery(live)!;
+    expect(e.headline).toBe("He relied more on three-pointers in recent seasons.");
+    expect(e.after?.label).toBe("Most recent 3 seasons");
+    expect(e.before?.label).toBe("First 3 seasons");
   });
 });

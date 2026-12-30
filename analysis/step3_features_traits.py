@@ -100,7 +100,12 @@ def main():
             acc = np.zeros(len(season_df))
             total_weight = sum(w for _, _, w in parts)
             for feat, sign, weight in parts:
-                acc = acc + sign * weight * season_std[feat].fillna(0).values
+                # Dec 30 audit: a missing component must never become 0 (the season average). The current data has none;
+                # if a future rebuild does, stop instead of silently placing that player at average.
+                missing = season_std[feat].isna()
+                if missing.any():
+                    raise ValueError(f"{season}: {int(missing.sum())} rows missing {feat} for trait {dim}; refusing to treat missing as 0")
+                acc = acc + sign * weight * season_std[feat].values
             acc = acc / total_weight
             # percentile rank of each row's composite vs. the QUALIFIED pool's composite
             qual_positions = season_df.index.isin(qual_df.index)

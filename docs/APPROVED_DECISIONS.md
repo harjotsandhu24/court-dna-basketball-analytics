@@ -315,6 +315,10 @@ Owner-approved direction after the full statistical audit (Dec 30). Separate bra
   percentiles, all past matches recalculated (cache key), strength bands 95 / 85 / 52 (fair floor = quality bound),
   "Why this match?" on Game DNA (open) and DNA Daily's featured story (collapsed). Standouts rows still open Game DNA for
   the full explanation (a disclosure can't sit inside a row that is a link).
+- **Career Explorer [152]** (`feature/credibility-fixes`): sustained changes only, qualified seasons, pre-1997 and
+  active-player wording.
+- **Build a Five [153]**: descriptive lead (most/least), balance observation; no warning; simulator unchanged.
+- **Data integrity [154]**: no missing value becomes zero; identity bridge completed from the verified crosswalk.
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).

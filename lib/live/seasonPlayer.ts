@@ -31,7 +31,8 @@ export interface LiveSeasonPayload {
   basic: BasicSeason;
   /** True shooting, from points, field-goal and free-throw attempts. */
   ts: number | null;
-  minutes: number;
+  /** Null when any game's minutes are missing (never counted as zero). */
+  minutes: number | null;
   /** Latest date with one of his final games, and the source's own freshness. */
   dataThrough: string | null;
   leagueThrough: string | null;
@@ -51,9 +52,15 @@ export interface LiveSeasonPayload {
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const sum = (lines: readonly PlayerGameLine[], k: keyof PlayerGameLine) => lines.reduce((a, l) => a + (typeof l[k] === "number" ? (l[k] as number) : 0), 0);
+/**
+ * A season total only when every game has the stat (Dec 30 audit: a missing count must never become zero). Null
+ * otherwise, so percentages built from it are withheld instead of understated.
+ */
+export const completeSum = (lines: readonly PlayerGameLine[], k: keyof PlayerGameLine): number | null =>
+  lines.every((l) => typeof l[k] === "number" && Number.isFinite(l[k] as number)) ? sum(lines, k) : null;
 /** A per-game average only when every game has the stat (a missing count is never treated as zero). */
 const avg = (lines: readonly PlayerGameLine[], k: keyof PlayerGameLine) => (lines.length && lines.every((l) => typeof l[k] === "number") ? r1(sum(lines, k) / lines.length) : null);
-const ratio = (num: number, den: number) => (den > 0 ? r3(num / den) : null);
+const ratio = (num: number | null, den: number | null) => (num != null && den != null && den > 0 ? r3(num / den) : null);
 
 /** His season so far as a Career Explorer basic season (per game; COURT DNA's rounding: 1 decimal, percentages 3). */
 export function basicFromLines(lines: readonly PlayerGameLine[], season: number, teams: string[]): BasicSeason {
@@ -70,17 +77,19 @@ export function basicFromLines(lines: readonly PlayerGameLine[], season: number,
       ast: avg(lines, "ast"),
       stl: avg(lines, "stl"),
       blk: avg(lines, "blk"),
-      fg_percent: ratio(sum(lines, "fgm"), sum(lines, "fga")),
-      x3p_percent: ratio(sum(lines, "fg3m"), sum(lines, "fg3a")),
-      ft_percent: ratio(sum(lines, "ftm"), sum(lines, "fta")),
+      fg_percent: ratio(completeSum(lines, "fgm"), completeSum(lines, "fga")),
+      x3p_percent: ratio(completeSum(lines, "fg3m"), completeSum(lines, "fg3a")),
+      ft_percent: ratio(completeSum(lines, "ftm"), completeSum(lines, "fta")),
     },
     coverage: "basic",
   };
 }
 
 export function trueShooting(lines: readonly PlayerGameLine[]): number | null {
-  const den = 2 * (sum(lines, "fga") + 0.44 * sum(lines, "fta"));
-  return den > 0 ? r3(sum(lines, "pts") / den) : null;
+  const fga = completeSum(lines, "fga"), fta = completeSum(lines, "fta"), pts = completeSum(lines, "pts");
+  if (fga == null || fta == null || pts == null) return null;
+  const den = 2 * (fga + 0.44 * fta);
+  return den > 0 ? r3(pts / den) : null;
 }
 
 /**
@@ -134,13 +143,16 @@ export function shotDnaFromLocations(loc: LocationsSummary) {
   };
 }
 
-/** Players at 500+ minutes and 20+ games (Style Match's qualification rule). */
+/**
+ * Players at 500+ minutes and 20+ games (Style Match's qualification rule). A game with missing minutes adds no
+ * minutes; such a player counts only if his known minutes already reach 500 (never assumed from a missing value).
+ */
 export function qualifiedCount(lines: readonly PlayerGameLine[]): number {
   const by = new Map<string, { g: number; min: number }>();
   for (const l of lines) {
     const p = by.get(l.playerId) ?? { g: 0, min: 0 };
     p.g += 1;
-    p.min += l.min ?? 0;
+    if (typeof l.min === "number" && Number.isFinite(l.min)) p.min += l.min;
     by.set(l.playerId, p);
   }
   let n = 0;
