@@ -55,9 +55,12 @@ export function ordinal(n: number): string {
 }
 /**
  * What Standout performances says when there is no Played-like match, by the model's actual reason (never "sample too
- * small" for a game the model did run): no close season, a game too small to match, or data not ready.
+ * small" for a game the model did run): no close season, a game too small to match, or data not ready (on an older,
+ * settled night: a box score the source never completed).
  */
-export function playedLikeUnavailable(m: MatchView | null): string {
+export function playedLikeUnavailable(m: MatchView | null, settled = false): string {
   if (m?.status === "ineligible") return m.reason === NO_CONVINCING_MATCH ? "No past season close enough" : "Too small a sample (needs 20 min, 8 shots)";
+  // Older nights won't be revised (owner, Dec 29): name the source gap instead of promising it later.
+  if (settled && m?.status === "unavailable") return "Box score incomplete in the source data";
   return "Not available yet";
 }

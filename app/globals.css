@@ -307,6 +307,10 @@ details[open] > .disclosure-toggle::after { transform: translateY(1px) rotate(22
     color: var(--ink);
   }
 }
+/* DNA Daily's Previous / Today / Next (owner, Dec 29): one row on narrow phones and in the portfolio embed (~256px). */
+@media (max-width: 299px) {
+  [data-date-links] > .seg { padding-inline: 0.5rem; }
+}
 .seg-on,
 .seg[aria-pressed="true"] {
   background: var(--ink);

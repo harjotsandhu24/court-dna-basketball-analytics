@@ -119,5 +119,8 @@ describe("Standout performances: why there is no Played-like match (display only
     expect(v.status).toBe("unavailable");
     expect(playedLikeUnavailable(v)).toBe("Not available yet");
     expect(playedLikeUnavailable(null)).toBe("Not available yet");
+    // An older, settled night names the source gap instead of promising it later (owner, Dec 29).
+    expect(playedLikeUnavailable(v, true)).toBe("Box score incomplete in the source data");
+    expect(playedLikeUnavailable(null, true)).toBe("Not available yet");
   });
 });

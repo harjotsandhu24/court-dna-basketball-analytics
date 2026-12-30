@@ -97,3 +97,26 @@ describe("DNA Daily calendar: route and picker", () => {
     expect(ui).toMatch(/router\.push\(d === today \? "\/" : `\/daily\/\$\{d\}`\)/);
   });
 });
+
+describe("DNA Daily header on narrow screens (owner, Dec 29)", () => {
+  const css = fs.readFileSync("app/globals.css", "utf8");
+  const ed = fs.readFileSync("components/live/DailyEdition.tsx", "utf8");
+  const cal = fs.readFileSync("components/live/DateCalendar.tsx", "utf8");
+  it("keeps Previous, Today and Next on one row down to the portfolio embed on a 320px phone (~256px)", () => {
+    expect(ed).toMatch(/aria-label="Edition date" className="flex flex-nowrap[^"]*" data-date-links/);
+    // .seg padding is unlayered CSS, so the narrow override must be too (a Tailwind utility would lose).
+    expect(css).toMatch(/@media \(max-width: 299px\) \{\s*\[data-date-links\] > \.seg \{ padding-inline: 0\.5rem; \}/);
+  });
+  it("keeps the date on one line beside its calendar icon on narrow screens", () => {
+    expect(cal).toMatch(/font-display text-\[22px\][^"]*min-\[300px\]:text-2xl sm:text-3xl/);
+  });
+});
+
+describe("Historical dates show only what the data supports (owner, Dec 29)", () => {
+  it("an older game without a box score says it was never published, not that it is coming", () => {
+    const page = fs.readFileSync("app/game/[gameId]/page.tsx", "utf8");
+    expect(page).toMatch(/g\.status === "final" && g\.date < shiftDate\(leagueDateOf\(new Date\(\)\), -1\)/);
+    expect(page).toMatch(/Final: box score unavailable/);
+    expect(page.indexOf("Final: box score unavailable")).toBeLessThan(page.indexOf("Final: box score pending"));
+  });
+});

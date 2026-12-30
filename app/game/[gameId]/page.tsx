@@ -11,6 +11,8 @@ import GamePlayedLike, { type GameMatchEntry } from "@/components/live/GamePlaye
 import GameShootingDna, { type GameShooter } from "@/components/live/GameShootingDna";
 import { MIN_GAME_SHOTS } from "@/lib/gameShooting";
 import { liveGameMatch } from "@/lib/gameMatch/live";
+import { leagueDateOf } from "@/lib/live/dates";
+import { shiftDate } from "@/lib/live/calendar";
 import PregameTrends from "@/components/live/PregameTrends";
 import { teamTrendsBefore } from "@/lib/live/pregameTrends";
 import BoxScoreTable, { type BoxRow } from "@/components/live/BoxScoreTable";
@@ -366,6 +368,15 @@ function Pregame({ s, g }: { s: AssembledSeason; g: LiveGame }) {
   const hV = teamView(s.teams, g.homeTeamId);
   const af = g.awayTeamId ? teamFormBefore(s, g.awayTeamId, g.date) : null;
   const hf = g.homeTeamId ? teamFormBefore(s, g.homeTeamId, g.date) : null;
+  if (g.status === "final" && g.date < shiftDate(leagueDateOf(new Date()), -1)) {
+    // An older, settled game (owner, Dec 29): the source never published its box score, so don't promise it.
+    return (
+      <section className="mt-8 border-y border-line py-6" role="status">
+        <h2 className="text-lg font-semibold text-ink">Final: box score unavailable</h2>
+        <p className="mt-1 max-w-prose text-stone">The data source has the final score for this game but never published its box score, so there are no player stats or comparisons for it. Nothing is estimated.</p>
+      </section>
+    );
+  }
   if (g.status === "final") {
     return (
       <section className="mt-8 border-y border-line py-6" role="status">

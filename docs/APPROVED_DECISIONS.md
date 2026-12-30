@@ -304,6 +304,10 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
 - Day marks from the same season data as the pages (lib/live/calendar.ts): results / still coming in (today, yesterday) /
   upcoming / results unavailable (an earlier game day without published results); no mark = no games.
   `GET /api/daily/calendar/[season]`, cached 15 minutes like the other live routes. Tests: tests/dailyCalendar.test.ts.
+- Owner preview review (Dec 29): approved. Previous / Today / Next stay on one row down to ~240px (the portfolio embed on
+  a 320px phone renders at ~256px): `[data-date-links]` padding below 300px in globals.css; the date shrinks to 22px
+  there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
+  "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).

@@ -152,7 +152,7 @@ export default function DateCalendar({ date, today }: { date: string; today: str
         className="group -mx-2 inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-arena-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-court-orange"
         data-date-trigger
       >
-        <span className={`font-display text-2xl leading-none text-ink tabular sm:text-3xl ${pending ? "opacity-60" : ""}`}>{formatLeagueDate(shown, { year: true })}</span>
+        <span className={`font-display text-[22px] leading-none text-ink tabular min-[300px]:text-2xl sm:text-3xl ${pending ? "opacity-60" : ""}`}>{formatLeagueDate(shown, { year: true })}</span>
         <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 text-ink-light transition-colors group-hover:border-court-orange/60 group-hover:text-court-orange-bright">
           {pending ? (
             <svg width="16" height="16" viewBox="0 0 16 16" className="animate-spin"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="28" strokeDashoffset="10" /></svg>

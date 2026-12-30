@@ -9,6 +9,7 @@ import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
 import Scoreboard from "./Scoreboard";
 import DateCalendar from "./DateCalendar";
+import { shiftDate } from "@/lib/live/calendar";
 import PageHeader from "@/components/PageHeader";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
@@ -35,6 +36,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export default async function DailyEdition({ s, date, today, home = false }: { s: AssembledSeason; date: string; today: string; home?: boolean }) {
   const games = gamesOn(s, date);
   const storyDate = latestCompletedDate(s, date);
+  // Nights before yesterday are settled: the source won't complete a box score it hasn't by now (same rule as the calendar).
+  const settled = !!storyDate && storyDate < shiftDate(today, -1);
   const stories = storyDate ? featuredPerformances(s, storyDate) : [];
   const trends = storyDate ? trendingAsOf(s, storyDate, 5) : { risers: [], fallers: [] };
   const upcoming = games.filter((g) => g.status === "scheduled");
@@ -63,7 +66,9 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
           <>
             {/* The date opens the calendar (owner, Dec 29): jump to any day; Previous / Today / Next stay beside it. */}
             <DateCalendar date={date} today={today} />
-            <nav aria-label="Edition date" className="flex flex-wrap items-center gap-1">
+            {/* One row at every width, 320px phones and the portfolio embed on them (~256px) included (owner, Dec 29): slimmer
+                padding on narrow screens. Enlarged text may still wrap the row (globals.css), so nothing runs off. */}
+            <nav aria-label="Edition date" className="flex flex-nowrap items-center gap-1 whitespace-nowrap" data-date-links>
               <DateLink date={prev} label="Previous" dir="prev" />
               {/* "Today" is the current page only on / itself. Dated pages are cached (ISR) and may have been rendered
                   before midnight ET, so a date comparison there could leave no way back to the new day (Dec 2026). */}
@@ -133,11 +138,11 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               {featuredIntro(stories, incomplete)}
             </p>
             <div className="mt-3 overflow-hidden rounded-3xl bg-arena-panel/80 ring-1 ring-white/5" data-featured-grid={stories.length}>
-              <LeadStory s={s} story={stories[0]} storyDate={storyDate} name={name} />
+              <LeadStory s={s} story={stories[0]} storyDate={storyDate} settled={settled} name={name} />
               {stories.length > 1 && (
                 <div className={`grid divide-y-[6px] divide-arena-bg border-t-[6px] border-arena-bg ${stories.length === 3 ? "lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:divide-x-[6px] lg:divide-y-0" : ""}`} data-featured-supporting={stories.length - 1}>
                   {stories.slice(1).map((f, i) => (
-                    <SupportingStory key={f.performance.line.gameId + f.performance.line.playerId} s={s} story={f} index={i + 1} storyDate={storyDate} wide={stories.length === 2} name={name} />
+                    <SupportingStory key={f.performance.line.gameId + f.performance.line.playerId} s={s} story={f} index={i + 1} storyDate={storyDate} settled={settled} wide={stories.length === 2} name={name} />
                   ))}
                 </div>
               )}
@@ -258,7 +263,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                       ) : <span />}
                     </div>
                   ) : (
-                    <p className="col-span-3 text-[13px] leading-snug text-stone md:col-span-1" data-standout-match-none>{short ? "Not enough data for a historical match." : playedLikeUnavailable(m)}</p>
+                    <p className="col-span-3 text-[13px] leading-snug text-stone md:col-span-1" data-standout-match-none>{short ? "Not enough data for a historical match." : playedLikeUnavailable(m, settled)}</p>
                   )}
                   <p className="col-span-3 hidden text-xs leading-snug text-ink-light group-has-[#standouts-detail:checked]/so:block md:col-span-5 md:col-start-2" data-standout-reason>{standoutReason(p)}{short ? " Historical matches need at least 20 minutes and 8 shots." : ""}</p>
                 </li>
@@ -474,7 +479,7 @@ function Byline({ sp, name }: { sp: FeaturedStory["performance"]; name: string }
  * screens, the full historical comparison beneath), restored from the Dec 14 design (owner, Dec 15). The takeaway is the
  * plain-language one; Game Score is inside "Why featured?".
  */
-async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; story: FeaturedStory; storyDate: string; name: (id: string) => string }) {
+async function LeadStory({ s, story, storyDate, settled, name }: { s: AssembledSeason; story: FeaturedStory; storyDate: string; settled: boolean; name: (id: string) => string }) {
   const sp = story.performance;
   const spName = name(sp.line.playerId);
   const spTeam = teamView(s.teams, sp.line.teamId);
@@ -525,7 +530,7 @@ async function LeadStory({ s, story, storyDate, name }: { s: AssembledSeason; st
               {match && (match.status === "ok" || match.status === "nearest") ? (
                 <div className="order-2 min-w-0 xl:order-3 xl:col-span-2"><PlayedLike allowNearest view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} /></div>
               ) : (
-                <p className="order-2 px-5 py-4 text-sm text-stone sm:px-8 xl:order-3 xl:col-span-2" data-played-like>Played like: <span className="text-ink-light">{playedLikeUnavailable(match)}</span></p>
+                <p className="order-2 px-5 py-4 text-sm text-stone sm:px-8 xl:order-3 xl:col-span-2" data-played-like>Played like: <span className="text-ink-light">{playedLikeUnavailable(match, settled)}</span></p>
               )}
               <div className="order-3 min-w-0 px-5 pb-5 pt-2 sm:px-8 xl:order-2 xl:border-l xl:border-white/5 xl:py-7" data-story-chart>
                 <p className="text-sm font-semibold text-ink">Points, game by game</p>
@@ -559,7 +564,7 @@ function StatLine({ sp, extra, team, opp, storyDate, small = false }: { sp: Feat
  * the "<surname> scores N" headline, stat line, takeaway, Game DNA; then his season chart and the closest historical
  * season side by side. On phones the chart starts collapsed so the three stories stay one cohesive section.
  */
-async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: AssembledSeason; story: FeaturedStory; index: number; storyDate: string; wide: boolean; name: (id: string) => string }) {
+async function SupportingStory({ s, story, index, storyDate, settled, wide, name }: { s: AssembledSeason; story: FeaturedStory; index: number; storyDate: string; settled: boolean; wide: boolean; name: (id: string) => string }) {
   const sp = story.performance;
   const spName = name(sp.line.playerId);
   const spTeam = teamView(s.teams, sp.line.teamId);
@@ -608,7 +613,7 @@ async function SupportingStory({ s, story, index, storyDate, wide, name }: { s: 
         {match && (match.status === "ok" || match.status === "nearest") ? (
           <PlayedLikeStrip view={match} gameId={sp.game.id} playerNbaId={sp.line.playerId} playerName={spName} />
         ) : (
-          <p className="text-sm text-stone" data-played-like>Played like: <span className="text-ink-light">{playedLikeUnavailable(match)}</span></p>
+          <p className="text-sm text-stone" data-played-like>Played like: <span className="text-ink-light">{playedLikeUnavailable(match, settled)}</span></p>
         )}
         <div className={`min-w-0 md:order-first ${wide ? "" : "lg:order-none lg:max-w-[34rem]"}`} data-story-chart>
           {/* Phones: the chart starts collapsed (as before for the second and third stories). */}
