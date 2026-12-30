@@ -13,7 +13,7 @@ import { historicalLink, nbaIdFor } from "./identity";
 import { getLiveSeason, liveConfig } from "./snapshot";
 import * as llimllib from "./sources/llimllib";
 import { accumulateShots, benchmarkFrom, leagueShotBaseline, newAccumulator, seasonBaselineFrom, SEASON_SHOT_COLUMNS } from "./seasonShooting";
-import { basicFromLines, locationsFrom, LIVE_SEASON_VERSION, qualifiedCount, trueShooting, type LiveSeasonPayload } from "./seasonPlayer";
+import { basicFromLines, completeSum, locationsFrom, LIVE_SEASON_VERSION, qualifiedCount, trueShooting, type LiveSeasonPayload } from "./seasonPlayer";
 import { packShots } from "./pbp";
 import { seasonLabel } from "../config";
 import { STYLE_MIN_COHORT } from "../style/season";
@@ -24,7 +24,8 @@ async function computeContext(season: number) {
   const acc = newAccumulator();
   await llimllib.readSeasonShots(season, SEASON_SHOT_COLUMNS, (rows) => void accumulateShots(rows, acc));
   const s = await getLiveSeason(season);
-  const boxFga = s.playerLines.filter((l) => l.type === "regular_season").reduce((a, l) => a + (l.fga ?? 0), 0);
+  // A missing attempt count anywhere withholds the league coverage figure instead of understating it.
+  const boxFga = completeSum(s.playerLines.filter((l) => l.type === "regular_season"), "fga");
   const league = leagueShotBaseline(acc, boxFga || null);
   return { bench: benchmarkFrom(acc, season), baseline: seasonBaselineFrom(league) };
 }
@@ -50,9 +51,12 @@ export async function liveSeasonFor(courtDnaId: string): Promise<LiveSeasonResul
     if (ab && teams[teams.length - 1] !== ab) teams.push(ab);
   }
   const shotsOn = cfg.shots && s.capabilities.shots;
-  const profile = shotsOn ? await playerShotProfile(s.season, nba, lines) : null;
+  // Shots are compared with the box score only over games whose attempts and makes are both recorded (a missing count
+  // is never read as zero); a game without them is left out of both sides.
+  const boxed = lines.filter((l) => typeof l.fga === "number" && typeof l.fgm === "number");
+  const profile = shotsOn ? await playerShotProfile(s.season, nba, boxed) : null;
   const shots = profile?.shots ?? [];
-  const box = { fga: lines.reduce((a, l) => a + (l.fga ?? 0), 0), fgm: lines.reduce((a, l) => a + (l.fgm ?? 0), 0) };
+  const box = { fga: completeSum(boxed, "fga") ?? 0, fgm: completeSum(boxed, "fgm") ?? 0 };
   const locations = locationsFrom(shots, box);
   const packed = packShots(shots);
   let context: Awaited<ReturnType<typeof computeContext>> | null = null;
@@ -77,7 +81,7 @@ export async function liveSeasonFor(courtDnaId: string): Promise<LiveSeasonResul
       teams: [...new Set(teams)],
       basic: basicFromLines(lines, s.season, [...new Set(teams)]),
       ts: trueShooting(lines),
-      minutes: Math.round(lines.reduce((a, l) => a + (l.min ?? 0), 0)),
+      minutes: ((m) => (m == null ? null : Math.round(m)))(completeSum(lines, "min")),
       dataThrough: lines[lines.length - 1].date,
       leagueThrough: s.freshness.dataThrough,
       checkedAt: s.freshness.checkedAt,

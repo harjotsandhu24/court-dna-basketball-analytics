@@ -22,11 +22,13 @@ export async function gamePeriodScores(season: number, gameId: string, final: { 
 /** A player's plotted shots for the given appearances, with coverage against the same games' box scores. */
 export async function playerShotProfile(season: number, playerId: string, lines: readonly PlayerGameLine[]): Promise<ShotProfile> {
   const rows = await readEvents(season, SHOT_COLUMNS, { person_id: { $eq: playerId } });
+  // Only games whose attempts and makes are recorded, so shots and box score cover the same games (never a zero).
+  lines = lines.filter((l) => typeof l.fga === "number" && typeof l.fgm === "number");
   const gameIds = new Set(lines.map((l) => l.gameId));
   const { shots, unlocated } = normalizeShots(rows.filter((r) => gameIds.has(String(r.game_id))));
   let unl = 0;
   for (const [k, v] of unlocated) if (k.endsWith(`|${playerId}`)) unl += v;
-  const fga = lines.reduce((a, l) => a + (l.fga ?? 0), 0);
-  const fgm = lines.reduce((a, l) => a + (l.fgm ?? 0), 0);
+  const fga = lines.reduce((a, l) => a + (l.fga as number), 0);
+  const fgm = lines.reduce((a, l) => a + (l.fgm as number), 0);
   return shotProfile(shots.filter((s) => s.playerId === playerId), { fga, fgm }, unl);
 }

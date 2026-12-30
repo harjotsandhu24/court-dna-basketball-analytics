@@ -309,6 +309,13 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
   "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
+## Implemented, awaiting owner review (Dec 30: credibility overhaul)
+Owner-approved direction after the full statistical audit (Dec 30). Separate branches, nothing merged or deployed.
+- **Career Explorer [152]** (`feature/credibility-fixes`): sustained changes only, qualified seasons, pre-1997 and
+  active-player wording.
+- **Build a Five [153]**: descriptive lead (most/least), balance observation; no warning; simulator unchanged.
+- **Data integrity [154]**: no missing value becomes zero; identity bridge completed from the verified crosswalk.
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

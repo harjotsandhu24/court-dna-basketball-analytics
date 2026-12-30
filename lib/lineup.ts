@@ -93,7 +93,42 @@ export function lineupObservations(selected: PlayerSeasonRecord[], scores: Recor
   // A lineup average, not a count of players, so it says what the average shows.
   if (rim != null && rim >= 65) obs.push("The lineup attacks the basket often");
 
+  const bal = lineupBalance(scores);
+  if (bal) obs.push(bal);
   const posGroups = selected.map((p) => p.pos_group);
   if (new Set(posGroups).size === 1) obs.push(`All selected players share one position group (${posGroups[0]})`);
-  return obs.slice(0, 5);
+  return obs.slice(0, 6);
+}
+
+const labelOf = (key: string) => LINEUP_DIMENSIONS.find((d) => d.key === key)?.label ?? key;
+const available = (scores: Record<string, number | null>) =>
+  LINEUP_DIMENSIONS.map((d) => ({ key: d.key, label: d.label, v: scores[d.key] })).filter((x): x is { key: string; label: string; v: number } => x.v != null && Number.isFinite(x.v));
+
+/** "Balanced" when every available score is within 25 points of the others; "specialized" past 50. Describes style only. */
+export const BALANCED_SPREAD = 25;
+export const SPECIALIZED_SPREAD = 50;
+export function lineupBalance(scores: Record<string, number | null>): string | null {
+  const xs = available(scores);
+  if (xs.length < 3) return null;
+  const lo = xs.reduce((m, x) => (x.v < m.v ? x : m)), hi = xs.reduce((m, x) => (x.v > m.v ? x : m));
+  const spread = hi.v - lo.v;
+  if (spread <= BALANCED_SPREAD) return `Balanced: every score sits between ${Math.round(lo.v)} and ${Math.round(hi.v)}`;
+  if (spread >= SPECIALIZED_SPREAD) return `Specialized: from ${Math.round(lo.v)} in ${lo.label.toLowerCase()} to ${Math.round(hi.v)} in ${hi.label.toLowerCase()}`;
+  return null;
+}
+
+/**
+ * The identity card's lead (owner, Dec 30 audit): what the group leans on most and, when one score is clearly low
+ * (under 40), what it leans on least. From the same six scores; no claim about fit or winning. The Dec 30 audit found
+ * none of these scores, nor the number of ball-dominant creators, predicts winning on real teams, so the lead describes
+ * style and never warns.
+ */
+export const LEAST_BELOW = 40;
+export function lineupTakeaway(scores: Record<string, number | null>): string | null {
+  const xs = available(scores).sort((a, b) => b.v - a.v);
+  if (!xs.length) return null;
+  const top = xs.slice(0, 2).map((x) => x.label.toLowerCase());
+  const low = xs[xs.length - 1];
+  const least = xs.length > 2 && low.v < LEAST_BELOW ? `, and least on ${labelOf(low.key).toLowerCase()}` : "";
+  return `This group leans most on ${top.join(" and ")}${least}.`;
 }

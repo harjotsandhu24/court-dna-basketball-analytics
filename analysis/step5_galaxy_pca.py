@@ -39,7 +39,10 @@ def main():
         season_df = df[(df["season"] == season) & (df["qualified"])].copy()
         if len(season_df) < 10:
             continue
-        X = season_df[std_cols].fillna(0).values
+        # Dec 30 audit: never place a player with a missing feature at the average (0); stop instead.
+        if season_df[std_cols].isna().any().any():
+            raise ValueError(f"{season}: missing standardized features in the qualified pool; refusing to fill with 0")
+        X = season_df[std_cols].values
 
         pca = PCA(n_components=config.PCA_N_COMPONENTS, random_state=config.PCA_RANDOM_STATE, svd_solver="full")
         coords = pca.fit_transform(X)

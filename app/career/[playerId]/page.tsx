@@ -230,7 +230,7 @@ function CareerBody({ playerId, view }: { playerId: string; view: CareerView }) 
           )}
           {callouts.length > 0 && (
             <details className="mt-3 rounded-2xl border border-white/10 bg-arena-bg/30 px-4 py-1 text-sm" data-career-ranks>
-              <summary className="disclosure-toggle">Style ranks, first to last season</summary>
+              <summary className="disclosure-toggle">Style ranks, early to late career</summary>
               <ul className="mt-2 flex flex-col gap-1.5 text-ink-light">
                 {callouts.map((c, i) => <li key={i}>• {c}</li>)}
               </ul>

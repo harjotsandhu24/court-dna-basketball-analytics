@@ -1,0 +1,89 @@
+{
+ "careers": 2093,
+ "duplicate_season_rows": 0,
+ "careers_with_missing_seasons": 362,
+ "careers_starting_1996_97_at_age_23_plus": 323,
+ "examples_pre1997": [
+  "Mahmoud Abdul-Rauf",
+  "Rafael Addison",
+  "Cory Alexander",
+  "Jerome Allen",
+  "Greg Anderson",
+  "Kenny Anderson",
+  "Nick Anderson",
+  "Shandon Anderson"
+ ],
+ "discovery_kinds": {
+  "rank": 767,
+  "best": 660,
+  "shots": 666
+ },
+ "discovery_first_seasons_label_on_pre1997_careers": 235,
+ "discovery_shots_on_active_careers": 144,
+ "callouts": {
+  "total": 5475,
+  "with_small_sample_endpoint": 2359,
+  "share_small_sample_endpoint": 0.431,
+  "hiding_reversal_of_15_plus": 704,
+  "share_hiding_reversal": 0.129,
+  "examples": [
+   [
+    "Tariq Abdul-Wahad",
+    "Scoring",
+    65,
+    26,
+    42
+   ],
+   [
+    "Bam Adebayo",
+    "Playmaking",
+    35,
+    87,
+    67
+   ],
+   [
+    "Ochai Agbaji",
+    "Defensive Activity",
+    2,
+    62,
+    27
+   ],
+   [
+    "Alexis Ajin\u00e7a",
+    "Rim Pressure",
+    18,
+    76,
+    55
+   ],
+   [
+    "Santi Aldama",
+    "Efficiency",
+    1,
+    61,
+    46
+   ],
+   [
+    "Santi Aldama",
+    "Rim Pressure",
+    66,
+    26,
+    46
+   ],
+   [
+    "Cole Aldrich",
+    "Efficiency",
+    77,
+    36,
+    53
+   ],
+   [
+    "LaMarcus Aldridge",
+    "Scoring",
+    61,
+    98,
+    82
+   ]
+  ]
+ },
+ "impossible_values": 0
+}
