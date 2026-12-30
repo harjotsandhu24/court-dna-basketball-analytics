@@ -13,13 +13,19 @@ export const NOT_CLOSE_SHORT = "Not a close match";
 /**
  * Honest strength wording for a Style Resemblance percentile, the same bands wherever a match is shown. Kept apart from
  * the model so client components can use it without bundling the calibration.
- *   95+ very close · 85-94 close · 77-84 fair (77 is the quality bar for a primary match) · below 77 looser
+ *   95+ very close · 85-94 close · 52-84 fair · below 52 looser (gsr-8)
+ * 52 is the model's quality bound (MAX_DISTANCE) on the percentile scale: a primary match below it is "Not a close
+ * match". Validated on held-out games (research/game_match_audit/results/gsr8.json, bands): the median number of the ten
+ * measures within one game's noise falls 10 / 9 / 8 / 6 from very close to below fair. gsr-7's bands were 95/85/77,
+ * with 77 its quality bound; the 95 and 85 cuts are kept because the stricter alternatives tested were not better.
  */
+/** The quality bound on the percentile scale (styleResemblance(MAX_DISTANCE); checked in tests/gameMatchGsr8.test.ts). */
+export const FAIR_MIN = 52;
 export type MatchStrength = "very-close" | "close" | "fair" | "loose";
 export const STRENGTH_LABEL: Record<MatchStrength, string> = { "very-close": "Very close match", close: "Close match", fair: "Fair match", loose: "Looser match" };
 export function matchStrength(p: number | null): MatchStrength | null {
   if (p == null) return null;
-  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= 77 ? "fair" : "loose";
+  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= FAIR_MIN ? "fair" : "loose";
 }
 
 

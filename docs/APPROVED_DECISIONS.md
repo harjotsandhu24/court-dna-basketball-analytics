@@ -309,6 +309,13 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
   "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
+## Implemented, awaiting owner review (Dec 30: credibility overhaul)
+Owner-approved direction after the full statistical audit (Dec 30). Separate branches, nothing merged or deployed.
+- **Game DNA gsr-8 [151]** (`feature/game-dna-gsr8`): own-season scale, soft compression beyond 2.5 SD, refit noise and
+  percentiles, all past matches recalculated (cache key), strength bands 95 / 85 / 52 (fair floor = quality bound),
+  "Why this match?" on Game DNA (open) and DNA Daily's featured story (collapsed). Standouts rows still open Game DNA for
+  the full explanation (a disclosure can't sit inside a row that is a link).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

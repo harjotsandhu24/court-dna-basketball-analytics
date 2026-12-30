@@ -10,13 +10,18 @@ import { nonzeroPct } from "@/lib/format";
  *     points per 100 possessions, usage, true shooting, free-throw rate, three-point attempt share, assist, turnover,
  *     rebound, steal and block rates. Minutes and pace are already inside those rates (they are per possession or per
  *     opportunity while the player was on the floor).
- *  2. Era: each historical season is standardized against its own season (winsorized at the 1st/99th percentile, the
- *     historical pipeline's exact transform, rebuilt in scripts/game_match/build_pool.py), and the game against the
- *     most recent historical season's transform (2025-26). So "high" means high for the era.
+ *  2. Era (gsr-8): every historical season is standardized against its own season, and the game against ITS own season
+ *     (games after the latest historical season use 2025-26), by the mean and population standard deviation of that
+ *     season's qualified pool, without clipping. Values beyond 2.5 standard deviations are then compressed smoothly,
+ *     z' = 2.5 + log(1 + |z| - 2.5), for the game and every season alike: an extreme level still counts as extreme, but
+ *     no longer swamps every other measure. (gsr-7 clipped everything at the season's 1st/99th percentile and measured
+ *     every game against 2025-26; the audit in research/game_match_audit/ shows both distorted exceptional and older
+ *     games.) So "high" means high for the era.
  *  3. One game is noisy, and unevenly so: 4 free-throw attempts say little, 20 field-goal attempts say more. Each
  *     feature's game value gets a sampling variance from the game's own opportunities (attempts, possessions,
  *     available rebounds...), plus a calibrated game-to-game variance (TAU2, estimated from real 2025-26 games in the
- *     backtest). A feature counts in proportion to how precisely this game measured it.
+ *     backtest; gsr-8 refit in research/game_match_audit/gsr8_calibrate.audit.ts). A feature counts in proportion to how
+ *     precisely this game measured it. The sampling variance is carried through the compression (delta method).
  *  4. The score for a season is the standardized squared distance  D = sum_f (z_game - z_season)^2 / (v_f + tau_f^2):
  *     the Gaussian negative log-likelihood (up to a constant) that a player with that season's profile produces this
  *     game. Lower is closer. Points alone never decide it: scoring volume is one feature of ten.
@@ -25,7 +30,7 @@ import { nonzeroPct } from "@/lib/format";
  */
 import calibration from "./calibration.json";
 
-export const GAME_MATCH_MODEL_VERSION = "gsr-7";
+export const GAME_MATCH_MODEL_VERSION = "gsr-8";
 
 export const GAME_FEATURES = [
   "pts_per_100_poss",
@@ -106,6 +111,13 @@ export const ALT_Z = calibration.altZ as number;
 /** No season farther than this is shown: the 95th percentile of the closest-season distance in the 2025-26 backtest. Beyond it a game has no convincing historical analogue. */
 export const MAX_DISTANCE = calibration.maxDistance as number;
 export const REFERENCE_SEASON = calibration.referenceSeason as number;
+/** Standardized values beyond this many standard deviations are compressed (see the header, point 2). */
+export const SOFT_LIMIT = (calibration as { soft?: number }).soft ?? 2.5;
+export const soften = (z: number) => (Math.abs(z) <= SOFT_LIMIT ? z : Math.sign(z) * (SOFT_LIMIT + Math.log(1 + Math.abs(z) - SOFT_LIMIT)));
+/** d soften / dz, to carry a game's sampling variance through the compression. */
+const softenSlope = (z: number) => (Math.abs(z) <= SOFT_LIMIT ? 1 : 1 / (1 + Math.abs(z) - SOFT_LIMIT));
+/** The season a game is standardized against: its own, within the historical seasons. */
+export const scaleSeason = (season: number) => Math.max(1997, Math.min(REFERENCE_SEASON, Math.round(season)));
 
 /**
  * Style Resemblance (0-100). Under the model, a game's distance D to a season is the noise-weighted squared gap over
@@ -141,10 +153,37 @@ export function styleResemblance(d: number): number | null {
 
 const IDX = (pool: Pool) => GAME_FEATURES.map((f) => pool.features.indexOf(f));
 
-function zOf(pool: Pool, season: number, j: number, raw: number): number {
-  const s = pool.seasons[String(season)];
-  const v = Math.min(Math.max(raw, s.lo[j]), s.hi[j]);
-  return s.sd[j] > 0 ? (v - s.mean[j]) / s.sd[j] : 0;
+/**
+ * Each season's scale for the ten game features: mean and population standard deviation over that season's qualified
+ * pool rows with all ten values, without clipping (gsr-8). Rebuilt from the stored rows so it can never drift from them.
+ */
+export interface SeasonScale { mean: number[]; sd: number[] }
+const scaleMemo = new WeakMap<Pool, Map<number, SeasonScale>>();
+export function seasonScales(pool: Pool): Map<number, SeasonScale> {
+  const hit = scaleMemo.get(pool);
+  if (hit) return hit;
+  const idx = IDX(pool);
+  const by = new Map<number, number[][]>();
+  for (const r of pool.rows) {
+    const v = idx.map((j) => r[6 + j] as number | null);
+    if (v.some((x) => x == null || !Number.isFinite(x))) continue;
+    const s = r[1] as number;
+    (by.get(s) ?? by.set(s, []).get(s)!).push(v as number[]);
+  }
+  const out = new Map<number, SeasonScale>();
+  for (const [s, rows] of by) {
+    const n = rows.length;
+    const mean = GAME_FEATURES.map((_, k) => rows.reduce((a, r) => a + r[k], 0) / n);
+    const sd = GAME_FEATURES.map((_, k) => Math.sqrt(rows.reduce((a, r) => a + (r[k] - mean[k]) ** 2, 0) / n));
+    out.set(s, { mean, sd });
+  }
+  scaleMemo.set(pool, out);
+  return out;
+}
+
+/** Standardized (unbounded) value of feature k against a season's scale. */
+function zRaw(sc: SeasonScale, k: number, raw: number): number {
+  return sc.sd[k] > 0 ? (raw - sc.mean[k]) / sc.sd[k] : 0;
 }
 
 /** Every qualified historical season as a standardized profile (era-relative). */
@@ -162,7 +201,7 @@ export function candidatesFrom(pool: Pool): Candidate[] {
       name: r[3] as string,
       posGroup: r[4] as string,
       archetype: r[5] as string,
-      z: raw.map((v, k) => zOf(pool, season, idx[k], v as number)),
+      z: raw.map((v, k) => soften(zRaw(seasonScales(pool).get(season)!, k, v as number))),
       raw: raw as number[],
     });
   }
@@ -174,7 +213,12 @@ export type Ineligible = { eligible: false; reason: "minutes" | "plays" | "attem
 export interface GameProfile {
   eligible: true;
   raw: Record<GameFeature, number>;
+  /** Era-standardized values after the soft compression (what the distance uses). */
   z: number[];
+  /** The same before compression, for display and checks. */
+  zUnbounded: number[];
+  /** The season whose scale standardized the game. */
+  season: number;
   /** Total variance per feature (sampling + game-to-game), z units. */
   variance: number[];
   /** The analytic sampling variance alone (before calibration), z units; used by the backtest to fit the calibration. */
@@ -198,7 +242,7 @@ export function possessions(t: Box, o: Box): number {
  * The game's profile with per-feature uncertainty, or why it is not eligible. `pool` supplies the reference season's
  * transform (mean, spread, winsor bounds) used to standardize the game and to smooth tiny samples.
  */
-export function gameProfile(g: GameInput, pool: Pool, params: ModelParams = DEFAULT_PARAMS): GameProfile | Ineligible {
+export function gameProfile(g: GameInput, pool: Pool, params: ModelParams = DEFAULT_PARAMS, season: number = REFERENCE_SEASON): GameProfile | Ineligible {
   const { player: p, team: t, opp: o } = g;
   const { tau2, scale, eligibility } = params;
   if (!(p.min >= eligibility.minMinutes)) return { eligible: false, reason: "minutes" };
@@ -228,9 +272,9 @@ export function gameProfile(g: GameInput, pool: Pool, params: ModelParams = DEFA
     blk_percent: (100 * p.blk) / blkOpp,
   };
 
-  const ref = pool.seasons[String(REFERENCE_SEASON)];
-  const idx = IDX(pool);
-  const refMean = (f: GameFeature) => ref.mean[idx[GAME_FEATURES.indexOf(f)]];
+  // The game's own season's scale (gsr-8); priors for tiny samples use that season's averages too.
+  const ref = seasonScales(pool).get(scaleSeason(season))!;
+  const refMean = (f: GameFeature) => ref.mean[GAME_FEATURES.indexOf(f)];
   // Smoothed rate for the variance only (3 pseudo-opportunities at the era's average), so a 0-for-4 or 0 steals
   // doesn't claim zero uncertainty.
   const K = 3;
@@ -258,17 +302,20 @@ export function gameProfile(g: GameInput, pool: Pool, params: ModelParams = DEFA
   };
 
   const z: number[] = [];
+  const zUnbounded: number[] = [];
   const variance: number[] = [];
   const sampling: number[] = [];
   GAME_FEATURES.forEach((f, k) => {
-    const j = idx[k];
-    z.push(zOf(pool, REFERENCE_SEASON, j, raw[f]));
-    sampling.push(v[f] / ref.sd[j] ** 2);
-    variance.push((scale[f] ?? 1) * (v[f] / ref.sd[j] ** 2) + (tau2[f] ?? 0));
+    const zu = zRaw(ref, k, raw[f]);
+    const s = v[f] / ref.sd[k] ** 2;
+    zUnbounded.push(zu);
+    z.push(soften(zu));
+    sampling.push(s);
+    variance.push((scale[f] ?? 1) * s * softenSlope(zu) ** 2 + (tau2[f] ?? 0));
   });
   const inv = variance.map((x) => 1 / x);
   const tot = inv.reduce((a, b) => a + b, 0);
-  return { eligible: true, raw, z, variance, sampling, weight: inv.map((x) => x / tot) };
+  return { eligible: true, raw, z, zUnbounded, variance, sampling, weight: inv.map((x) => x / tot), season: scaleSeason(season) };
 }
 
 export function distance(g: GameProfile, c: Candidate): number {
@@ -574,3 +621,147 @@ export function explain(g: GameProfile, c: Candidate, names: { game: string; sea
 
 /** "Darius Acuff Jr." -> "Acuff"; "Glen Rice" -> "Rice". The shared display helper (lib/names.ts). */
 export { surname } from "../names";
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * "Why this match?" (gsr-8): generated only from the model's own inputs for the selected match.                      *
+ *   - Shared tendencies: both 1+ SD on the same side of their era's average, carrying under 12% of the distance.     *
+ *   - Close numbers: within one game's noise on the era scale and within 15% in plain numbers.                        *
+ *   - Meaningful differences: 12%+ of the distance (10%+ when not a shared tendency), largest first.                  *
+ * One measure, one list. The summary line is built from the selected rows only.                                      *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+export const WHY_LABEL: Record<GameFeature, { label: string; sub: string }> = {
+  pts_per_100_poss: { label: "Scoring rate", sub: "Points per 100 possessions" },
+  usg_percent: { label: "Usage rate", sub: "Share of team plays used" },
+  ts_percent: { label: "True shooting", sub: "Points per shooting attempt" },
+  f_tr: { label: "Free-throw rate", sub: "Free throws per shot" },
+  percent_fga_from_x3p_range: { label: "Three-point share", sub: "Share of shots from three" },
+  ast_percent: { label: "Assist rate", sub: "Teammates' baskets assisted" },
+  tov_percent: { label: "Turnover rate", sub: "Turnovers per 100 plays" },
+  trb_percent: { label: "Rebound rate", sub: "Available rebounds grabbed" },
+  stl_percent: { label: "Steal rate", sub: "Steals per 100 possessions" },
+  blk_percent: { label: "Block rate", sub: "Opponents' twos blocked" },
+};
+export function whyValue(f: GameFeature, v: number): string {
+  if (f === "pts_per_100_poss") return v.toFixed(1);
+  if (f === "f_tr") return v.toFixed(2);
+  if (f === "ts_percent" || f === "percent_fga_from_x3p_range") return `${(100 * v).toFixed(1)}%`;
+  return `${v.toFixed(1)}%`;
+}
+const TEND_HIGH: Record<GameFeature, string> = {
+  pts_per_100_poss: "scored at a high rate",
+  usg_percent: "used a big share of plays",
+  ts_percent: "shot efficiently",
+  f_tr: "got to the line often",
+  percent_fga_from_x3p_range: "shot many threes",
+  ast_percent: "assisted a high share of teammates' baskets",
+  tov_percent: "turned it over often",
+  trb_percent: "grabbed many available boards",
+  stl_percent: "got many steals",
+  blk_percent: "blocked many shots",
+};
+const TEND_LOW: Record<GameFeature, string> = {
+  pts_per_100_poss: "scored at a low rate",
+  usg_percent: "used few plays",
+  ts_percent: "shot inefficiently",
+  f_tr: "rarely got to the line",
+  percent_fga_from_x3p_range: "took few threes",
+  ast_percent: "set up few baskets",
+  tov_percent: "protected the ball",
+  trb_percent: "rebounded lightly",
+  stl_percent: "got few steals",
+  blk_percent: "blocked few shots",
+};
+
+export const WHY_TENDENCY_Z = 1;
+export const WHY_TENDENCY_MAX_SHARE = 0.12;
+export const WHY_DIFFERENCE_SHARE = 0.12;
+export const WHY_DIFFERENCE_SHARE_PLAIN = 0.1;
+
+export interface WhyRow {
+  feature: GameFeature;
+  label: string;
+  sub: string;
+  game: string;
+  season: string;
+  /** Plain-language note: the shared tendency, or who was higher and the share of the distance. */
+  note: string;
+  /** This measure's share of the distance (0-1). */
+  share: number;
+  /** Which side was higher (differences): the game or the season. */
+  higher?: "game" | "season";
+}
+export interface WhyMatch {
+  /** Shared tendencies, then the two largest differences (the card's line). */
+  summary: string;
+  /** The first half of the summary: what they have in common. */
+  alike: string;
+  /** The second half, or null when no difference carries 10%+ of the distance. */
+  differ: string | null;
+  tendencies: WhyRow[];
+  close: WhyRow[];
+  differences: WhyRow[];
+  /** All ten measures in model order, shares summing to 1. */
+  all: (WhyRow & { beyond: boolean })[];
+  /** Measures where the game is beyond every qualified season since 1996-97 (higher than the highest or lower than the lowest). */
+  beyond: GameFeature[];
+}
+
+/** Each measure's part of the distance (the terms of D). */
+export function contributions(g: GameProfile, c: Candidate): number[] {
+  return GAME_FEATURES.map((_, k) => (g.z[k] - c.z[k]) ** 2 / g.variance[k]);
+}
+
+/** Highest and lowest season value of each measure across the candidate pool (for "beyond any season"). */
+export function poolExtremes(candidates: Candidate[]): { max: number[]; min: number[] } {
+  const max = GAME_FEATURES.map(() => -Infinity), min = GAME_FEATURES.map(() => Infinity);
+  for (const c of candidates) for (let k = 0; k < GAME_FEATURES.length; k++) { if (c.raw[k] > max[k]) max[k] = c.raw[k]; if (c.raw[k] < min[k]) min[k] = c.raw[k]; }
+  return { max, min };
+}
+
+const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+export function whyThisMatch(g: GameProfile, c: Candidate, extremes: { max: number[]; min: number[] }, names: { game: string; season: string }): WhyMatch {
+  const ctb = contributions(g, c);
+  const D = ctb.reduce((a, b) => a + b, 0) || 1;
+  const rows = GAME_FEATURES.map((f, k) => {
+    const a = g.raw[f], b = c.raw[k];
+    const rel = Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9);
+    const base: WhyRow = { feature: f, label: WHY_LABEL[f].label, sub: WHY_LABEL[f].sub, game: whyValue(f, a), season: whyValue(f, b), note: "", share: ctb[k] / D };
+    return { ...base, k, rel, gap: Math.abs(g.z[k] - c.z[k]) / Math.sqrt(g.variance[k]), zg: g.z[k], zs: c.z[k] };
+  });
+  type R = (typeof rows)[number];
+  const strip = (r: R): WhyRow => ({ feature: r.feature, label: r.label, sub: r.sub, game: r.game, season: r.season, note: r.note, share: r.share, ...(r.higher ? { higher: r.higher } : {}) });
+  const isTend = (r: R) => Math.sign(r.zg) === Math.sign(r.zs) && Math.abs(r.zg) >= WHY_TENDENCY_Z && Math.abs(r.zs) >= WHY_TENDENCY_Z;
+  const close = rows.filter((r) => r.gap <= 0.75 && r.rel <= EXPLAIN_SIMILAR_REL).sort((a, b) => a.share - b.share);
+  const tend = rows
+    .filter((r) => !close.includes(r) && isTend(r) && r.share < WHY_TENDENCY_MAX_SHARE)
+    .sort((a, b) => Math.min(Math.abs(b.zg), Math.abs(b.zs)) - Math.min(Math.abs(a.zg), Math.abs(a.zs)))
+    .map((r) => ({ ...r, note: `Both ${(r.zg > 0 ? TEND_HIGH : TEND_LOW)[r.feature]}` }));
+  const tendSet = new Set(tend.map((r) => r.feature));
+  const diffs = rows
+    .filter((r) => !close.includes(r) && !tendSet.has(r.feature) && (r.share >= WHY_DIFFERENCE_SHARE || (!isTend(r) && r.share >= WHY_DIFFERENCE_SHARE_PLAIN)))
+    .sort((a, b) => b.share - a.share)
+    .map((r) => {
+      const up = r.zg > r.zs;
+      return { ...r, higher: (up ? "game" : "season") as "game" | "season", note: `${up ? names.game : names.season} higher ${up ? "in this game" : "that season"} · ${Math.round(100 * r.share)}% of the distance` };
+    });
+  const beyond = GAME_FEATURES.filter((f, k) => g.raw[f] > extremes.max[k] || g.raw[f] < extremes.min[k]);
+  const alike = tend.length
+    ? `Both ${joinAnd(tend.slice(0, 3).map((r) => (r.zg > 0 ? TEND_HIGH : TEND_LOW)[r.feature]))}, for their era.`
+    : close.length
+      ? `The closest measures were ${joinAnd(close.slice(0, 2).map((r) => lc(r.label)))}.`
+      : "No single measure lines up closely; this is the nearest season overall.";
+  const differ = diffs.length ? `The biggest ${diffs.length > 1 ? "gaps were" : "gap was"} ${joinAnd(diffs.slice(0, 2).map((r) => lc(r.label)))}.` : null;
+  return {
+    summary: [alike, differ].filter(Boolean).join(" "),
+    alike,
+    differ,
+    tendencies: tend.map(strip),
+    close: close.map(strip),
+    differences: diffs.map(strip),
+    all: rows.map((r) => ({ ...strip(r), beyond: beyond.includes(r.feature) })),
+    beyond,
+  };
+}

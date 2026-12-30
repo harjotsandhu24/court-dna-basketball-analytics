@@ -59,6 +59,6 @@ describe("played-like copy for everyday fans", async () => {
     expect(closenessSentence(72, "X", false).startsWith("72nd percentile: ")).toBe(true);
     expect(closenessSentence(11, "X", false).startsWith("11th percentile: ")).toBe(true);
     expect(closenessSentence(80, "X").startsWith(STRENGTH_LABEL.fair)).toBe(true);
-    expect(closenessSentence(60, "X").startsWith(STRENGTH_LABEL.loose)).toBe(true);
+    expect(closenessSentence(45, "X").startsWith(STRENGTH_LABEL.loose)).toBe(true);
   });
 });

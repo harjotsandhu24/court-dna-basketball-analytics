@@ -14,7 +14,7 @@ import { NO_CONVINCING_MATCH } from "./strength";
  */
 import { unstable_cache } from "next/cache";
 import poolJson from "./pool.json";
-import { candidatesFrom, explain, featureRows, gameProfile, matchGame, reasons, styleResemblance, surname, GAME_MATCH_MODEL_VERSION, MAX_DISTANCE, type RankedMatch, type Box, type Candidate, type GameInput, type MatchPoint, type Pool } from "./model";
+import { ALT_Z, candidatesFrom, distance, featureRows, gameProfile, gapStandardError, matchGame, poolExtremes, reasons, styleResemblance, surname, whyThisMatch, GAME_MATCH_MODEL_VERSION, MAX_DISTANCE, type RankedMatch, type Box, type Candidate, type GameInput, type MatchPoint, type Pool, type WhyMatch } from "./model";
 import bridge from "../live/data/historical-bridge.json";
 import type { AssembledSeason } from "../live/assemble";
 import type { BoxCounts, PlayerGameLine, TeamGameLine } from "../live/types";
@@ -22,6 +22,8 @@ import type { BoxCounts, PlayerGameLine, TeamGameLine } from "../live/types";
 const pool = poolJson as unknown as Pool;
 let candidatesMemo: Candidate[] | null = null;
 const candidates = () => (candidatesMemo ??= candidatesFrom(pool));
+let extremesMemo: { max: number[]; min: number[] } | null = null;
+const extremes = () => (extremesMemo ??= poolExtremes(candidates()));
 const BRIDGE = (bridge as unknown as { map: Record<string, [string, string, string]> }).map;
 
 export interface MatchCard {
@@ -41,6 +43,13 @@ export interface MatchCard {
   /** Only when nothing is similar outright: the nearest measures in plain numbers (within 25%). */
   closest: MatchPoint[];
   rows: ReturnType<typeof featureRows>;
+  /** "Why this match?" (gsr-8): shared tendencies, close numbers, meaningful differences, shares of the distance. */
+  why: WhyMatch;
+  /**
+   * The next closest distinct player after this one, with whether it is a near-tie: within ALT_Z (0.5) standard errors
+   * of the gap, i.e. inside what one game can measure. Null when there is no other candidate.
+   */
+  next: { name: string; seasonLabel: string; resemblance: number | null; nearTie: boolean } | null;
 }
 
 export type MatchView =
@@ -88,14 +97,34 @@ function revisionOf(input: GameInput): string {
 const label = (season: number) => `${season - 1}-${String(season).slice(-2)}`;
 
 /** Pure computation (exported for tests and the QA replay). */
-export function computeMatchView(input: GameInput, gameId: string, playerId: string, excludeHistoricalId: string | null, playerName = "This game"): MatchView {
-  const prof = gameProfile(input, pool);
+export function computeMatchView(input: GameInput, gameId: string, playerId: string, excludeHistoricalId: string | null, playerName = "This game", season?: number): MatchView {
+  const prof = gameProfile(input, pool, undefined, season);
   if (!prof.eligible) {
     const why: Record<string, string> = { minutes: "fewer than 20 minutes", plays: "too few shots, free throws and turnovers", attempts: "too few field-goal attempts", team_context: "team box score incomplete" };
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
-  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery" });
-  const card = (m: RankedMatch): MatchCard => ({
+  // One extra distinct player so the last card shown can name its own runner-up.
+  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery", max: 4 });
+  const ranked = res.matches;
+  res.matches = ranked.slice(0, 3);
+  const nextOf = (m: RankedMatch) => {
+    const i = ranked.findIndex((x) => x.candidate === m.candidate);
+    let n: { candidate: Candidate; distance: number } | undefined = i >= 0 ? ranked[i + 1] : undefined;
+    if (i < 0) {
+      // The nearest season shown alone (not a close match): its runner-up is the closest season of any other player.
+      for (const c of candidates()) {
+        if (c.playerId === excludeHistoricalId || c.playerId === m.candidate.playerId) continue;
+        const d = distance(prof, c);
+        if (!n || d < n.distance) n = { candidate: c, distance: d };
+      }
+    }
+    if (!n) return null;
+    return { name: n.candidate.name, seasonLabel: label(n.candidate.season), resemblance: styleResemblance(n.distance), nearTie: n.distance - m.distance <= ALT_Z * gapStandardError(prof, m.candidate, n.candidate) };
+  };
+  const seasonName = (m: RankedMatch) => surname(m.candidate.name);
+  const card = (m: RankedMatch): MatchCard => {
+    const why = whyThisMatch(prof, m.candidate, extremes(), { game: playerName, season: seasonName(m) });
+    return {
     id: m.candidate.playerId,
     season: m.candidate.season,
     seasonLabel: label(m.candidate.season),
@@ -106,9 +135,16 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     distance: Math.round(m.distance * 1000) / 1000,
     resemblance: styleResemblance(m.distance),
     reasons: reasons(prof, m.candidate),
-    ...explain(prof, m.candidate, { game: playerName, season: surname(m.candidate.name) }),
+    // The card lines come from the same explanation (one model, one wording): tendencies and close numbers in common,
+    // the differences that carry the distance.
+    similarities: [...why.tendencies, ...why.close].map((r): MatchPoint => ({ feature: r.feature, text: why.tendencies.includes(r) ? r.note : `Similar ${r.label.toLowerCase()}`, game: r.game, season: r.season })),
+    differences: why.differences.map((r): MatchPoint => ({ feature: r.feature, text: r.note, game: r.game, season: r.season })),
+    closest: [],
     rows: featureRows(prof, m.candidate),
-  });
+    why,
+    next: nextOf(m),
+    };
+  };
   if (res.matches.length === 0) {
     if (!res.nearest) return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: NO_CONVINCING_MATCH };
     return { status: "nearest", version: GAME_MATCH_MODEL_VERSION, revision: revisionOf(input), gameId, playerId, pool: res.pool, matches: [card(res.nearest)], maxDistance: MAX_DISTANCE };
@@ -132,11 +168,11 @@ export async function liveGameMatch(s: AssembledSeason, line: PlayerGameLine): P
   if ("reason" in got) return { status: "unavailable", version: GAME_MATCH_MODEL_VERSION, gameId: line.gameId, playerId: line.playerId, reason: got.reason };
   const rev = revisionOf(got.input);
   const exclude = BRIDGE[line.playerId]?.[0] ?? null;
-  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last), ["game-match", GAME_MATCH_MODEL_VERSION, "view-nearest-1", line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
+  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last, s.season), ["game-match", GAME_MATCH_MODEL_VERSION, "view-nearest-1", line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
   try {
     return await run();
   } catch {
     // Outside a request (tests, scripts) there is no Data Cache: compute directly.
-    return computeMatchView(got.input, line.gameId, line.playerId, exclude, last);
+    return computeMatchView(got.input, line.gameId, line.playerId, exclude, last, s.season);
   }
 }

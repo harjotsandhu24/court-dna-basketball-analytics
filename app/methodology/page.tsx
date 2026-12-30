@@ -352,12 +352,20 @@ export default function MethodologyPage() {
           <li>
             <strong>The ten features.</strong> Points per 100 possessions, usage, true shooting, free throws per shot, three-point share
             of shots, assist, turnover, rebound, steal and block rates. They use the same Basketball-Reference formulas for the game and for
-            the seasons, so minutes and pace are already accounted for. Each value is measured against its own era: the game against
-            2025&ndash;26, each season against that season.
+            the seasons, so minutes and pace are already accounted for. Each value is measured against its own era: the game against its
+            own season (games after 2025&ndash;26 against 2025&ndash;26), each historical season against that season, using the average and
+            spread of that season&rsquo;s qualified players.
+          </li>
+          <li>
+            <strong>Extreme values.</strong> Nothing is cut off. A value more than two and a half spreads (standard deviations) from its
+            era&rsquo;s average is compressed smoothly, for the game and every season alike, so an 81-point night still counts as extreme
+            but can&rsquo;t drown out the other nine measures. This replaced a hard cap at the 1st/99th percentile on Dec 30, 2026, after
+            held-out tests showed the cap hid the biggest gaps and the uncapped version called too many exceptional games &ldquo;not a
+            close match&rdquo;.
           </li>
           <li>
             <strong>One game is a small sample.</strong> Each feature counts in proportion to how precisely this game measured it. Four free
-            throws say little; twenty shots say more. How much a feature varies from game to game was fitted on 4,549 real 2025&ndash;26
+            throws say little; twenty shots say more. How much a feature varies from game to game was fitted on 4,795 real 2025&ndash;26
             player-games. Points never decide a match alone: they are one feature of ten.
           </li>
           <li>
@@ -365,36 +373,36 @@ export default function MethodologyPage() {
             turnovers), with complete box scores for both teams. Smaller games get no match.
           </li>
           <li>
-            <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. A
-            game gets no match when even its closest season is farther than 95% of closest matches were in testing. Then the next two
-            closest players are shown by the same model, each with its own percentile and a plain strength label (very close 95+,
-            close 85&ndash;94, fair 77&ndash;84, looser below 77), so a 90th, 86th and 82nd percentile set is shown as exactly that. Only
-            the highest-ranked season of each player is used, so the three are different players.
+            <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. When
+            even the closest season is farther than 95% of closest matches were in testing, it is shown only as the &ldquo;closest
+            historical season, not a close match&rdquo;. The next two closest players are shown by the same model, each with its own
+            percentile and a plain strength label (very close 95+, close 85&ndash;94, fair 52&ndash;84, looser below 52).
           </li>
           <li>
-            <strong>Match strength: a percentile, shown in words.</strong> The card shows a label (very close, close, fair, looser) and a sentence such as &ldquo;this game looked more like DeRozan&rsquo;s 2021-22 than 89% of NBA games look like the player&rsquo;s own season&rdquo;. The reference is real
-            2025&ndash;26 games, each measured against that same player&rsquo;s <em>own</em> season. A 90th percentile match means this
-            game sat closer to the matched season than 90% of those games sat to their own player&rsquo;s season. It is not a percent
-            similar (a 99th percentile match is not &ldquo;99% identical&rdquo;), not the match&rsquo;s rank among the 10,000 seasons
-            (that is shown separately), and not a probability. It was fitted on 2,269 held-out games and checked on 2,316 others: each
-            tenth of the scale held 9&ndash;11% of them, the same for short and long minutes. Typical values: closest match 98th (most
-            88th&ndash;100th), second 97th, third 96th; the player&rsquo;s own previous season 39th. The bar for showing a match is about
-            the 77th. It is capped at 99 and does not change the order of matches. High 90s are normal for the closest of 10,000 seasons:
-            close numbers in one game, not proof of the same playing style.
+            <strong>Match strength: a percentile, shown in words.</strong> The reference is real 2025&ndash;26 games, each measured against
+            that same player&rsquo;s <em>own</em> season. A 90th percentile match means this game sat closer to the matched season than 90%
+            of those games sat to their own player&rsquo;s season. It is not a percent similar, not the match&rsquo;s rank among the 10,000
+            seasons (shown separately), and not a probability. It was fitted on 4,795 games and checked on 4,985 games of other players:
+            each tenth of the scale held 9&ndash;11% of them. A typical game&rsquo;s closest season scores around the 97th percentile; an
+            exceptional game&rsquo;s (50 points, a triple-double, 20 rebounds or 15 assists) around the 86th. The bar for a match is the
+            52nd. On held-out games the labels track real agreement: of the ten measures, a median of 10 sit within one game&rsquo;s noise
+            for very close matches, 9 for close, 8 for fair and 6 below that.
           </li>
           <li>
-            <strong>Why they match, where they differ.</strong> A measure is listed as matching only when the game and the season are
-            close given one game&rsquo;s noise, close on the era scale, and within 15% in plain numbers. A difference is listed when the
-            two are clearly apart on the era scale, or at least 25% and a meaningful amount apart in plain numbers (for example 5
-            true-shooting points). Differences are worded as this game against that season&rsquo;s averages (&ldquo;Collins shot more
-            efficiently in this game than Rice did that season&rdquo;), never as one player being better, and a higher number isn&rsquo;t
-            always better: fewer turnovers is better, and usage or three-point share describe a role, not quality.
+            <strong>Why this match?</strong> Three lists, each measure in only one. <em>Shared tendencies</em>: both well above (or both
+            well below) their era&rsquo;s average, at least one spread, even if the numbers differ. <em>Close numbers</em>: within one
+            game&rsquo;s noise and within 15% in plain numbers. <em>Meaningful differences</em>: measures that carry at least 12% of the
+            overall distance (10% when not a shared tendency), largest first, with who was higher. Every measure&rsquo;s share of the
+            distance is shown, and a value beyond every qualified season since {seasonLabel(SEASON_MIN)} is flagged, because no season can
+            be close on it. Differences describe this game against that season&rsquo;s averages, never one player being better.
           </li>
           <li>
-            <strong>How it was tested.</strong> On held-out 2025&ndash;26 games, the player&rsquo;s own previous season ranked in the top 5%
-            of about 10,000 seasons 39% of the time (median: top 9%). A points-only comparison managed 16% (median: top 29%), and a
-            points-rebounds-assists comparison managed 24%. When the game&rsquo;s numbers were re-sampled, the closest season stayed closest
-            only about 5% of the time. One game can&rsquo;t single out one season, so treat the closest season as one of several similar ones.
+            <strong>How it was tested.</strong> Settings were chosen on odd seasons and checked on even seasons 1998&ndash;2024 plus
+            separate 2025&ndash;26 games. The player&rsquo;s own previous season ranked in the top 5% of about 10,000 seasons for 44.7% of
+            ordinary games (42.6% with the old cap) and 81.3% of exceptional games (72.8% with the old cap). Near-ties are normal: for 86% of
+            games the next closest player is within what one game can measure, and when a game&rsquo;s numbers are re-sampled the closest
+            season stays first only about 10% of the time (23% for exceptional games). So the explanation names the next closest season and
+            says when the two are about equally close. Treat the closest season as one of a family of similar ones.
           </li>
         </ul>
       </Section>

@@ -7,8 +7,9 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { closenessSentence, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { closenessSentence, FAIR_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
+import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
 import { surname } from "@/lib/names";
 
@@ -21,7 +22,7 @@ export { ordinal } from "@/lib/gameMatch/strength";
 export function resemblanceMeaning(p: number): string {
   if (p >= 95) return "Unusually close compared with our reference games.";
   if (p >= 85) return "Closer than most of our reference games.";
-  if (p >= 77) return "Closer than about three in four of our reference games.";
+  if (p >= FAIR_MIN) return "Closer than about half of our reference games.";
   return "The closest available, but below our bar for a strong match.";
 }
 
@@ -57,7 +58,9 @@ function Resemblance({ value, size = "lg", weak = false }: { value: number | nul
  * The card's one-line summary (the full comparison page has every value): explainable matches name their two best
  * similarities in one sentence; overall-profile matches say so plainly. Pure, so the copy can be tested.
  */
-export function resemblanceSentence(m: Pick<MatchCard, "similarities">, weak = false): string {
+export function resemblanceSentence(m: Pick<MatchCard, "similarities"> & { why?: MatchCard["why"] }, weak = false): string {
+  // gsr-8: the card line is the first half of "Why this match?" (shared tendencies, else the closest measures).
+  if (m.why) return m.why.alike;
   const nouns = (m.similarities ?? []).slice(0, 2).map((p) => p.text.replace(/^Similar /, ""));
   if (!nouns.length) return weak ? "No single stat lines up closely." : "Close across the board, with no single stat standing out.";
   return `Similar ${nouns.join(" and ")}.`;
@@ -66,6 +69,7 @@ export function resemblanceSentence(m: Pick<MatchCard, "similarities">, weak = f
 /** One sentence on the resemblance, then the single biggest difference. Values are in a tooltip / screen-reader text. */
 function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: string; rank: number; weak?: boolean }) {
   const diff = (m.differences ?? [])[0];
+  const differ = m.why?.differ ?? (diff ? `${diff.text}.` : null);
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
   const values = (p: MatchPoint) => `${gameWho}: ${p.game}. ${seasonWho}: ${p.season}.`;
   const sims = (m.similarities ?? []).slice(0, 2);
@@ -79,11 +83,11 @@ function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: st
         </p>
         {m.resemblance != null && rank === 0 && <p className="mt-1.5 text-[13px] leading-snug text-stone-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}’s ${m.seasonLabel}`, false)}</p>}
       </div>
-      {diff && (
+      {diff && differ && (
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Where they differ</p>
           <p className="mt-1 text-[15px] leading-snug text-ink-light sm:text-base" data-match-different={diff.feature} title={values(diff)}>
-            {diff.text}.<span className="sr-only"> ({values(diff)})</span>
+            {differ}<span className="sr-only"> ({values(diff)})</span>
           </p>
         </div>
       )}
@@ -187,6 +191,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   return (
     <div className="px-3 pb-6 pt-4 min-[400px]:px-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="lead" explainable={explainable} />
+      <WhyThisMatch m={m} playerName={playerName} weak={weak} />
       {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} cols />}
       {fewer && <p className="mt-2 text-xs text-stone" data-match-fewer>{fewer}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -200,7 +205,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
           {/* The percentile and the rank in words (owner, Dec 28): here, not repeated under "Why they match". */}
           {m.resemblance != null && <p className="max-w-3xl text-ink-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}\u2019s ${m.seasonLabel}`, false)} The rank, #1 of {view.pool.toLocaleString("en-US")} seasons, means no other eligible past season was closer; the percentile says how close that is compared with normal nights. Neither is a share of identical games.</p>}
           <p className="mt-1.5 max-w-3xl">One game against full-season averages since {seasonLabel(SEASON_MIN)}. We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>
-          <p className="mt-1.5 max-w-3xl">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; 77%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
+          <p className="mt-1.5 max-w-3xl">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; {FAIR_MIN}%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
         </details>
       </div>
     </div>
@@ -260,6 +265,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
   const lead = scale === "lead";
   const tone = weak ? "text-stone-light" : "text-court-orange-bright";
   const diff = (m.differences ?? [])[0];
+  const differ = m.why?.differ ?? (diff ? `${diff.text}.` : null);
   const sims = (m.similarities ?? []).slice(0, 2);
   const gameWho = playerName ? `${lastOf(playerName)}, this game` : "This game";
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
@@ -295,11 +301,11 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
             {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
           </p>
         </div>
-        {diff && (
+        {diff && differ && (
           <div className={`min-w-0 border-l-2 border-[#f0a6a6]/60 pl-3 ${lead ? "" : "hidden sm:block"}`}>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#f0a6a6]">Where they differ</p>
             <p className={`mt-1 leading-snug text-ink-light ${lead ? "text-[15px]" : "text-sm"}`} data-match-different={diff.feature} title={values(diff)}>
-              {diff.text}.<span className="sr-only"> ({values(diff)})</span>
+              {differ}<span className="sr-only"> ({values(diff)})</span>
             </p>
           </div>
         )}
