@@ -58,8 +58,10 @@ export function traitShifts(seasons: readonly Seasonal[]): TraitShift[] {
     if (Math.abs(delta) < CALLOUT_THRESHOLD) return [];
     const sustained = delta > 0 ? Math.min(...late.map(v)) > Math.max(...early.map(v)) : Math.max(...late.map(v)) < Math.min(...early.map(v));
     if (!sustained) return [];
-    const ext = q.reduce((m, r) => (delta > 0 ? (v(r) > v(m) ? r : m) : v(r) < v(m) ? r : m), q[0]);
-    const peak = Math.abs(v(ext) - b) >= CALLOUT_THRESHOLD ? { value: v(ext), season_label: ext.season_label } : null;
+    // A peak (or low) he came back from lies between the two groups; the later group itself is already averaged.
+    const between = q.slice(w, q.length - w);
+    const ext = between.reduce<Seasonal | null>((m, r) => (!m ? r : delta > 0 ? (v(r) > v(m) ? r : m) : v(r) < v(m) ? r : m), null);
+    const peak = ext && (delta > 0 ? v(ext) - b : b - v(ext)) >= CALLOUT_THRESHOLD ? { value: v(ext), season_label: ext.season_label } : null;
     return [{ dim, delta, a, b, early, late, peak }];
   }).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
 }
