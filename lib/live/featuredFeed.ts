@@ -27,7 +27,12 @@ export interface FeaturedFeed {
   line: { pts: number; reb: number | null; ast: number | null; stl: number | null; blk: number | null };
   game: { id: string; opponent: string; home: boolean; teamScore: number | null; oppScore: number | null; result: "win" | "loss" | null };
   /** The completed season this game looked most like, when DNA Daily shows one; null otherwise. */
-  playedLike: null | { name: string; seasonLabel: string; team: string; percentile: number | null; strength: string; close: boolean };
+  /**
+   * The completed season this game looked most like, when DNA Daily shows one; null otherwise. `id`, `colors` and
+   * `portrait` were added Dec 29 for the portfolio thumbnail (additive; version unchanged). `portrait` is a studio
+   * cut-out chosen by the same headshot ranking as the site, or null.
+   */
+  playedLike: null | { id: string; name: string; seasonLabel: string; team: string; colors: [string, string]; portrait: string | null; percentile: number | null; strength: string; close: boolean };
   /** Absolute links on COURT DNA. */
   links: { daily: string; game: string };
 }
@@ -47,7 +52,7 @@ export function buildFeaturedFeed(
   s: LiveSeason,
   date: string,
   story: FeaturedStory,
-  opts: { name: string; portrait: string | null; match: MatchView | null; site: string },
+  opts: { name: string; portrait: string | null; match: MatchView | null; site: string; matchPortrait?: (id: string, team: string) => string | null },
 ): FeaturedFeed {
   const sp = story.performance;
   const team = teamView(s.teams, sp.line.teamId);
@@ -75,7 +80,7 @@ export function buildFeaturedFeed(
       result: mine == null || theirs == null ? null : mine > theirs ? "win" : "loss",
     },
     playedLike: m
-      ? { name: m.name, seasonLabel: m.seasonLabel, team: m.team, percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak }
+      ? { id: m.id, name: m.name, seasonLabel: m.seasonLabel, team: m.team, colors: teamColors(m.team), portrait: opts.matchPortrait?.(m.id, m.team) ?? null, percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak }
       : null,
     links: { daily: `${opts.site}/daily/${date}`, game: `${opts.site}/game/${sp.game.id}?player=${sp.line.playerId}` },
   };

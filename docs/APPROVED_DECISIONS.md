@@ -290,6 +290,8 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   shared headshot ranking (studio cut-outs only, else no portrait). Nothing is recomputed or re-ranked; no UI changes.
   Regenerated at most every 15 minutes; a failed regeneration keeps the last good feed. Tests: tests/featuredFeed.test.ts.
 - Owner approved Dec 29; merged as PR #3 and released. Production feed verified the same evening (Dec 28 lead story).
+- Dec 29, awaiting owner review: `playedLike` gains `id`, `colors` (that season's team) and `portrait` (studio cut-out from
+  the same headshot ranking, or null) for the redesigned portfolio thumbnail. Additive; existing fields and version unchanged.
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).

@@ -64,7 +64,12 @@ describe("featured feed: payload", () => {
   });
 
   it("carries the historical match only as DNA Daily shows it", () => {
-    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ name: "Historic Player", seasonLabel: "2006–07", team: "DAL", percentile: 87, strength: "Close match", close: true });
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ id: "x", name: "Historic Player", seasonLabel: "2006–07", team: "DAL", colors: ["#00538C", "#B8C4CA"], portrait: null, percentile: 87, strength: "Close match", close: true });
+    // the historical portrait comes from the same headshot ranking, keyed by his COURT DNA id and that season's team
+    const seen: string[] = [];
+    const withPhoto = buildFeaturedFeed(season, done, story, { ...base, match: okMatch, matchPortrait: (id, team) => { seen.push(`${id}|${team}`); return "https://cdn.nba.com/headshots/nba/latest/1040x760/1.png"; } });
+    expect(seen).toEqual(["x|DAL"]);
+    expect(withPhoto.playedLike?.portrait).toBe("https://cdn.nba.com/headshots/nba/latest/1040x760/1.png");
     const nearest = { ...okMatch, status: "nearest" } as unknown as MatchView;
     expect(buildFeaturedFeed(season, done, story, { ...base, match: nearest }).playedLike).toMatchObject({ close: false, strength: "Not a close match" });
     const none = { status: "ineligible", reason: "too few minutes" } as unknown as MatchView;
@@ -79,5 +84,6 @@ describe("featured feed: payload", () => {
     expect(src).toMatch(/throw new Error\(`featured feed: \$\{live\.reason\}`\)/); // runtime failure keeps the last good feed
     expect(src).toMatch(/status: live\.reason === "disabled" \? 404 : 503, headers: noStore/);
     expect(src).toMatch(/c\.cutout && \(c\.source === "nba" \|\| c\.source === "espn"\)/);
+    expect(src).toMatch(/matchPortrait: cutout/);
   });
 });
