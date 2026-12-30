@@ -1,5 +1,5 @@
 import type { MatchView } from "@/lib/gameMatch/live";
-import { matchStrength, NOT_CLOSE_SHORT, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { matchStrength, NOT_CLOSE_SHORT, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { surname } from "@/lib/names";
 import { teamColors } from "@/lib/teamColors";
 import { featuredPerformances, featuredReasonTag, scheduleDates, slateProgress, type FeaturedStory } from "./derive";
@@ -27,9 +27,45 @@ export interface FeaturedFeed {
   line: { pts: number; reb: number | null; ast: number | null; stl: number | null; blk: number | null };
   game: { id: string; opponent: string; home: boolean; teamScore: number | null; oppScore: number | null; result: "win" | "loss" | null };
   /** The completed season this game looked most like, when DNA Daily shows one; null otherwise. */
-  playedLike: null | { name: string; seasonLabel: string; team: string; percentile: number | null; strength: string; close: boolean };
+  /**
+   * The completed season this game looked most like, when DNA Daily shows one; null otherwise. `id`, `colors` and
+   * `portrait` were added Dec 29 for the portfolio thumbnail (additive; version unchanged). `portrait` is a studio
+   * cut-out chosen by the same headshot ranking as the site, or null.
+   */
+  playedLike: null | ({ id: string; name: string; seasonLabel: string; team: string; colors: [string, string]; percentile: number | null; strength: string; close: boolean } & FeedPortrait);
+  /** When there is no historical season to show: DNA Daily's own wording (e.g. "No past season close enough"); else null. */
+  playedLikeNote: string | null;
   /** Absolute links on COURT DNA. */
   links: { daily: string; game: string };
+}
+
+/**
+ * A portrait for the thumbnail. `portrait` is a studio cut-out, or (with `portraitMask`) a season photo the site draws
+ * through its reviewed silhouette mask, placed by its face box (`portraitFace`, fractions of the image, and its
+ * width/height `portraitAspect`). All null when no suitable portrait exists.
+ */
+export interface FeedPortrait {
+  portrait: string | null;
+  portraitMask: string | null;
+  portraitFace: [number, number, number, number] | null;
+  portraitAspect: number | null;
+}
+export const NO_PORTRAIT: FeedPortrait = { portrait: null, portraitMask: null, portraitFace: null, portraitAspect: null };
+
+interface Candidate { src: string; source: string; cutout: boolean; team?: string; teams?: string[]; mask?: string; face?: [number, number, number, number]; aspect?: number; lowRes?: boolean }
+
+/**
+ * The thumbnail portrait for a player in a given season, season-appropriate where possible: a cut-out showing that
+ * season's team, then a masked photo of that team, then any studio cut-out (usually his current headshot), else none.
+ * `candidates` is the site's own ranked list (rankCandidates); `sameTeam` decides team/franchise matches.
+ */
+export function pickPortrait(candidates: Candidate[], sameTeam: (c: Candidate) => boolean, site: string): FeedPortrait {
+  const studio = (c: Candidate) => c.cutout && (c.source === "nba" || c.source === "espn");
+  const masked = (c: Candidate) => !c.cutout && !!c.mask && !!c.face && !!c.aspect && !c.lowRes;
+  const asFeed = (c: Candidate): FeedPortrait =>
+    masked(c) ? { portrait: c.src, portraitMask: new URL(c.mask!, site).href, portraitFace: c.face!, portraitAspect: c.aspect! } : { ...NO_PORTRAIT, portrait: c.src };
+  const pick = candidates.find((c) => sameTeam(c) && studio(c)) ?? candidates.find((c) => sameTeam(c) && masked(c)) ?? candidates.find(studio);
+  return pick ? asFeed(pick) : NO_PORTRAIT;
 }
 
 /** The latest date on or before `today` whose slate is complete and has a featured performance. */
@@ -47,7 +83,7 @@ export function buildFeaturedFeed(
   s: LiveSeason,
   date: string,
   story: FeaturedStory,
-  opts: { name: string; portrait: string | null; match: MatchView | null; site: string },
+  opts: { name: string; portrait: string | null; match: MatchView | null; site: string; matchPortrait?: (id: string, team: string) => FeedPortrait },
 ): FeaturedFeed {
   const sp = story.performance;
   const team = teamView(s.teams, sp.line.teamId);
@@ -75,8 +111,9 @@ export function buildFeaturedFeed(
       result: mine == null || theirs == null ? null : mine > theirs ? "win" : "loss",
     },
     playedLike: m
-      ? { name: m.name, seasonLabel: m.seasonLabel, team: m.team, percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak }
+      ? { id: m.id, name: m.name, seasonLabel: m.seasonLabel, team: m.team, colors: teamColors(m.team), ...(opts.matchPortrait?.(m.id, m.team) ?? NO_PORTRAIT), percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak }
       : null,
+    playedLikeNote: m ? null : playedLikeUnavailable(opts.match),
     links: { daily: `${opts.site}/daily/${date}`, game: `${opts.site}/game/${sp.game.id}?player=${sp.line.playerId}` },
   };
 }
