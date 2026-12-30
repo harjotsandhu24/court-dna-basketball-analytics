@@ -1,0 +1,566 @@
+{
+ "seasons": {
+  "2004": {
+   "playerGames": 25546,
+   "dates": 234,
+   "gameScore": {
+    "corr_with_points": 0.91,
+    "r2_points": 0.828,
+    "scoring_share_of_top_half_pct_games": 0.76
+   },
+   "featured": {
+    "cards": 306,
+    "qualified": 224,
+    "fallback": 82,
+    "ruleB": 0.304,
+    "pts30plus": 0.692,
+    "tripleDouble": 0.036,
+    "medianPts": 32,
+    "byPosition": {
+     "Guard": 0.513,
+     "Big": 0.411,
+     "Wing": 0.076
+    },
+    "minutesShareByPosition": {
+     "Guard": 0.394,
+     "Big": 0.39,
+     "unknown": 0.017,
+     "Wing": 0.199
+    },
+    "top975GameScoreByPosition": {
+     "Big": 0.371,
+     "Guard": 0.479,
+     "Wing": 0.147,
+     "unknown": 0.003
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 44,
+     "featured": 0.818
+    },
+    "triple-double": {
+     "games": 36,
+     "featured": 0.222
+    },
+    "20+ rebounds": {
+     "games": 58,
+     "featured": 0.397
+    },
+    "15+ assists": {
+     "games": 13,
+     "featured": 0.154
+    },
+    "5+ blocks": {
+     "games": 230,
+     "featured": 0.139
+    },
+    "5+ steals": {
+     "games": 176,
+     "featured": 0.159
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 24,
+     "featured": 0.208
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 50,
+    "featured": 0,
+    "examples": [
+     "Chris Mihm 2003-11-10: 19/4/0, 1 stl 0 blk in 17 min",
+     "Chris Mihm 2003-11-12: 11/5/1, 1 stl 1 blk in 14 min",
+     "Tim Duncan 2003-11-21: 25/10/3, 0 stl 4 blk in 23 min",
+     "Manu Ginobili 2003-11-21: 20/5/5, 2 stl 0 blk in 24 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "triple-double type": {
+     "rare": 23,
+     "failedGate": 23
+    },
+    "other": {
+     "rare": 50,
+     "failedGate": 48
+    },
+    "includes steals/blocks": {
+     "rare": 99,
+     "failedGate": 97
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 1064,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  },
+  "2010": {
+   "playerGames": 26485,
+   "dates": 234,
+   "gameScore": {
+    "corr_with_points": 0.92,
+    "r2_points": 0.846,
+    "scoring_share_of_top_half_pct_games": 0.799
+   },
+   "featured": {
+    "cards": 310,
+    "qualified": 240,
+    "fallback": 70,
+    "ruleB": 0.329,
+    "pts30plus": 0.733,
+    "tripleDouble": 0.058,
+    "medianPts": 34,
+    "byPosition": {
+     "Guard": 0.446,
+     "Wing": 0.217,
+     "Big": 0.338
+    },
+    "minutesShareByPosition": {
+     "Wing": 0.197,
+     "Big": 0.375,
+     "Guard": 0.417,
+     "unknown": 0.012
+    },
+    "top975GameScoreByPosition": {
+     "Wing": 0.238,
+     "Big": 0.364,
+     "Guard": 0.396,
+     "unknown": 0.002
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 78,
+     "featured": 0.808
+    },
+    "triple-double": {
+     "games": 27,
+     "featured": 0.556
+    },
+    "20+ rebounds": {
+     "games": 60,
+     "featured": 0.217
+    },
+    "15+ assists": {
+     "games": 64,
+     "featured": 0.25
+    },
+    "5+ blocks": {
+     "games": 144,
+     "featured": 0.083
+    },
+    "5+ steals": {
+     "games": 127,
+     "featured": 0.189
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 8,
+     "featured": 0
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 50,
+    "featured": 0.02,
+    "examples": [
+     "Vince Carter 2009-10-30: 16/3/4, 0 stl 0 blk in 15 min",
+     "Travis Outlaw 2009-11-08: 19/1/1, 1 stl 1 blk in 19 min",
+     "Acie Law 2009-11-09: 10/0/2, 5 stl 0 blk in 12 min",
+     "C.J. Watson 2009-11-09: 13/0/1, 1 stl 1 blk in 11 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "includes steals/blocks": {
+     "rare": 91,
+     "failedGate": 87
+    },
+    "other": {
+     "rare": 71,
+     "failedGate": 68
+    },
+    "triple-double type": {
+     "rare": 11,
+     "failedGate": 10
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 1045,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  },
+  "2016": {
+   "playerGames": 27973,
+   "dates": 234,
+   "gameScore": {
+    "corr_with_points": 0.916,
+    "r2_points": 0.839,
+    "scoring_share_of_top_half_pct_games": 0.801
+   },
+   "featured": {
+    "cards": 315,
+    "qualified": 240,
+    "fallback": 75,
+    "ruleB": 0.295,
+    "pts30plus": 0.671,
+    "tripleDouble": 0.121,
+    "medianPts": 33,
+    "byPosition": {
+     "Big": 0.325,
+     "Guard": 0.533,
+     "Wing": 0.142
+    },
+    "minutesShareByPosition": {
+     "Wing": 0.201,
+     "Big": 0.365,
+     "Guard": 0.422,
+     "unknown": 0.013
+    },
+    "top975GameScoreByPosition": {
+     "Guard": 0.503,
+     "Big": 0.273,
+     "Wing": 0.225
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 78,
+     "featured": 0.872
+    },
+    "triple-double": {
+     "games": 79,
+     "featured": 0.367
+    },
+    "20+ rebounds": {
+     "games": 40,
+     "featured": 0.3
+    },
+    "15+ assists": {
+     "games": 60,
+     "featured": 0.283
+    },
+    "5+ blocks": {
+     "games": 137,
+     "featured": 0.139
+    },
+    "5+ steals": {
+     "games": 159,
+     "featured": 0.157
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 15,
+     "featured": 0.267
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 58,
+    "featured": 0.017,
+    "examples": [
+     "Ian Clark 2015-11-02: 15/3/1, 0 stl 0 blk in 12 min",
+     "Jared Sullinger 2015-11-06: 21/8/3, 1 stl 2 blk in 22 min",
+     "Zach LaVine 2015-11-09: 13/3/6, 3 stl 0 blk in 16 min",
+     "Channing Frye 2015-11-11: 14/5/0, 1 stl 1 blk in 16 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "other": {
+     "rare": 67,
+     "failedGate": 57
+    },
+    "includes steals/blocks": {
+     "rare": 102,
+     "failedGate": 98
+    },
+    "triple-double type": {
+     "rare": 37,
+     "failedGate": 34
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 1050,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  },
+  "2020": {
+   "playerGames": 24102,
+   "dates": 218,
+   "gameScore": {
+    "corr_with_points": 0.925,
+    "r2_points": 0.855,
+    "scoring_share_of_top_half_pct_games": 0.809
+   },
+   "featured": {
+    "cards": 278,
+    "qualified": 199,
+    "fallback": 79,
+    "ruleB": 0.263,
+    "pts30plus": 0.874,
+    "tripleDouble": 0.191,
+    "medianPts": 39,
+    "byPosition": {
+     "Big": 0.332,
+     "Guard": 0.563,
+     "Wing": 0.106
+    },
+    "minutesShareByPosition": {
+     "Big": 0.385,
+     "Guard": 0.418,
+     "Wing": 0.177,
+     "unknown": 0.02
+    },
+    "top975GameScoreByPosition": {
+     "Guard": 0.523,
+     "Big": 0.343,
+     "Wing": 0.132,
+     "unknown": 0.002
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 129,
+     "featured": 0.744
+    },
+    "triple-double": {
+     "games": 112,
+     "featured": 0.348
+    },
+    "20+ rebounds": {
+     "games": 53,
+     "featured": 0.283
+    },
+    "15+ assists": {
+     "games": 29,
+     "featured": 0.276
+    },
+    "5+ blocks": {
+     "games": 100,
+     "featured": 0.07
+    },
+    "5+ steals": {
+     "games": 98,
+     "featured": 0.092
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 2,
+     "featured": 0
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 43,
+    "featured": 0.047,
+    "examples": [
+     "George Hill 2019-10-28: 19/8/3, 2 stl 0 blk in 19 min",
+     "Willie Cauley-Stein 2019-10-30: 12/5/1, 0 stl 1 blk in 12 min",
+     "Patty Mills 2019-11-01: 31/3/2, 1 stl 0 blk in 22 min",
+     "Otto Porter Jr. 2019-11-06: 13/4/2, 2 stl 1 blk in 12 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "triple-double type": {
+     "rare": 27,
+     "failedGate": 24
+    },
+    "includes steals/blocks": {
+     "rare": 81,
+     "failedGate": 76
+    },
+    "other": {
+     "rare": 40,
+     "failedGate": 36
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 965,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  },
+  "2024": {
+   "playerGames": 28229,
+   "dates": 225,
+   "gameScore": {
+    "corr_with_points": 0.932,
+    "r2_points": 0.868,
+    "scoring_share_of_top_half_pct_games": 0.786
+   },
+   "featured": {
+    "cards": 304,
+    "qualified": 234,
+    "fallback": 70,
+    "ruleB": 0.359,
+    "pts30plus": 0.829,
+    "tripleDouble": 0.222,
+    "medianPts": 38,
+    "byPosition": {
+     "Guard": 0.44,
+     "Big": 0.513,
+     "Wing": 0.047
+    },
+    "minutesShareByPosition": {
+     "Guard": 0.403,
+     "Wing": 0.213,
+     "unknown": 0.02,
+     "Big": 0.363
+    },
+    "top975GameScoreByPosition": {
+     "Big": 0.429,
+     "Guard": 0.47,
+     "Wing": 0.102
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 181,
+     "featured": 0.602
+    },
+    "triple-double": {
+     "games": 149,
+     "featured": 0.362
+    },
+    "20+ rebounds": {
+     "games": 48,
+     "featured": 0.25
+    },
+    "15+ assists": {
+     "games": 57,
+     "featured": 0.404
+    },
+    "5+ blocks": {
+     "games": 134,
+     "featured": 0.082
+    },
+    "5+ steals": {
+     "games": 98,
+     "featured": 0.184
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 8,
+     "featured": 0.125
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 41,
+    "featured": 0,
+    "examples": [
+     "Eugene Omoruyi 2023-10-30: 14/6/1, 1 stl 1 blk in 12 min",
+     "Jalen Green 2023-11-08: 28/7/3, 1 stl 0 blk in 21 min",
+     "Davis Bertans 2023-12-02: 15/1/1, 1 stl 0 blk in 11 min",
+     "LeBron James 2023-12-07: 30/5/8, 0 stl 0 blk in 23 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "other": {
+     "rare": 64,
+     "failedGate": 54
+    },
+    "includes steals/blocks": {
+     "rare": 87,
+     "failedGate": 83
+    },
+    "triple-double type": {
+     "rare": 45,
+     "failedGate": 40
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 1040,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  },
+  "2026": {
+   "playerGames": 28714,
+   "dates": 230,
+   "gameScore": {
+    "corr_with_points": 0.925,
+    "r2_points": 0.856,
+    "scoring_share_of_top_half_pct_games": 0.79
+   },
+   "featured": {
+    "cards": 276,
+    "qualified": 178,
+    "fallback": 98,
+    "ruleB": 0.246,
+    "pts30plus": 0.826,
+    "tripleDouble": 0.219,
+    "medianPts": 38,
+    "byPosition": {
+     "Big": 0.438,
+     "Guard": 0.41,
+     "Wing": 0.152
+    },
+    "minutesShareByPosition": {
+     "Guard": 0.432,
+     "Big": 0.353,
+     "Wing": 0.194,
+     "unknown": 0.02
+    },
+    "top975GameScoreByPosition": {
+     "Big": 0.349,
+     "Wing": 0.199,
+     "Guard": 0.448,
+     "unknown": 0.004
+    }
+   },
+   "categories": {
+    "40+ points": {
+     "games": 141,
+     "featured": 0.645
+    },
+    "triple-double": {
+     "games": 142,
+     "featured": 0.289
+    },
+    "20+ rebounds": {
+     "games": 27,
+     "featured": 0.296
+    },
+    "15+ assists": {
+     "games": 37,
+     "featured": 0.27
+    },
+    "5+ blocks": {
+     "games": 99,
+     "featured": 0.141
+    },
+    "5+ steals": {
+     "games": 158,
+     "featured": 0.095
+    },
+    "4+ steals and 4+ blocks": {
+     "games": 5,
+     "featured": 0.2
+    }
+   },
+   "lowMinuteExceptional": {
+    "games": 55,
+    "featured": 0,
+    "examples": [
+     "Cedric Coward 2025-10-25: 27/6/4, 1 stl 0 blk in 24 min",
+     "Jamison Battle 2025-10-31: 20/1/0, 0 stl 1 blk in 15 min",
+     "Jalen Smith 2025-11-08: 18/11/4, 0 stl 1 blk in 19 min",
+     "Jalen Johnson 2025-11-12: 24/10/8, 1 stl 0 blk in 24 min"
+    ]
+   },
+   "rareLinesFailingGameScoreGate": {
+    "includes steals/blocks": {
+     "rare": 85,
+     "failedGate": 84
+    },
+    "other": {
+     "rare": 46,
+     "failedGate": 44
+    },
+    "triple-double type": {
+     "rare": 35,
+     "failedGate": 31
+    }
+   },
+   "verification": {
+    "standoutCountsChecked": 1060,
+    "standoutCountMismatches": 0,
+    "featuredRankMismatches": 0
+   }
+  }
+ }
+}

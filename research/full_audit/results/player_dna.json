@@ -1,0 +1,766 @@
+{
+ "n_seasons": 10121,
+ "capping": {
+  "share_capped_by_feature": {
+   "pts_per_100_poss": {
+    "high": 0.0117,
+    "low": 0.0117
+   },
+   "usg_percent": {
+    "high": 0.0114,
+    "low": 0.0112
+   },
+   "ts_percent": {
+    "high": 0.0114,
+    "low": 0.0115
+   },
+   "f_tr": {
+    "high": 0.0118,
+    "low": 0.0115
+   },
+   "avg_dist_fga": {
+    "high": 0.0113,
+    "low": 0.0109
+   },
+   "percent_fga_from_x0_3_range": {
+    "high": 0.0117,
+    "low": 0.0113
+   },
+   "percent_fga_from_x3p_range": {
+    "high": 0.0117,
+    "low": 0.0
+   },
+   "ast_percent": {
+    "high": 0.0117,
+    "low": 0.0114
+   },
+   "tov_percent": {
+    "high": 0.0117,
+    "low": 0.0108
+   },
+   "trb_percent": {
+    "high": 0.0117,
+    "low": 0.0108
+   },
+   "stl_percent": {
+    "high": 0.0103,
+    "low": 0.0081
+   },
+   "blk_percent": {
+    "high": 0.0114,
+    "low": 0.0056
+   }
+  },
+  "examples": [
+   {
+    "feature": "pts_per_100_poss",
+    "season": 2017,
+    "cap": 38.994,
+    "capped_players": [
+     [
+      "Russell Westbrook",
+      44.8
+     ],
+     [
+      "Isaiah Thomas",
+      42.4
+     ],
+     [
+      "DeMarcus Cousins",
+      39.6
+     ],
+     [
+      "DeMar DeRozan",
+      39.1
+     ]
+    ]
+   },
+   {
+    "feature": "pts_per_100_poss",
+    "season": 2019,
+    "cap": 37.86,
+    "capped_players": [
+     [
+      "James Harden",
+      48.2
+     ],
+     [
+      "Giannis Antetokounmpo",
+      39.3
+     ],
+     [
+      "Joel Embiid",
+      38.6
+     ],
+     [
+      "Stephen Curry",
+      38.4
+     ]
+    ]
+   },
+   {
+    "feature": "pts_per_100_poss",
+    "season": 2024,
+    "cap": 41.194,
+    "capped_players": [
+     [
+      "Joel Embiid",
+      50.9
+     ],
+     [
+      "Luka Don\u010di\u0107",
+      43.3
+     ],
+     [
+      "Shai Gilgeous-Alexander",
+      42.4
+     ],
+     [
+      "Giannis Antetokounmpo",
+      41.6
+     ]
+    ]
+   },
+   {
+    "feature": "pts_per_100_poss",
+    "season": 2026,
+    "cap": 42.464,
+    "capped_players": [
+     [
+      "Giannis Antetokounmpo",
+      47.0
+     ],
+     [
+      "Luka Don\u010di\u0107",
+      45.7
+     ],
+     [
+      "Shai Gilgeous-Alexander",
+      45.3
+     ],
+     [
+      "Kawhi Leonard",
+      43.3
+     ]
+    ]
+   },
+   {
+    "feature": "usg_percent",
+    "season": 2017,
+    "cap": 34.247,
+    "capped_players": [
+     [
+      "Russell Westbrook",
+      41.7
+     ],
+     [
+      "DeMarcus Cousins",
+      36.5
+     ],
+     [
+      "Joel Embiid",
+      36.0
+     ],
+     [
+      "DeMar DeRozan",
+      34.3
+     ]
+    ]
+   },
+   {
+    "feature": "usg_percent",
+    "season": 2019,
+    "cap": 32.34,
+    "capped_players": [
+     [
+      "James Harden",
+      40.5
+     ],
+     [
+      "Joel Embiid",
+      33.3
+     ],
+     [
+      "Devin Booker",
+      32.9
+     ],
+     [
+      "Lou Williams",
+      32.4
+     ]
+    ]
+   },
+   {
+    "feature": "usg_percent",
+    "season": 2024,
+    "cap": 32.884,
+    "capped_players": [
+     [
+      "Joel Embiid",
+      39.6
+     ],
+     [
+      "Luka Don\u010di\u0107",
+      36.0
+     ],
+     [
+      "LaMelo Ball",
+      34.3
+     ],
+     [
+      "Giannis Antetokounmpo",
+      33.0
+     ]
+    ]
+   },
+   {
+    "feature": "usg_percent",
+    "season": 2026,
+    "cap": 33.5,
+    "capped_players": [
+     [
+      "Luka Don\u010di\u0107",
+      38.1
+     ],
+     [
+      "Giannis Antetokounmpo",
+      37.0
+     ],
+     [
+      "Jaylen Brown",
+      36.2
+     ]
+    ]
+   },
+   {
+    "feature": "ast_percent",
+    "season": 2017,
+    "cap": 45.422,
+    "capped_players": [
+     [
+      "Russell Westbrook",
+      57.3
+     ],
+     [
+      "James Harden",
+      50.7
+     ],
+     [
+      "John Wall",
+      46.9
+     ],
+     [
+      "Chris Paul",
+      46.8
+     ]
+    ]
+   },
+   {
+    "feature": "ast_percent",
+    "season": 2019,
+    "cap": 39.9,
+    "capped_players": [
+     [
+      "J.J. Barea",
+      47.5
+     ],
+     [
+      "Russell Westbrook",
+      46.5
+     ],
+     [
+      "D'Angelo Russell",
+      41.3
+     ],
+     [
+      "Trae Young",
+      40.5
+     ]
+    ]
+   },
+   {
+    "feature": "ast_percent",
+    "season": 2024,
+    "cap": 42.462,
+    "capped_players": [
+     [
+      "Trae Young",
+      45.1
+     ],
+     [
+      "Tyrese Haliburton",
+      44.9
+     ],
+     [
+      "Luka Don\u010di\u0107",
+      44.3
+     ],
+     [
+      "LaMelo Ball",
+      43.1
+     ]
+    ]
+   },
+   {
+    "feature": "ast_percent",
+    "season": 2026,
+    "cap": 43.2,
+    "capped_players": [
+     [
+      "Nikola Joki\u0107",
+      50.3
+     ],
+     [
+      "T.J. McConnell",
+      50.0
+     ],
+     [
+      "Cade Cunningham",
+      45.2
+     ],
+     [
+      "Ja Morant",
+      45.1
+     ]
+    ]
+   }
+  ]
+ },
+ "correlation": {
+  "pairs_abs_ge_0.5": [
+   [
+    "pts_per_100_poss",
+    "usg_percent",
+    0.948
+   ],
+   [
+    "avg_dist_fga",
+    "percent_fga_from_x0_3_range",
+    -0.901
+   ],
+   [
+    "avg_dist_fga",
+    "percent_fga_from_x3p_range",
+    0.898
+   ],
+   [
+    "avg_dist_fga",
+    "trb_percent",
+    -0.726
+   ],
+   [
+    "percent_fga_from_x0_3_range",
+    "percent_fga_from_x3p_range",
+    -0.698
+   ],
+   [
+    "trb_percent",
+    "blk_percent",
+    0.675
+   ],
+   [
+    "percent_fga_from_x0_3_range",
+    "trb_percent",
+    0.656
+   ],
+   [
+    "f_tr",
+    "percent_fga_from_x0_3_range",
+    0.641
+   ],
+   [
+    "percent_fga_from_x3p_range",
+    "trb_percent",
+    -0.636
+   ],
+   [
+    "f_tr",
+    "avg_dist_fga",
+    -0.634
+   ],
+   [
+    "avg_dist_fga",
+    "blk_percent",
+    -0.598
+   ],
+   [
+    "f_tr",
+    "percent_fga_from_x3p_range",
+    -0.542
+   ],
+   [
+    "percent_fga_from_x0_3_range",
+    "blk_percent",
+    0.542
+   ],
+   [
+    "percent_fga_from_x3p_range",
+    "blk_percent",
+    -0.506
+   ]
+  ],
+  "weighted_eigen_share": [
+   0.333,
+   0.228,
+   0.159,
+   0.087,
+   0.06,
+   0.043,
+   0.028,
+   0.026,
+   0.021,
+   0.012,
+   0.002,
+   0.001
+  ],
+  "shot_location_block": {
+   "avgdist_rim": -0.901,
+   "avgdist_3p": 0.898,
+   "rim_3p": -0.698
+  }
+ },
+ "retrieval": {
+  "definition": "rank of own next season among all other players' seasons",
+  "test": {
+   "production (12 features, group weights, 1/99 cap)": {
+    "n": 3780,
+    "top1": 0.641,
+    "top5": 0.86,
+    "median_rank": 38,
+    "mrr": 0.2056
+   },
+   "equal weights, same features": {
+    "n": 3780,
+    "top1": 0.661,
+    "top5": 0.874,
+    "median_rank": 33,
+    "mrr": 0.2176
+   },
+   "production weights, no cap": {
+    "n": 3780,
+    "top1": 0.637,
+    "top5": 0.86,
+    "median_rank": 38,
+    "mrr": 0.2031
+   },
+   "decorrelated (Mahalanobis)": {
+    "n": 3780,
+    "top1": 0.662,
+    "top5": 0.851,
+    "median_rank": 28,
+    "mrr": 0.2362
+   },
+   "box-score baseline (pts/reb/ast/stl/blk per 36)": {
+    "n": 3780,
+    "top1": 0.444,
+    "top5": 0.768,
+    "median_rank": 137,
+    "mrr": 0.0762
+   },
+   "Player Map 2D (PCA) distance": {
+    "n": 3780,
+    "top1": 0.202,
+    "top5": 0.523,
+    "median_rank": 464,
+    "mrr": 0.0174
+   }
+  },
+  "tune": {
+   "production (12 features, group weights, 1/99 cap)": {
+    "n": 4034,
+    "top1": 0.628,
+    "top5": 0.844,
+    "median_rank": 42,
+    "mrr": 0.1923
+   },
+   "equal weights, same features": {
+    "n": 4034,
+    "top1": 0.648,
+    "top5": 0.862,
+    "median_rank": 35,
+    "mrr": 0.203
+   },
+   "production weights, no cap": {
+    "n": 4034,
+    "top1": 0.625,
+    "top5": 0.843,
+    "median_rank": 42,
+    "mrr": 0.1931
+   },
+   "decorrelated (Mahalanobis)": {
+    "n": 4034,
+    "top1": 0.658,
+    "top5": 0.843,
+    "median_rank": 31,
+    "mrr": 0.2193
+   },
+   "box-score baseline (pts/reb/ast/stl/blk per 36)": {
+    "n": 4034,
+    "top1": 0.436,
+    "top5": 0.747,
+    "median_rank": 141,
+    "mrr": 0.0736
+   },
+   "Player Map 2D (PCA) distance": {
+    "n": 4034,
+    "top1": 0.183,
+    "top5": 0.503,
+    "median_rank": 500,
+    "mrr": 0.0151
+   }
+  },
+  "strata_production_test": {
+   "under 1000 min": {
+    "n": 628,
+    "top1": 0.5,
+    "top5": 0.76,
+    "median_rank": 103,
+    "mrr": 0.116
+   },
+   "1000-2000 min": {
+    "n": 1718,
+    "top1": 0.607,
+    "top5": 0.849,
+    "median_rank": 49,
+    "mrr": 0.1707
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1": 0.743,
+    "top5": 0.917,
+    "median_rank": 15,
+    "mrr": 0.2868
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1": 0.515,
+    "top5": 0.773,
+    "median_rank": 89,
+    "mrr": 0.1286
+   },
+   "Guard": {
+    "n": 1581,
+    "top1": 0.617,
+    "top5": 0.853,
+    "median_rank": 43,
+    "mrr": 0.1908
+   },
+   "Wing": {
+    "n": 722,
+    "top1": 0.58,
+    "top5": 0.813,
+    "median_rank": 55,
+    "mrr": 0.1763
+   },
+   "Big": {
+    "n": 1477,
+    "top1": 0.696,
+    "top5": 0.89,
+    "median_rank": 28,
+    "mrr": 0.2359
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1": 0.642,
+    "top5": 0.865,
+    "median_rank": 39,
+    "mrr": 0.2067
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1": 0.655,
+    "top5": 0.863,
+    "median_rank": 35,
+    "mrr": 0.2064
+   },
+   "2015-2025": {
+    "n": 1423,
+    "top1": 0.627,
+    "top5": 0.853,
+    "median_rank": 42,
+    "mrr": 0.2042
+   },
+   "exceptional (any |z| >= 2.5)": {
+    "n": 584,
+    "top1": 0.861,
+    "top5": 0.955,
+    "median_rank": 5,
+    "mrr": 0.4023
+   },
+   "ordinary (all |z| < 2)": {
+    "n": 2614,
+    "top1": 0.577,
+    "top5": 0.83,
+    "median_rank": 62,
+    "mrr": 0.147
+   }
+  }
+ },
+ "weight_sensitivity": {
+  "draws": 30,
+  "top5_range": [
+   0.779,
+   0.907
+  ],
+  "mean_top5_jaccard_vs_production": 0.549,
+  "production_top5_on_same_queries": 0.847
+ },
+ "hubness": {
+  "k": 10,
+  "queries": 3374,
+  "expected_occurrences": 3.33,
+  "max_occurrences": 17,
+  "share_never_in_any_top10": 0.125,
+  "skew": 0.92,
+  "corr_occurrence_vs_distance_from_average": -0.245,
+  "top_hubs": [
+   [
+    "Jeff Green",
+    "2008-09",
+    17
+   ],
+   [
+    "Bradley Beal",
+    "2019-20",
+    16
+   ],
+   [
+    "Donovan Mitchell",
+    "2023-24",
+    15
+   ],
+   [
+    "Vin Baker",
+    "2003-04",
+    15
+   ],
+   [
+    "Moochie Norris",
+    "2001-02",
+    15
+   ],
+   [
+    "Grayson Allen",
+    "2021-22",
+    15
+   ],
+   [
+    "Anthony Edwards",
+    "2025-26",
+    14
+   ],
+   [
+    "Tyler Zeller",
+    "2013-14",
+    14
+   ],
+   [
+    "Tiago Splitter",
+    "2013-14",
+    14
+   ],
+   [
+    "Dan Dickau",
+    "2004-05",
+    14
+   ]
+  ]
+ },
+ "era_of_top_match": {
+  "median_gap_seasons": 7.0,
+  "share_within_5": 0.414,
+  "random_pair_share_within_5": 0.335
+ },
+ "position_of_top_match": {
+  "Guard": 0.792,
+  "Wing": 0.398,
+  "Big": 0.828
+ },
+ "style_match_scale": {
+  "table_p50": 74,
+  "recomputed_p50": 73.99,
+  "table_p90": 83.9,
+  "recomputed_p90": 83.94,
+  "number1_match_score_median": 93.9,
+  "share_number1_labelled_very_similar": 1.0
+ },
+ "traits": {
+  "trait_pairs_abs_ge_0.5": [
+   [
+    "Rim Pressure",
+    "Perimeter Profile",
+    -0.787
+   ],
+   [
+    "Rebounding",
+    "Perimeter Profile",
+    -0.662
+   ],
+   [
+    "Rebounding",
+    "Rim Pressure",
+    0.568
+   ],
+   [
+    "Playmaking",
+    "Rebounding",
+    -0.533
+   ]
+  ],
+  "uniformity_check_mean_percentile": 50.26
+ },
+ "archetypes": {
+  "distribution": [
+   [
+    "Balanced Guard",
+    2247
+   ],
+   [
+    "Balanced Wing",
+    1375
+   ],
+   [
+    "Interior Scorer",
+    1241
+   ],
+   [
+    "Primary Creator",
+    1139
+   ],
+   [
+    "Glass-Cleaning Big",
+    783
+   ],
+   [
+    "Balanced Big",
+    675
+   ],
+   [
+    "Defensive Anchor",
+    647
+   ],
+   [
+    "Connector",
+    610
+   ],
+   [
+    "Perimeter Shot Creator",
+    604
+   ],
+   [
+    "Stretch Big",
+    340
+   ],
+   [
+    "Two-Way Scorer",
+    332
+   ],
+   [
+    "3-and-D Wing",
+    128
+   ]
+  ],
+  "same_archetype_next_season": 0.595,
+  "n_types": 12
+ }
+}

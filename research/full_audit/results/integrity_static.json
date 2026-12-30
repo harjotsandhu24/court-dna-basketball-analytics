@@ -1,0 +1,76 @@
+{
+ "season_rows": 11635,
+ "duplicate_player_seasons": 0,
+ "qualified_flag_disagreements": {
+  "n": 0,
+  "examples": []
+ },
+ "rows_under_250_minutes": 0,
+ "multi_team_rows": {
+  "2TM": 1344,
+  "3TM": 81,
+  "5TM": 1,
+  "4TM": 1
+ },
+ "missing_features_all_rows": {},
+ "missing_features_qualified": {},
+ "trait_percentile_shown_although_an_input_is_missing": {},
+ "qualified_rows_with_missing_feature_examples": [],
+ "vector_reproduction": {
+  "values_checked": 121452,
+  "max_abs_error": 8e-05
+ },
+ "ids_with_more_than_one_name": [
+  [
+   "krejcvi01",
+   [
+    "Vit Krejci",
+    "V\u00edt Krej\u010d\u00ed"
+   ]
+  ]
+ ],
+ "names_shared_by_different_ids": [
+  [
+   "Dee Brown",
+   [
+    "brownde01",
+    "brownde03"
+   ]
+  ],
+  [
+   "Charles Smith",
+   [
+    "smithch01",
+    "smithch04"
+   ]
+  ],
+  [
+   "Mike James",
+   [
+    "jamesmi01",
+    "jamesmi02"
+   ]
+  ],
+  [
+   "Chris Johnson",
+   [
+    "johnsch03",
+    "johnsch04"
+   ]
+  ]
+ ],
+ "shot_files": {
+  "files": 11635,
+  "median_gap": 0.0,
+  "share_gap_over_2pct": 0.0001,
+  "examples_over_2pct": [
+   [
+    "mbahalu01",
+    2017,
+    368,
+    378
+   ]
+  ],
+  "files_without_season_row": 0
+ }
+}

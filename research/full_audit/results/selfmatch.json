@@ -1,0 +1,76 @@
+{
+ "1997": {
+  "eligibleSampleGames": 342,
+  "unbridged": 314,
+  "unbridgedShare": 0.918,
+  "topMatchIsHimself": 3,
+  "shareOfAllGames": 0.009,
+  "examples": [
+   "Michael Jordan 1997-01-11 -> Michael Jordan 2002",
+   "Michael Jordan 1997-02-14 -> Michael Jordan 2003",
+   "Terry Mills 1997-04-20 -> Terry Mills 1997"
+  ]
+ },
+ "2000": {
+  "eligibleSampleGames": 358,
+  "unbridged": 266,
+  "unbridgedShare": 0.743,
+  "topMatchIsHimself": 2,
+  "shareOfAllGames": 0.006,
+  "examples": [
+   "Raef LaFrentz 2000-01-21 -> Raef LaFrentz 2002",
+   "Chris Gatling 2000-03-13 -> Chris Gatling 1997"
+  ]
+ },
+ "2003": {
+  "eligibleSampleGames": 335,
+  "unbridged": 143,
+  "unbridgedShare": 0.427,
+  "topMatchIsHimself": 0,
+  "shareOfAllGames": 0,
+  "examples": []
+ },
+ "2006": {
+  "eligibleSampleGames": 379,
+  "unbridged": 78,
+  "unbridgedShare": 0.206,
+  "topMatchIsHimself": 2,
+  "shareOfAllGames": 0.005,
+  "examples": [
+   "Brevin Knight 2006-01-18 -> Brevin Knight 2006",
+   "Brevin Knight 2006-03-26 -> Brevin Knight 2006"
+  ]
+ },
+ "2009": {
+  "eligibleSampleGames": 404,
+  "unbridged": 2,
+  "unbridgedShare": 0.005,
+  "topMatchIsHimself": 0,
+  "shareOfAllGames": 0,
+  "examples": []
+ },
+ "2012": {
+  "eligibleSampleGames": 293,
+  "unbridged": 0,
+  "unbridgedShare": 0,
+  "topMatchIsHimself": 0,
+  "shareOfAllGames": 0,
+  "examples": []
+ },
+ "2018": {
+  "eligibleSampleGames": 370,
+  "unbridged": 2,
+  "unbridgedShare": 0.005,
+  "topMatchIsHimself": 0,
+  "shareOfAllGames": 0,
+  "examples": []
+ },
+ "2026": {
+  "eligibleSampleGames": 410,
+  "unbridged": 2,
+  "unbridgedShare": 0.005,
+  "topMatchIsHimself": 0,
+  "shareOfAllGames": 0,
+  "examples": []
+ }
+}
