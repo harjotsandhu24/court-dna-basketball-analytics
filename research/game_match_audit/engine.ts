@@ -105,7 +105,7 @@ export function candidates(v: Variant): Cand[] {
   return out;
 }
 
-export interface Prof { raw: number[]; z: number[]; zUncapped: number[]; capped: boolean[]; variance: number[]; weight: number[]; refSeason: number }
+export interface Prof { raw: number[]; z: number[]; zUncapped: number[]; capped: boolean[]; variance: number[]; weight: number[]; refSeason: number; sampling: number[] }
 const plays = (b: GameInput["player"]) => b.fga + 0.44 * b.fta + b.tov;
 
 export function profile(g: GameInput, v: Variant, gameSeason: number): Prof | null {
@@ -138,7 +138,7 @@ export function profile(g: GameInput, v: Variant, gameSeason: number): Prof | nu
     1e4 * pois(p.stl, possOn, m(8) / 100),
     1e4 * binom(p.blk, blkOpp, m(9) / 100),
   ];
-  const z: number[] = [], zu: number[] = [], capped: boolean[] = [], variance: number[] = [];
+  const z: number[] = [], zu: number[] = [], capped: boolean[] = [], variance: number[] = [], sampling: number[] = [];
   GAME_FEATURES.forEach((f: GameFeature, k) => {
     const lo = v.gameClip === "none" ? -Infinity : clipBound(ref, v.gameClip, k, false);
     const hi = v.gameClip === "none" ? Infinity : clipBound(ref, v.gameClip, k, true);
@@ -147,10 +147,11 @@ export function profile(g: GameInput, v: Variant, gameSeason: number): Prof | nu
     capped.push(c !== raw[k]);
     z.push(shape(sc.sd[k] > 0 ? (c - sc.mean[k]) / sc.sd[k] : 0, v));
     zu.push(sc.sd[k] > 0 ? (raw[k] - sc.mean[k]) / sc.sd[k] : 0);
+    sampling.push(vr[k] / sc.sd[k] ** 2);
     variance.push((DEFAULT_PARAMS.scale[f] ?? 1) * (vr[k] / sc.sd[k] ** 2) + (DEFAULT_PARAMS.tau2[f] ?? 0));
   });
   const inv = variance.map((x) => 1 / x), tot = inv.reduce((a, b) => a + b, 0);
-  return { raw, z, zUncapped: zu, capped, variance, weight: inv.map((x) => x / tot), refSeason: ref };
+  return { raw, z, zUncapped: zu, capped, variance, weight: inv.map((x) => x / tot), refSeason: ref, sampling };
 }
 
 export function dist(g: Prof, c: Cand): number {
