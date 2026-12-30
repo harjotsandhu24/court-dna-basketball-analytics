@@ -3,6 +3,8 @@ import fs from "node:fs";
 import { featuredPerformances } from "@/lib/live/derive";
 import { buildFeaturedFeed, latestCompletedNight, FEATURED_FEED_VERSION } from "@/lib/live/featuredFeed";
 import type { MatchView } from "@/lib/gameMatch/live";
+import { NO_CONVINCING_MATCH } from "@/lib/gameMatch/strength";
+import { pickPortrait } from "@/lib/live/featuredFeed";
 import { buildSeason, series, T, type FixtureGame, type FixtureLine } from "./helpers/liveFixture";
 
 /**
@@ -64,17 +66,21 @@ describe("featured feed: payload", () => {
   });
 
   it("carries the historical match only as DNA Daily shows it", () => {
-    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ id: "x", name: "Historic Player", seasonLabel: "2006–07", team: "DAL", colors: ["#00538C", "#B8C4CA"], portrait: null, percentile: 87, strength: "Close match", close: true });
-    // the historical portrait comes from the same headshot ranking, keyed by his COURT DNA id and that season's team
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ id: "x", name: "Historic Player", seasonLabel: "2006–07", team: "DAL", colors: ["#00538C", "#B8C4CA"], portrait: null, portraitMask: null, portraitFace: null, portraitAspect: null, percentile: 87, strength: "Close match", close: true });
     const seen: string[] = [];
-    const withPhoto = buildFeaturedFeed(season, done, story, { ...base, match: okMatch, matchPortrait: (id, team) => { seen.push(`${id}|${team}`); return "https://cdn.nba.com/headshots/nba/latest/1040x760/1.png"; } });
+    const withPhoto = buildFeaturedFeed(season, done, story, { ...base, match: okMatch, matchPortrait: (id, team) => { seen.push(`${id}|${team}`); return { portrait: "https://cdn.nba.com/x.png", portraitMask: null, portraitFace: null, portraitAspect: null }; } });
     expect(seen).toEqual(["x|DAL"]);
-    expect(withPhoto.playedLike?.portrait).toBe("https://cdn.nba.com/headshots/nba/latest/1040x760/1.png");
+    expect(withPhoto.playedLike?.portrait).toBe("https://cdn.nba.com/x.png");
+    expect(withPhoto.playedLikeNote).toBeNull();
     const nearest = { ...okMatch, status: "nearest" } as unknown as MatchView;
     expect(buildFeaturedFeed(season, done, story, { ...base, match: nearest }).playedLike).toMatchObject({ close: false, strength: "Not a close match" });
     const none = { status: "ineligible", reason: "too few minutes" } as unknown as MatchView;
     expect(buildFeaturedFeed(season, done, story, { ...base, match: none }).playedLike).toBeNull();
+    // DNA Daily's own wording for why there is no match
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: none }).playedLikeNote).toBe("Too small a sample (needs 20 min, 8 shots)");
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: { status: "ineligible", reason: NO_CONVINCING_MATCH } as unknown as MatchView }).playedLikeNote).toBe("No past season close enough");
     expect(buildFeaturedFeed(season, done, story, { ...base, match: null }).playedLike).toBeNull();
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: null }).playedLikeNote).toBe("Not available yet");
   });
 
   it("route: read-only, cached like the other live routes, keeps the last good feed on failure", () => {
@@ -83,7 +89,27 @@ describe("featured feed: payload", () => {
     expect(src).not.toMatch(/export async function (POST|PUT|DELETE|PATCH)/);
     expect(src).toMatch(/throw new Error\(`featured feed: \$\{live\.reason\}`\)/); // runtime failure keeps the last good feed
     expect(src).toMatch(/status: live\.reason === "disabled" \? 404 : 503, headers: noStore/);
-    expect(src).toMatch(/c\.cutout && \(c\.source === "nba" \|\| c\.source === "espn"\)/);
-    expect(src).toMatch(/matchPortrait: cutout/);
+    expect(src).toMatch(/const ranked = rankCandidates\(/);
+    expect(src).toMatch(/pickPortrait\(studioOnly/);
+    expect(src).toMatch(/matchPortrait: \(id, t\) => portraitFor\(id, t\)/);
+  });
+});
+
+describe("featured feed: season-appropriate portraits", () => {
+  const site = "https://courtdna.example";
+  const cle = (c: { team?: string; teams?: string[] }) => c.team === "CLE" || !!c.teams?.includes("CLE");
+  const headshot = { src: "https://cdn.nba.com/latest/2544.png", source: "nba", cutout: true, team: "PHI" };
+  const clePhoto = { src: "https://upload.wikimedia.org/LeBron.jpg", source: "wikimedia", cutout: false, team: "CLE", teams: ["CLE"], mask: "/photos/masks/wm/LeBron.png", face: [0.5, 0.2, 0.2, 0.17] as [number, number, number, number], aspect: 0.73 };
+  it("prefers the season's team: a masked photo of it beats a current headshot of another team", () => {
+    expect(pickPortrait([headshot, clePhoto], cle, site)).toEqual({ portrait: clePhoto.src, portraitMask: "https://courtdna.example/photos/masks/wm/LeBron.png", portraitFace: clePhoto.face, portraitAspect: 0.73 });
+  });
+  it("a studio cut-out of the season's team beats everything", () => {
+    const cleCut = { ...headshot, team: "CLE" };
+    expect(pickPortrait([clePhoto, cleCut], cle, site).portrait).toBe(cleCut.src);
+  });
+  it("no photo of that team: the current studio headshot; nothing usable: no portrait", () => {
+    expect(pickPortrait([headshot, { ...clePhoto, team: "MIA", teams: ["MIA"] }], cle, site)).toEqual({ portrait: headshot.src, portraitMask: null, portraitFace: null, portraitAspect: null });
+    expect(pickPortrait([{ ...clePhoto, mask: undefined }], cle, site).portrait).toBeNull();
+    expect(pickPortrait([{ ...clePhoto, lowRes: true }], cle, site).portrait).toBeNull();
   });
 });

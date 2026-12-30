@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { liveGameMatch } from "@/lib/gameMatch/live";
 import { leagueDateOf } from "@/lib/live/dates";
 import { featuredPerformances } from "@/lib/live/derive";
-import { buildFeaturedFeed, latestCompletedNight } from "@/lib/live/featuredFeed";
+import { buildFeaturedFeed, latestCompletedNight, pickPortrait } from "@/lib/live/featuredFeed";
+import { franchiseKey } from "@/lib/teamLogos";
 import { photoIdFor } from "@/lib/live/identity";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
@@ -43,6 +44,15 @@ export async function GET() {
   // The same ranked headshot list PlayerPhoto uses; only a studio cut-out is offered, otherwise no portrait.
   const idx = buildHeadshotIndex(ids, shots, hist, eras, era, masks);
   const team = teamView(s.teams, line.teamId).abbrev;
-  const cutout = (id: string, t: string) => rankCandidates(id, 400, idx, null, { team: t, shape: "wide" }).find((c) => c.cutout && (c.source === "nba" || c.source === "espn"))?.src ?? null;
-  return NextResponse.json(buildFeaturedFeed(s, date, story, { name, portrait: cutout(photoIdFor(line.playerId, name), team), match, site: SITE, matchPortrait: cutout }));
+  // Season-appropriate where possible (see pickPortrait), from the same ranked headshot list the site uses.
+  const portraitFor = (id: string, t: string, studioOnly = false) => {
+    const want = t.toUpperCase();
+    const fr = franchiseKey(want);
+    const sameTeam = (c: { team?: string; teams?: string[] }) => [c.team, ...(c.teams ?? [])].some((x) => !!x && (x === want || (!!fr && franchiseKey(x) === fr)));
+    const ranked = rankCandidates(id, 400, idx, null, { team: t, shape: "wide" });
+    return pickPortrait(studioOnly ? ranked.filter((c) => c.cutout) : ranked, sameTeam, SITE);
+  };
+  // The current player's portrait is a studio cut-out (his season is now); season photos are for past seasons.
+  const own = portraitFor(photoIdFor(line.playerId, name), team, true);
+  return NextResponse.json(buildFeaturedFeed(s, date, story, { name, portrait: own.portrait, match, site: SITE, matchPortrait: (id, t) => portraitFor(id, t) }));
 }
