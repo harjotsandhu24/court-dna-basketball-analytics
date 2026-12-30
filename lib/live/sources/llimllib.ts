@@ -30,7 +30,7 @@ const CACHE_WARN_BYTES = 1.8 * 1024 * 1024;
 const cached = (): RequestInit => ({ next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: ["live-source"] } } as RequestInit);
 
 export interface SourceMetadata {
-  datasets: Record<string, { updated?: string; last_season?: number }>;
+  datasets: Record<string, { updated?: string; first_season?: number; last_season?: number }>;
 }
 
 /**

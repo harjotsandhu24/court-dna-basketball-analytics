@@ -8,6 +8,7 @@ import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
 import Link from "next/link";
 import Scoreboard from "./Scoreboard";
+import DateCalendar from "./DateCalendar";
 import PageHeader from "@/components/PageHeader";
 import { FreshnessNote, RuleNote, SectionHeading } from "./parts";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
@@ -60,7 +61,8 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
         sub={<>Today&rsquo;s NBA action, through the COURT DNA lens.</>}
         aside={
           <>
-            <p className="mr-2 font-display text-2xl leading-none text-ink tabular sm:text-3xl">{formatLeagueDate(date, { year: true })}</p>
+            {/* The date opens the calendar (owner, Dec 29): jump to any day; Previous / Today / Next stay beside it. */}
+            <DateCalendar date={date} today={today} />
             <nav aria-label="Edition date" className="flex flex-wrap items-center gap-1">
               <DateLink date={prev} label="Previous" dir="prev" />
               {/* "Today" is the current page only on / itself. Dated pages are cached (ISR) and may have been rendered
