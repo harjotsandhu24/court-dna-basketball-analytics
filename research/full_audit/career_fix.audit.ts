@@ -26,8 +26,10 @@ test("career callouts before/after", () => {
     for (const t of traitShifts(s)) {
       a++; out.after.callouts++;
       if ([...t.early, ...t.late].some((x) => x.qualified === false)) out.after.smallEndpoint++;
+      // a reversal = a season BETWEEN the two groups 15+ points past the later average in the direction of the change
       const q = s.filter((x) => x.qualified !== false && has(x.traits[t.dim])).map((x) => x.traits[t.dim] as number);
-      if ((t.delta > 0 && Math.max(...q) - t.b >= 15) || (t.delta < 0 && t.b - Math.min(...q) >= 15)) { out.after.laterReversal++; if (t.peak) out.after.peakNamed++; }
+      const mid = q.slice(t.early.length, q.length - t.late.length);
+      if (mid.length && ((t.delta > 0 && Math.max(...mid) - t.b >= 15) || (t.delta < 0 && t.b - Math.min(...mid) >= 15))) { out.after.laterReversal++; if (t.peak) out.after.peakNamed++; }
       if (out.examples.length < 6 && f.startsWith("j")) out.examples.push(`${s[0].player}: ${t.dim} ${Math.round(t.a)} -> ${Math.round(t.b)} (${t.early[0].season_label}.. vs ..${t.late[t.late.length - 1].season_label})`);
     }
     if (b) out.before.careersWithAny++;
