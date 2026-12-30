@@ -16,6 +16,7 @@ import {
   playerSeasonKey,
   windowBounds,
   windowToFilters,
+  similarityIndex,
   type CompareWindow,
   type SimilarityPoolEntry,
 } from "@/lib/similarity";
@@ -24,7 +25,7 @@ import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
 import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
-import { styleMatchContext } from "@/lib/styleMatchScale";
+import { styleMatchContext, styleMatchPercentile } from "@/lib/styleMatchScale";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
@@ -408,6 +409,12 @@ function GalaxyPageInner() {
     // With a player selected, the background steps back so he and his matches stand out.
     const dim = selectedPoint ? 0.72 : 1;
     const refSeason = view.season;
+    // PROTOTYPE (owner review, Dec 30; not for release): ?mapview=shade fades every background dot by its Style Match
+    // with the selected player, so true similarity shows wherever it sits on the map. Positions are untouched.
+    const mapview = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("mapview") : null;
+    const shade = !!selectedEntry && mapview === "shade";
+    // ?mapview=ring: dots keep their look; every season in the top quarter of Style Match pairs with him gets a ring.
+    const ringPts: [number, number][] = [];
     // Batch the background dots by (hue, same-season) -> a handful of paths.
     const batches = new Map<string, { hue: number; alpha: number; pts: [number, number][] }>();
     for (const p of visiblePoints) {
@@ -421,7 +428,13 @@ function GalaxyPageInner() {
           : view.window === "all"
             ? ALPHA_OTHER_SEASON_FULL_HISTORY
             : ALPHA_OTHER_SEASON;
-      const a = +(alpha * dim).toFixed(3);
+      let a = +(alpha * dim).toFixed(3);
+      if (mapview === "ring" && selectedEntry && styleMatchPercentile(similarityIndex(selectedEntry.vector, p.entry.vector)) >= 75) ringPts.push([sx, sy]);
+      if (shade && selectedEntry) {
+        // Top 10% of pairs (Similar or better) at full strength, a typical pair faint, the rest nearly gone.
+        const pct = styleMatchPercentile(similarityIndex(selectedEntry.vector, p.entry.vector));
+        a = pct >= 90 ? 0.95 : pct >= 75 ? 0.55 : pct >= 50 ? 0.28 : 0.1;
+      }
       const bk = `${hue}-${a}`;
       let b = batches.get(bk);
       if (!b) batches.set(bk, (b = { hue, alpha: a, pts: [] }));
@@ -435,6 +448,13 @@ function GalaxyPageInner() {
         ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
       }
       ctx.fill();
+    }
+    if (ringPts.length) {
+      ctx.strokeStyle = "rgba(244,241,234,0.9)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (const [sx, sy] of ringPts) { ctx.moveTo(sx + dotR + 2.5, sy); ctx.arc(sx, sy, dotR + 2.5, 0, Math.PI * 2); }
+      ctx.stroke();
     }
 
     if (selectedPoint) {
@@ -519,7 +539,7 @@ function GalaxyPageInner() {
       ctx.arc(hx, hy, 6, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, hoveredPoint, matchRank, neighbors, mapName, pointByKey, view.season, view.window]);
+  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, selectedEntry, hoveredPoint, matchRank, neighbors, mapName, pointByKey, view.season, view.window]);
 
   /** The one hit test: top-match labels first (they are drawn on the canvas),
    * then the nearest visible dot in rendered pixels, so a tap is forgiving
