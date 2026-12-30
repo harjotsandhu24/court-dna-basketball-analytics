@@ -1,0 +1,19 @@
+{
+ "own-season p10": {
+  "score_at_or_above": 93.8,
+  "closest_matches_very_similar": 0.493
+ },
+ "own-season p25": {
+  "score_at_or_above": 92.4,
+  "closest_matches_very_similar": 0.777
+ },
+ "own-season p50": {
+  "score_at_or_above": 90.2,
+  "closest_matches_very_similar": 0.951
+ },
+ "closest-match quartiles (score)": [
+  94.8,
+  93.8,
+  92.5
+ ]
+}

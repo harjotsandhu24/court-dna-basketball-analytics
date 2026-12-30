@@ -7,18 +7,22 @@
  *
  * PAIR_SCORE_PERCENTILES is the score distribution over 1,000,000 random pairs of different players drawn from the
  * 10,121 qualified player-seasons (1996-97 to 2025-26; seeded and reproducible, re-checked by
- * tests/styleMatchScale.test.ts). Entry p is the score at the p-th percentile, so a score's percentile is "more alike
- * than p% of all pairs". The plain-language bands are that distribution's own landmarks:
- *  - top 10% of pairs (p90 and up)   "Very similar styles"
- *  - p75 to p90                      "Similar styles"
- *  - the middle half (p25 to p75)    "Some similarities, some differences" (a typical pair)
- *  - bottom quarter (below p25)      "Different playing styles"
+ * tests/styleMatchScale.test.ts and rebuilt by research/player_dna_v2/pair_table.audit.ts after the Dec 30, 2026 weight
+ * change). Entry p is the score at the p-th percentile, so a score's percentile is "more alike than p% of all pairs".
+ *
+ * Bands (Dec 30, 2026 audit: under the old random-pair bands every player's closest match was "Very similar"):
+ *  - "Very similar styles": at least VERY_SIMILAR_MIN, the score of the 10% most alike consecutive seasons of the same
+ *    player (7,814 qualified back-to-back pairs). As alike as a player's most consistent back-to-back seasons.
+ *    About half of all closest matches reach it.
+ *  - "Similar styles": the top 10% of random pairs (p90 and up)
+ *  - "Some similarities, some differences": the middle (p25 to p90)
+ *  - "Different playing styles": the bottom quarter (below p25)
  * The score itself is unchanged; this only describes where it falls.
  *
  * This is a separate measure from DNA Daily's "percentile match", which ranks one game against past seasons
  * (lib/gameMatch). The two numbers are not on the same scale.
  */
-export const PAIR_SCORE_PERCENTILES: readonly number[] = [34, 50.3, 52.9, 54.7, 56, 57.1, 58.1, 58.9, 59.7, 60.4, 61, 61.6, 62.1, 62.6, 63.1, 63.6, 64, 64.5, 64.9, 65.3, 65.7, 66, 66.4, 66.7, 67.1, 67.4, 67.7, 68, 68.3, 68.6, 68.9, 69.2, 69.5, 69.8, 70.1, 70.3, 70.6, 70.9, 71.1, 71.4, 71.6, 71.9, 72.1, 72.4, 72.6, 72.8, 73.1, 73.3, 73.5, 73.8, 74, 74.2, 74.5, 74.7, 74.9, 75.1, 75.3, 75.6, 75.8, 76, 76.2, 76.5, 76.7, 76.9, 77.1, 77.4, 77.6, 77.8, 78, 78.3, 78.5, 78.7, 79, 79.2, 79.4, 79.7, 79.9, 80.2, 80.4, 80.7, 80.9, 81.2, 81.5, 81.7, 82, 82.3, 82.6, 82.9, 83.2, 83.6, 83.9, 84.3, 84.7, 85.1, 85.6, 86.1, 86.7, 87.4, 88.3, 89.6, 96.3];
+export const PAIR_SCORE_PERCENTILES: readonly number[] = [31.3, 49.3, 52.2, 54.1, 55.5, 56.7, 57.7, 58.6, 59.4, 60.1, 60.8, 61.4, 62, 62.5, 63.1, 63.5, 64, 64.5, 64.9, 65.3, 65.7, 66.1, 66.4, 66.8, 67.1, 67.5, 67.8, 68.1, 68.4, 68.8, 69.1, 69.3, 69.6, 69.9, 70.2, 70.5, 70.7, 71, 71.3, 71.5, 71.8, 72, 72.3, 72.5, 72.8, 73, 73.2, 73.5, 73.7, 73.9, 74.2, 74.4, 74.6, 74.8, 75.1, 75.3, 75.5, 75.7, 76, 76.2, 76.4, 76.6, 76.9, 77.1, 77.3, 77.5, 77.8, 78, 78.2, 78.4, 78.7, 78.9, 79.1, 79.3, 79.6, 79.8, 80.1, 80.3, 80.6, 80.8, 81.1, 81.3, 81.6, 81.9, 82.1, 82.4, 82.7, 83, 83.4, 83.7, 84, 84.4, 84.8, 85.2, 85.7, 86.2, 86.8, 87.5, 88.3, 89.6, 97];
 
 /** Percent of random player-season pairs that this Style Match score is more alike than (0-100, whole number). */
 export function styleMatchPercentile(score: number): number {
@@ -31,12 +35,14 @@ export function styleMatchPercentile(score: number): number {
   return Math.min(100, Math.floor(p + (hi > lo ? (score - lo) / (hi - lo) : 0)));
 }
 
+/** Score of the 10% most alike consecutive seasons of the same player (research/player_dna_v2/results/pair_table.json). */
+export const VERY_SIMILAR_MIN = 93.9;
 export type StyleMatchBand = "very" | "similar" | "some" | "different";
 
 export function styleMatchBand(score: number): { band: StyleMatchBand; label: string; percentile: number } {
   const percentile = styleMatchPercentile(score);
-  if (percentile >= 90) return { band: "very", label: "Very similar styles", percentile };
-  if (percentile >= 75) return { band: "similar", label: "Similar styles", percentile };
+  if (score >= VERY_SIMILAR_MIN) return { band: "very", label: "Very similar styles", percentile };
+  if (percentile >= 90) return { band: "similar", label: "Similar styles", percentile };
   if (percentile >= 25) return { band: "some", label: "Some similarities, some differences", percentile };
   return { band: "different", label: "Different playing styles", percentile };
 }

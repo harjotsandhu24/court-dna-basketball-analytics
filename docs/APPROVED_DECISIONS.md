@@ -309,6 +309,12 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
   "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
+## Implemented, awaiting owner review (Dec 30: credibility overhaul)
+Owner-approved direction after the full statistical audit (Dec 30). Separate branches, nothing merged or deployed.
+- **Player DNA [155]** (`feature/player-dna-v2`): equal feature weights (held-out winner among explainable methods);
+  Style Match cap, features and formula unchanged; "Very similar" anchored on a player's own most consistent seasons.
+  Archetypes, traits and Playing Style bars unaffected (they don't use these weights).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).
