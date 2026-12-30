@@ -282,13 +282,14 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
 - Not changed, research pending: positional grouping (PF → Big) and its effect on Big-only archetypes (LeBron 2012-13,
   2013-14, 2017-18 and Banchero as Interior Scorer, etc.).
 
-## Implemented, awaiting owner review (Dec 29: DNA Daily featured feed for the portfolio)
+## Approved and released (Dec 29: DNA Daily featured feed for the portfolio)
 - Owner chose a small COURT DNA feed (Dec 29) so harjotsandhu.com can draw its COURT DNA thumbnail from real data.
   `GET /api/daily/featured` (lib/live/featuredFeed.ts): read-only JSON of DNA Daily's lead featured performance from the
   latest COMPLETED night (every competitive game final with its box score; provisional nights are skipped). Reuses
   `featuredPerformances` (first card), `featuredReasonTag`, the Game DNA match exactly as DNA Daily shows it, and the
   shared headshot ranking (studio cut-outs only, else no portrait). Nothing is recomputed or re-ranked; no UI changes.
   Regenerated at most every 15 minutes; a failed regeneration keeps the last good feed. Tests: tests/featuredFeed.test.ts.
+- Owner approved Dec 29; merged as PR #3 and released. Production feed verified the same evening (Dec 28 lead story).
 
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
