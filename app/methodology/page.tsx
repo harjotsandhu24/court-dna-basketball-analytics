@@ -4,6 +4,7 @@ import { PAIR_SCORE_PERCENTILES, VERY_SIMILAR_MIN } from "@/lib/styleMatchScale"
 import { ARCHETYPE_RULES } from "@/lib/archetypeRules";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
 import CurrentSeasonSection from "@/components/live/CurrentSeasonMethod";
@@ -28,6 +29,7 @@ export default function MethodologyPage() {
     <div className="mx-auto max-w-3xl px-5 py-14 md:px-8">
       <p className="text-eyebrow mb-2">How It Works</p>
       <h1 className="font-display text-5xl text-ink mb-6">How COURT DNA works</h1>
+      <p className="-mt-3 mb-8 text-sm text-stone-light">How each feature was tested, and its limits: <Link href="/methodology/validation" className="text-court-orange-bright underline underline-offset-2">Methodology &amp; Validation</Link>.</p>
       <section aria-labelledby="short-h" className="mb-10">
         <h2 id="short-h" className="text-lg font-semibold text-ink">The short version</h2>
         <ol className="mt-3 space-y-3 text-ink-light">

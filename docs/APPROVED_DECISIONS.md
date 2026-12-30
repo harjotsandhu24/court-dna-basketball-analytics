@@ -319,6 +319,9 @@ Owner-approved direction after the full statistical audit (Dec 30). Separate bra
   active-player wording.
 - **Build a Five [153]**: descriptive lead (most/least), balance observation; no warning; simulator unchanged.
 - **Data integrity [154]**: no missing value becomes zero; identity bridge completed from the verified crosswalk.
+- **Methodology & Validation page [156]** (`feature/methodology-validation`, on top of the three branches above).
+- **Research only, awaiting decisions:** DNA Daily balanced featured selection (`research/daily-selection`); Player Map
+  alternatives (`prototype/player-map-alternatives`, not for release).
 - **Player DNA [155]** (`feature/player-dna-v2`): equal feature weights (held-out winner among explainable methods);
   Style Match cap, features and formula unchanged; "Very similar" anchored on a player's own most consistent seasons.
   Archetypes, traits and Playing Style bars unaffected (they don't use these weights).
