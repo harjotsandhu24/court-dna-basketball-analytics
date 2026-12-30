@@ -1,0 +1,732 @@
+{
+ "prod": {
+  "refSeason": 2026,
+  "matches": [
+   {
+    "name": "Giannis Antetokounmpo",
+    "season": 2026,
+    "team": "MIL",
+    "d": 3.312,
+    "pct": 97,
+    "rank": 1,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 47,
+      "zg": 2.97,
+      "zs": 2.97,
+      "sd": 1.47,
+      "share": 0,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 37,
+      "zg": 2.6,
+      "zs": 2.6,
+      "sd": 1.12,
+      "share": 0,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.658,
+      "zg": 2.51,
+      "zs": 1.57,
+      "sd": 1.58,
+      "share": 0.107,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.597,
+      "zg": 2.92,
+      "zs": 2.89,
+      "sd": 1.42,
+      "share": 0,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.075,
+      "zg": -1.15,
+      "zs": -1.75,
+      "sd": 0.59,
+      "share": 0.31,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 38.7,
+      "zg": 3.24,
+      "zs": 2.71,
+      "sd": 1.31,
+      "share": 0.049,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 13.2,
+      "zg": -1.06,
+      "zs": 0.28,
+      "sd": 1.37,
+      "share": 0.286,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 19.2,
+      "zg": 2.77,
+      "zs": 2.16,
+      "sd": 0.95,
+      "share": 0.121,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 1.6,
+      "zg": 0.83,
+      "zs": -0.15,
+      "sd": 1.53,
+      "share": 0.123,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 2.3,
+      "zg": 0.15,
+      "zs": 0.27,
+      "sd": 1.11,
+      "share": 0.003,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   },
+   {
+    "name": "Nikola Jokić",
+    "season": 2026,
+    "team": "DEN",
+    "d": 4.247,
+    "pct": 93,
+    "rank": 4,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 38.8,
+      "zg": 2.97,
+      "zs": 2.43,
+      "sd": 1.47,
+      "share": 0.032,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 30.4,
+      "zg": 2.6,
+      "zs": 2.03,
+      "sd": 1.12,
+      "share": 0.061,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.67,
+      "zg": 2.51,
+      "zs": 1.81,
+      "sd": 1.58,
+      "share": 0.046,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.424,
+      "zg": 2.92,
+      "zs": 1.43,
+      "sd": 1.42,
+      "share": 0.259,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.261,
+      "zg": -1.15,
+      "zs": -0.81,
+      "sd": 0.59,
+      "share": 0.078,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 50.3,
+      "zg": 3.24,
+      "zs": 3.24,
+      "sd": 1.31,
+      "share": 0,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 15.3,
+      "zg": -1.06,
+      "zs": 0.93,
+      "sd": 1.37,
+      "share": 0.499,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 20.7,
+      "zg": 2.77,
+      "zs": 2.52,
+      "sd": 0.95,
+      "share": 0.016,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 2,
+      "zg": 0.83,
+      "zs": 0.56,
+      "sd": 1.53,
+      "share": 0.008,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 2.2,
+      "zg": 0.15,
+      "zs": 0.2,
+      "sd": 1.11,
+      "share": 0.001,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   },
+   {
+    "name": "Joel Embiid",
+    "season": 2024,
+    "team": "PHI",
+    "d": 5.669,
+    "pct": 82,
+    "rank": 13,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 50.9,
+      "zg": 2.97,
+      "zs": 2.84,
+      "sd": 1.47,
+      "share": 0.001,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 39.6,
+      "zg": 2.6,
+      "zs": 2.49,
+      "sd": 1.12,
+      "share": 0.002,
+      "capped": true,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.644,
+      "zg": 2.51,
+      "zs": 1.33,
+      "sd": 1.58,
+      "share": 0.099,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.531,
+      "zg": 2.92,
+      "zs": 2.65,
+      "sd": 1.42,
+      "share": 0.006,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.163,
+      "zg": -1.15,
+      "zs": -1.18,
+      "sd": 0.59,
+      "share": 0,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 32.4,
+      "zg": 3.24,
+      "zs": 2,
+      "sd": 1.31,
+      "share": 0.159,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 12.5,
+      "zg": -1.06,
+      "zs": 0.19,
+      "sd": 1.37,
+      "share": 0.145,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 18.1,
+      "zg": 2.77,
+      "zs": 1.87,
+      "sd": 0.95,
+      "share": 0.157,
+      "capped": true,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 1.7,
+      "zg": 0.83,
+      "zs": 0.3,
+      "sd": 1.53,
+      "share": 0.021,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 4.6,
+      "zg": 0.15,
+      "zs": 1.84,
+      "sd": 1.11,
+      "share": 0.408,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   }
+  ]
+ },
+ "era_raw": {
+  "refSeason": 2023,
+  "matches": [
+   {
+    "name": "Giannis Antetokounmpo",
+    "season": 2026,
+    "team": "MIL",
+    "d": 12.289,
+    "pct": 55,
+    "rank": 1,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 47,
+      "zg": 6.06,
+      "zs": 3.58,
+      "sd": 1.42,
+      "share": 0.248,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 37,
+      "zg": 4.4,
+      "zs": 3.19,
+      "sd": 1.06,
+      "share": 0.106,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.658,
+      "zg": 2.98,
+      "zs": 1.51,
+      "sd": 1.56,
+      "share": 0.072,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.597,
+      "zg": 3.85,
+      "zs": 2.69,
+      "sd": 1.43,
+      "share": 0.053,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.075,
+      "zg": -1,
+      "zs": -1.74,
+      "sd": 0.59,
+      "share": 0.129,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 38.7,
+      "zg": 4.63,
+      "zs": 2.65,
+      "sd": 1.27,
+      "share": 0.197,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 13.2,
+      "zg": -0.93,
+      "zs": 0.26,
+      "sd": 1.34,
+      "share": 0.064,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 19.2,
+      "zg": 2.94,
+      "zs": 2.13,
+      "sd": 0.91,
+      "share": 0.065,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 1.6,
+      "zg": 1.32,
+      "zs": -0.15,
+      "sd": 1.63,
+      "share": 0.066,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 2.3,
+      "zg": 0.24,
+      "zs": 0.26,
+      "sd": 1.11,
+      "share": 0,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   },
+   {
+    "name": "Joel Embiid",
+    "season": 2024,
+    "team": "PHI",
+    "d": 13.191,
+    "pct": 49,
+    "rank": 3,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 50.9,
+      "zg": 6.06,
+      "zs": 4.17,
+      "sd": 1.42,
+      "share": 0.134,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 39.6,
+      "zg": 4.4,
+      "zs": 3.62,
+      "sd": 1.06,
+      "share": 0.041,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.644,
+      "zg": 2.98,
+      "zs": 1.31,
+      "sd": 1.56,
+      "share": 0.087,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.531,
+      "zg": 3.85,
+      "zs": 2.54,
+      "sd": 1.43,
+      "share": 0.064,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.163,
+      "zg": -1,
+      "zs": -1.18,
+      "sd": 0.59,
+      "share": 0.007,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 32.4,
+      "zg": 4.63,
+      "zs": 1.98,
+      "sd": 1.27,
+      "share": 0.329,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 12.5,
+      "zg": -0.93,
+      "zs": 0.18,
+      "sd": 1.34,
+      "share": 0.052,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 18.1,
+      "zg": 2.94,
+      "zs": 1.83,
+      "sd": 0.91,
+      "share": 0.114,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 1.7,
+      "zg": 1.32,
+      "zs": 0.29,
+      "sd": 1.63,
+      "share": 0.03,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 4.6,
+      "zg": 0.24,
+      "zs": 1.76,
+      "sd": 1.11,
+      "share": 0.141,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   },
+   {
+    "name": "Russell Westbrook",
+    "season": 2017,
+    "team": "OKC",
+    "d": 16.401,
+    "pct": 33,
+    "rank": 6,
+    "rows": [
+     {
+      "f": "pts_per_100_poss",
+      "game": 64.6645,
+      "season": 44.8,
+      "zg": 6.06,
+      "zs": 3.69,
+      "sd": 1.42,
+      "share": 0.17,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "usg_percent",
+      "game": 44.2498,
+      "season": 41.7,
+      "zg": 4.4,
+      "zs": 4.22,
+      "sd": 1.06,
+      "share": 0.002,
+      "capped": false,
+      "beyondHistory": true
+     },
+     {
+      "f": "ts_percent",
+      "game": 0.7375,
+      "season": 0.554,
+      "zg": 2.98,
+      "zs": 0.14,
+      "sd": 1.56,
+      "share": 0.203,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "f_tr",
+      "game": 0.7097,
+      "season": 0.433,
+      "zg": 3.85,
+      "zs": 1.41,
+      "sd": 1.43,
+      "share": 0.177,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "percent_fga_from_x3p_range",
+      "game": 0.1935,
+      "season": 0.3,
+      "zg": -1,
+      "zs": -0.07,
+      "sd": 0.59,
+      "share": 0.149,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "ast_percent",
+      "game": 55.1375,
+      "season": 57.3,
+      "zg": 4.63,
+      "zs": 4.64,
+      "sd": 1.27,
+      "share": 0,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "tov_percent",
+      "game": 8.9526,
+      "season": 15.9,
+      "zg": -0.93,
+      "zs": 0.89,
+      "sd": 1.34,
+      "share": 0.113,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "trb_percent",
+      "game": 23.1468,
+      "season": 17.1,
+      "zg": 2.94,
+      "zs": 1.49,
+      "sd": 0.91,
+      "share": 0.156,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "stl_percent",
+      "game": 2.1555,
+      "season": 2.3,
+      "zg": 1.32,
+      "zs": 1.28,
+      "sd": 1.63,
+      "share": 0,
+      "capped": false,
+      "beyondHistory": false
+     },
+     {
+      "f": "blk_percent",
+      "game": 2.1213,
+      "season": 0.9,
+      "zg": 0.24,
+      "zs": -0.55,
+      "sd": 1.11,
+      "share": 0.03,
+      "capped": false,
+      "beyondHistory": false
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,355 @@
+{
+ "production": {
+  "top": [
+   [
+    "Giannis Antetokounmpo",
+    2026,
+    3.312,
+    96,
+    1
+   ],
+   [
+    "Nikola Jokić",
+    2026,
+    4.247,
+    91,
+    4
+   ],
+   [
+    "Joel Embiid",
+    2024,
+    5.669,
+    81,
+    13
+   ]
+  ],
+  "D": 3.3119,
+  "resemblance": 96
+ },
+ "table": [
+  {
+   "feature": "pts_per_100_poss",
+   "gameRaw": 64.6645,
+   "seasonRaw": 47,
+   "cap2026": [
+    10.576,
+    42.464
+   ],
+   "gameCapped": true,
+   "seasonCapped": true,
+   "gameZ": 2.97,
+   "gameZuncapped": 6.262,
+   "seasonZ": 2.97,
+   "sdTotal": 1.475,
+   "weight": 0.054,
+   "contribution": 0,
+   "share": 0,
+   "contributionIfUncapped": 4.981
+  },
+  {
+   "feature": "usg_percent",
+   "gameRaw": 44.2498,
+   "seasonRaw": 37,
+   "cap2026": [
+    9.676,
+    33.5
+   ],
+   "gameCapped": true,
+   "seasonCapped": true,
+   "gameZ": 2.603,
+   "gameZuncapped": 4.584,
+   "seasonZ": 2.603,
+   "sdTotal": 1.118,
+   "weight": 0.095,
+   "contribution": 0,
+   "share": 0,
+   "contributionIfUncapped": 3.137
+  },
+  {
+   "feature": "ts_percent",
+   "gameRaw": 0.7375,
+   "seasonRaw": 0.658,
+   "cap2026": [
+    0.45576,
+    0.70528
+   ],
+   "gameCapped": true,
+   "seasonCapped": false,
+   "gameZ": 2.513,
+   "gameZuncapped": 3.152,
+   "seasonZ": 1.575,
+   "sdTotal": 1.578,
+   "weight": 0.048,
+   "contribution": 0.3539,
+   "share": 0.1069,
+   "contributionIfUncapped": 1
+  },
+  {
+   "feature": "f_tr",
+   "gameRaw": 0.7097,
+   "seasonRaw": 0.597,
+   "cap2026": [
+    0.04676,
+    0.60132
+   ],
+   "gameCapped": true,
+   "seasonCapped": false,
+   "gameZ": 2.922,
+   "gameZuncapped": 3.835,
+   "seasonZ": 2.886,
+   "sdTotal": 1.425,
+   "weight": 0.058,
+   "contribution": 0.0007,
+   "share": 0.0002,
+   "contributionIfUncapped": 0.444
+  },
+  {
+   "feature": "percent_fga_from_x3p_range",
+   "gameRaw": 0.1935,
+   "seasonRaw": 0.075,
+   "cap2026": [
+    0,
+    0.83272
+   ],
+   "gameCapped": false,
+   "seasonCapped": false,
+   "gameZ": -1.151,
+   "gameZuncapped": -1.151,
+   "seasonZ": -1.753,
+   "sdTotal": 0.594,
+   "weight": 0.336,
+   "contribution": 1.0257,
+   "share": 0.3097,
+   "contributionIfUncapped": 1.026
+  },
+  {
+   "feature": "ast_percent",
+   "gameRaw": 55.1375,
+   "seasonRaw": 38.7,
+   "cap2026": [
+    3.932,
+    43.2
+   ],
+   "gameCapped": true,
+   "seasonCapped": false,
+   "gameZ": 3.242,
+   "gameZuncapped": 4.644,
+   "seasonZ": 2.713,
+   "sdTotal": 1.307,
+   "weight": 0.069,
+   "contribution": 0.1635,
+   "share": 0.0494,
+   "contributionIfUncapped": 2.182
+  },
+  {
+   "feature": "tov_percent",
+   "gameRaw": 8.9526,
+   "seasonRaw": 13.2,
+   "cap2026": [
+    5.628,
+    21.52
+   ],
+   "gameCapped": false,
+   "seasonCapped": false,
+   "gameZ": -1.055,
+   "gameZuncapped": -1.055,
+   "seasonZ": 0.277,
+   "sdTotal": 1.367,
+   "weight": 0.063,
+   "contribution": 0.9484,
+   "share": 0.2864,
+   "contributionIfUncapped": 0.948
+  },
+  {
+   "feature": "trb_percent",
+   "gameRaw": 23.1468,
+   "seasonRaw": 19.2,
+   "cap2026": [
+    4.376,
+    21.768
+   ],
+   "gameCapped": true,
+   "seasonCapped": false,
+   "gameZ": 2.769,
+   "gameZuncapped": 3.093,
+   "seasonZ": 2.164,
+   "sdTotal": 0.954,
+   "weight": 0.13,
+   "contribution": 0.4015,
+   "share": 0.1212,
+   "contributionIfUncapped": 0.948
+  },
+  {
+   "feature": "stl_percent",
+   "gameRaw": 2.1555,
+   "seasonRaw": 1.6,
+   "cap2026": [
+    0.7,
+    3.424
+   ],
+   "gameCapped": false,
+   "seasonCapped": false,
+   "gameZ": 0.832,
+   "gameZuncapped": 0.832,
+   "seasonZ": -0.146,
+   "sdTotal": 1.533,
+   "weight": 0.05,
+   "contribution": 0.407,
+   "share": 0.1229,
+   "contributionIfUncapped": 0.407
+  },
+  {
+   "feature": "blk_percent",
+   "gameRaw": 2.1213,
+   "seasonRaw": 2.3,
+   "cap2026": [
+    0.2,
+    7.248
+   ],
+   "gameCapped": false,
+   "seasonCapped": false,
+   "gameZ": 0.15,
+   "gameZuncapped": 0.15,
+   "seasonZ": 0.268,
+   "sdTotal": 1.113,
+   "weight": 0.096,
+   "contribution": 0.0112,
+   "share": 0.0034,
+   "contributionIfUncapped": 0.011
+  }
+ ],
+ "top10": [
+  [
+   "Giannis Antetokounmpo",
+   2026,
+   3.312,
+   96,
+   1
+  ],
+  [
+   "Nikola Jokić",
+   2026,
+   4.247,
+   91,
+   4
+  ],
+  [
+   "Joel Embiid",
+   2024,
+   5.669,
+   81,
+   13
+  ],
+  [
+   "Karl Malone",
+   1998,
+   6.795,
+   69,
+   17
+  ],
+  [
+   "Kevin Garnett",
+   2005,
+   7.323,
+   64,
+   19
+  ],
+  [
+   "Grant Hill",
+   1997,
+   8.299,
+   53,
+   23
+  ],
+  [
+   "Zion Williamson",
+   2025,
+   9.387,
+   42,
+   27
+  ],
+  [
+   "LeBron James",
+   2013,
+   9.389,
+   42,
+   28
+  ],
+  [
+   "DeMarcus Cousins",
+   2014,
+   9.483,
+   41,
+   29
+  ],
+  [
+   "Shawn Kemp",
+   1999,
+   9.913,
+   38,
+   33
+  ]
+ ],
+ "leaveOneOut": [
+  [
+   "pts_per_100_poss",
+   "Giannis Antetokounmpo",
+   2026,
+   3.312
+  ],
+  [
+   "usg_percent",
+   "Giannis Antetokounmpo",
+   2026,
+   3.312
+  ],
+  [
+   "ts_percent",
+   "Giannis Antetokounmpo",
+   2020,
+   2.839
+  ],
+  [
+   "f_tr",
+   "Nikola Jokić",
+   2024,
+   2.375
+  ],
+  [
+   "percent_fga_from_x3p_range",
+   "Giannis Antetokounmpo",
+   2026,
+   2.286
+  ],
+  [
+   "ast_percent",
+   "Karl Malone",
+   1998,
+   3.027
+  ],
+  [
+   "tov_percent",
+   "Nikola Jokić",
+   2026,
+   2.128
+  ],
+  [
+   "trb_percent",
+   "Shai Gilgeous-Alexander",
+   2026,
+   1.573
+  ],
+  [
+   "stl_percent",
+   "Giannis Antetokounmpo",
+   2026,
+   2.905
+  ],
+  [
+   "blk_percent",
+   "Giannis Antetokounmpo",
+   2022,
+   3.273
+  ]
+ ]
+}
