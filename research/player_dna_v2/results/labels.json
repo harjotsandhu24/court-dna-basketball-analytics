@@ -1,0 +1,60 @@
+{
+ "production weights": {
+  "cuts_score": {
+   "very_similar_at_or_above": 90.0,
+   "similar_at_or_above": 84.1,
+   "some_at_or_above": 74.0,
+   "today_very_similar_at_or_above": 83.9
+  },
+  "closest_match_test": {
+   "very": 0.959,
+   "similar": 0.041,
+   "some": 0.0,
+   "different": 0.0
+  },
+  "own_next_season_test": {
+   "very": 0.516,
+   "similar": 0.393,
+   "some": 0.089,
+   "different": 0.003
+  },
+  "random_pairs": {
+   "very": 0.007,
+   "similar": 0.089,
+   "some": 0.407,
+   "different": 0.497
+  },
+  "closest_match_today_labelled_very_similar": 1.0,
+  "own_next_season_median_score_test": 90.2,
+  "closest_match_median_score_test": 93.9
+ },
+ "equal weights": {
+  "cuts_score": {
+   "very_similar_at_or_above": 90.2,
+   "similar_at_or_above": 84.4,
+   "some_at_or_above": 74.2,
+   "today_very_similar_at_or_above": 84.0
+  },
+  "closest_match_test": {
+   "very": 0.951,
+   "similar": 0.048,
+   "some": 0.001,
+   "different": 0.0
+  },
+  "own_next_season_test": {
+   "very": 0.515,
+   "similar": 0.398,
+   "some": 0.085,
+   "different": 0.002
+  },
+  "random_pairs": {
+   "very": 0.006,
+   "similar": 0.081,
+   "some": 0.412,
+   "different": 0.501
+  },
+  "closest_match_today_labelled_very_similar": 1.0,
+  "own_next_season_median_score_test": 90.3,
+  "closest_match_median_score_test": 93.8
+ }
+}

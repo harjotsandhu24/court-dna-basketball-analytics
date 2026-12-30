@@ -71,14 +71,18 @@ against the qualified pool's mean/std but never contribute to it.
 
 ## Similarity formula
 
+Every feature counts the same (1/12) since Dec 30, 2026; a group's weight is its number of features out of 12. The former
+group weights (20 / 10 / 25 / 20 / 10 / 15%) found a player's own next season in the top 5% less often on held-out seasons
+(86.0% vs 87.4%, in every era, position and minutes band; `research/player_dna_v2/compare.py`).
+
 | Group | Weight | Features |
 |---|---|---|
-| Scoring load | 20% | `pts_per_100_poss`, `usg_percent` |
-| Efficiency | 10% | `ts_percent` |
-| Shot profile | 25% | `f_tr`, `avg_dist_fga`, `percent_fga_from_x0_3_range`, `percent_fga_from_x3p_range` |
-| Playmaking / turnover style | 20% | `ast_percent`, `tov_percent` |
-| Rebounding | 10% | `trb_percent` |
-| Defensive activity | 15% | `stl_percent`, `blk_percent` |
+| Scoring load | 17% (2/12) | `pts_per_100_poss`, `usg_percent` |
+| Efficiency | 8% (1/12) | `ts_percent` |
+| Shot profile | 33% (4/12) | `f_tr`, `avg_dist_fga`, `percent_fga_from_x0_3_range`, `percent_fga_from_x3p_range` |
+| Playmaking / turnover style | 17% (2/12) | `ast_percent`, `tov_percent` |
+| Rebounding | 8% (1/12) | `trb_percent` |
+| Defensive activity | 17% (2/12) | `stl_percent`, `blk_percent` |
 
 ```
 weighted_RMS_distance = sqrt( Σ weight_i × (a_i − b_i)² / Σ weight_i )

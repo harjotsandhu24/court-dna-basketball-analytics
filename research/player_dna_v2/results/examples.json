@@ -1,0 +1,93 @@
+[
+ {
+  "season": "Nikola Joki\u0107 2022",
+  "before": [
+   "Giannis Antetokounmpo 2020 (85.8, very similar)",
+   "LeBron James 2018 (84.3, very similar)",
+   "Russell Westbrook 2017 (83.0)"
+  ],
+  "after": [
+   "Giannis Antetokounmpo 2020 (85.5)",
+   "LeBron James 2018 (85.2)",
+   "Kevin Garnett 2005 (83.7)"
+  ]
+ },
+ {
+  "season": "Stephen Curry 2016",
+  "before": [
+   "Manu Gin\u00f3bili 2008 (88.5, very similar)",
+   "Gilbert Arenas 2006 (87.2, very similar)",
+   "James Harden 2019 (85.4, very similar)"
+  ],
+  "after": [
+   "Manu Gin\u00f3bili 2008 (88.3)",
+   "Gilbert Arenas 2006 (87.2)",
+   "Kobe Bryant 2003 (84.8)"
+  ]
+ },
+ {
+  "season": "Shaquille O'Neal 2000",
+  "before": [
+   "David Robinson 1998 (90.3, very similar)",
+   "Tim Duncan 2004 (89.1, very similar)",
+   "Yao Ming 2006 (87.4, very similar)"
+  ],
+  "after": [
+   "David Robinson 1998 (90.0)",
+   "Tim Duncan 2004 (88.6)",
+   "Yao Ming 2007 (87.1)"
+  ]
+ },
+ {
+  "season": "Tim Duncan 2003",
+  "before": [
+   "Pau Gasol 2007 (92.1, very similar)",
+   "Jonas Valan\u010di\u016bnas 2019 (91.0, very similar)",
+   "Karl-Anthony Towns 2019 (90.7, very similar)"
+  ],
+  "after": [
+   "Pau Gasol 2007 (92.5)",
+   "Patrick Ewing 1997 (91.0)",
+   "Jonas Valan\u010di\u016bnas 2019 (91.0)"
+  ]
+ },
+ {
+  "season": "LeBron James 2013",
+  "before": [
+   "Kevin Durant 2014 (88.5, very similar)",
+   "Dwyane Wade 2006 (88.5, very similar)",
+   "Nikola Joki\u0107 2025 (87.8, very similar)"
+  ],
+  "after": [
+   "Dwyane Wade 2006 (89.1)",
+   "Nikola Joki\u0107 2025 (88.4)",
+   "Grant Hill 2000 (88.4)"
+  ]
+ },
+ {
+  "season": "James Harden 2019",
+  "before": [
+   "LeBron James 2015 (89.9, very similar)",
+   "Luka Don\u010di\u0107 2026 (88.6, very similar)",
+   "Dwyane Wade 2007 (88.5, very similar)"
+  ],
+  "after": [
+   "LeBron James 2010 (89.5)",
+   "Luka Don\u010di\u0107 2025 (88.7)",
+   "Manu Gin\u00f3bili 2008 (88.4)"
+  ]
+ },
+ {
+  "season": "Allen Iverson 2001",
+  "before": [
+   "Kobe Bryant 2006 (91.0, very similar)",
+   "De'Aaron Fox 2024 (90.2, very similar)",
+   "Gilbert Arenas 2007 (89.7, very similar)"
+  ],
+  "after": [
+   "De'Aaron Fox 2024 (90.8)",
+   "Kobe Bryant 2006 (90.7)",
+   "Donovan Mitchell 2024 (89.6)"
+  ]
+ }
+]

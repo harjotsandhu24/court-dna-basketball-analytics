@@ -1,6 +1,6 @@
 "use client";
 
-import { PAIR_SCORE_PERCENTILES } from "@/lib/styleMatchScale";
+import { PAIR_SCORE_PERCENTILES, VERY_SIMILAR_MIN } from "@/lib/styleMatchScale";
 import { ARCHETYPE_RULES } from "@/lib/archetypeRules";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { useEffect, useState } from "react";
@@ -144,8 +144,10 @@ export default function MethodologyPage() {
           pairs of different players&rsquo; qualified seasons, the middle score is {PAIR_SCORE_PERCENTILES[50]}, the middle half of pairs falls between{" "}
           {PAIR_SCORE_PERCENTILES[25]} and {PAIR_SCORE_PERCENTILES[75]}, and only 10% score above {PAIR_SCORE_PERCENTILES[90]}. So next to the score, Compare
           says how it ranks among all pairs (&ldquo;more alike than 30% of player-season pairs&rdquo;) and uses those landmarks for a short description:
-          top 10% &ldquo;Very similar styles&rdquo;, the next 15% &ldquo;Similar styles&rdquo;, the middle half &ldquo;Some similarities, some
-          differences&rdquo;, and the bottom quarter &ldquo;Different playing styles&rdquo;. The score itself is unchanged.
+          &ldquo;Very similar styles&rdquo; from {VERY_SIMILAR_MIN}, as alike as the 10% most consistent back-to-back seasons of the same player
+          (so about half of all closest matches reach it); &ldquo;Similar styles&rdquo; for the rest of the top 10% of pairs; &ldquo;Some
+          similarities, some differences&rdquo; down to the bottom quarter; and &ldquo;Different playing styles&rdquo; below that. The score
+          itself is unchanged.
           {LIVE && " It is a different measure from DNA Daily’s game match (below), which ranks a single game against past seasons."}
         </p>
       </Section>

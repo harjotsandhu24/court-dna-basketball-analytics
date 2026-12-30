@@ -51,17 +51,17 @@ class FeatureGroup:
 FEATURE_GROUPS = [
     FeatureGroup(
         name="Scoring load",
-        weight=0.20,
+        weight=2 / 12,
         features=("pts_per_100_poss", "usg_percent"),
     ),
     FeatureGroup(
         name="Efficiency",
-        weight=0.10,
+        weight=1 / 12,
         features=("ts_percent",),
     ),
     FeatureGroup(
         name="Shot profile",
-        weight=0.25,
+        weight=4 / 12,
         features=(
             "f_tr",
             "avg_dist_fga",
@@ -71,17 +71,17 @@ FEATURE_GROUPS = [
     ),
     FeatureGroup(
         name="Playmaking / turnover style",
-        weight=0.20,
+        weight=2 / 12,
         features=("ast_percent", "tov_percent"),
     ),
     FeatureGroup(
         name="Rebounding",
-        weight=0.10,
+        weight=1 / 12,
         features=("trb_percent",),
     ),
     FeatureGroup(
         name="Defensive activity",
-        weight=0.15,
+        weight=2 / 12,
         features=("stl_percent", "blk_percent"),
     ),
 ]
@@ -89,7 +89,10 @@ FEATURE_GROUPS = [
 # Flat list of every feature used in the similarity vector, in a fixed order.
 SIMILARITY_FEATURES = [f for g in FEATURE_GROUPS for f in g.features]
 
-# Per-feature weight = group weight / number of features in that group.
+# Per-feature weight = group weight / number of features in that group. Since Dec 30, 2026 every feature counts the
+# same (1/12): on held-out seasons equal weights found a player's own next season more often than the former
+# 0.20/0.10/0.25/0.20/0.10/0.15 group weights, in every era, position and minutes band
+# (research/player_dna_v2/compare.py). The groups are kept for display.
 FEATURE_WEIGHTS = {
     f: g.weight / len(g.features) for g in FEATURE_GROUPS for f in g.features
 }

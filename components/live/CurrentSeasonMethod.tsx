@@ -68,7 +68,7 @@ export default function CurrentSeasonMethod() {
           <h3 className="text-lg font-semibold text-ink">Historical Style Matches for current players</h3>
           <p>
             <strong>Same model, same inputs.</strong> A current player is compared with the {seasonLabel(SEASON_MIN)} to {seasonBefore} archive
-            using the original Style Match unchanged: the same 12 features, group weights, 1st/99th-percentile clipping,
+            using the same Style Match as the completed seasons: the same 12 features, equal feature weights, 1st/99th-percentile clipping,
             season-relative z-scores within the qualified cohort, weighted distance and 0&ndash;100 conversion. The 12
             inputs are rebuilt from game logs and play-by-play with Basketball-Reference&rsquo;s formulas (team-relative
             rates against the team&rsquo;s own totals; shot distance from the shot coordinates), rounded to the precision

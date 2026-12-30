@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "fs";
 import path from "path";
 import { similarityIndex } from "../lib/similarity";
-import { PAIR_SCORE_PERCENTILES, styleMatchBand, styleMatchPercentile, styleMatchContext } from "../lib/styleMatchScale";
+import { PAIR_SCORE_PERCENTILES, styleMatchBand, styleMatchPercentile, styleMatchContext, VERY_SIMILAR_MIN } from "../lib/styleMatchScale";
 
 const pool = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "data", "similarity_pool.json"), "utf8"));
 const rows: { player_id: string; vector: Record<string, number> }[] = Array.isArray(pool) ? pool : pool.players ?? pool.entries ?? Object.values(pool);
@@ -20,12 +20,28 @@ describe("Style Match interpretation (score distribution, Dec 2026)", () => {
     for (let p = 1; p <= 100; p++) expect(PAIR_SCORE_PERCENTILES[p]).toBeGreaterThanOrEqual(PAIR_SCORE_PERCENTILES[p - 1]);
     let last = -1; for (let x = 30; x <= 100; x += 0.5) { const p = styleMatchPercentile(x); expect(p).toBeGreaterThanOrEqual(last); last = p; }
   });
-  it("labels follow the distribution's quartiles and top decile", () => {
-    expect(styleMatchBand(69)).toMatchObject({ band: "some", percentile: 30 }); // Kidd 2001-02 vs Durant 2007-08
-    expect(styleMatchBand(90).band).toBe("very");
-    expect(styleMatchBand(82).band).toBe("similar");
-    expect(styleMatchBand(60).band).toBe("different");
-    expect(styleMatchContext(69)).toBe("More alike than 30% of player pairs since 1996-97");
+  it("labels: very similar = a player's most consistent back-to-back seasons; similar = top 10% of pairs; quartile below", () => {
+    expect(VERY_SIMILAR_MIN).toBe(93.9);
+    expect(styleMatchBand(94).band).toBe("very");
+    expect(styleMatchBand(93.8).band).toBe("similar");
+    expect(styleMatchBand(PAIR_SCORE_PERCENTILES[90]).band).toBe("similar");
+    expect(styleMatchBand(PAIR_SCORE_PERCENTILES[90] - 0.2).band).toBe("some");
+    expect(styleMatchBand(PAIR_SCORE_PERCENTILES[25]).band).toBe("some");
+    expect(styleMatchBand(PAIR_SCORE_PERCENTILES[25] - 0.2).band).toBe("different");
+    expect(styleMatchContext(69)).toMatch(/^More alike than \d+% of player pairs since 1996-97$/);
+  });
+  // Dec 30 audit: under the old random-pair bands 100% of closest matches were "Very similar".
+  it("not every closest match is very similar (about half reach the bar)", () => {
+    const sample = rows.filter((_, i) => i % 40 === 0);
+    let very = 0;
+    for (const a of sample) {
+      let best = -1;
+      for (const b of rows) if (b.player_id !== a.player_id) best = Math.max(best, similarityIndex(a.vector, b.vector));
+      if (styleMatchBand(best).band === "very") very++;
+    }
+    const share = very / sample.length;
+    expect(share).toBeGreaterThan(0.35);
+    expect(share).toBeLessThan(0.65);
   });
   it("does not change the score itself", () => {
     const a = rows[0].vector, b = rows[1].vector;
