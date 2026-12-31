@@ -256,8 +256,9 @@ function PercentileGraphic({ value, weak, scale }: { value: number | null; weak:
       <span className={`mt-1 font-bold uppercase tracking-[0.14em] text-ink ${lead ? "text-[10.5px] sm:text-[13px]" : "text-[10px]"}`}>percentile</span>
       {/* The strength in the same outlined pill at every width (owner, Dec 16 audit, finding 10); phones use a smaller,
           wrapping pill so the graphic stays narrow enough to share the band. */}
+      {/* 4.75rem: "Very close match" wraps to two lines at 390 px instead of pushing into the season and team (Dec 30 preview check). */}
       <span className={`mt-1.5 hidden whitespace-nowrap rounded-full border font-display uppercase italic tracking-wide sm:inline-block ${lead ? "px-3 py-0.5 text-[15px]" : "px-2.5 py-0.5 text-xs"} ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`}>{word}</span>
-      <span className={`mt-1 max-w-[6rem] rounded-[0.6rem] border px-1.5 py-0.5 font-display text-[10.5px] uppercase italic leading-tight tracking-wide sm:hidden ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`} data-percentile-pill-phone>{word}</span>
+      <span className={`mt-1 max-w-[4.75rem] rounded-[0.6rem] border px-1.5 py-0.5 font-display text-[10.5px] uppercase italic leading-tight tracking-wide sm:hidden ${weak ? "border-line-strong text-stone-light" : "border-court-orange bg-court-orange/10 text-court-orange-bright"}`} data-percentile-pill-phone>{word}</span>
     </span>
   );
 }
