@@ -1,0 +1,2541 @@
+{
+ "variants": {
+  "prod": {
+   "label": "Production (gsr-7)",
+   "maxDistance": 6.618,
+   "qualityBarPct": 73,
+   "rows": [
+    {
+     "game": "Luka Dončić 2022-12-27 60/21/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       3.31,
+       97,
+       "ok"
+      ],
+      [
+       "Nikola Jokić 2025-26",
+       4.25,
+       93,
+       "ok"
+      ],
+      [
+       "Joel Embiid 2023-24",
+       5.67,
+       82,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.21,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "ts_percent",
+      "f_tr",
+      "ast_percent",
+      "trb_percent"
+     ],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.31,
+       0.194,
+       0.075
+      ],
+      [
+       "tov_percent",
+       0.286,
+       8.953,
+       13.2
+      ],
+      [
+       "stl_percent",
+       0.123,
+       2.155,
+       1.6
+      ]
+     ]
+    },
+    {
+     "game": "Kobe Bryant 2006-01-22 81/6/2",
+     "matches": [
+      [
+       "Shai Gilgeous-Alexander 2023-24",
+       2.46,
+       99,
+       "ok"
+      ],
+      [
+       "Kawhi Leonard 2016-17",
+       2.97,
+       98,
+       "ok"
+      ],
+      [
+       "Dwyane Wade 2005-06",
+       4.38,
+       92,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.13,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "ts_percent",
+      "tov_percent",
+      "stl_percent"
+     ],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.312,
+       0.739,
+       0.636
+      ],
+      [
+       "tov_percent",
+       0.271,
+       5.19,
+       8.4
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.181,
+       0.283,
+       0.181
+      ]
+     ]
+    },
+    {
+     "game": "Luka Dončić 2024-01-26 73/10/7",
+     "matches": [
+      [
+       "Kevin Durant 2013-14",
+       4.23,
+       93,
+       "ok"
+      ],
+      [
+       "Kevin Love 2013-14",
+       4.3,
+       92,
+       "ok"
+      ],
+      [
+       "Blake Griffin 2018-19",
+       4.57,
+       91,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.01,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "ts_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.287,
+       1.043,
+       1.7
+      ],
+      [
+       "blk_percent",
+       0.259,
+       0,
+       1.5
+      ],
+      [
+       "trb_percent",
+       0.256,
+       14.704,
+       10.8
+      ]
+     ]
+    },
+    {
+     "game": "Devin Booker 2017-03-24 70/8/6",
+     "matches": [
+      [
+       "Shai Gilgeous-Alexander 2023-24",
+       2.05,
+       99,
+       "ok"
+      ],
+      [
+       "Dwyane Wade 2005-06",
+       2.05,
+       99,
+       "ok"
+      ],
+      [
+       "Jimmy Butler 2016-17",
+       4.38,
+       92,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "f_tr"
+     ],
+     "top3drivers": [
+      [
+       "f_tr",
+       0.34,
+       0.65,
+       0.436
+      ],
+      [
+       "ast_percent",
+       0.276,
+       38.621,
+       29.8
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.175,
+       0.275,
+       0.181
+      ]
+     ]
+    },
+    {
+     "game": "Joel Embiid 2024-01-22 70/18/5",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2024-25",
+       3.47,
+       96,
+       "ok"
+      ],
+      [
+       "Karl Malone 1996-97",
+       7.81,
+       60,
+       "beyond bar"
+      ],
+      [
+       "Zion Williamson 2024-25",
+       8.65,
+       51,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.84,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "tov_percent",
+      "trb_percent"
+     ],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.623,
+       1.919,
+       11.2
+      ],
+      [
+       "trb_percent",
+       0.139,
+       25.918,
+       19
+      ],
+      [
+       "ts_percent",
+       0.137,
+       0.685,
+       0.625
+      ]
+     ]
+    },
+    {
+     "game": "Damian Lillard 2023-02-26 71/6/6",
+     "matches": [
+      [
+       "Isaiah Thomas 2016-17",
+       5.68,
+       82,
+       "ok"
+      ],
+      [
+       "Stephon Marbury 2000-01",
+       6.64,
+       72,
+       "beyond bar"
+      ],
+      [
+       "Tracy McGrady 2003-04",
+       6.88,
+       70,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.36,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "ts_percent",
+      "ast_percent",
+      "tov_percent",
+      "stl_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.268,
+       4.333,
+       10.7
+      ],
+      [
+       "trb_percent",
+       0.267,
+       8.649,
+       4.4
+      ],
+      [
+       "stl_percent",
+       0.244,
+       0,
+       1.4
+      ]
+     ]
+    },
+    {
+     "game": "James Harden 2018-01-30 60/10/11",
+     "matches": [
+      [
+       "LeBron James 2009-10",
+       2.8,
+       98,
+       "ok"
+      ],
+      [
+       "Luka Dončić 2025-26",
+       3.56,
+       96,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       5.72,
+       81,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.39,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "ts_percent",
+      "ast_percent",
+      "stl_percent"
+     ],
+     "top3drivers": [
+      [
+       "f_tr",
+       0.337,
+       0.6,
+       0.506
+      ],
+      [
+       "stl_percent",
+       0.238,
+       4.55,
+       2.2
+      ],
+      [
+       "trb_percent",
+       0.229,
+       14.161,
+       11.1
+      ]
+     ]
+    },
+    {
+     "game": "Russell Westbrook 2019-04-02 20/20/21",
+     "matches": [
+      [
+       "Dejounte Murray 2021-22",
+       7.95,
+       59,
+       "beyond bar"
+      ],
+      [
+       "LaMelo Ball 2020-21",
+       11.73,
+       26,
+       "beyond bar"
+      ],
+      [
+       "Terrell Brandon 1998-99",
+       11.96,
+       25,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 1.04,
+     "capped": [
+      "ts_percent",
+      "ast_percent",
+      "trb_percent",
+      "stl_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.443,
+       29.318,
+       12.5
+      ],
+      [
+       "ts_percent",
+       0.143,
+       0.411,
+       0.533
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.138,
+       0.391,
+       0.237
+      ]
+     ]
+    },
+    {
+     "game": "Kevin Love 2010-11-12 31/31/5",
+     "matches": [
+      [
+       "Blake Griffin 2010-11",
+       3.99,
+       94,
+       "ok"
+      ],
+      [
+       "LaMarcus Aldridge 2013-14",
+       4.14,
+       93,
+       "ok"
+      ],
+      [
+       "Zach Randolph 2016-17",
+       4.18,
+       93,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.04,
+     "capped": [
+      "trb_percent",
+      "stl_percent"
+     ],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.308,
+       6.173,
+       11.7
+      ],
+      [
+       "ts_percent",
+       0.248,
+       0.51,
+       0.549
+      ],
+      [
+       "trb_percent",
+       0.156,
+       36.97,
+       18.6
+      ]
+     ]
+    },
+    {
+     "game": "Rajon Rondo 2010-10-29 10/10/24",
+     "matches": [
+      [
+       "Ben Simmons 2024-25",
+       8.84,
+       50,
+       "beyond bar"
+      ],
+      [
+       "Evan Turner 2018-19",
+       9.88,
+       40,
+       "beyond bar"
+      ],
+      [
+       "Isaiah Collier 2024-25",
+       9.99,
+       39,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.2,
+     "capped": [
+      "ts_percent",
+      "ast_percent",
+      "tov_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "f_tr",
+       0.369,
+       0.5,
+       0.148
+      ],
+      [
+       "usg_percent",
+       0.187,
+       19.597,
+       13.2
+      ],
+      [
+       "blk_percent",
+       0.142,
+       0,
+       2
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2022-12-18 40/27/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       3.71,
+       95,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2017-18",
+       6.5,
+       74,
+       "ok"
+      ],
+      [
+       "Grant Hill 1996-97",
+       6.68,
+       72,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.43,
+     "capped": [
+      "pts_per_100_poss",
+      "usg_percent",
+      "f_tr",
+      "ast_percent",
+      "trb_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.425,
+       0,
+       2.3
+      ],
+      [
+       "stl_percent",
+       0.165,
+       2.324,
+       1.6
+      ],
+      [
+       "ts_percent",
+       0.15,
+       0.597,
+       0.658
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2025-03-07 31/21/22",
+     "matches": [
+      [
+       "Dejounte Murray 2021-22",
+       6.32,
+       76,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2018-19",
+       7.19,
+       67,
+       "beyond bar"
+      ],
+      [
+       "Jalen Johnson 2025-26",
+       8.1,
+       57,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.26,
+     "capped": [
+      "ast_percent",
+      "trb_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.506,
+       32.182,
+       12.5
+      ],
+      [
+       "ts_percent",
+       0.303,
+       0.665,
+       0.533
+      ],
+      [
+       "pts_per_100_poss",
+       0.037,
+       34.486,
+       29.2
+      ]
+     ]
+    },
+    {
+     "game": "Javonte Green 2025-11-17 20/4/0",
+     "matches": [
+      [
+       "Antawn Jamison 2003-04",
+       4.95,
+       88,
+       "ok"
+      ],
+      [
+       "Ronnie Brewer 2007-08",
+       4.98,
+       87,
+       "ok"
+      ],
+      [
+       "Olivier-Maxence Prosper 2025-26",
+       5.47,
+       84,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.01,
+     "capped": [
+      "ts_percent",
+      "ast_percent",
+      "tov_percent",
+      "stl_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.332,
+       3.496,
+       1.8
+      ],
+      [
+       "trb_percent",
+       0.201,
+       8.228,
+       11.9
+      ],
+      [
+       "f_tr",
+       0.185,
+       0.455,
+       0.322
+      ]
+     ]
+    },
+    {
+     "game": "Zach LaVine 2025-11-22 15/2/3",
+     "matches": [
+      [
+       "Avery Bradley 2012-13",
+       1.11,
+       99,
+       "ok"
+      ],
+      [
+       "Aaron Holiday 2020-21",
+       1.47,
+       99,
+       "ok"
+      ],
+      [
+       "Dion Waiters 2014-15",
+       1.52,
+       99,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.2,
+     "capped": [
+      "trb_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.296,
+       0,
+       1
+      ],
+      [
+       "ast_percent",
+       0.221,
+       10.073,
+       11.6
+      ],
+      [
+       "stl_percent",
+       0.157,
+       2.742,
+       2.3
+      ]
+     ]
+    },
+    {
+     "game": "Alperen Sengun 2026-01-01 20/6/6",
+     "matches": [
+      [
+       "Jimmy Butler 2022-23",
+       4.18,
+       93,
+       "ok"
+      ],
+      [
+       "Zion Williamson 2025-26",
+       4.68,
+       90,
+       "ok"
+      ],
+      [
+       "Montrezl Harrell 2018-19",
+       4.78,
+       89,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.12,
+     "capped": [],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.373,
+       0,
+       0.116
+      ],
+      [
+       "blk_percent",
+       0.229,
+       3.099,
+       1
+      ],
+      [
+       "usg_percent",
+       0.125,
+       21.457,
+       25.6
+      ]
+     ]
+    },
+    {
+     "game": "Alex Sarr 2026-01-07 15/7/3",
+     "matches": [
+      [
+       "Greg Monroe 2017-18",
+       2.9,
+       98,
+       "ok"
+      ],
+      [
+       "Nerlens Noel 2016-17",
+       3.09,
+       97,
+       "ok"
+      ],
+      [
+       "Day'Ron Sharpe 2025-26",
+       3.17,
+       97,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.05,
+     "capped": [
+      "ts_percent",
+      "tov_percent",
+      "stl_percent"
+     ],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.275,
+       3.602,
+       2.1
+      ],
+      [
+       "ts_percent",
+       0.189,
+       0.845,
+       0.598
+      ],
+      [
+       "blk_percent",
+       0.186,
+       3.811,
+       1.8
+      ]
+     ]
+    },
+    {
+     "game": "Derik Queen 2026-01-11 10/3/6",
+     "matches": [
+      [
+       "David West 2016-17",
+       4.8,
+       89,
+       "ok"
+      ],
+      [
+       "Ausar Thompson 2025-26",
+       5.1,
+       87,
+       "ok"
+      ],
+      [
+       "Dennis Smith Jr. 2021-22",
+       5.28,
+       85,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.08,
+     "capped": [
+      "tov_percent",
+      "stl_percent"
+     ],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.279,
+       0,
+       0.032
+      ],
+      [
+       "trb_percent",
+       0.263,
+       8.017,
+       13
+      ],
+      [
+       "f_tr",
+       0.135,
+       0.375,
+       0.222
+      ]
+     ]
+    },
+    {
+     "game": "De'Andre Hunter 2026-01-14 17/4/4",
+     "matches": [
+      [
+       "Klay Thompson 2021-22",
+       2.73,
+       98,
+       "ok"
+      ],
+      [
+       "CJ McCollum 2020-21",
+       2.94,
+       98,
+       "ok"
+      ],
+      [
+       "Joe Johnson 2011-12",
+       2.98,
+       98,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.08,
+     "capped": [
+      "f_tr",
+      "stl_percent",
+      "blk_percent"
+     ],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.349,
+       0.654,
+       0.547
+      ],
+      [
+       "ast_percent",
+       0.263,
+       25.806,
+       16.1
+      ],
+      [
+       "blk_percent",
+       0.135,
+       0,
+       1.7
+      ]
+     ]
+    }
+   ]
+  },
+  "era_raw": {
+   "label": "Era reference, no clipping",
+   "maxDistance": 15.325,
+   "qualityBarPct": 38,
+   "rows": [
+    {
+     "game": "Luka Dončić 2022-12-27 60/21/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       12.29,
+       55,
+       "ok"
+      ],
+      [
+       "Joel Embiid 2023-24",
+       13.19,
+       49,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       16.4,
+       33,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.24,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.248,
+       64.665,
+       47
+      ],
+      [
+       "ast_percent",
+       0.197,
+       55.137,
+       38.7
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.129,
+       0.194,
+       0.075
+      ]
+     ]
+    },
+    {
+     "game": "Kobe Bryant 2006-01-22 81/6/2",
+     "matches": [
+      [
+       "Tracy McGrady 2002-03",
+       36.31,
+       2,
+       "beyond bar"
+      ],
+      [
+       "James Harden 2018-19",
+       36.37,
+       2,
+       "beyond bar"
+      ],
+      [
+       "Michael Jordan 1996-97",
+       41.02,
+       1,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.01,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.49,
+       95.71,
+       42
+      ],
+      [
+       "usg_percent",
+       0.297,
+       55.828,
+       35.2
+      ],
+      [
+       "ts_percent",
+       0.136,
+       0.739,
+       0.564
+      ]
+     ]
+    },
+    {
+     "game": "Luka Dončić 2024-01-26 73/10/7",
+     "matches": [
+      [
+       "Kevin Durant 2013-14",
+       20.74,
+       17,
+       "beyond bar"
+      ],
+      [
+       "LeBron James 2013-14",
+       24.41,
+       10,
+       "beyond bar"
+      ],
+      [
+       "Karl Malone 1997-98",
+       25.83,
+       8,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 1.32,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.385,
+       0.912,
+       0.635
+      ],
+      [
+       "pts_per_100_poss",
+       0.355,
+       76.156,
+       41.8
+      ],
+      [
+       "usg_percent",
+       0.068,
+       42.178,
+       33
+      ]
+     ]
+    },
+    {
+     "game": "Devin Booker 2017-03-24 70/8/6",
+     "matches": [
+      [
+       "James Harden 2018-19",
+       14.08,
+       44,
+       "ok"
+      ],
+      [
+       "Dwyane Wade 2008-09",
+       15.86,
+       36,
+       "beyond bar"
+      ],
+      [
+       "Russell Westbrook 2014-15",
+       17.62,
+       28,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.34,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.285,
+       68.385,
+       48.2
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.233,
+       0.275,
+       0.539
+      ],
+      [
+       "usg_percent",
+       0.174,
+       49.973,
+       40.5
+      ]
+     ]
+    },
+    {
+     "game": "Joel Embiid 2024-01-22 70/18/5",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       32.83,
+       3,
+       "beyond bar"
+      ],
+      [
+       "Shaquille O'Neal 1998-99",
+       38.05,
+       1,
+       "beyond bar"
+      ],
+      [
+       "Karl Malone 1996-97",
+       38.38,
+       1,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.89,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.42,
+       95.586,
+       47
+      ],
+      [
+       "usg_percent",
+       0.309,
+       57.582,
+       37
+      ],
+      [
+       "tov_percent",
+       0.209,
+       1.919,
+       13.2
+      ]
+     ]
+    },
+    {
+     "game": "Damian Lillard 2023-02-26 71/6/6",
+     "matches": [
+      [
+       "Tracy McGrady 2002-03",
+       31.32,
+       3,
+       "beyond bar"
+      ],
+      [
+       "Isaiah Thomas 2016-17",
+       31.74,
+       3,
+       "beyond bar"
+      ],
+      [
+       "Kevin Durant 2013-14",
+       33.39,
+       3,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.09,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.319,
+       86.501,
+       42
+      ],
+      [
+       "stl_percent",
+       0.247,
+       0,
+       2.2
+      ],
+      [
+       "usg_percent",
+       0.171,
+       53.157,
+       35.2
+      ]
+     ]
+    },
+    {
+     "game": "James Harden 2018-01-30 60/10/11",
+     "matches": [
+      [
+       "LeBron James 2009-10",
+       21.93,
+       15,
+       "beyond bar"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       23.39,
+       12,
+       "beyond bar"
+      ],
+      [
+       "Luka Dončić 2025-26",
+       24.45,
+       10,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.28,
+     "capped": [],
+     "top3drivers": [
+      [
+       "pts_per_100_poss",
+       0.296,
+       68.249,
+       40
+      ],
+      [
+       "ts_percent",
+       0.228,
+       0.791,
+       0.604
+      ],
+      [
+       "stl_percent",
+       0.156,
+       4.55,
+       2.2
+      ]
+     ]
+    },
+    {
+     "game": "Russell Westbrook 2019-04-02 20/20/21",
+     "matches": [
+      [
+       "Dejounte Murray 2021-22",
+       33,
+       3,
+       "beyond bar"
+      ],
+      [
+       "Nikola Jokić 2025-26",
+       33.31,
+       3,
+       "beyond bar"
+      ],
+      [
+       "LeBron James 2019-20",
+       34.07,
+       2,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.05,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ast_percent",
+       0.463,
+       74.933,
+       40.6
+      ],
+      [
+       "trb_percent",
+       0.337,
+       29.318,
+       12.5
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.069,
+       0.391,
+       0.237
+      ]
+     ]
+    },
+    {
+     "game": "Kevin Love 2010-11-12 31/31/5",
+     "matches": [
+      [
+       "Karl-Anthony Towns 2025-26",
+       19.03,
+       23,
+       "beyond bar"
+      ],
+      [
+       "Tim Duncan 2008-09",
+       19.67,
+       21,
+       "beyond bar"
+      ],
+      [
+       "Jonas Valančiūnas 2022-23",
+       20.43,
+       18,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.14,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.489,
+       36.97,
+       21.4
+      ],
+      [
+       "stl_percent",
+       0.179,
+       0,
+       1.4
+      ],
+      [
+       "tov_percent",
+       0.127,
+       6.173,
+       13.3
+      ]
+     ]
+    },
+    {
+     "game": "Rajon Rondo 2010-10-29 10/10/24",
+     "matches": [
+      [
+       "Mark Jackson 1996-97",
+       16.17,
+       34,
+       "beyond bar"
+      ],
+      [
+       "Ricky Rubio 2014-15",
+       17.14,
+       30,
+       "beyond bar"
+      ],
+      [
+       "Isaiah Collier 2024-25",
+       18.46,
+       25,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.19,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.288,
+       0.342,
+       0.525
+      ],
+      [
+       "ast_percent",
+       0.241,
+       63.905,
+       48.2
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.156,
+       0.083,
+       0.262
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2022-12-18 40/27/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2019-20",
+       10.62,
+       66,
+       "ok"
+      ],
+      [
+       "Joel Embiid 2021-22",
+       18.06,
+       26,
+       "beyond bar"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       18.65,
+       24,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 2.33,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.412,
+       31.707,
+       22.1
+      ],
+      [
+       "blk_percent",
+       0.27,
+       0,
+       3
+      ],
+      [
+       "ast_percent",
+       0.105,
+       44.347,
+       34.2
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2025-03-07 31/21/22",
+     "matches": [
+      [
+       "Russell Westbrook 2018-19",
+       19.08,
+       23,
+       "beyond bar"
+      ],
+      [
+       "LeBron James 2019-20",
+       22.03,
+       14,
+       "beyond bar"
+      ],
+      [
+       "Chris Paul 2008-09",
+       23.58,
+       11,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.94,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.514,
+       32.182,
+       15.8
+      ],
+      [
+       "ast_percent",
+       0.182,
+       62.314,
+       46.5
+      ],
+      [
+       "ts_percent",
+       0.156,
+       0.665,
+       0.501
+      ]
+     ]
+    },
+    {
+     "game": "Javonte Green 2025-11-17 20/4/0",
+     "matches": [
+      [
+       "Antawn Jamison 2003-04",
+       8.62,
+       78,
+       "ok"
+      ],
+      [
+       "Ronnie Brewer 2007-08",
+       10.96,
+       63,
+       "ok"
+      ],
+      [
+       "Rui Hachimura 2023-24",
+       11.16,
+       62,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.49,
+     "capped": [],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.206,
+       3.496,
+       1.8
+      ],
+      [
+       "tov_percent",
+       0.197,
+       0,
+       7.2
+      ],
+      [
+       "ast_percent",
+       0.154,
+       0,
+       4.7
+      ]
+     ]
+    },
+    {
+     "game": "Zach LaVine 2025-11-22 15/2/3",
+     "matches": [
+      [
+       "Avery Bradley 2012-13",
+       1.56,
+       99,
+       "ok"
+      ],
+      [
+       "Aaron Holiday 2020-21",
+       1.63,
+       99,
+       "ok"
+      ],
+      [
+       "Trey Burke 2020-21",
+       1.75,
+       99,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.04,
+     "capped": [],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.301,
+       0,
+       1
+      ],
+      [
+       "trb_percent",
+       0.249,
+       3.577,
+       4.6
+      ],
+      [
+       "ast_percent",
+       0.154,
+       10.073,
+       11.6
+      ]
+     ]
+    },
+    {
+     "game": "Alperen Sengun 2026-01-01 20/6/6",
+     "matches": [
+      [
+       "Jimmy Butler 2022-23",
+       4.38,
+       97,
+       "ok"
+      ],
+      [
+       "Zion Williamson 2025-26",
+       4.62,
+       96,
+       "ok"
+      ],
+      [
+       "Montrezl Harrell 2018-19",
+       4.7,
+       96,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.06,
+     "capped": [],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.351,
+       0,
+       0.116
+      ],
+      [
+       "blk_percent",
+       0.216,
+       3.099,
+       1
+      ],
+      [
+       "f_tr",
+       0.136,
+       0.5,
+       0.625
+      ]
+     ]
+    },
+    {
+     "game": "Alex Sarr 2026-01-07 15/7/3",
+     "matches": [
+      [
+       "Cole Aldrich 2015-16",
+       8.41,
+       80,
+       "ok"
+      ],
+      [
+       "Day'Ron Sharpe 2025-26",
+       8.67,
+       78,
+       "ok"
+      ],
+      [
+       "Isaiah Hartenstein 2021-22",
+       9.16,
+       75,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.05,
+     "capped": [],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.366,
+       31.056,
+       19.6
+      ],
+      [
+       "ts_percent",
+       0.259,
+       0.845,
+       0.626
+      ],
+      [
+       "blk_percent",
+       0.204,
+       3.811,
+       6.7
+      ]
+     ]
+    },
+    {
+     "game": "Derik Queen 2026-01-11 10/3/6",
+     "matches": [
+      [
+       "David West 2016-17",
+       6.59,
+       88,
+       "ok"
+      ],
+      [
+       "Ben Simmons 2022-23",
+       7.1,
+       86,
+       "ok"
+      ],
+      [
+       "Dennis Smith Jr. 2021-22",
+       7.53,
+       84,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.13,
+     "capped": [],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.251,
+       30.03,
+       22
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.199,
+       0,
+       0.032
+      ],
+      [
+       "trb_percent",
+       0.193,
+       8.017,
+       13
+      ]
+     ]
+    },
+    {
+     "game": "De'Andre Hunter 2026-01-14 17/4/4",
+     "matches": [
+      [
+       "Klay Thompson 2021-22",
+       4.12,
+       98,
+       "ok"
+      ],
+      [
+       "Payton Pritchard 2025-26",
+       4.86,
+       96,
+       "ok"
+      ],
+      [
+       "Isaiah Rider 1997-98",
+       5.08,
+       95,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.21,
+     "capped": [],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.28,
+       0,
+       0.8
+      ],
+      [
+       "ts_percent",
+       0.222,
+       0.654,
+       0.547
+      ],
+      [
+       "ast_percent",
+       0.173,
+       25.806,
+       16.1
+      ]
+     ]
+    }
+   ]
+  },
+  "era_soft3": {
+   "label": "Era reference, soft beyond |z| 3",
+   "maxDistance": 11.389,
+   "qualityBarPct": 54,
+   "rows": [
+    {
+     "game": "Luka Dončić 2022-12-27 60/21/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       7.24,
+       83,
+       "ok"
+      ],
+      [
+       "Joel Embiid 2023-24",
+       9.04,
+       72,
+       "ok"
+      ],
+      [
+       "Nikola Jokić 2021-22",
+       9.89,
+       66,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.49,
+     "capped": [],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.218,
+       0.194,
+       0.075
+      ],
+      [
+       "ast_percent",
+       0.147,
+       55.137,
+       38.7
+      ],
+      [
+       "ts_percent",
+       0.123,
+       0.737,
+       0.658
+      ]
+     ]
+    },
+    {
+     "game": "Kobe Bryant 2006-01-22 81/6/2",
+     "matches": [
+      [
+       "Tracy McGrady 2002-03",
+       8.14,
+       78,
+       "ok"
+      ],
+      [
+       "Michael Jordan 1996-97",
+       11.18,
+       56,
+       "ok"
+      ],
+      [
+       "Kevin Durant 2013-14",
+       11.42,
+       54,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.9,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.402,
+       0.739,
+       0.564
+      ],
+      [
+       "stl_percent",
+       0.226,
+       3.545,
+       2.2
+      ],
+      [
+       "usg_percent",
+       0.171,
+       55.828,
+       35.2
+      ]
+     ]
+    },
+    {
+     "game": "Luka Dončić 2024-01-26 73/10/7",
+     "matches": [
+      [
+       "Kevin Durant 2013-14",
+       7.64,
+       81,
+       "ok"
+      ],
+      [
+       "LeBron James 2013-14",
+       9.64,
+       68,
+       "ok"
+      ],
+      [
+       "Karl Malone 1997-98",
+       10.74,
+       60,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.73,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.295,
+       0.912,
+       0.635
+      ],
+      [
+       "blk_percent",
+       0.184,
+       0,
+       1.5
+      ],
+      [
+       "trb_percent",
+       0.141,
+       14.704,
+       10.8
+      ]
+     ]
+    },
+    {
+     "game": "Devin Booker 2017-03-24 70/8/6",
+     "matches": [
+      [
+       "Dwyane Wade 2008-09",
+       6.37,
+       88,
+       "ok"
+      ],
+      [
+       "LeBron James 2009-10",
+       6.77,
+       86,
+       "ok"
+      ],
+      [
+       "Shai Gilgeous-Alexander 2024-25",
+       7.25,
+       83,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.11,
+     "capped": [],
+     "top3drivers": [
+      [
+       "f_tr",
+       0.415,
+       0.65,
+       0.443
+      ],
+      [
+       "ts_percent",
+       0.264,
+       0.68,
+       0.574
+      ],
+      [
+       "usg_percent",
+       0.116,
+       49.973,
+       36.2
+      ]
+     ]
+    },
+    {
+     "game": "Joel Embiid 2024-01-22 70/18/5",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2025-26",
+       10.92,
+       58,
+       "ok"
+      ],
+      [
+       "Karl Malone 1996-97",
+       14.63,
+       34,
+       "beyond bar"
+      ],
+      [
+       "Shaquille O'Neal 1998-99",
+       15.18,
+       31,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.76,
+     "capped": [],
+     "top3drivers": [
+      [
+       "tov_percent",
+       0.629,
+       1.919,
+       13.2
+      ],
+      [
+       "usg_percent",
+       0.14,
+       57.582,
+       37
+      ],
+      [
+       "trb_percent",
+       0.14,
+       25.918,
+       19.2
+      ]
+     ]
+    },
+    {
+     "game": "Damian Lillard 2023-02-26 71/6/6",
+     "matches": [
+      [
+       "Isaiah Thomas 2016-17",
+       13.91,
+       37,
+       "beyond bar"
+      ],
+      [
+       "Tracy McGrady 2002-03",
+       16.08,
+       27,
+       "beyond bar"
+      ],
+      [
+       "Stephen Curry 2020-21",
+       16.15,
+       27,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.48,
+     "capped": [],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.27,
+       0,
+       1.4
+      ],
+      [
+       "usg_percent",
+       0.139,
+       53.157,
+       34
+      ],
+      [
+       "ts_percent",
+       0.139,
+       0.804,
+       0.625
+      ]
+     ]
+    },
+    {
+     "game": "James Harden 2018-01-30 60/10/11",
+     "matches": [
+      [
+       "LeBron James 2009-10",
+       9.34,
+       70,
+       "ok"
+      ],
+      [
+       "Luka Dončić 2025-26",
+       11.14,
+       56,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       13.16,
+       42,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.93,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ts_percent",
+       0.294,
+       0.791,
+       0.604
+      ],
+      [
+       "stl_percent",
+       0.199,
+       4.55,
+       2.2
+      ],
+      [
+       "f_tr",
+       0.156,
+       0.6,
+       0.506
+      ]
+     ]
+    },
+    {
+     "game": "Russell Westbrook 2019-04-02 20/20/21",
+     "matches": [
+      [
+       "Dejounte Murray 2021-22",
+       17.76,
+       20,
+       "beyond bar"
+      ],
+      [
+       "Jason Kidd 2003-04",
+       20.46,
+       12,
+       "beyond bar"
+      ],
+      [
+       "Nikola Jokić 2018-19",
+       20.89,
+       11,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.48,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.498,
+       29.318,
+       12.5
+      ],
+      [
+       "ast_percent",
+       0.148,
+       74.933,
+       40.6
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.128,
+       0.391,
+       0.237
+      ]
+     ]
+    },
+    {
+     "game": "Kevin Love 2010-11-12 31/31/5",
+     "matches": [
+      [
+       "Tim Duncan 2008-09",
+       11.15,
+       56,
+       "ok"
+      ],
+      [
+       "Karl-Anthony Towns 2016-17",
+       11.37,
+       55,
+       "ok"
+      ],
+      [
+       "Antonio McDyess 2000-01",
+       11.58,
+       53,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.07,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.47,
+       36.97,
+       18.9
+      ],
+      [
+       "percent_fga_from_x3p_range",
+       0.158,
+       0.154,
+       0.002
+      ],
+      [
+       "stl_percent",
+       0.121,
+       0,
+       0.8
+      ]
+     ]
+    },
+    {
+     "game": "Rajon Rondo 2010-10-29 10/10/24",
+     "matches": [
+      [
+       "Isaiah Collier 2024-25",
+       10.42,
+       62,
+       "ok"
+      ],
+      [
+       "Ricky Rubio 2014-15",
+       11.25,
+       56,
+       "ok"
+      ],
+      [
+       "T.J. Ford 2003-04",
+       11.34,
+       55,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.17,
+     "capped": [],
+     "top3drivers": [
+      [
+       "ast_percent",
+       0.479,
+       63.905,
+       34.3
+      ],
+      [
+       "trb_percent",
+       0.207,
+       11.509,
+       6.9
+      ],
+      [
+       "ts_percent",
+       0.126,
+       0.342,
+       0.494
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2022-12-18 40/27/10",
+     "matches": [
+      [
+       "Giannis Antetokounmpo 2019-20",
+       7.77,
+       80,
+       "ok"
+      ],
+      [
+       "Russell Westbrook 2016-17",
+       12.63,
+       45,
+       "beyond bar"
+      ],
+      [
+       "Joel Embiid 2021-22",
+       14.19,
+       36,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.86,
+     "capped": [],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.369,
+       0,
+       3
+      ],
+      [
+       "trb_percent",
+       0.22,
+       31.707,
+       22.1
+      ],
+      [
+       "ast_percent",
+       0.129,
+       44.347,
+       34.2
+      ]
+     ]
+    },
+    {
+     "game": "Nikola Jokić 2025-03-07 31/21/22",
+     "matches": [
+      [
+       "Russell Westbrook 2018-19",
+       12.21,
+       48,
+       "beyond bar"
+      ],
+      [
+       "Dejounte Murray 2021-22",
+       14.17,
+       36,
+       "beyond bar"
+      ],
+      [
+       "LeBron James 2019-20",
+       14.82,
+       33,
+       "beyond bar"
+      ]
+     ],
+     "nearTieZ": 0.56,
+     "capped": [],
+     "top3drivers": [
+      [
+       "trb_percent",
+       0.479,
+       32.182,
+       15.8
+      ],
+      [
+       "ts_percent",
+       0.244,
+       0.665,
+       0.501
+      ],
+      [
+       "f_tr",
+       0.104,
+       0.136,
+       0.306
+      ]
+     ]
+    },
+    {
+     "game": "Javonte Green 2025-11-17 20/4/0",
+     "matches": [
+      [
+       "Antawn Jamison 2003-04",
+       8.2,
+       77,
+       "ok"
+      ],
+      [
+       "Ronnie Brewer 2007-08",
+       10.42,
+       62,
+       "ok"
+      ],
+      [
+       "Rui Hachimura 2023-24",
+       10.69,
+       60,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.47,
+     "capped": [],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.216,
+       3.496,
+       1.8
+      ],
+      [
+       "tov_percent",
+       0.165,
+       0,
+       7.2
+      ],
+      [
+       "ast_percent",
+       0.161,
+       0,
+       4.7
+      ]
+     ]
+    },
+    {
+     "game": "Zach LaVine 2025-11-22 15/2/3",
+     "matches": [
+      [
+       "Avery Bradley 2012-13",
+       1.56,
+       99,
+       "ok"
+      ],
+      [
+       "Aaron Holiday 2020-21",
+       1.63,
+       99,
+       "ok"
+      ],
+      [
+       "Trey Burke 2020-21",
+       1.75,
+       99,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.04,
+     "capped": [],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.301,
+       0,
+       1
+      ],
+      [
+       "trb_percent",
+       0.249,
+       3.577,
+       4.6
+      ],
+      [
+       "ast_percent",
+       0.154,
+       10.073,
+       11.6
+      ]
+     ]
+    },
+    {
+     "game": "Alperen Sengun 2026-01-01 20/6/6",
+     "matches": [
+      [
+       "Jimmy Butler 2022-23",
+       4.37,
+       97,
+       "ok"
+      ],
+      [
+       "Zion Williamson 2025-26",
+       4.62,
+       96,
+       "ok"
+      ],
+      [
+       "Montrezl Harrell 2018-19",
+       4.7,
+       96,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.06,
+     "capped": [],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.352,
+       0,
+       0.116
+      ],
+      [
+       "blk_percent",
+       0.216,
+       3.099,
+       1
+      ],
+      [
+       "f_tr",
+       0.135,
+       0.5,
+       0.625
+      ]
+     ]
+    },
+    {
+     "game": "Alex Sarr 2026-01-07 15/7/3",
+     "matches": [
+      [
+       "Cole Aldrich 2015-16",
+       5.39,
+       93,
+       "ok"
+      ],
+      [
+       "Day'Ron Sharpe 2025-26",
+       5.64,
+       92,
+       "ok"
+      ],
+      [
+       "Isaiah Hartenstein 2021-22",
+       5.88,
+       91,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.05,
+     "capped": [],
+     "top3drivers": [
+      [
+       "blk_percent",
+       0.305,
+       3.811,
+       6.7
+      ],
+      [
+       "tov_percent",
+       0.243,
+       31.056,
+       19.6
+      ],
+      [
+       "ts_percent",
+       0.189,
+       0.845,
+       0.626
+      ]
+     ]
+    },
+    {
+     "game": "Derik Queen 2026-01-11 10/3/6",
+     "matches": [
+      [
+       "David West 2016-17",
+       5.48,
+       93,
+       "ok"
+      ],
+      [
+       "Dennis Smith Jr. 2021-22",
+       6.18,
+       89,
+       "ok"
+      ],
+      [
+       "Ben Simmons 2019-20",
+       6.68,
+       87,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.15,
+     "capped": [],
+     "top3drivers": [
+      [
+       "percent_fga_from_x3p_range",
+       0.239,
+       0,
+       0.032
+      ],
+      [
+       "trb_percent",
+       0.232,
+       8.017,
+       13
+      ],
+      [
+       "stl_percent",
+       0.115,
+       3.635,
+       2.4
+      ]
+     ]
+    },
+    {
+     "game": "De'Andre Hunter 2026-01-14 17/4/4",
+     "matches": [
+      [
+       "Klay Thompson 2021-22",
+       4.12,
+       97,
+       "ok"
+      ],
+      [
+       "Payton Pritchard 2025-26",
+       4.86,
+       95,
+       "ok"
+      ],
+      [
+       "Isaiah Rider 1997-98",
+       5.08,
+       95,
+       "ok"
+      ]
+     ],
+     "nearTieZ": 0.21,
+     "capped": [],
+     "top3drivers": [
+      [
+       "stl_percent",
+       0.28,
+       0,
+       0.8
+      ],
+      [
+       "ts_percent",
+       0.222,
+       0.654,
+       0.547
+      ],
+      [
+       "ast_percent",
+       0.173,
+       25.806,
+       16.1
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

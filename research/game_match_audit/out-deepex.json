@@ -1,0 +1,62 @@
+{
+ "clip99": [
+  "Luka Dončić 2022-12-27 60/21/10: Giannis Antetokounmpo 2019-20 (93) | Nikola Jokić 2025-26 (90)",
+  "Kobe Bryant 2006-01-22 81/6/2: Tracy McGrady 2002-03 (99) | Vince Carter 2000-01 (98)",
+  "Luka Dončić 2024-01-26 73/10/7: Kevin Durant 2013-14 (95) | Kevin Love 2013-14 (90)",
+  "Devin Booker 2017-03-24 70/8/6: James Harden 2014-15 (94) | Dwyane Wade 2005-06 (94)",
+  "Joel Embiid 2024-01-22 70/18/5: Giannis Antetokounmpo 2024-25 (97) | Karl Malone 1997-98 (69, not close)",
+  "James Harden 2018-01-30 60/10/11: LeBron James 2009-10 (98) | Luka Dončić 2025-26 (97)",
+  "Russell Westbrook 2019-04-02 20/20/21: Dejounte Murray 2021-22 (57, not close) | LaMelo Ball 2021-22 (38, not close)",
+  "Kevin Love 2010-11-12 31/31/5: Dirk Nowitzki 2007-08 (93) | Nikola Vučević 2020-21 (89)",
+  "Rajon Rondo 2010-10-29 10/10/24: Isaiah Collier 2024-25 (85) | T.J. Ford 2003-04 (73)",
+  "Nikola Jokić 2022-12-18 40/27/10: Giannis Antetokounmpo 2022-23 (94) | Russell Westbrook 2017-18 (82)"
+ ],
+ "none": [
+  "Luka Dončić 2022-12-27 60/21/10: Joel Embiid 2023-24 (45, not close) | Giannis Antetokounmpo 2019-20 (44, not close)",
+  "Kobe Bryant 2006-01-22 81/6/2: James Harden 2018-19 (1, not close) | Tracy McGrady 2002-03 (1, not close)",
+  "Luka Dončić 2024-01-26 73/10/7: Kevin Durant 2013-14 (13, not close) | LeBron James 2013-14 (8, not close)",
+  "Devin Booker 2017-03-24 70/8/6: James Harden 2018-19 (28, not close) | Dwyane Wade 2008-09 (20, not close)",
+  "Joel Embiid 2024-01-22 70/18/5: Giannis Antetokounmpo 2025-26 (1, not close) | Karl Malone 1996-97 (1, not close)",
+  "James Harden 2018-01-30 60/10/11: Russell Westbrook 2016-17 (17, not close) | LeBron James 2009-10 (16, not close)",
+  "Russell Westbrook 2019-04-02 20/20/21: LeBron James 2019-20 (3, not close) | Nikola Jokić 2025-26 (3, not close)",
+  "Kevin Love 2010-11-12 31/31/5: Kevin Garnett 2003-04 (25, not close) | Karl-Anthony Towns 2024-25 (25, not close)",
+  "Rajon Rondo 2010-10-29 10/10/24: Ricky Rubio 2014-15 (33, not close) | Mark Jackson 1996-97 (31, not close)",
+  "Nikola Jokić 2022-12-18 40/27/10: Giannis Antetokounmpo 2019-20 (69) | Joel Embiid 2021-22 (30, not close)"
+ ],
+ "soft-2": [
+  "Luka Dončić 2022-12-27 60/21/10: Giannis Antetokounmpo 2019-20 (93) | Nikola Jokić 2021-22 (82)",
+  "Kobe Bryant 2006-01-22 81/6/2: Tracy McGrady 2002-03 (84) | Allen Iverson 2000-01 (67)",
+  "Luka Dončić 2024-01-26 73/10/7: Kevin Durant 2013-14 (92) | LeBron James 2013-14 (88)",
+  "Devin Booker 2017-03-24 70/8/6: Dwyane Wade 2008-09 (94) | LeBron James 2009-10 (94)",
+  "Joel Embiid 2024-01-22 70/18/5: Giannis Antetokounmpo 2025-26 (79) | Karl Malone 1996-97 (31, not close)",
+  "James Harden 2018-01-30 60/10/11: LeBron James 2009-10 (83) | Luka Dončić 2025-26 (77)",
+  "Russell Westbrook 2019-04-02 20/20/21: Nikola Jokić 2018-19 (21, not close) | Dejounte Murray 2021-22 (18, not close)",
+  "Kevin Love 2010-11-12 31/31/5: Karl-Anthony Towns 2024-25 (73) | Kevin Garnett 2003-04 (72)",
+  "Rajon Rondo 2010-10-29 10/10/24: Isaiah Collier 2024-25 (90) | Ricky Rubio 2014-15 (90)",
+  "Nikola Jokić 2022-12-18 40/27/10: Giannis Antetokounmpo 2019-20 (88) | Russell Westbrook 2016-17 (49, not close)"
+ ],
+ "soft-2.5": [
+  "Luka Dončić 2022-12-27 60/21/10: Giannis Antetokounmpo 2019-20 (83) | Joel Embiid 2023-24 (66)",
+  "Kobe Bryant 2006-01-22 81/6/2: Tracy McGrady 2002-03 (66) | Allen Iverson 2000-01 (50, not close)",
+  "Luka Dončić 2024-01-26 73/10/7: Kevin Durant 2013-14 (87) | LeBron James 2013-14 (76)",
+  "Devin Booker 2017-03-24 70/8/6: Dwyane Wade 2008-09 (87) | LeBron James 2009-10 (81)",
+  "Joel Embiid 2024-01-22 70/18/5: Giannis Antetokounmpo 2025-26 (53) | Karl Malone 1996-97 (11, not close)",
+  "James Harden 2018-01-30 60/10/11: LeBron James 2009-10 (69) | Luka Dončić 2025-26 (63)",
+  "Russell Westbrook 2019-04-02 20/20/21: Nikola Jokić 2018-19 (12, not close) | Dejounte Murray 2021-22 (4, not close)",
+  "Kevin Love 2010-11-12 31/31/5: Karl-Anthony Towns 2024-25 (52) | Kevin Garnett 2003-04 (51, not close)",
+  "Rajon Rondo 2010-10-29 10/10/24: Ricky Rubio 2014-15 (87) | Isaiah Collier 2024-25 (80)",
+  "Nikola Jokić 2022-12-18 40/27/10: Giannis Antetokounmpo 2019-20 (77) | Joel Embiid 2023-24 (22, not close)"
+ ],
+ "soft-3": [
+  "Luka Dončić 2022-12-27 60/21/10: Giannis Antetokounmpo 2019-20 (53) | Russell Westbrook 2016-17 (48)",
+  "Kobe Bryant 2006-01-22 81/6/2: James Harden 2018-19 (3, not close) | Allen Iverson 2001-02 (1, not close)",
+  "Luka Dončić 2024-01-26 73/10/7: Kevin Durant 2013-14 (56) | Tracy McGrady 2002-03 (55)",
+  "Devin Booker 2017-03-24 70/8/6: James Harden 2018-19 (41, not close) | Russell Westbrook 2014-15 (30, not close)",
+  "Joel Embiid 2024-01-22 70/18/5: Russell Westbrook 2016-17 (1, not close) | Giannis Antetokounmpo 2022-23 (1, not close)",
+  "James Harden 2018-01-30 60/10/11: Russell Westbrook 2016-17 (49) | Luka Dončić 2025-26 (31, not close)",
+  "Russell Westbrook 2019-04-02 20/20/21: Nikola Jokić 2025-26 (7, not close) | Dejounte Murray 2021-22 (1, not close)",
+  "Kevin Love 2010-11-12 31/31/5: Karl-Anthony Towns 2025-26 (26, not close) | Joel Embiid 2019-20 (25, not close)",
+  "Rajon Rondo 2010-10-29 10/10/24: Ricky Rubio 2014-15 (81) | Brevin Knight 1998-99 (61)",
+  "Nikola Jokić 2022-12-18 40/27/10: Giannis Antetokounmpo 2019-20 (53) | Joel Embiid 2021-22 (8, not close)"
+ ]
+}

@@ -65,9 +65,9 @@ const html = (r: SimResult) => renderToStaticMarkup(createElement(SimResults, { 
 const text = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 describe("the 82-game result view", () => {
-  it("shows 'Estimated record' with W–L, not 'of 82', and speaks wins and losses", () => {
+  it("shows 'Hypothetical record' with W–L, not 'of 82', and speaks wins and losses", () => {
     const h = html(season(63.6, "supported", "validated"));
-    expect(text(h)).toContain("Estimated record");
+    expect(text(h)).toContain("Hypothetical record");
     expect(h).toMatch(/data-testid="sim-record"[^>]*>64–18</);
     expect(h).toMatch(/aria-hidden="true"[^>]*data-testid="sim-record"|data-testid="sim-record"[^>]*aria-hidden="true"/);
     expect(h).toContain("64 wins, 18 losses");
@@ -93,7 +93,7 @@ describe("the 82-game result view", () => {
   });
   it("a supported lineup shows the range, labelled in wins", () => {
     const h = html(season(63.6, "supported", "validated"));
-    expect(text(h)).toMatch(/Likely range: 58–70 wins/);
+    expect(text(h)).toMatch(/Simulated range: 58–70 wins/);
   });
   it("missing or invalid results show an error and never a record", () => {
     for (const bad of [season(null, "supported"), season(NaN, "supported"), season(-5, "supported"), season(120, "supported")]) {
@@ -101,6 +101,17 @@ describe("the 82-game result view", () => {
       expect(h).toContain('role="alert"');
       expect(h).not.toContain('data-testid="sim-record"');
       expect(text(h)).not.toMatch(/\d+–\d+/); // no record and no win range built on an invalid total
+    }
+  });
+  // Owner, Dec 30: clearly a hypothetical estimate; never presented as a validated forecast.
+  it("labels every result a hypothetical estimate and never calls the numbers validated or likely", () => {
+    for (const r of [season(63.6, "supported", "validated"), season(50, "supported", "experimental"), season(50, "unsupported")]) {
+      const t = text(html(r));
+      expect(t).toContain("Hypothetical estimate.");
+      expect(t).toMatch(/Not a forecast\./);
+      expect(t).not.toMatch(/Likely range|\bValidated\b|Estimated record/);
+      // Dec 30 final review: the limits are stated with every result.
+      expect(t).toMatch(/What it leaves out: .*standard minutes with an average bench.*injuries, rest, coaching/);
     }
   });
   it("there is no 'Show the numbers anyway' button", () => {

@@ -18,7 +18,11 @@ export interface FeaturedFeed {
   version: number;
   /** League date (US Eastern) of the night. */
   date: string;
-  kind: FeaturedStory["kind"];
+  /**
+   * The portfolio thumbnail accepts exceptional | rare | fallback (harjot-sandhu-official-portfolio lib/courtDnaFeed.ts),
+   * so a rare-skill card (Dec 30) is sent as "rare": it is a rare line, and reasonTag names which ("Rare defensive night").
+   */
+  kind: Exclude<FeaturedStory["kind"], "skill">;
   /** e.g. "#1 this season so far", "Rare stat line + top 0.4% this season", "Best of the night". */
   reasonTag: string;
   player: { name: string; surname: string; nbaId: string; team: string; colors: [string, string] };
@@ -97,11 +101,11 @@ export function buildFeaturedFeed(
   return {
     version: FEATURED_FEED_VERSION,
     date,
-    kind: story.kind,
+    kind: story.kind === "skill" ? "rare" : story.kind,
     reasonTag: featuredReasonTag(story),
     player: { name: opts.name, surname: surname(opts.name), nbaId: sp.line.playerId, team: team.abbrev, colors: teamColors(team.abbrev) },
     portrait: opts.portrait,
-    line: { pts: sp.line.pts ?? 0, reb: sp.line.reb ?? null, ast: sp.line.ast ?? null, stl: sp.line.stl ?? null, blk: sp.line.blk ?? null },
+    line: { pts: sp.line.pts as number /* a featured line always has points: its Game Score needs them */, reb: sp.line.reb ?? null, ast: sp.line.ast ?? null, stl: sp.line.stl ?? null, blk: sp.line.blk ?? null },
     game: {
       id: sp.game.id,
       opponent: opp.abbrev,

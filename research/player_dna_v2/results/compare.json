@@ -1,0 +1,1054 @@
+{
+ "n_seasons": 10121,
+ "pairs": {
+  "tune": 4034,
+  "test": 3780
+ },
+ "tune": {
+  "production": {
+   "n": 4034,
+   "top1pct": 0.628,
+   "top5pct": 0.844,
+   "median_rank": 42,
+   "mrr": 0.1923
+  },
+  "equal weights": {
+   "n": 4034,
+   "top1pct": 0.648,
+   "top5pct": 0.862,
+   "median_rank": 35,
+   "mrr": 0.203
+  },
+  "redundancy removed (no usage, no avg distance)": {
+   "n": 4034,
+   "top1pct": 0.625,
+   "top5pct": 0.834,
+   "median_rank": 44,
+   "mrr": 0.1851
+  },
+  "equal weights, redundancy removed": {
+   "n": 4034,
+   "top1pct": 0.639,
+   "top5pct": 0.847,
+   "median_rank": 39,
+   "mrr": 0.1941
+  },
+  "soft compression (production weights)": {
+   "n": 4034,
+   "top1pct": 0.628,
+   "top5pct": 0.845,
+   "median_rank": 42,
+   "mrr": 0.1955
+  },
+  "soft compression, equal weights": {
+   "n": 4034,
+   "top1pct": 0.649,
+   "top5pct": 0.861,
+   "median_rank": 36,
+   "mrr": 0.2046
+  },
+  "soft compression, redundancy removed": {
+   "n": 4034,
+   "top1pct": 0.621,
+   "top5pct": 0.835,
+   "median_rank": 44,
+   "mrr": 0.1885
+  },
+  "no cap (production weights)": {
+   "n": 4034,
+   "top1pct": 0.625,
+   "top5pct": 0.843,
+   "median_rank": 42,
+   "mrr": 0.1931
+  },
+  "correlation-aware (Mahalanobis, production weights)": {
+   "n": 4034,
+   "top1pct": 0.658,
+   "top5pct": 0.843,
+   "median_rank": 31,
+   "mrr": 0.2193
+  },
+  "correlation-aware, soft compression": {
+   "n": 4034,
+   "top1pct": 0.661,
+   "top5pct": 0.843,
+   "median_rank": 29,
+   "mrr": 0.2242
+  }
+ },
+ "test": {
+  "production": {
+   "n": 3780,
+   "top1pct": 0.641,
+   "top5pct": 0.86,
+   "median_rank": 38,
+   "mrr": 0.2056
+  },
+  "equal weights": {
+   "n": 3780,
+   "top1pct": 0.661,
+   "top5pct": 0.874,
+   "median_rank": 33,
+   "mrr": 0.2176
+  },
+  "redundancy removed (no usage, no avg distance)": {
+   "n": 3780,
+   "top1pct": 0.632,
+   "top5pct": 0.851,
+   "median_rank": 42,
+   "mrr": 0.2007
+  },
+  "equal weights, redundancy removed": {
+   "n": 3780,
+   "top1pct": 0.64,
+   "top5pct": 0.862,
+   "median_rank": 37,
+   "mrr": 0.209
+  },
+  "soft compression (production weights)": {
+   "n": 3780,
+   "top1pct": 0.642,
+   "top5pct": 0.862,
+   "median_rank": 38,
+   "mrr": 0.2058
+  },
+  "soft compression, equal weights": {
+   "n": 3780,
+   "top1pct": 0.661,
+   "top5pct": 0.875,
+   "median_rank": 32,
+   "mrr": 0.2175
+  },
+  "soft compression, redundancy removed": {
+   "n": 3780,
+   "top1pct": 0.631,
+   "top5pct": 0.853,
+   "median_rank": 41,
+   "mrr": 0.2006
+  },
+  "no cap (production weights)": {
+   "n": 3780,
+   "top1pct": 0.637,
+   "top5pct": 0.86,
+   "median_rank": 38,
+   "mrr": 0.2031
+  },
+  "correlation-aware (Mahalanobis, production weights)": {
+   "n": 3780,
+   "top1pct": 0.662,
+   "top5pct": 0.851,
+   "median_rank": 28,
+   "mrr": 0.2362
+  },
+  "correlation-aware, soft compression": {
+   "n": 3780,
+   "top1pct": 0.667,
+   "top5pct": 0.852,
+   "median_rank": 27,
+   "mrr": 0.2425
+  }
+ },
+ "strata_test": {
+  "production": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.581,
+    "top5pct": 0.831,
+    "median_rank": 60,
+    "mrr": 0.1503
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.911,
+    "top5pct": 0.975,
+    "median_rank": 3,
+    "mrr": 0.4643
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.642,
+    "top5pct": 0.865,
+    "median_rank": 39,
+    "mrr": 0.2067
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.655,
+    "top5pct": 0.863,
+    "median_rank": 35,
+    "mrr": 0.2064
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.627,
+    "top5pct": 0.853,
+    "median_rank": 42,
+    "mrr": 0.2042
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.617,
+    "top5pct": 0.853,
+    "median_rank": 43,
+    "mrr": 0.1908
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.58,
+    "top5pct": 0.813,
+    "median_rank": 55,
+    "mrr": 0.1763
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.696,
+    "top5pct": 0.89,
+    "median_rank": 28,
+    "mrr": 0.2359
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.5,
+    "top5pct": 0.76,
+    "median_rank": 103,
+    "mrr": 0.116
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.743,
+    "top5pct": 0.917,
+    "median_rank": 15,
+    "mrr": 0.2868
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.515,
+    "top5pct": 0.773,
+    "median_rank": 89,
+    "mrr": 0.1286
+   }
+  },
+  "equal weights": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.605,
+    "top5pct": 0.849,
+    "median_rank": 52,
+    "mrr": 0.1606
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.911,
+    "top5pct": 0.979,
+    "median_rank": 3,
+    "mrr": 0.4805
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.661,
+    "top5pct": 0.877,
+    "median_rank": 35,
+    "mrr": 0.2205
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.672,
+    "top5pct": 0.876,
+    "median_rank": 29,
+    "mrr": 0.2196
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.649,
+    "top5pct": 0.869,
+    "median_rank": 36,
+    "mrr": 0.2138
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.645,
+    "top5pct": 0.861,
+    "median_rank": 37,
+    "mrr": 0.2036
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.594,
+    "top5pct": 0.832,
+    "median_rank": 49,
+    "mrr": 0.1832
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.71,
+    "top5pct": 0.907,
+    "median_rank": 24,
+    "mrr": 0.2494
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.513,
+    "top5pct": 0.782,
+    "median_rank": 97,
+    "mrr": 0.1268
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.761,
+    "top5pct": 0.925,
+    "median_rank": 13,
+    "mrr": 0.3012
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.525,
+    "top5pct": 0.788,
+    "median_rank": 91,
+    "mrr": 0.1395
+   }
+  },
+  "redundancy removed (no usage, no avg distance)": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.572,
+    "top5pct": 0.819,
+    "median_rank": 65,
+    "mrr": 0.1453
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.911,
+    "top5pct": 0.975,
+    "median_rank": 3,
+    "mrr": 0.4579
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.619,
+    "top5pct": 0.86,
+    "median_rank": 43,
+    "mrr": 0.1997
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.645,
+    "top5pct": 0.846,
+    "median_rank": 36,
+    "mrr": 0.2057
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.628,
+    "top5pct": 0.849,
+    "median_rank": 45,
+    "mrr": 0.1968
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.612,
+    "top5pct": 0.84,
+    "median_rank": 45,
+    "mrr": 0.1879
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.576,
+    "top5pct": 0.809,
+    "median_rank": 61,
+    "mrr": 0.175
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.68,
+    "top5pct": 0.883,
+    "median_rank": 29,
+    "mrr": 0.2271
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.486,
+    "top5pct": 0.76,
+    "median_rank": 109,
+    "mrr": 0.1095
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.727,
+    "top5pct": 0.909,
+    "median_rank": 16,
+    "mrr": 0.2841
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.525,
+    "top5pct": 0.773,
+    "median_rank": 94,
+    "mrr": 0.1216
+   }
+  },
+  "equal weights, redundancy removed": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.582,
+    "top5pct": 0.835,
+    "median_rank": 59,
+    "mrr": 0.1549
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.911,
+    "top5pct": 0.979,
+    "median_rank": 3,
+    "mrr": 0.4673
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.629,
+    "top5pct": 0.873,
+    "median_rank": 39,
+    "mrr": 0.2083
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.658,
+    "top5pct": 0.86,
+    "median_rank": 32,
+    "mrr": 0.2133
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.632,
+    "top5pct": 0.855,
+    "median_rank": 39,
+    "mrr": 0.2053
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.626,
+    "top5pct": 0.849,
+    "median_rank": 40,
+    "mrr": 0.1959
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.584,
+    "top5pct": 0.817,
+    "median_rank": 53,
+    "mrr": 0.1825
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.684,
+    "top5pct": 0.897,
+    "median_rank": 28,
+    "mrr": 0.2359
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.489,
+    "top5pct": 0.771,
+    "median_rank": 110,
+    "mrr": 0.1142
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.749,
+    "top5pct": 0.92,
+    "median_rank": 13,
+    "mrr": 0.2963
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.53,
+    "top5pct": 0.773,
+    "median_rank": 82,
+    "mrr": 0.1264
+   }
+  },
+  "soft compression (production weights)": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.582,
+    "top5pct": 0.834,
+    "median_rank": 60,
+    "mrr": 0.1512
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.922,
+    "top5pct": 0.979,
+    "median_rank": 3,
+    "mrr": 0.4637
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.638,
+    "top5pct": 0.867,
+    "median_rank": 40,
+    "mrr": 0.2064
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.656,
+    "top5pct": 0.866,
+    "median_rank": 36,
+    "mrr": 0.2065
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.632,
+    "top5pct": 0.854,
+    "median_rank": 40,
+    "mrr": 0.2049
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.617,
+    "top5pct": 0.855,
+    "median_rank": 43,
+    "mrr": 0.1923
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.584,
+    "top5pct": 0.813,
+    "median_rank": 54,
+    "mrr": 0.1758
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.697,
+    "top5pct": 0.892,
+    "median_rank": 28,
+    "mrr": 0.2351
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.506,
+    "top5pct": 0.761,
+    "median_rank": 98,
+    "mrr": 0.1156
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.747,
+    "top5pct": 0.917,
+    "median_rank": 15,
+    "mrr": 0.2862
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.52,
+    "top5pct": 0.773,
+    "median_rank": 93,
+    "mrr": 0.125
+   }
+  },
+  "soft compression, equal weights": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.604,
+    "top5pct": 0.85,
+    "median_rank": 51,
+    "mrr": 0.1616
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.922,
+    "top5pct": 0.979,
+    "median_rank": 3,
+    "mrr": 0.4762
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.657,
+    "top5pct": 0.878,
+    "median_rank": 34,
+    "mrr": 0.218
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.67,
+    "top5pct": 0.877,
+    "median_rank": 28,
+    "mrr": 0.2216
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.654,
+    "top5pct": 0.871,
+    "median_rank": 34,
+    "mrr": 0.2132
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.642,
+    "top5pct": 0.861,
+    "median_rank": 37,
+    "mrr": 0.204
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.594,
+    "top5pct": 0.841,
+    "median_rank": 48,
+    "mrr": 0.1845
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.713,
+    "top5pct": 0.906,
+    "median_rank": 24,
+    "mrr": 0.2481
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.511,
+    "top5pct": 0.783,
+    "median_rank": 97,
+    "mrr": 0.1246
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.763,
+    "top5pct": 0.925,
+    "median_rank": 12,
+    "mrr": 0.3016
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.525,
+    "top5pct": 0.793,
+    "median_rank": 90,
+    "mrr": 0.1345
+   }
+  },
+  "soft compression, redundancy removed": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.572,
+    "top5pct": 0.821,
+    "median_rank": 66,
+    "mrr": 0.1466
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.915,
+    "top5pct": 0.972,
+    "median_rank": 3,
+    "mrr": 0.4497
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.618,
+    "top5pct": 0.864,
+    "median_rank": 44,
+    "mrr": 0.1983
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.642,
+    "top5pct": 0.848,
+    "median_rank": 37,
+    "mrr": 0.2044
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.63,
+    "top5pct": 0.85,
+    "median_rank": 43,
+    "mrr": 0.1985
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.612,
+    "top5pct": 0.844,
+    "median_rank": 46,
+    "mrr": 0.1864
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.579,
+    "top5pct": 0.806,
+    "median_rank": 57,
+    "mrr": 0.1767
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.678,
+    "top5pct": 0.885,
+    "median_rank": 28,
+    "mrr": 0.2273
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.49,
+    "top5pct": 0.761,
+    "median_rank": 105,
+    "mrr": 0.111
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.73,
+    "top5pct": 0.913,
+    "median_rank": 16,
+    "mrr": 0.2829
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.525,
+    "top5pct": 0.763,
+    "median_rank": 94,
+    "mrr": 0.1203
+   }
+  },
+  "no cap (production weights)": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.581,
+    "top5pct": 0.832,
+    "median_rank": 60,
+    "mrr": 0.1511
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.9,
+    "top5pct": 0.975,
+    "median_rank": 4,
+    "mrr": 0.4517
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.631,
+    "top5pct": 0.863,
+    "median_rank": 40,
+    "mrr": 0.2023
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.653,
+    "top5pct": 0.865,
+    "median_rank": 36,
+    "mrr": 0.2049
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.626,
+    "top5pct": 0.854,
+    "median_rank": 42,
+    "mrr": 0.2018
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.61,
+    "top5pct": 0.854,
+    "median_rank": 43,
+    "mrr": 0.1882
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.583,
+    "top5pct": 0.812,
+    "median_rank": 54,
+    "mrr": 0.1751
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.693,
+    "top5pct": 0.891,
+    "median_rank": 29,
+    "mrr": 0.2327
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.498,
+    "top5pct": 0.76,
+    "median_rank": 102,
+    "mrr": 0.1169
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.741,
+    "top5pct": 0.916,
+    "median_rank": 15,
+    "mrr": 0.282
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.52,
+    "top5pct": 0.768,
+    "median_rank": 93,
+    "mrr": 0.1316
+   }
+  },
+  "correlation-aware (Mahalanobis, production weights)": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.618,
+    "top5pct": 0.83,
+    "median_rank": 40,
+    "mrr": 0.1959
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.875,
+    "top5pct": 0.95,
+    "median_rank": 4,
+    "mrr": 0.4371
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.666,
+    "top5pct": 0.842,
+    "median_rank": 28,
+    "mrr": 0.2239
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.67,
+    "top5pct": 0.862,
+    "median_rank": 23,
+    "mrr": 0.2574
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.652,
+    "top5pct": 0.846,
+    "median_rank": 32,
+    "mrr": 0.2245
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.654,
+    "top5pct": 0.851,
+    "median_rank": 31,
+    "mrr": 0.2201
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.614,
+    "top5pct": 0.807,
+    "median_rank": 36,
+    "mrr": 0.212
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.695,
+    "top5pct": 0.871,
+    "median_rank": 21,
+    "mrr": 0.2651
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.522,
+    "top5pct": 0.748,
+    "median_rank": 85,
+    "mrr": 0.1248
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.764,
+    "top5pct": 0.909,
+    "median_rank": 11,
+    "mrr": 0.322
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.591,
+    "top5pct": 0.828,
+    "median_rank": 56,
+    "mrr": 0.1464
+   }
+  },
+  "correlation-aware, soft compression": {
+   "ordinary (all |z| < 2)": {
+    "n": 2649,
+    "top1pct": 0.618,
+    "top5pct": 0.829,
+    "median_rank": 41,
+    "mrr": 0.1987
+   },
+   "exceptional (any |z| >= 3)": {
+    "n": 281,
+    "top1pct": 0.893,
+    "top5pct": 0.961,
+    "median_rank": 3,
+    "mrr": 0.4726
+   },
+   "1998-2004": {
+    "n": 998,
+    "top1pct": 0.67,
+    "top5pct": 0.845,
+    "median_rank": 27,
+    "mrr": 0.2304
+   },
+   "2005-2014": {
+    "n": 1359,
+    "top1pct": 0.678,
+    "top5pct": 0.861,
+    "median_rank": 23,
+    "mrr": 0.263
+   },
+   "2015-2024": {
+    "n": 1423,
+    "top1pct": 0.655,
+    "top5pct": 0.848,
+    "median_rank": 29,
+    "mrr": 0.2315
+   },
+   "Guard": {
+    "n": 1581,
+    "top1pct": 0.657,
+    "top5pct": 0.848,
+    "median_rank": 29,
+    "mrr": 0.2254
+   },
+   "Wing": {
+    "n": 722,
+    "top1pct": 0.625,
+    "top5pct": 0.817,
+    "median_rank": 38,
+    "mrr": 0.217
+   },
+   "Big": {
+    "n": 1477,
+    "top1pct": 0.699,
+    "top5pct": 0.872,
+    "median_rank": 21,
+    "mrr": 0.2733
+   },
+   "under 1000 min": {
+    "n": 628,
+    "top1pct": 0.524,
+    "top5pct": 0.753,
+    "median_rank": 87,
+    "mrr": 0.1236
+   },
+   "2000+ min": {
+    "n": 1434,
+    "top1pct": 0.774,
+    "top5pct": 0.91,
+    "median_rank": 10,
+    "mrr": 0.3353
+   },
+   "20-40 games": {
+    "n": 198,
+    "top1pct": 0.571,
+    "top5pct": 0.838,
+    "median_rank": 56,
+    "mrr": 0.142
+   }
+  }
+ },
+ "paired_vs_production_test": {
+  "equal weights": {
+   "mrr_diff": 0.012,
+   "mrr_ci95": [
+    0.0087,
+    0.0153
+   ],
+   "top5_diff": 0.014,
+   "top5_ci95": [
+    0.009,
+    0.019
+   ]
+  },
+  "redundancy removed (no usage, no avg distance)": {
+   "mrr_diff": -0.0049,
+   "mrr_ci95": [
+    -0.0082,
+    -0.0017
+   ],
+   "top5_diff": -0.009,
+   "top5_ci95": [
+    -0.014,
+    -0.004
+   ]
+  },
+  "equal weights, redundancy removed": {
+   "mrr_diff": 0.0033,
+   "mrr_ci95": [
+    -0.0008,
+    0.0075
+   ],
+   "top5_diff": 0.002,
+   "top5_ci95": [
+    -0.004,
+    0.008
+   ]
+  },
+  "soft compression (production weights)": {
+   "mrr_diff": 0.0002,
+   "mrr_ci95": [
+    -0.0022,
+    0.0027
+   ],
+   "top5_diff": 0.002,
+   "top5_ci95": [
+    -0.001,
+    0.004
+   ]
+  },
+  "soft compression, equal weights": {
+   "mrr_diff": 0.0118,
+   "mrr_ci95": [
+    0.008,
+    0.0154
+   ],
+   "top5_diff": 0.015,
+   "top5_ci95": [
+    0.01,
+    0.02
+   ]
+  },
+  "soft compression, redundancy removed": {
+   "mrr_diff": -0.0051,
+   "mrr_ci95": [
+    -0.0088,
+    -0.0013
+   ],
+   "top5_diff": -0.007,
+   "top5_ci95": [
+    -0.012,
+    -0.002
+   ]
+  },
+  "no cap (production weights)": {
+   "mrr_diff": -0.0026,
+   "mrr_ci95": [
+    -0.0056,
+    0.0003
+   ],
+   "top5_diff": 0.001,
+   "top5_ci95": [
+    -0.002,
+    0.003
+   ]
+  },
+  "correlation-aware (Mahalanobis, production weights)": {
+   "mrr_diff": 0.0305,
+   "mrr_ci95": [
+    0.0212,
+    0.0399
+   ],
+   "top5_diff": -0.009,
+   "top5_ci95": [
+    -0.02,
+    0.001
+   ]
+  },
+  "correlation-aware, soft compression": {
+   "mrr_diff": 0.0369,
+   "mrr_ci95": [
+    0.0282,
+    0.0456
+   ],
+   "top5_diff": -0.008,
+   "top5_ci95": [
+    -0.019,
+    0.002
+   ]
+  }
+ },
+ "chosen_on_tuning": "correlation-aware, soft compression"
+}

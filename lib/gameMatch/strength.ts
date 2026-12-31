@@ -1,4 +1,6 @@
 import type { MatchView } from "./live";
+import { surname } from "@/lib/names";
+import calibration from "./calibration.json";
 
 /** The reason given when the game was eligible but no qualified season was close enough (shown as such on Daily). */
 export const NO_CONVINCING_MATCH = "no historical season is a convincing match for this game";
@@ -13,13 +15,23 @@ export const NOT_CLOSE_SHORT = "Not a close match";
 /**
  * Honest strength wording for a Style Resemblance percentile, the same bands wherever a match is shown. Kept apart from
  * the model so client components can use it without bundling the calibration.
- *   95+ very close · 85-94 close · 77-84 fair (77 is the quality bar for a primary match) · below 77 looser
+ *   95+ very close · 85-94 close · 75-84 fair · 52-74 loosely similar · below 52 looser (gsr-8)
+ * 52 is the model's quality bound (MAX_DISTANCE) on the percentile scale: a primary match below it is "Not a close
+ * match". Validated on held-out games (research/game_match_audit/results/gsr8.json, bands): the median number of the ten
+ * measures within one game's noise falls 10 / 9 / 8 / 7 / 6 from very close to below the bar, and the share of matches
+ * whose scoring, usage, assist or rebound rate differs by 40%+ rises 21% / 31% / 33% / 45% / 61%. Splitting 52-84 into
+ * fair (75-84) and loosely similar (52-74) was tested at the owner's request (Dec 30) and kept because the two groups
+ * differ clearly. gsr-7's bands were 95/85/77; the 95 and 85 cuts are kept (stricter cuts tested were not better).
  */
-export type MatchStrength = "very-close" | "close" | "fair" | "loose";
-export const STRENGTH_LABEL: Record<MatchStrength, string> = { "very-close": "Very close match", close: "Close match", fair: "Fair match", loose: "Looser match" };
+/** The quality bound on the percentile scale (styleResemblance(MAX_DISTANCE); checked in tests/gameMatchGsr8.test.ts). */
+export const QUALITY_MIN = 52;
+/** The floor of "Fair match" (owner, Dec 30: fair 75-84, loosely similar 52-74). */
+export const FAIR_MIN = 75;
+export type MatchStrength = "very-close" | "close" | "fair" | "loosely" | "loose";
+export const STRENGTH_LABEL: Record<MatchStrength, string> = { "very-close": "Very close match", close: "Close match", fair: "Fair match", loosely: "Loosely similar", loose: "Looser match" };
 export function matchStrength(p: number | null): MatchStrength | null {
   if (p == null) return null;
-  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= 77 ? "fair" : "loose";
+  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= FAIR_MIN ? "fair" : p >= QUALITY_MIN ? "loosely" : "loose";
 }
 
 
@@ -34,18 +46,19 @@ export function strengthLine(p: number | null, weak: boolean, sep = " · "): str
   return [word, pct].filter(Boolean).join(sep);
 }
 
-/** Short word for a badge: "Very close", "Close", "Fair", "Looser". */
-export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Very close", close: "Close", fair: "Fair", loose: "Looser" };
+/** Short word for a badge: "Very close", "Close", "Fair", "Loosely similar", "Looser". */
+export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Very close", close: "Close", fair: "Fair", loosely: "Loosely similar", loose: "Looser" };
 
 /**
  * The match-strength number in plain words (DNA Daily / Game DNA). The percentile's reference is real 2025-26 games,
  * each measured against that same player's own season (lib/gameMatch/model.ts), so p means: this game sat closer to the
  * matched season than p% of those games sat to their own player's season. Pure, so the wording can be tested.
- *   e.g. "Close match: this game looked more like DeRozan's 2021-22 than 89% of NBA games look like the player's own season."
+ *   e.g. "Close match: this game looked more like DeRozan's 2021-22 than 89% of 2025-26 NBA games looked like that player's
+ *   own season." The reference season is named (owner, Dec 30 final review: always name the comparison group).
  */
 export function closenessSentence(p: number, matchWho: string, withLabel = true): string {
   const s = matchStrength(p)!;
-  const body = `this game looked more like ${matchWho} than ${p}% of NBA games look like the player’s own season.`;
+  const body = `this game looked more like ${matchWho} than ${p}% of ${REFERENCE_LABEL} NBA games looked like that player’s own season.`;
   return withLabel ? `${STRENGTH_LABEL[s]}: ${body}` : `${ordinal(p)} percentile: ${body}`;
 }
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
@@ -63,4 +76,23 @@ export function playedLikeUnavailable(m: MatchView | null, settled = false): str
   // Older nights won't be revised (owner, Dec 29): name the source gap instead of promising it later.
   if (settled && m?.status === "unavailable") return "Box score incomplete in the source data";
   return "Not available yet";
+}
+
+/** The calibration's reference season as shown ("2025-26"): the games the percentile is measured against. */
+const REF = (calibration as { referenceSeason: number }).referenceSeason;
+export const REFERENCE_LABEL = `${REF - 1}-${String(REF % 100).padStart(2, "0")}`;
+
+/**
+ * Why two seasons can show the same percentile in a given order (owner, Dec 30 final review): matches are ranked by the
+ * exact distance, the percentile is rounded to a whole number. Null when no two neighbouring matches share a percentile.
+ * Shown seasons are near-ties by rule, so it also says the gap can't separate them. Pure, for tests.
+ */
+export function sameRoundedNote(ms: ReadonlyArray<{ name: string; resemblance: number | null }>): string | null {
+  for (let i = 1; i < ms.length; i++) {
+    const a = ms[i - 1], b = ms[i];
+    if (a.resemblance == null || a.resemblance !== b.resemblance) continue;
+    const why = a.resemblance >= 99 ? "Percentiles stop at the 99th" : "Percentiles are rounded to whole numbers";
+    return `${why}, so ${surname(a.name)} and ${surname(b.name)} both show the ${ordinal(a.resemblance)}. ${surname(a.name)} is listed first because his season is a little closer to this game, but the gap is too small to tell them apart.`;
+  }
+  return null;
 }

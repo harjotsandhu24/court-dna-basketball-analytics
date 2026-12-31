@@ -1,0 +1,377 @@
+{
+ "validation": {
+  "checkGames": 4985,
+  "checkDeciles": [
+   0.095,
+   0.1,
+   0.101,
+   0.108,
+   0.096,
+   0.111,
+   0.098,
+   0.102,
+   0.095,
+   0.093
+  ],
+  "ksMaxDeviation": 0.0193,
+  "ks95Critical": 0.0193
+ },
+ "fit": {
+  "soft": 2.5,
+  "a": [
+   0.05,
+   0.511,
+   0.05,
+   0.05,
+   0.108,
+   0.127,
+   0.05,
+   0.486,
+   0.05,
+   0.05
+  ],
+  "b": [
+   1.614,
+   0.431,
+   4.797,
+   2.216,
+   0.378,
+   0.953,
+   3.7,
+   0.524,
+   4.907,
+   1.532
+  ],
+  "quantiles": [
+   1.0048,
+   2.4422,
+   2.8898,
+   3.1918,
+   3.4504,
+   3.6846,
+   3.8712,
+   4.0804,
+   4.2627,
+   4.4272,
+   4.5653,
+   4.6777,
+   4.8249,
+   4.9703,
+   5.1303,
+   5.2518,
+   5.3861,
+   5.5002,
+   5.6241,
+   5.7605,
+   5.8785,
+   6.0273,
+   6.1316,
+   6.2647,
+   6.3896,
+   6.4844,
+   6.6032,
+   6.7191,
+   6.802,
+   6.912,
+   7.0095,
+   7.1166,
+   7.2001,
+   7.3126,
+   7.4212,
+   7.5098,
+   7.6205,
+   7.6964,
+   7.8045,
+   7.8814,
+   7.997,
+   8.0973,
+   8.215,
+   8.3188,
+   8.43,
+   8.562,
+   8.6542,
+   8.7875,
+   8.9077,
+   9.0605,
+   9.1799,
+   9.3043,
+   9.4086,
+   9.5063,
+   9.6279,
+   9.7538,
+   9.8674,
+   10.0041,
+   10.132,
+   10.2328,
+   10.3674,
+   10.5241,
+   10.7048,
+   10.8004,
+   10.9461,
+   11.1139,
+   11.2703,
+   11.4284,
+   11.5625,
+   11.6935,
+   11.871,
+   11.9958,
+   12.1842,
+   12.3698,
+   12.5809,
+   12.7624,
+   12.9309,
+   13.0783,
+   13.3191,
+   13.5336,
+   13.7482,
+   13.9606,
+   14.2015,
+   14.4219,
+   14.7679,
+   15.1094,
+   15.4055,
+   15.7373,
+   16.0921,
+   16.5409,
+   16.9179,
+   17.3064,
+   17.739,
+   18.2742,
+   18.8885,
+   19.6443,
+   20.5041,
+   22.0024,
+   23.4256,
+   26.2811,
+   43.5677
+  ],
+  "maxDistance": 8.972,
+  "maxDistancePct": 52,
+  "calibrationGames": 4795,
+  "tuningGames": 759
+ },
+ "bands": {
+  "production 95/85/77": {
+   "very close": {
+    "ordinaryShare": 0.646,
+    "exceptionalShare": 0.282,
+    "medianMeasuresWithinNoise": 10,
+    "volumeGap40Share": 0.211,
+    "sameTopAfterResample": 0.085,
+    "n": 1132
+   },
+   "close": {
+    "ordinaryShare": 0.207,
+    "exceptionalShare": 0.237,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.312,
+    "sameTopAfterResample": 0.161,
+    "n": 669
+   },
+   "fair": {
+    "ordinaryShare": 0.072,
+    "exceptionalShare": 0.129,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.334,
+    "sameTopAfterResample": 0.134,
+    "n": 329
+   },
+   "below fair": {
+    "ordinaryShare": 0.075,
+    "exceptionalShare": 0.352,
+    "medianMeasuresWithinNoise": 7,
+    "volumeGap40Share": 0.49,
+    "sameTopAfterResample": 0.225,
+    "n": 800
+   }
+  },
+  "95/85/52 (fair = quality bound)": {
+   "very close": {
+    "ordinaryShare": 0.646,
+    "exceptionalShare": 0.282,
+    "medianMeasuresWithinNoise": 10,
+    "volumeGap40Share": 0.211,
+    "sameTopAfterResample": 0.085,
+    "n": 1132
+   },
+   "close": {
+    "ordinaryShare": 0.207,
+    "exceptionalShare": 0.237,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.312,
+    "sameTopAfterResample": 0.161,
+    "n": 669
+   },
+   "fair": {
+    "ordinaryShare": 0.136,
+    "exceptionalShare": 0.366,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.398,
+    "sameTopAfterResample": 0.175,
+    "n": 879
+   },
+   "below fair": {
+    "ordinaryShare": 0.011,
+    "exceptionalShare": 0.115,
+    "medianMeasuresWithinNoise": 6,
+    "volumeGap40Share": 0.608,
+    "sameTopAfterResample": 0.271,
+    "n": 250
+   }
+  },
+  "90/75/52": {
+   "very close": {
+    "ordinaryShare": 0.775,
+    "exceptionalShare": 0.424,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.235,
+    "sameTopAfterResample": 0.099,
+    "n": 1536
+   },
+   "close": {
+    "ordinaryShare": 0.155,
+    "exceptionalShare": 0.245,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.329,
+    "sameTopAfterResample": 0.14,
+    "n": 642
+   },
+   "fair": {
+    "ordinaryShare": 0.06,
+    "exceptionalShare": 0.216,
+    "medianMeasuresWithinNoise": 7,
+    "volumeGap40Share": 0.45,
+    "sameTopAfterResample": 0.221,
+    "n": 502
+   },
+   "below fair": {
+    "ordinaryShare": 0.011,
+    "exceptionalShare": 0.115,
+    "medianMeasuresWithinNoise": 6,
+    "volumeGap40Share": 0.608,
+    "sameTopAfterResample": 0.271,
+    "n": 250
+   }
+  },
+  "97/90/52": {
+   "very close": {
+    "ordinaryShare": 0.536,
+    "exceptionalShare": 0.206,
+    "medianMeasuresWithinNoise": 10,
+    "volumeGap40Share": 0.192,
+    "sameTopAfterResample": 0.082,
+    "n": 881
+   },
+   "close": {
+    "ordinaryShare": 0.238,
+    "exceptionalShare": 0.218,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.293,
+    "sameTopAfterResample": 0.136,
+    "n": 655
+   },
+   "fair": {
+    "ordinaryShare": 0.215,
+    "exceptionalShare": 0.461,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.382,
+    "sameTopAfterResample": 0.165,
+    "n": 1144
+   },
+   "below fair": {
+    "ordinaryShare": 0.011,
+    "exceptionalShare": 0.115,
+    "medianMeasuresWithinNoise": 6,
+    "volumeGap40Share": 0.608,
+    "sameTopAfterResample": 0.271,
+    "n": 250
+   }
+  },
+  "95/85/75/52 (fair 75-84, loosely similar 52-74)": {
+   "very close": {
+    "ordinaryShare": 0.646,
+    "exceptionalShare": 0.282,
+    "medianMeasuresWithinNoise": 10,
+    "volumeGap40Share": 0.211,
+    "sameTopAfterResample": 0.085,
+    "n": 1132
+   },
+   "close": {
+    "ordinaryShare": 0.207,
+    "exceptionalShare": 0.237,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.312,
+    "sameTopAfterResample": 0.161,
+    "n": 669
+   },
+   "fair": {
+    "ordinaryShare": 0.076,
+    "exceptionalShare": 0.15,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.329,
+    "sameTopAfterResample": 0.134,
+    "n": 377
+   },
+   "loosely similar": {
+    "ordinaryShare": 0.06,
+    "exceptionalShare": 0.216,
+    "medianMeasuresWithinNoise": 7,
+    "volumeGap40Share": 0.45,
+    "sameTopAfterResample": 0.221,
+    "n": 502
+   },
+   "not close": {
+    "ordinaryShare": 0.011,
+    "exceptionalShare": 0.115,
+    "medianMeasuresWithinNoise": 6,
+    "volumeGap40Share": 0.608,
+    "sameTopAfterResample": 0.271,
+    "n": 250
+   }
+  }
+ },
+ "nearTies": [
+  {
+   "gapSE": "0-0.25",
+   "games": 311,
+   "runnerUpComesOutClosest": 0.069,
+   "topStays": 0.085
+  },
+  {
+   "gapSE": "0.25-0.5",
+   "games": 80,
+   "runnerUpComesOutClosest": 0.072,
+   "topStays": 0.178
+  },
+  {
+   "gapSE": "0.5-1",
+   "games": 29,
+   "runnerUpComesOutClosest": 0.043,
+   "topStays": 0.243
+  },
+  {
+   "gapSE": "1-2",
+   "games": 0,
+   "runnerUpComesOutClosest": null,
+   "topStays": null
+  },
+  {
+   "gapSE": "2-+",
+   "games": 0,
+   "runnerUpComesOutClosest": null,
+   "topStays": null
+  }
+ ],
+ "nearTieShare": {
+  "within05": 0.859
+ },
+ "testGames": {
+  "ordinary": 839,
+  "exceptional": 2091,
+  "stabilitySubset": 420
+ },
+ "medianClosestPct": {
+  "ordinary": 97,
+  "exceptional": 86
+ }
+}

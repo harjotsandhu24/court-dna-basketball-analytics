@@ -16,6 +16,24 @@ import { estimatedRecord } from "@/lib/sim/record";
  */
 
 export const ROUGH_NOTE = "*Rough simulation—not a reliable prediction.";
+/**
+ * Owner, Dec 30, 2026: the simulator stays, clearly labelled as a hypothetical estimate. The Dec 30 audit found the
+ * model's lineup inputs predict real teams' records only partly, and invented lineups have never been tested against
+ * real results, so wins, chances and ranges are what-ifs from a model, not validated forecasts.
+ */
+export const HYPOTHETICAL_NOTE =
+  "A hypothetical estimate, not a forecast. It shows what this model expects if these players shared a team, but lineups like this have never played, so the model can't be checked against real results. The ranges show game luck and the model's usual error on real teams, not proven accuracy for this lineup.";
+/** What the simulation leaves out (owner, Dec 30 final review: disclose the limits plainly). Matches lib/sim/strength.ts. */
+export const SIM_LIMITS =
+  "What it leaves out: each player is rated against his own season's league, the five starters play standard minutes with an average bench, and it can't account for injuries, rest, coaching or how players from different eras would adapt to each other.";
+function Hypothetical() {
+  return (
+    <p className="mt-2 max-w-2xl rounded-xl border border-line bg-arena-panel/50 px-3 py-2 text-xs leading-relaxed text-stone-light" data-testid="sim-hypothetical">
+      <strong className="font-semibold text-ink-light">Hypothetical estimate.</strong> {HYPOTHETICAL_NOTE.replace(/^A hypothetical estimate, not a forecast\. /, "Not a forecast. ")}
+      <span className="mt-1 block" data-testid="sim-limits">{SIM_LIMITS}</span>
+    </p>
+  );
+}
 /** Shown for a lineup the support check calls unsupported. */
 export const UNLIKE_TESTED = "This lineup is unlike the teams used to test the model.";
 
@@ -36,7 +54,7 @@ function Experimental({ label }: { label: string }) {
         experimental ? "border-court-orange/60 bg-court-orange/10 text-court-orange-bright" : "border-line-strong text-ink-light"
       }`}
     >
-      {experimental ? "Experimental" : label === "validated" ? "Validated" : "Estimate"}
+      {experimental ? "Experimental" : label === "validated" ? "Model tested on real teams" : "Estimate"}
     </span>
   );
 }
@@ -189,16 +207,17 @@ function Season({ r }: { r: SeasonOut }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2"><Experimental label={m.status.label} /></div>
+      <Hypothetical />
       <Chips items={["Average bench", "Healthy players", `${seasonLabel(r.env)} league`]} />
       {r.wins && r.net != null && rec ? (
         <>
-          <Headline eyebrow="Estimated record" uncertain={uncertain} support={r.support}>
+          <Headline eyebrow="Hypothetical record" uncertain={uncertain} support={r.support}>
             <span className="tabular" aria-hidden="true" data-testid="sim-record">{rec.text}</span>
             <span className="sr-only" data-testid="sim-record-spoken">{rec.spoken}</span>
           </Headline>
           {showRange && (
             <p className="mt-2 text-sm text-ink-light" data-testid="sim-range">
-              Likely range: <strong className="tabular">{r.wins.lo}–{r.wins.hi}</strong> wins
+              Simulated range: <strong className="tabular">{r.wins.lo}–{r.wins.hi}</strong> wins
             </p>
           )}
         </>
@@ -270,15 +289,16 @@ function Series({ r }: { r: SeriesOut }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2"><Experimental label={r.meta.status.label} /></div>
+      <Hypothetical />
       <Chips items={chips} />
       {r.pA != null && r.lengthA && r.lengthB && r.pARange && r.pAExact != null && r.expectedGames != null ? (
         <>
-          <Headline eyebrow="Chance to win the series" uncertain={uncertain} support={r.support}>
+          <Headline eyebrow="Hypothetical chance to win the series" uncertain={uncertain} support={r.support}>
             <span className="tabular">{pct(r.pA)}</span>
           </Headline>
           <p className="mt-1 text-sm text-ink-light">{r.a.label} {pct(r.pA)} · {r.b.label} {pct(1 - r.pA)}</p>
           {showRange && (
-            <p className="mt-1 text-sm text-ink-light" data-testid="sim-range">Likely range: <strong className="tabular">{pct(r.pARange[0])}–{pct(r.pARange[1])}</strong></p>
+            <p className="mt-1 text-sm text-ink-light" data-testid="sim-range">Simulated range: <strong className="tabular">{pct(r.pARange[0])}–{pct(r.pARange[1])}</strong></p>
           )}
           <Takeaways strengths={mine} concerns={theirs} concernTitle="Things to watch" />
         </>
@@ -422,13 +442,14 @@ function Bracket({ r }: { r: BracketOut }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2"><Experimental label={r.meta.status.label} /></div>
+      <Hypothetical />
       <h3 className="mt-2 font-display text-2xl text-ink">
         {full ? "Replay full bracket" : "Follow actual opponents"} · {seasonLabel(r.season)} playoffs
       </h3>
       <Chips items={chips} />
       {f && (
         <>
-          <Headline eyebrow="Chance to win the title" uncertain={uncertain} support={r.support}>
+          <Headline eyebrow="Hypothetical chance to win the title" uncertain={uncertain} support={r.support}>
             <span className="tabular">{pct(f.you.champion, 1)}</span>
           </Headline>
           <p className="mt-1 text-sm text-ink-light">Your lineup, in the {r.replaced} slot, in {f.n.toLocaleString()} full-bracket replays.</p>
@@ -437,7 +458,7 @@ function Bracket({ r }: { r: BracketOut }) {
       )}
       {r.path && (
         <>
-          <Headline eyebrow="Chance to win every series on this path" uncertain={uncertain} support={r.support}>
+          <Headline eyebrow="Hypothetical chance to win every series on this path" uncertain={uncertain} support={r.support}>
             <span className="tabular">{pct(r.path.pWinAll, 1)}</span>
           </Headline>
           <p className="mt-2 max-w-xl text-sm text-ink-light">

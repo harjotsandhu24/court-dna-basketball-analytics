@@ -6,6 +6,7 @@ import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 
 const FOOTER_LINKS = [
   { href: "/methodology", label: "How It Works" },
+  { href: "/methodology/validation", label: "Validation" },
   { href: "/credits", label: "Credits" },
   { href: "/compare/current", label: "Compare this season" },
 ];

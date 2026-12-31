@@ -71,14 +71,27 @@ against the qualified pool's mean/std but never contribute to it.
 
 ## Similarity formula
 
+Every feature counts the same (1/12) since Dec 30, 2026; a group's weight is its number of features out of 12. The former
+group weights (20 / 10 / 25 / 20 / 10 / 15%) found a player's own next season in the top 5% less often on held-out seasons
+(86.0% vs 87.4%, in every era, position and minutes band; `research/player_dna_v2/compare.py`).
+
 | Group | Weight | Features |
 |---|---|---|
-| Scoring load | 20% | `pts_per_100_poss`, `usg_percent` |
-| Efficiency | 10% | `ts_percent` |
-| Shot profile | 25% | `f_tr`, `avg_dist_fga`, `percent_fga_from_x0_3_range`, `percent_fga_from_x3p_range` |
-| Playmaking / turnover style | 20% | `ast_percent`, `tov_percent` |
-| Rebounding | 10% | `trb_percent` |
-| Defensive activity | 15% | `stl_percent`, `blk_percent` |
+| Scoring load | 17% (2/12) | `pts_per_100_poss`, `usg_percent` |
+| Efficiency | 8% (1/12) | `ts_percent` |
+| Shot profile | 33% (4/12) | `f_tr`, `avg_dist_fga`, `percent_fga_from_x0_3_range`, `percent_fga_from_x3p_range` |
+| Playmaking / turnover style | 17% (2/12) | `ast_percent`, `tov_percent` |
+| Rebounding | 8% (1/12) | `trb_percent` |
+| Defensive activity | 17% (2/12) | `stl_percent`, `blk_percent` |
+
+**Known limitations (documented Dec 30, 2026).** Each feature is winsorized at its season's 1st/99th percentile, which
+flattens the most extreme seasons (Harden 2018-19 scoring: 48.2 standardized becomes 37.9); removing the cap (86.0% vs
+86.0% top-5% retrieval) or soft compression (+0.2 points) made no measurable difference, so the cap stays. Features are
+correlated: points per 100 possessions and usage r = .95; average shot distance r = -.90 with rim share and .90 with
+three-point share, so scoring volume and shot location carry more weight than their nominal 1/12 each. Dropping usage
+and average distance was worse (-0.9 points); a Mahalanobis (correlation-aware) distance raised top-1% retrieval but
+lowered top-5% for exceptional, Big and short seasons and has no per-stat explanation, so neither was adopted
+(`research/player_dna_v2/compare.py`).
 
 ```
 weighted_RMS_distance = sqrt( Σ weight_i × (a_i − b_i)² / Σ weight_i )

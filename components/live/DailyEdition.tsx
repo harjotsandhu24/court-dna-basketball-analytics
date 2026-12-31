@@ -18,7 +18,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReachedList, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredHeadline, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReachedList, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -148,7 +148,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
               )}
             </div>
             <RuleNote>
-              Featured performances use Game Score, a standard box-score formula that adds up points, rebounds, assists, steals and blocks and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is in the top 0.5% of this season&rsquo;s player games, or in the top 2.5% with a stat line that no more than 0.1% of this season&rsquo;s player games have reached (the Standout count below). Up to {FEATURED_RULE.maxCards}, highest Game Score first. When nobody qualifies, or early in the season, the night&rsquo;s highest Game Score is featured alone. Points above his average are shown for context and don&rsquo;t affect the choice.
+              Featured performances use Game Score, a standard box-score formula that adds up points, rebounds, assists, steals and blocks and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is in the top 0.5% of this season&rsquo;s player games, or in the top 2.5% with a stat line that no more than 0.1% of this season&rsquo;s player games have reached (the Standout count below). Up to {FEATURED_RULE.maxCards}, highest Game Score first; an open slot can go to a rebounding, playmaking, defensive or efficient-scoring line no more than {FEATURED_RULE.skillShare * 100}% of this season&rsquo;s player games have reached. When nobody qualifies, or early in the season, the night&rsquo;s highest Game Score is featured alone. Points above his average are shown for context and don&rsquo;t affect the choice.
             </RuleNote>
           </>
         ) : (
@@ -440,7 +440,7 @@ function StoryActions({ story, sp, playerName, className = "" }: { story: Featur
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-open/how:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <p className="text-ink-light">{featuredWhy(story)}</p>
-            <p className="mt-1.5">Game Score adds points, rebounds, assists, steals and blocks, and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night. If none qualifies, the night&rsquo;s highest Game Score is featured.</p>
+            <p className="mt-1.5">Game Score adds points, rebounds, assists, steals and blocks, and subtracts missed shots, missed free throws, turnovers and fouls. A performance is featured when its Game Score is higher than {FEATURED_RULE.exceptionalPercentile}% of the season&rsquo;s player games, or higher than {FEATURED_RULE.strongPercentile}% with a stat line that {FEATURED_RULE.rareShare * 100}% of player games or fewer reached; up to {FEATURED_RULE.maxCards} a night. Any slot left goes to a rare rebounding, playmaking, defensive (steals plus blocks) or efficient-scoring line (points over par) that {FEATURED_RULE.skillShare * 100}% of player games or fewer reached. If none qualifies, the night&rsquo;s highest Game Score is featured.</p>
             {story.delta != null && story.delta > 0 && story.baseline.values.pts != null && (
               <p className="mt-1.5" data-featured-delta>Compared with his usual scoring: +{story.delta.toFixed(1)} points over his {story.baseline.values.pts.toFixed(1)}-point average from {story.baseline.games} earlier games. It&rsquo;s extra context, not a featuring requirement.</p>
             )}
@@ -509,9 +509,9 @@ async function LeadStory({ s, story, storyDate, settled, name }: { s: AssembledS
                 <div className="min-w-0 self-center py-4 pl-1 pr-4 sm:self-end sm:pb-0 sm:pl-4 sm:pr-6 sm:pt-9">
                   <h3 id="story-h-0" className="name-fit-box masthead font-display text-[2.1rem] leading-[0.9] text-ink min-[400px]:text-[2.4rem] sm:text-6xl" data-featured-name>
                     {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
-                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
-                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} ${featuredHeadline(story).verb} ${featuredHeadline(story).value}`}>
+                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> {featuredHeadline(story).verb}{" "}
+                      <span className="text-court-orange-bright tabular">{featuredHeadline(story).value}</span>
                     </FitName>
                   </h3>
                   <Byline sp={sp} name={spName} />
@@ -594,9 +594,9 @@ async function SupportingStory({ s, story, index, storyDate, settled, wide, name
         {/* Headline block, then the actions: beside the portrait from 640px, full width under it on phones. */}
         <div className="min-w-0 self-center pb-2 pl-1 pr-4 pt-3 sm:self-end sm:pb-0 sm:pl-2 sm:pr-6 sm:pt-7">
           <h3 id={`story-h-${index}`} className="name-fit-box masthead font-display text-[1.9rem] leading-[0.9] text-ink sm:text-[2.6rem]" data-featured-name>
-            <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
-              <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-              <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+            <FitName name={lastName(spName)} fitText={`${lastName(spName)} ${featuredHeadline(story).verb} ${featuredHeadline(story).value}`}>
+              <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> {featuredHeadline(story).verb}{" "}
+              <span className="text-court-orange-bright tabular">{featuredHeadline(story).value}</span>
             </FitName>
           </h3>
           <Byline sp={sp} name={spName} />

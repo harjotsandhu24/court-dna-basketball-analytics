@@ -128,7 +128,7 @@ function ShotsInner() {
   const liveEvolution = useMemo<EvolutionSeason | null>(() => {
     if (!isLive || !livePayload) return null;
     const { z } = zoneCounts7(decodeShots(livePayload.file));
-    return { season: LIVE_SEASON, team: livePayload.team, g: livePayload.basic.g, mp: livePayload.minutes, n: livePayload.file.attempts, z, live: { through: throughLabel(livePayload.dataThrough) } };
+    return { season: LIVE_SEASON, team: livePayload.team, g: livePayload.basic.g, mp: livePayload.minutes ?? undefined, n: livePayload.file.attempts, z, live: { through: throughLabel(livePayload.dataThrough) } };
   }, [isLive, livePayload]);
 
   const go = (id: string, s: number) => router.push(`/shots?player=${id}&season=${s}${tail()}`, { scroll: false });

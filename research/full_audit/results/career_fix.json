@@ -1,0 +1,29 @@
+{
+ "careers": 2093,
+ "before": {
+  "callouts": 5475,
+  "smallEndpoint": 2359,
+  "laterReversal": 704,
+  "careersWithAny": 1624
+ },
+ "after": {
+  "callouts": 1688,
+  "smallEndpoint": 0,
+  "laterReversal": 82,
+  "peakNamed": 82,
+  "careersWithAny": 815
+ },
+ "leads": {
+  "pre1997Relabelled": 165,
+  "activeRelabelled": 225,
+  "rankLeadsAfter": 310
+ },
+ "examples": [
+  "Jarrett Jack: Efficiency 66 -> 25 (2005-06.. vs ..2017-18)",
+  "Jarrett Jack: Rim Pressure 58 -> 28 (2005-06.. vs ..2017-18)",
+  "Bobby Jackson: Perimeter Profile 55 -> 78 (1997-98.. vs ..2008-09)",
+  "Frank Jackson: Efficiency 18 -> 47 (2018-19.. vs ..2021-22)",
+  "Frank Jackson: Perimeter Profile 51 -> 74 (2018-19.. vs ..2021-22)",
+  "Isaiah Jackson: Efficiency 73 -> 95 (2021-22.. vs ..2025-26)"
+ ]
+}

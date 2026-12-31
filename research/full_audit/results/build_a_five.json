@@ -1,0 +1,33 @@
+{
+ "teams": 892,
+ "test_teams": 446,
+ "heldout_r2_win_pct": {
+  "six lineup scores": 0.236,
+  "baseline: avg Scoring + Efficiency percentiles": 0.381,
+  "baseline: avg Efficiency percentile only": 0.384,
+  "six lineup scores + Scoring + Efficiency": 0.509,
+  "six lineup scores + weakest shooter + creator count": 0.276
+ },
+ "single_score_correlation_with_win_pct": {
+  "Playmaking": 0.3,
+  "Perimeter Profile": 0.173,
+  "Rim Pressure": -0.029,
+  "Rebounding": 0.125,
+  "Defensive Activity": 0.229,
+  "Ball handling": -0.036
+ },
+ "note": "Top-5-minute players are a proxy for a team's main lineup; team wins also reflect bench, coaching, health and opponents.",
+ "observation_fire_rate_on_real_top5": {
+  "lots of threes (Perimeter avg >= 65)": 0.073,
+  "fewer rebounds (Rebounding avg < 40)": 0.081,
+  "many steals and blocks (Defense avg >= 65)": 0.117,
+  "attacks the basket (Rim avg >= 65)": 0.087,
+  "2+ ball-dominant creators": 0.368
+ },
+ "win_pct_by_creator_count": {
+  "0": 0.428,
+  "1": 0.489,
+  "2": 0.535,
+  "3": 0.574
+ }
+}

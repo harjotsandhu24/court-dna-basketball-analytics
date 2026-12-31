@@ -39,17 +39,22 @@ export interface FeatureGroup {
   features: readonly string[];
 }
 
+/**
+ * Equal feature weights since Dec 30, 2026 (each of the 12 features 1/12; a group's weight is its feature count / 12).
+ * Held-out test (research/player_dna_v2/compare.py): own next season in the top 5% 87.4% vs 86.0% with the former
+ * 0.20/0.10/0.25/0.20/0.10/0.15 group weights, better in every era, position and minutes band. Mirrors analysis/config.py.
+ */
 export const FEATURE_GROUPS: readonly FeatureGroup[] = [
-  { name: "Scoring load", weight: 0.2, features: ["pts_per_100_poss", "usg_percent"] },
-  { name: "Efficiency", weight: 0.1, features: ["ts_percent"] },
+  { name: "Scoring load", weight: 2 / 12, features: ["pts_per_100_poss", "usg_percent"] },
+  { name: "Efficiency", weight: 1 / 12, features: ["ts_percent"] },
   {
     name: "Shot profile",
-    weight: 0.25,
+    weight: 4 / 12,
     features: ["f_tr", "avg_dist_fga", "percent_fga_from_x0_3_range", "percent_fga_from_x3p_range"],
   },
-  { name: "Playmaking / turnover style", weight: 0.2, features: ["ast_percent", "tov_percent"] },
-  { name: "Rebounding", weight: 0.1, features: ["trb_percent"] },
-  { name: "Defensive activity", weight: 0.15, features: ["stl_percent", "blk_percent"] },
+  { name: "Playmaking / turnover style", weight: 2 / 12, features: ["ast_percent", "tov_percent"] },
+  { name: "Rebounding", weight: 1 / 12, features: ["trb_percent"] },
+  { name: "Defensive activity", weight: 2 / 12, features: ["stl_percent", "blk_percent"] },
 ];
 
 export const SIMILARITY_FEATURES: readonly string[] = FEATURE_GROUPS.flatMap((g) => g.features);

@@ -10,27 +10,70 @@ import type { PlayerSeasonRecord } from "./types";
 
 export const CALLOUT_THRESHOLD = 15; // percentile points
 export const CALLOUT_NOTE =
-  "Each number compares him with the league that season, so a change can mean he changed or the league did. It isn't the same as improving a raw stat.";
+  "Each change compares the average of his first and last few qualified seasons and is listed only when it held across them. Each number compares him with the league that season, so a change can mean he changed or the league did. It isn't the same as improving a raw stat.";
 
-type Seasonal = Pick<PlayerSeasonRecord, "season_label" | "traits">;
+type Seasonal = Pick<PlayerSeasonRecord, "season_label" | "traits"> & Partial<Pick<PlayerSeasonRecord, "qualified" | "season" | "career">>;
 
 const has = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
 
+/** The latest season in the historical data (a player whose last season is this one may still be playing). */
+export const LATEST_DATA_SEASON = 2026;
+export const DATA_FIRST_SEASON = 1997;
+
+/** His career began before the data does (Basketball-Reference's first season, from_year, is earlier than 1996-97). */
+export function startedBeforeData(seasons: readonly Seasonal[]): boolean {
+  const from = seasons.find((s) => s.career?.from_year != null)?.career?.from_year;
+  return from != null && from < DATA_FIRST_SEASON && seasons[0]?.season === DATA_FIRST_SEASON;
+}
+/** His last season in the data is the latest one, so his career may not be over. */
+export function possiblyActive(seasons: readonly Seasonal[]): boolean {
+  return seasons[seasons.length - 1]?.season === LATEST_DATA_SEASON;
+}
+
+/**
+ * A sustained change in one style rank (owner, Dec 30 audit): ranked (qualified) seasons only, never a small-sample
+ * season; his first and last few qualified seasons averaged (up to three each, at least two, so 4+ qualified seasons);
+ * the averages 15+ percentile points apart; and sustained, i.e. every season in the later group is beyond every season in
+ * the earlier group in that direction. A one-season spike, or a rise that later fell back, is not a career change.
+ */
+export interface TraitShift {
+  dim: (typeof TRAIT_DIMENSIONS)[number];
+  delta: number;
+  a: number;
+  b: number;
+  early: Seasonal[];
+  late: Seasonal[];
+  /** A season in between that went 15+ points past the later average in the same direction (a peak he came back from). */
+  peak: { value: number; season_label: string } | null;
+}
+export function traitShifts(seasons: readonly Seasonal[]): TraitShift[] {
+  return TRAIT_DIMENSIONS.flatMap((dim) => {
+    const q = seasons.filter((s) => s.qualified !== false && has(s.traits[dim]));
+    const w = Math.min(3, Math.floor(q.length / 2));
+    if (w < 2) return [];
+    const early = q.slice(0, w), late = q.slice(-w);
+    const v = (r: Seasonal) => r.traits[dim] as number;
+    const mean = (rows: Seasonal[]) => rows.reduce((t, r) => t + v(r), 0) / rows.length;
+    const a = mean(early), b = mean(late), delta = b - a;
+    if (Math.abs(delta) < CALLOUT_THRESHOLD) return [];
+    const sustained = delta > 0 ? Math.min(...late.map(v)) > Math.max(...early.map(v)) : Math.max(...late.map(v)) < Math.min(...early.map(v));
+    if (!sustained) return [];
+    // A peak (or low) he came back from lies between the two groups; the later group itself is already averaged.
+    const between = q.slice(w, q.length - w);
+    const ext = between.reduce<Seasonal | null>((m, r) => (!m ? r : delta > 0 ? (v(r) > v(m) ? r : m) : v(r) < v(m) ? r : m), null);
+    const peak = ext && (delta > 0 ? v(ext) - b : b - v(ext)) >= CALLOUT_THRESHOLD ? { value: v(ext), season_label: ext.season_label } : null;
+    return [{ dim, delta, a, b, early, late, peak }];
+  }).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+}
+const spanOf = (rows: readonly Seasonal[]) => (rows.length > 1 ? `${rows[0].season_label} to ${rows[rows.length - 1].season_label}` : rows[0].season_label);
+
 export function careerCallouts(seasons: Seasonal[]): string[] {
   if (seasons.length < 2) return [];
-  const rows = TRAIT_DIMENSIONS.flatMap((dim) => {
-    const withDim = seasons.filter((s) => has(s.traits[dim]));
-    if (withDim.length < 2) return [];
-    const first = withDim[0];
-    const last = withDim[withDim.length - 1];
-    const delta = (last.traits[dim] as number) - (first.traits[dim] as number);
-    return Math.abs(delta) >= CALLOUT_THRESHOLD ? [{ dim, delta, first, last }] : [];
-  });
-  rows.sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
-  return rows.slice(0, 4).map((d) => {
-    // Plain words for a season-relative percentile: "ahead of 87% of players that season" (shown as both ends).
-    const a = Math.round(d.first.traits[d.dim] as number), b = Math.round(d.last.traits[d.dim] as number);
-    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"}: ahead of ${a}% of that season's eligible players in ${d.first.season_label}, ${b}% in ${d.last.season_label}`;
+  return traitShifts(seasons).slice(0, 4).map((d) => {
+    // Plain words for a season-relative percentile: "ahead of 87% of players that season" (both ends, each an average).
+    const a = Math.round(d.a), b = Math.round(d.b);
+    const peak = d.peak ? ` (${d.delta > 0 ? "peaking" : "bottoming out"} at ${Math.round(d.peak.value)}% in ${d.peak.season_label})` : "";
+    return `${DIMENSION_DISPLAY_LABEL[d.dim]} ${d.delta > 0 ? "rose" : "fell"}: ahead of ${a}% of eligible players on average in ${spanOf(d.early)}, ${b}% in ${spanOf(d.late)}${peak}`;
   });
 }
 
@@ -50,11 +93,15 @@ export function plainCareerNote(seasons: readonly PlayerSeasonRecord[], firstNam
   const early = q.slice(0, 3);
   const late = q.slice(-3);
   const pct = (x: number) => nonzeroPct(x);
+  // Careers that began before 1996-97 have earlier seasons we don't have; a career still going isn't "later" yet.
+  const firstThree = startedBeforeData(seasons) ? "his first three seasons since 1996-97" : "his first three seasons";
+  const when = possiblyActive(seasons) ? "in recent seasons" : "later in his career";
+  const lastThree = possiblyActive(seasons) ? "his most recent three" : "his last three";
   const options: Array<{ d: number; text: string }> = [];
   const r0 = avg(early, "percent_fga_from_x0_3_range"), r1 = avg(late, "percent_fga_from_x0_3_range");
-  if (r0 != null && r1 != null) options.push({ d: Math.abs(r1 - r0), text: `${firstName} took ${r1 < r0 ? "fewer" : "more"} of his shots near the basket later in his career: about ${pct(r0)} came within 3 feet in his first three seasons, ${pct(r1)} in his last three.` });
+  if (r0 != null && r1 != null) options.push({ d: Math.abs(r1 - r0), text: `${firstName} took ${r1 < r0 ? "fewer" : "more"} of his shots near the basket ${when}: about ${pct(r0)} came within 3 feet in ${firstThree}, ${pct(r1)} in ${lastThree}.` });
   const t0 = avg(early, "percent_fga_from_x3p_range"), t1 = avg(late, "percent_fga_from_x3p_range");
-  if (t0 != null && t1 != null) options.push({ d: Math.abs(t1 - t0), text: `${firstName} took ${t1 > t0 ? "more" : "fewer"} threes later in his career: about ${pct(t0)} of his shots in his first three seasons, ${pct(t1)} in his last three.` });
+  if (t0 != null && t1 != null) options.push({ d: Math.abs(t1 - t0), text: `${firstName} took ${t1 > t0 ? "more" : "fewer"} threes ${when}: about ${pct(t0)} of his shots in ${firstThree}, ${pct(t1)} in ${lastThree}.` });
   const best = options.sort((a, b) => b.d - a.d)[0];
   if (best && best.d >= 0.05) return best.text;
   const top = [...q].filter((s) => s.basic.pts != null).sort((a, b) => (b.basic.pts ?? 0) - (a.basic.pts ?? 0))[0];
@@ -97,27 +144,24 @@ export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerD
     const best = opts.sort((x, y) => y.d - x.d)[0];
     if (best && best.d >= 0.05) {
       const more = best.b > best.a;
+      const pre = startedBeforeData(seasons), live = possiblyActive(seasons);
+      const when = live ? "in recent seasons" : "later in his career";
       return {
         kind: "shots",
-        headline: best.k === "three" ? `He relied ${more ? "more" : "less"} on three-pointers later in his career.` : `He took ${more ? "more" : "fewer"} of his shots at the rim later in his career.`,
-        before: { label: all ? "First 3 seasons" : "First 3 qualified seasons", sub: span(early), value: nonzeroPct(best.a), share: best.a },
-        after: { label: all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: nonzeroPct(best.b), share: best.b },
+        headline: best.k === "three" ? `He relied ${more ? "more" : "less"} on three-pointers ${when}.` : `He took ${more ? "more" : "fewer"} of his shots at the rim ${when}.`,
+        before: { label: `${all ? "First 3 seasons" : "First 3 qualified seasons"}${pre ? " since 1996-97" : ""}`, sub: span(early), value: nonzeroPct(best.a), share: best.a },
+        after: { label: live ? (all ? "Most recent 3 seasons" : "Most recent 3 qualified seasons") : all ? "Last 3 seasons" : "Last 3 qualified seasons", sub: span(late), value: nonzeroPct(best.b), share: best.b },
         measure: "Playing tendency · where his shots came from, not how well he made them",
         unit: best.k === "three" ? "Share of his shots taken from three (average of the three seasons)." : "Share of his shots taken within 3 feet (average of the three seasons).",
       };
     }
   }
-  // Ranked (qualified) seasons only, so the lead never rests on a reference placement.
-  const rows = TRAIT_DIMENSIONS.flatMap((dim) => {
-    const withDim = seasons.filter((s) => s.qualified !== false && has(s.traits[dim]));
-    if (withDim.length < 2) return [];
-    const first = withDim[0], last = withDim[withDim.length - 1];
-    const delta = (last.traits[dim] as number) - (first.traits[dim] as number);
-    return Math.abs(delta) >= CALLOUT_THRESHOLD ? [{ dim, delta, first, last }] : [];
-  }).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
-  const top = rows[0];
+  // The same sustained-change rule as the "What changed" list (traitShifts): qualified seasons only, first and last few
+  // averaged, and held across them, so the lead never rests on one season or a rise that fell back.
+  const top = traitShifts(seasons)[0];
   if (top) {
-    const a = Math.round(top.first.traits[top.dim] as number), b = Math.round(top.last.traits[top.dim] as number);
+    const a = Math.round(top.a), b = Math.round(top.b);
+    const pre = startedBeforeData(seasons), live = possiblyActive(seasons);
     const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
     return {
       kind: "rank",
@@ -125,9 +169,9 @@ export function careerDiscovery(seasons: readonly PlayerSeasonRecord[]): CareerD
       // higher means more of it, not better basketball (owner, Dec 28: "Scoring fell" read as fewer points).
       headline: `His ${DIMENSION_DISPLAY_LABEL[top.dim].toLowerCase()} rank ${top.delta > 0 ? "rose" : "fell"} relative to other eligible players.`,
       measure: "Relative rank · compared with each season's other players, not his raw totals",
-      before: { label: "First qualified season", sub: top.first.season_label, value: ord(a) },
-      after: { label: "Last qualified season", sub: top.last.season_label, value: ord(b) },
-      unit: `${DIMENSION_DISPLAY_LABEL[top.dim]} percentile among eligible players in each season (500+ minutes, 20+ games). 50th is the middle; higher means more of it than other players, not better basketball.`,
+      before: { label: `First ${top.early.length} qualified seasons${pre ? " since 1996-97" : ""}`, sub: spanOf(top.early), value: ord(a) },
+      after: { label: `${live ? "Most recent" : "Last"} ${top.late.length} qualified seasons`, sub: spanOf(top.late), value: ord(b) },
+      unit: `${DIMENSION_DISPLAY_LABEL[top.dim]} percentile among eligible players in each season (500+ minutes, 20+ games), averaged over each group of seasons.${top.peak ? ` In between it ${top.delta > 0 ? "peaked" : "bottomed out"} at the ${ord(Math.round(top.peak.value))} in ${top.peak.season_label}.` : ""} 50th is the middle; higher means more of it than other players, not better basketball.`,
     };
   }
   const q2 = seasons.filter((s) => s.qualified !== false && s.basic.pts != null);

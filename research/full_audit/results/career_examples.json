@@ -1,0 +1,94 @@
+[
+ {
+  "player": "LeBron James",
+  "before": [
+   "Scoring Efficiency rose: ahead of 29% ... in 2003-04, 64% in 2025-26",
+   "Three-Point Style fell: ahead of 49% ... in 2003-04, 20% in 2025-26",
+   "Rebounding rose: ahead of 38% ... in 2003-04, 66% in 2025-26",
+   "Attacking the Basket rose: ahead of 59% ... in 2003-04, 79% in 2025-26"
+  ],
+  "after": [
+   "Steals & Blocks fell: ahead of 79% of eligible players on average in 2003-04 to 2005-06, 46% in 2023-24 to 2025-26",
+   "Three-Point Style fell: ahead of 52% of eligible players on average in 2003-04 to 2005-06, 26% in 2023-24 to 2025-26",
+   "Rebounding rose: ahead of 48% of eligible players on average in 2003-04 to 2005-06, 71% in 2023-24 to 2025-26"
+  ]
+ },
+ {
+  "player": "Tim Duncan",
+  "before": [
+   "Scoring fell: ahead of 94% ... in 1997-98, 36% in 2015-16",
+   "Scoring Efficiency fell: ahead of 93% ... in 1997-98, 36% in 2015-16",
+   "Steals & Blocks rose: ahead of 71% ... in 1997-98, 88% in 2015-16"
+  ],
+  "after": [
+   "Scoring fell: ahead of 96% of eligible players on average in 1997-98 to 1999-00, 66% in 2013-14 to 2015-16"
+  ]
+ },
+ {
+  "player": "Jarrett Jack",
+  "before": [
+   "Scoring Efficiency fell: ahead of 48% ... in 2005-06, 9% in 2017-18",
+   "Attacking the Basket fell: ahead of 51% ... in 2005-06, 16% in 2017-18",
+   "Three-Point Style fell: ahead of 56% ... in 2005-06, 35% in 2017-18",
+   "Scoring fell: ahead of 39% ... in 2005-06, 23% in 2017-18"
+  ],
+  "after": [
+   "Scoring Efficiency fell: ahead of 66% of eligible players on average in 2005-06 to 2007-08, 25% in 2014-15 to 2017-18",
+   "Attacking the Basket fell: ahead of 58% of eligible players on average in 2005-06 to 2007-08, 28% in 2014-15 to 2017-18"
+  ]
+ },
+ {
+  "player": "Kobe Bryant",
+  "before": [
+   "Scoring Efficiency fell: ahead of 67% ... in 1996-97, 7% in 2015-16",
+   "Passing & Playmaking rose: ahead of 38% ... in 1996-97, 85% in 2015-16",
+   "Attacking the Basket fell: ahead of 65% ... in 1996-97, 21% in 2015-16",
+   "Steals & Blocks fell: ahead of 76% ... in 1996-97, 36% in 2015-16"
+  ],
+  "after": [
+   "Passing & Playmaking rose: ahead of 59% of eligible players on average in 1996-97 to 1998-99, 91% in 2012-13 to 2015-16"
+  ]
+ },
+ {
+  "player": "Kevin Garnett",
+  "before": [
+   "Scoring fell: ahead of 70% ... in 1996-97, 3% in 2015-16",
+   "Scoring Efficiency fell: ahead of 60% ... in 1996-97, 15% in 2015-16",
+   "Rebounding rose: ahead of 66% ... in 1996-97, 87% in 2015-16"
+  ],
+  "after": [
+   "Scoring fell: ahead of 81% of eligible players on average in 1996-97 to 1998-99, 27% in 2013-14 to 2015-16",
+   "Scoring Efficiency fell: ahead of 51% of eligible players on average in 1996-97 to 1998-99, 14% in 2013-14 to 2015-16",
+   "Rebounding rose: ahead of 76% of eligible players on average in 1996-97 to 1998-99, 93% in 2013-14 to 2015-16"
+  ]
+ },
+ {
+  "player": "Stephen Curry",
+  "before": [
+   "Steals & Blocks fell: ahead of 83% ... in 2009-10, 48% in 2025-26",
+   "Scoring rose: ahead of 71% ... in 2009-10, 98% in 2025-26",
+   "Attacking the Basket rose: ahead of 15% ... in 2009-10, 38% in 2025-26",
+   "Three-Point Style rose: ahead of 74% ... in 2009-10, 89% in 2025-26"
+  ],
+  "after": [
+   "Steals & Blocks fell: ahead of 78% of eligible players on average in 2009-10 to 2011-12, 36% in 2023-24 to 2025-26",
+   "Scoring rose: ahead of 82% of eligible players on average in 2009-10 to 2011-12, 98% in 2023-24 to 2025-26"
+  ]
+ },
+ {
+  "player": "Russell Westbrook",
+  "before": [
+   "Attacking the Basket fell: ahead of 75% ... in 2008-09, 30% in 2025-26",
+   "Three-Point Style rose: ahead of 38% ... in 2008-09, 58% in 2025-26",
+   "Rebounding rose: ahead of 47% ... in 2008-09, 64% in 2025-26"
+  ],
+  "after": [
+   "Rebounding rose: ahead of 45% of eligible players on average in 2008-09 to 2010-11, 66% in 2023-24 to 2025-26 (peaking at 90% in 2020-21)"
+  ]
+ },
+ {
+  "player": "Dwight Howard",
+  "before": [],
+  "after": []
+ }
+]

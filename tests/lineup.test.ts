@@ -7,6 +7,8 @@ import {
   isSmallSampleSeason,
   latestLineupSeason,
   lineupObservations,
+  lineupTakeaway,
+  lineupBalance,
   lineupScores,
   lineupSeasons,
   lineupValue,
@@ -106,6 +108,21 @@ describe("lineup scores", () => {
     }
   });
 
+  // Owner, Dec 30 audit: lineups with more ball-dominant creators won MORE on real teams, and none of the six scores
+  // predicts winning, so the lead describes style (most and least) and never warns.
+  it("leads with what the group does most and least, never with a creator warning", () => {
+    const scores = { Playmaking: 82, "Perimeter Profile": 71, "Rim Pressure": 55, Rebounding: 31, "Defensive Activity": 48, __ball_dominance: 77 };
+    expect(lineupTakeaway(scores)).toBe("This group leans most on passing & creation and how much they handle the ball, and least on rebounding.");
+    expect(lineupTakeaway({ ...scores, Rebounding: 45 })).toBe("This group leans most on passing & creation and how much they handle the ball.");
+    const players = Array.from({ length: 5 }, (_, i) => rec({ player_id: `p${i}`, traits: { Playmaking: 90 }, usg: 2 }));
+    expect(lineupTakeaway(lineupScores(players)!)).not.toMatch(/handle the ball and create|too many|share|struggle|win/i);
+  });
+  it("describes balance only from the scores: balanced within 25 points, specialized past 50", () => {
+    expect(lineupBalance({ Playmaking: 50, "Perimeter Profile": 60, "Rim Pressure": 45, Rebounding: 55, "Defensive Activity": 52, __ball_dominance: 58 })).toBe("Balanced: every score sits between 45 and 60");
+    expect(lineupBalance({ Playmaking: 90, "Perimeter Profile": 60, "Rim Pressure": 35, Rebounding: 20, "Defensive Activity": 52, __ball_dominance: 58 })).toBe("Specialized: from 20 in rebounding to 90 in passing & creation");
+    expect(lineupBalance({ Playmaking: 70, "Perimeter Profile": 60, "Rim Pressure": 35, Rebounding: 40, "Defensive Activity": 52, __ball_dominance: 58 })).toBeNull();
+    expect(lineupBalance({ Playmaking: 70, "Perimeter Profile": null, "Rim Pressure": null, Rebounding: null, "Defensive Activity": null, __ball_dominance: 58 })).toBeNull();
+  });
   it("does not build observations from missing stats", () => {
     const players = ["a", "b", "c"].map((id) => rec({ player_id: id, traits: { Playmaking: null, Rebounding: null, "Perimeter Profile": null } }));
     const scores = lineupScores(players)!;

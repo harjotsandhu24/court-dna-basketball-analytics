@@ -1,0 +1,396 @@
+{
+ "geometry": {
+  "1997": {
+   "threes": 39376,
+   "threes_under_22ft": 0.0114,
+   "threes_median_ft": 23.5,
+   "twos_beyond_24ft": 0.0001,
+   "deep_share_of_threes": 0.0174
+  },
+  "1998": {
+   "threes": 29825,
+   "threes_under_22ft": 0.002,
+   "threes_median_ft": 24.9,
+   "twos_beyond_24ft": 0.0001,
+   "deep_share_of_threes": 0.0255
+  },
+  "2001": {
+   "threes": 32226,
+   "threes_under_22ft": 0.0002,
+   "threes_median_ft": 24.9,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0272
+  },
+  "2005": {
+   "threes": 38410,
+   "threes_under_22ft": 0.0003,
+   "threes_median_ft": 24.8,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0244
+  },
+  "2010": {
+   "threes": 44180,
+   "threes_under_22ft": 0.0,
+   "threes_median_ft": 24.9,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0239
+  },
+  "2014": {
+   "threes": 52043,
+   "threes_under_22ft": 0.0,
+   "threes_median_ft": 25.0,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0195
+  },
+  "2020": {
+   "threes": 70946,
+   "threes_under_22ft": 0.0,
+   "threes_median_ft": 25.5,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0233
+  },
+  "2026": {
+   "threes": 89266,
+   "threes_under_22ft": 0.0,
+   "threes_median_ft": 25.6,
+   "twos_beyond_24ft": 0.0,
+   "deep_share_of_threes": 0.0202
+  }
+ },
+ "coverage": {
+  "1997": {
+   "files": 355,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.3564
+  },
+  "1998": {
+   "files": 352,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.258
+  },
+  "1999": {
+   "files": 327,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2296
+  },
+  "2000": {
+   "files": 365,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2212
+  },
+  "2001": {
+   "files": 356,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2155
+  },
+  "2002": {
+   "files": 354,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2395
+  },
+  "2003": {
+   "files": 349,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2389
+  },
+  "2004": {
+   "files": 364,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2468
+  },
+  "2005": {
+   "files": 378,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2485
+  },
+  "2006": {
+   "files": 371,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2505
+  },
+  "2007": {
+   "files": 370,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2546
+  },
+  "2008": {
+   "files": 375,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2536
+  },
+  "2009": {
+   "files": 371,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.2517
+  },
+  "2010": {
+   "files": 374,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.248
+  },
+  "2011": {
+   "files": 385,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2012": {
+   "files": 388,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2013": {
+   "files": 400,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2014": {
+   "files": 391,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2015": {
+   "files": 408,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2016": {
+   "files": 400,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2017": {
+   "files": 397,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.003,
+   "rim_at_hoop_centre_share": 0.0
+  },
+  "2018": {
+   "files": 403,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0003
+  },
+  "2019": {
+   "files": 413,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0004
+  },
+  "2020": {
+   "files": 405,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0003
+  },
+  "2021": {
+   "files": 418,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0266
+  },
+  "2022": {
+   "files": 433,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0265
+  },
+  "2023": {
+   "files": 416,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0287
+  },
+  "2024": {
+   "files": 424,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0279
+  },
+  "2025": {
+   "files": 443,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0258
+  },
+  "2026": {
+   "files": 450,
+   "median_coverage": 1.0,
+   "share_coverage_below_98pct": 0.0,
+   "rim_at_hoop_centre_share": 0.0272
+  }
+ },
+ "pool": 8990,
+ "retrieval_heldout": {
+  "production (frozen Phase B)": {
+   "n": 2792,
+   "top1": 0.727,
+   "top5": 0.912,
+   "median_rank": 17,
+   "mrr": 0.2712
+  },
+  "no square root": {
+   "n": 2792,
+   "top1": 0.564,
+   "top5": 0.791,
+   "median_rank": 56,
+   "mrr": 0.177
+  },
+  "no smoothing (alpha 0)": {
+   "n": 2792,
+   "top1": 0.701,
+   "top5": 0.903,
+   "median_rank": 19,
+   "mrr": 0.2576
+  },
+  "left and right kept separate": {
+   "n": 2792,
+   "top1": 0.734,
+   "top5": 0.917,
+   "median_rank": 14,
+   "mrr": 0.2995
+  },
+  "locations only (no volume)": {
+   "n": 2792,
+   "top1": 0.665,
+   "top5": 0.889,
+   "median_rank": 26,
+   "mrr": 0.2412
+  },
+  "volume weight doubled (0.7)": {
+   "n": 2792,
+   "top1": 0.693,
+   "top5": 0.897,
+   "median_rank": 26,
+   "mrr": 0.2173
+  },
+  "era-relative locations": {
+   "n": 2792,
+   "top1": 0.739,
+   "top5": 0.909,
+   "median_rank": 14,
+   "mrr": 0.2908
+  },
+  "7 site zones only (shares + volume)": {
+   "n": 2792,
+   "top1": 0.623,
+   "top5": 0.87,
+   "median_rank": 44,
+   "mrr": 0.1336
+  },
+  "baseline: 5 Basketball-Reference distance ranges": {
+   "n": 2792,
+   "top1": 0.441,
+   "top5": 0.778,
+   "median_rank": 117,
+   "mrr": 0.0544
+  },
+  "baseline: three-point share only": {
+   "n": 2792,
+   "top1": 0.087,
+   "top5": 0.29,
+   "median_rank": 921,
+   "mrr": 0.0409
+  }
+ },
+ "retrieval_by_style": {
+  "corner-heavy threes (top 10%)": {
+   "n": 233,
+   "top5": 0.901,
+   "median_rank": 12
+  },
+  "mid-range heavy (top 10%)": {
+   "n": 265,
+   "top5": 0.951,
+   "median_rank": 11
+  },
+  "rim heavy (top 10%)": {
+   "n": 275,
+   "top5": 0.931,
+   "median_rank": 22
+  }
+ },
+ "era_of_top_match": {
+  "production_share_within_3": 0.578,
+  "random_share_within_3": 0.22,
+  "median_gap": 3.0,
+  "era_relative_share_within_3": 0.61
+ },
+ "side_asymmetry": {
+  "median_abs_left_right_share_gap": 0.102,
+  "share_over_20pct_gap": 0.198,
+  "most_one_sided": [
+   [
+    "DeAndre Jordan",
+    2021,
+    1.0
+   ],
+   [
+    "Mitchell Robinson",
+    2026,
+    1.0
+   ],
+   [
+    "John Henson",
+    2016,
+    0.8
+   ],
+   [
+    "John Henson",
+    2015,
+    0.773
+   ],
+   [
+    "Tyson Chandler",
+    2011,
+    0.707
+   ],
+   [
+    "Sharone Wright",
+    1997,
+    0.685
+   ]
+  ]
+ },
+ "percentile_table": {
+  "max_abs_diff_vs_shipped": 0.0
+ },
+ "calibration_heldout_deciles": [
+  0.104,
+  0.105,
+  0.106,
+  0.109,
+  0.101,
+  0.09,
+  0.098,
+  0.09,
+  0.098,
+  0.099
+ ],
+ "number1_match_bands": {
+  "very_similar_90plus": 0.198,
+  "similar_75_89": 0.325,
+  "loose_50_74": 0.384,
+  "no_close_under_50": 0.093,
+  "median": 76.3
+ }
+}

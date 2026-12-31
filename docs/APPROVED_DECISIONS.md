@@ -309,6 +309,28 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
   "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
+## Approved, awaiting final release approval (Dec 30: credibility overhaul)
+Owner approved the overhaul on Dec 30 (16:12) with final adjustments [157-161]: Game DNA fair 75-84 / loosely similar
+52-74, alternatives only for genuine near-ties, "Why this match?" collapsed; DNA Daily rare-skill route [158] and "Top
+box-score performance"; Player Map option C shading [159]; Build a Five simulator labelled a hypothetical estimate [160];
+Player DNA limitations documented [161]. Shooting DNA unchanged. Final review (Dec 30, 16:54) [162]: percentile wording names
+2025-26 as the reference, equal displayed percentiles explained, phone season/team row, map distances approximate,
+simulation limits stated; owner authorized release once verified.
+- **Game DNA gsr-8 [151]** (`feature/game-dna-gsr8`): own-season scale, soft compression beyond 2.5 SD, refit noise and
+  percentiles, all past matches recalculated (cache key), strength bands 95 / 85 / 52 (fair floor = quality bound),
+  "Why this match?" on Game DNA (open) and DNA Daily's featured story (collapsed). Standouts rows still open Game DNA for
+  the full explanation (a disclosure can't sit inside a row that is a link).
+- **Career Explorer [152]** (`feature/credibility-fixes`): sustained changes only, qualified seasons, pre-1997 and
+  active-player wording.
+- **Build a Five [153]**: descriptive lead (most/least), balance observation; no warning; simulator unchanged.
+- **Data integrity [154]**: no missing value becomes zero; identity bridge completed from the verified crosswalk.
+- **Methodology & Validation page [156]** (`feature/methodology-validation`, on top of the three branches above).
+- **DNA Daily rare-skill route [158]** (`feature/daily-rare-route`) and **Player Map shading [159]** (`feature/player-map-shading`).
+  The prototype branch `prototype/player-map-alternatives` is not for release.
+- **Player DNA [155]** (`feature/player-dna-v2`): equal feature weights (held-out winner among explainable methods);
+  Style Match cap, features and formula unchanged; "Very similar" anchored on a player's own most consistent seasons.
+  Archetypes, traits and Playing Style bars unaffected (they don't use these weights).
+
 ## Rejected (do not reintroduce)
 - Statistical tables (his / avg. / rank) permanently expanded in the default view (Dec 10).
 - Navigation tabs wrapping onto two rows on mobile (Dec 10).

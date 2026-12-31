@@ -1,0 +1,411 @@
+{
+ "capFrequency2026": {
+  "games": 10033,
+  "byFeature": {
+   "f_tr": {
+    "high": 0.108,
+    "low": 0.172
+   },
+   "ast_percent": {
+    "high": 0.062,
+    "low": 0.068
+   },
+   "tov_percent": {
+    "high": 0.118,
+    "low": 0.207
+   },
+   "blk_percent": {
+    "high": 0.049,
+    "low": 0.606
+   },
+   "ts_percent": {
+    "high": 0.213,
+    "low": 0.178
+   },
+   "stl_percent": {
+    "high": 0.15,
+    "low": 0.354
+   },
+   "usg_percent": {
+    "high": 0.093,
+    "low": 0
+   },
+   "pts_per_100_poss": {
+    "high": 0.113,
+    "low": 0.018
+   },
+   "percent_fga_from_x3p_range": {
+    "high": 0.022,
+    "low": 0
+   },
+   "trb_percent": {
+    "high": 0.046,
+    "low": 0.154
+   }
+  }
+ },
+ "prod": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 43,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 191,
+    "top1pct": 0.383,
+    "top5pct": 0.733
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 59,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 99,
+    "top1pct": 0.512,
+    "top5pct": 0.756
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 28,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 148,
+    "top1pct": 0.445,
+    "top5pct": 0.689
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 32,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 325,
+    "top1pct": 0.286,
+    "top5pct": 0.592
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 32,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 240,
+    "top1pct": 0.355,
+    "top5pct": 0.652
+   }
+  }
+ },
+ "raw": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 12,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 108,
+    "top1pct": 0.489,
+    "top5pct": 0.836
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 5,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 70,
+    "top1pct": 0.561,
+    "top5pct": 0.902
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 30,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 130,
+    "top1pct": 0.456,
+    "top5pct": 0.71
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 22,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 193,
+    "top1pct": 0.376,
+    "top5pct": 0.677
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 19,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 116,
+    "top1pct": 0.472,
+    "top5pct": 0.76
+   }
+  }
+ },
+ "era": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 55,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 154,
+    "top1pct": 0.432,
+    "top5pct": 0.745
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 70,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 51,
+    "top1pct": 0.585,
+    "top5pct": 0.78
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 39,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 89,
+    "top1pct": 0.52,
+    "top5pct": 0.771
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 59,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 198,
+    "top1pct": 0.393,
+    "top5pct": 0.664
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 56,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 133,
+    "top1pct": 0.446,
+    "top5pct": 0.751
+   }
+  }
+ },
+ "era_raw": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 10,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 79,
+    "top1pct": 0.538,
+    "top5pct": 0.848
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 6,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 63,
+    "top1pct": 0.659,
+    "top5pct": 0.902
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 38,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 80,
+    "top1pct": 0.53,
+    "top5pct": 0.773
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 36,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 115,
+    "top1pct": 0.477,
+    "top5pct": 0.727
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 30,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 72,
+    "top1pct": 0.565,
+    "top5pct": 0.824
+   }
+  }
+ },
+ "era_soft3": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 32,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 106,
+    "top1pct": 0.492,
+    "top5pct": 0.842
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 39,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 47,
+    "top1pct": 0.61,
+    "top5pct": 0.902
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 44,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 85,
+    "top1pct": 0.527,
+    "top5pct": 0.76
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 45,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 128,
+    "top1pct": 0.453,
+    "top5pct": 0.707
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 47,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 93,
+    "top1pct": 0.522,
+    "top5pct": 0.792
+   }
+  }
+ },
+ "era_soft": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 37,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 112,
+    "top1pct": 0.48,
+    "top5pct": 0.83
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 46,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 44,
+    "top1pct": 0.585,
+    "top5pct": 0.878
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 46,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 87,
+    "top1pct": 0.519,
+    "top5pct": 0.758
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 51,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 137,
+    "top1pct": 0.441,
+    "top5pct": 0.706
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 51,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 104,
+    "top1pct": 0.492,
+    "top5pct": 0.773
+   }
+  }
+ },
+ "era_z4": {
+  "50+ pts": {
+   "ownSeasonPctMedian": 35,
+   "ownSeasonPctN": 340,
+   "prevSeasonRank": {
+    "n": 329,
+    "median": 109,
+    "top1pct": 0.483,
+    "top5pct": 0.839
+   }
+  },
+  "60+ pts": {
+   "ownSeasonPctMedian": 43,
+   "ownSeasonPctN": 42,
+   "prevSeasonRank": {
+    "n": 41,
+    "median": 45,
+    "top1pct": 0.61,
+    "top5pct": 0.902
+   }
+  },
+  "triple-double": {
+   "ownSeasonPctMedian": 44,
+   "ownSeasonPctN": 2058,
+   "prevSeasonRank": {
+    "n": 1914,
+    "median": 84,
+    "top1pct": 0.527,
+    "top5pct": 0.762
+   }
+  },
+  "20+ reb": {
+   "ownSeasonPctMedian": 45,
+   "ownSeasonPctN": 1176,
+   "prevSeasonRank": {
+    "n": 1081,
+    "median": 131,
+    "top1pct": 0.45,
+    "top5pct": 0.702
+   }
+  },
+  "15+ ast": {
+   "ownSeasonPctMedian": 50,
+   "ownSeasonPctN": 1247,
+   "prevSeasonRank": {
+    "n": 1156,
+    "median": 96,
+    "top1pct": 0.51,
+    "top5pct": 0.785
+   }
+  }
+ }
+}
