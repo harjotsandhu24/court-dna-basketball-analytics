@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { VERY_SIMILAR_MIN } from "@/lib/styleMatchScale";
-import { FAIR_MIN } from "@/lib/gameMatch/strength";
+import { FAIR_MIN, QUALITY_MIN } from "@/lib/gameMatch/strength";
 
 export const metadata: Metadata = {
   title: "Methodology & Validation · COURT DNA",
@@ -62,26 +62,27 @@ export default function ValidationPage() {
       <Feature id="game-dna" title="Game DNA: who did one game play like?" what="One game's box score against every past season's averages, each on its own era's scale, counting each stat by how reliably one game measures it.">
         <Point label="How well it works">On unseen seasons, the player&rsquo;s own previous season lands in the closest 5% for 45% of ordinary games and 81% of exceptional games (50 points, triple-doubles, 20 rebounds, 15 assists). One game is a small sample, so ordinary nights are hard to pin down.</Point>
         <Point label="What changed after testing">Each game is now measured against its own season, and extreme numbers are compressed instead of cut off. The old cap hid the biggest gaps and called 60-point games as close as ordinary ones.</Point>
-        <Point label="Reading the percentile">It compares this game with how close real games sit to their own player&rsquo;s season: the 50th is a normal night. Labels: very close 95+, close 85+, fair {FAIR_MIN}+. &ldquo;Why this match?&rdquo; shows what the two share, what differs and how much each stat adds to the gap.</Point>
-        <Point label="Keep in mind">Several seasons are usually almost as close as the top one, so the explanation names the next closest. Some games, like Kobe Bryant&rsquo;s 81 points, are beyond every season on record, and the card says so.</Point>
+        <Point label="Reading the percentile">It compares this game with how close real games sit to their own player&rsquo;s season: the 50th is a normal night. Labels: very close 95+, close 85+, fair {FAIR_MIN}+, loosely similar {QUALITY_MIN}+. Each step down has fewer stats within one game&rsquo;s normal variation, so the labels mean something. &ldquo;Why this match?&rdquo;, one tap away, shows what the two share, what differs and how much each stat adds to the gap.</Point>
+        <Point label="Keep in mind">Other players&rsquo; seasons are shown beside the match only when they are genuinely tied with it, close enough that a slightly different game would put either one first. The explanation always names the next closest season. Some games, like Kobe Bryant&rsquo;s 81 points, are beyond every season on record, and the card says so.</Point>
         <Tech>
           <li>Fourteen ways of handling extreme values were compared on odd seasons and checked on even seasons 1998-2024; compressing beyond 2.5 standard deviations was best for both ordinary (44.7% vs 42.6% with the old cap) and exceptional games (81.3% vs 72.8%).</li>
+          <li>Fair (75-84) and loosely similar (52-74) were tested as separate labels: a median of 8 vs 7 of the ten stats sit within one game&rsquo;s noise, and 33% vs 45% differ by 40%+ in scoring, usage, assists or rebounding. A near-tie is a runner-up within a quarter of the gap&rsquo;s standard error: on re-sampled games it comes out first about as often as the closest season (7% vs 9%).</li>
           <li>Percentile table fitted on 4,795 games and checked on 4,985 games of other players (each tenth 9.3-11.1%). For 86% of games the runner-up is within what one game can measure.</li>
           <li>Source: research/game_match_audit/ (deep.audit.ts, gsr8_calibrate.audit.ts); production reproduces the harness exactly.</li>
         </Tech>
       </Feature>
 
-      <Feature id="dna-daily" title="DNA Daily: featured performances and Standouts" what="Each night's featured cards are chosen by Game Score against every game of the season so far; Standouts rank big stat lines by how few games this season reached them.">
+      <Feature id="dna-daily" title="DNA Daily: featured performances and Standouts" what="Each night's featured cards are the top box-score performances by Game Score against every game of the season so far, plus any rare rebounding, playmaking, defensive or efficient-scoring night in the slots left; Standouts rank big stat lines by how few games this season reached them.">
         <Point label="How well it works">Every rarity count and every &ldquo;top X%&rdquo; was recounted independently over six full seasons: 6,224 counts, no mismatches.</Point>
-        <Point label="Keep in mind">Game Score leans on scoring (about four-fifths of a top game&rsquo;s rating), so a 40-point night is featured far more often than a 5-steal or 20-rebound night. A more balanced selection is being researched; Standouts already catch rare non-scoring lines.</Point>
+        <Point label="Keep in mind">Game Score leans on scoring (about four-fifths of a top game&rsquo;s rating), so open slots go to lines reached by at most 0.1% of the season&rsquo;s games in rebounds, assists, steals plus blocks, or points over par. Every top box-score card keeps its place. Wings are still featured less often than their minutes, because few wings lead the league in any one stat. A featured line never appears again in Standouts.</Point>
         <Tech>
-          <li>Featured rates over six seasons: 40+ points 64%, 20+ rebounds 28%, 15+ assists 29%, 5+ steals 14%, 5+ blocks 11%.</li>
+          <li>Over six seasons, adding the rare-skill route: 20+ rebound nights featured 49% of the time (28% before), 15+ assists 50% (29%), 8+ steals and blocks 41% (21%), 40+ points 65% (64%), 50+ points unchanged at 92%; nights with only a fallback card 34% (38%).</li>
           <li>Source: research/full_audit/daily.audit.ts and research/daily_selection/compare.audit.ts.</li>
         </Tech>
       </Feature>
 
       <Feature id="player-map" title="Player Map" what="Every season placed on a two-dimensional map of playing style, so similar roles cluster together.">
-        <Point label="Keep in mind">Squeezing twelve stats onto two axes keeps a bit more than half of the information. Only about a quarter of a player&rsquo;s nearest dots are among his ten true closest matches, so the lines and the list beside the map use Style Match, not distance on the map.</Point>
+        <Point label="Keep in mind">Squeezing twelve stats onto two axes keeps a bit more than half of the information. Only about a quarter of a player&rsquo;s nearest dots are among his ten true closest matches, so with a player selected every dot is shaded by its Style Match with him: brighter dots play more like him wherever they sit, and the lines join his five closest matches.</Point>
         <Tech>
           <li>Two axes keep 57-59% of the variance. Map neighbours among the true 10 nearest: 25-29%; among the true 50 nearest: 58-68%.</li>
           <li>Source: research/full_audit/player_map.py.</li>
@@ -98,7 +99,7 @@ export default function ValidationPage() {
       </Feature>
 
       <Feature id="build-a-five" title="Build a Five" what="The identity card describes the combined style of the players you pick; Simulate runs their season with a separate, tested model.">
-        <Point label="Keep in mind">The identity card describes style, not quality or fit. On 892 real team-seasons, its six scores explained less about winning than shooting efficiency alone, and teams with more ball-dominant creators actually won more often, so the card never warns about either. Simulate shows a range and says when a lineup is outside what the model was tested on.</Point>
+        <Point label="Keep in mind">The identity card describes style, not quality or fit. On 892 real team-seasons, its six scores explained less about winning than shooting efficiency alone, and teams with more ball-dominant creators actually won more often, so the card never warns about either. Simulate is a hypothetical estimate, not a forecast: lineups like these have never played, so its wins, chances and ranges can&rsquo;t be checked against real results. The ranges show game luck and the model&rsquo;s usual error on real teams.</Point>
         <Tech>
           <li>Six lineup scores explain 23.6% of win percentage on held-out teams; average efficiency alone 38.4%.</li>
           <li>Simulator validation: docs/model/validation_report.md. Source: research/full_audit/build_a_five.py.</li>
