@@ -12,25 +12,41 @@ export const TYPICAL_CLOSEST_PCT = 97;
 /** "Why this match?" read-with-care lines, from the model's own flags only. Pure, so the wording can be tested. */
 export function whyCautions(m: Pick<MatchCard, "why">, weak: boolean): string[] {
   const out: string[] = [];
-  if (weak) out.push("Not a close match: this season is farther from the game than the closest season is for 95% of normal games. It is the nearest season, not a lookalike.");
-  const b = m.why.all.filter((r) => r.beyond).map((r, i) => (i ? r.label.toLowerCase() : r.label));
-  if (b.length) out.push(`${b.join(" and ")} in this game ${b.length > 1 ? "are" : "is"} beyond any qualified season since 1996-97, so no season can be close on ${b.length > 1 ? "them" : "it"}.`);
+  // The rarity of a weak match is stated once, above the card (lowRarityLine); here only what it means for the comparison.
+  if (weak) out.push("Not a close match: this is the nearest season, not a lookalike.");
+  // Outside the range is not the same as far from it (owner, Dec 30 19:32): a stat can be past every season average and
+  // still be one of the closest measures, as Flagg's scoring rate is to Embiid's 2023-24.
+  const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+  const rows = m.why.all.filter((r) => r.beyond);
+  const near = new Set((m.why.close ?? []).map((r) => r.feature));
+  if (rows.length) {
+    const nearRows = rows.filter((r) => near.has(r.feature));
+    out.push(`${join(rows.map((r, i) => (i ? r.label.toLowerCase() : r.label)))} in this game went past every qualified season average since 1996-97, so no season matches ${rows.length > 1 ? "them" : "it"} exactly.${nearRows.length ? ` ${join(nearRows.map((r, i) => (i ? r.label.toLowerCase() : r.label)))} ${nearRows.length > 1 ? "are" : "is"} still among the closest measures here: outside the range, but not far from it.` : ""}`);
+  }
   return out;
 }
 
-/** What the percentile means, plus the next closest season and whether it is a near-tie. Pure, for tests. */
-export function percentileMeaning(m: Pick<MatchCard, "name" | "seasonLabel" | "resemblance" | "next">): string[] {
+/**
+ * What the percentile means, short (owner brief, Dec 30 2026, section 6): the main lines, the next closest season (a
+ * near-tie in one line), and the full definition for the expandable "Full definition". Pure, for tests.
+ */
+export function percentileMeaning(m: Pick<MatchCard, "name" | "seasonLabel" | "resemblance" | "next">, weak = false, gameName = "this player"): { main: string[]; next: string | null; detail: string[] } {
   const who = `${surname(m.name)}\u2019s ${m.seasonLabel}`;
-  const out: string[] = [];
-  if (m.resemblance != null) out.push(`This game looked more like ${who} season than ${m.resemblance}% of ${REFERENCE_LABEL} NBA games looked like that player\u2019s own season. It does not mean the two are ${m.resemblance}% alike.`);
-  out.push(`Each game is compared with about 10,100 seasons, so a typical game\u2019s closest season scores around the ${ordinal(TYPICAL_CLOSEST_PCT)} percentile.`);
-  if (m.next) {
-    const p = m.next.resemblance != null ? ` (${ordinal(m.next.resemblance)})` : "";
-    out.push(m.next.nearTie
-      ? `${m.next.name}\u2019s ${m.next.seasonLabel}${p} is nearly as close: the gap is within what one game can measure, so treat the two as about equally close.${m.next.resemblance != null && m.next.resemblance === m.resemblance ? ` Both show the ${ordinal(m.resemblance)} because percentiles ${m.resemblance >= 99 ? "stop at the 99th" : "are rounded to whole numbers"}; this season is listed first because it is a little closer to this game.` : ""}`
-      : `The next closest, ${m.next.name}\u2019s ${m.next.seasonLabel}${p}, is clearly farther.`);
+  const p = m.resemblance;
+  const main: string[] = [];
+  if (p != null) {
+    if (weak) main.push(`${who} was the closest available season, but still a weak comparison for ${gameName}\u2019s game.`, `The percentile measures historical similarity against our benchmark games. It doesn\u2019t measure how well ${gameName} played, and doesn\u2019t mean the two are ${p}% alike.`);
+    else main.push(`This game looked more like ${who} than ${p}% of ${REFERENCE_LABEL} NBA games looked like that player\u2019s own season.`, `It measures historical similarity, not how well ${gameName} played, and doesn\u2019t mean the two are ${p}% alike.`);
   }
-  return out;
+  let next: string | null = null;
+  if (m.next) next = m.next.nearTie ? `${m.next.name}\u2019s ${m.next.seasonLabel} season is nearly as close.` : `The next closest, ${m.next.name}\u2019s ${m.next.seasonLabel}${m.next.resemblance != null ? ` (${ordinal(m.next.resemblance)})` : ""}, is clearly farther.`;
+  const detail = [
+    `The benchmark: how far 4,795 real ${REFERENCE_LABEL} games sat from their own player\u2019s season (fitted on half the players and checked on 4,985 games of the others). The ${p != null ? ordinal(p) : "Nth"} percentile means this game sat closer to ${who} than that share of those games sat to their own season; the 50th is a normal night.`,
+    `Each game is compared with about 10,100 seasons since 1996-97, so a typical qualifying game\u2019s closest season scores around the ${ordinal(TYPICAL_CLOSEST_PCT)} percentile.${weak ? " A closest season below the 52nd percentile is not counted as a match." : ""}`,
+  ];
+  if (m.next?.nearTie && m.next.resemblance != null && m.next.resemblance === p) detail.push(`Both show the ${ordinal(p!)} because percentiles ${p! >= 99 ? "stop at the 99th" : "are rounded to whole numbers"}; ${who} is listed first because it is a little closer to this game.`);
+  if (m.next?.nearTie) detail.push("\u201cNearly as close\u201d means the gap is within what one game can measure.");
+  return { main, next, detail };
 }
 
 function Row({ r, sub }: { r: WhyRow; sub: string }) {
@@ -92,7 +108,19 @@ export default function WhyThisMatch({ m, playerName, weak = false, defaultOpen 
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-line bg-arena-panel/40 px-4 py-3" data-why-percentile>
             <p className="text-sm font-semibold text-ink">{m.resemblance != null ? `What does the ${ordinal(m.resemblance)} percentile mean?` : "What the match means"}</p>
-            {percentileMeaning(m).map((t, i) => <p key={i} className={`mt-1.5 leading-relaxed ${i === 0 ? "text-sm text-ink-light" : "text-[13px] text-stone-light"}`} data-why-next={i === 2 ? (m.next?.nearTie ? "near-tie" : "clear") : undefined}>{t}</p>)}
+            {(() => {
+              const pm = percentileMeaning(m, weak, playerName ? surname(playerName) : "the player");
+              return (
+                <>
+                  {pm.main.map((t, i) => <p key={i} className={`mt-1.5 leading-relaxed ${i === 0 ? "text-sm text-ink-light" : "text-[13px] text-stone-light"}`}>{t}</p>)}
+                  {pm.next && <p className="mt-1.5 text-[13px] leading-relaxed text-stone-light" data-why-next={m.next?.nearTie ? "near-tie" : "clear"}>{pm.next}</p>}
+                  <details className="mt-2 text-[12.5px] leading-relaxed text-stone" data-why-definition>
+                    <summary className="disclosure-toggle">Full definition</summary>
+                    {pm.detail.map((t, i) => <p key={i} className="mt-1.5">{t}</p>)}
+                  </details>
+                </>
+              );
+            })()}
           </div>
           {cautions.length > 0 && (
             <div className="rounded-xl border border-court-orange/40 bg-court-orange/10 px-4 py-3" data-why-cautions>

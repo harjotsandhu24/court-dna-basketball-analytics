@@ -705,6 +705,8 @@ export interface WhyMatch {
   all: (WhyRow & { beyond: boolean })[];
   /** Measures where the game is beyond every qualified season since 1996-97 (higher than the highest or lower than the lowest). */
   beyond: GameFeature[];
+  /** The subset of `beyond` where the game is above the highest season average (the rest are below the lowest). */
+  beyondHigh: GameFeature[];
 }
 
 /** Each measure's part of the distance (the terms of D). */
@@ -763,5 +765,6 @@ export function whyThisMatch(g: GameProfile, c: Candidate, extremes: { max: numb
     differences: diffs.map(strip),
     all: rows.map((r) => ({ ...strip(r), beyond: beyond.includes(r.feature) })),
     beyond,
+    beyondHigh: GAME_FEATURES.filter((f, k) => g.raw[f] > extremes.max[k]),
   };
 }

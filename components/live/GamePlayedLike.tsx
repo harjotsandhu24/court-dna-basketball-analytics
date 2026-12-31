@@ -69,7 +69,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q.toString()}#played-like`);
   };
   const cur = usable.find((e) => e.playerId === sel) ?? first;
-  const missingNote = missing ? <p className="mt-3 rounded-xl bg-arena-panel/60 px-4 py-3 text-sm text-stone-light" data-match-missing>This player&rsquo;s game has no historical match: it was either too small a sample (a match needs 20 minutes and 8 shots) or no qualified season was close enough.</p> : null;
+  const missingNote = missing ? <p className="mt-3 rounded-xl bg-arena-panel/60 px-4 py-3 text-sm text-stone-light" data-match-missing>No historical comparison is listed for this player here: Game DNA lists the game&rsquo;s top scorers who played 20+ minutes (a match also needs 8 shots). That says nothing about how unusual his game was.</p> : null;
   if (!cur || (cur.view.status !== "ok" && cur.view.status !== "nearest")) {
     return (
       <>

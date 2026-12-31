@@ -66,14 +66,14 @@ describe("featured feed: payload", () => {
   });
 
   it("carries the historical match only as DNA Daily shows it", () => {
-    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ id: "x", name: "Historic Player", seasonLabel: "2006–07", team: "DAL", colors: ["#00538C", "#B8C4CA"], portrait: null, portraitMask: null, portraitFace: null, portraitAspect: null, percentile: 87, strength: "Close match", close: true });
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: okMatch }).playedLike).toEqual({ id: "x", name: "Historic Player", seasonLabel: "2006–07", team: "DAL", colors: ["#00538C", "#B8C4CA"], portrait: null, portraitMask: null, portraitFace: null, portraitAspect: null, percentile: 87, strength: "Close match", close: true, rarity: null });
     const seen: string[] = [];
     const withPhoto = buildFeaturedFeed(season, done, story, { ...base, match: okMatch, matchPortrait: (id, team) => { seen.push(`${id}|${team}`); return { portrait: "https://cdn.nba.com/x.png", portraitMask: null, portraitFace: null, portraitAspect: null }; } });
     expect(seen).toEqual(["x|DAL"]);
     expect(withPhoto.playedLike?.portrait).toBe("https://cdn.nba.com/x.png");
     expect(withPhoto.playedLikeNote).toBeNull();
     const nearest = { ...okMatch, status: "nearest" } as unknown as MatchView;
-    expect(buildFeaturedFeed(season, done, story, { ...base, match: nearest }).playedLike).toMatchObject({ close: false, strength: "Not a close match" });
+    expect(buildFeaturedFeed(season, done, story, { ...base, match: nearest }).playedLike).toMatchObject({ close: false, strength: "Not a close match", rarity: expect.stringMatching(/^under1in(20|100)$/) });
     const none = { status: "ineligible", reason: "too few minutes" } as unknown as MatchView;
     expect(buildFeaturedFeed(season, done, story, { ...base, match: none }).playedLike).toBeNull();
     // DNA Daily's own wording for why there is no match

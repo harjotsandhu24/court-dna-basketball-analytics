@@ -63,7 +63,7 @@ describe("audit cases", () => {
     expect(`${m.name} ${m.seasonLabel}`).toBe("Giannis Antetokounmpo 2019-20");
     expect(m.resemblance).toBe(83);
     expect(m.why.beyond).toEqual(["pts_per_100_poss", "usg_percent"]);
-    expect(whyCautions(m, false).join(" ")).toMatch(/^Scoring rate and usage rate in this game are beyond any qualified season since 1996-97/);
+    expect(whyCautions(m, false).join(" ")).toMatch(/^Scoring rate and usage rate in this game went past every qualified season average since 1996-97, so no season matches them exactly\./);
     expect(m.next).toMatchObject({ name: "Joel Embiid", seasonLabel: "2023-24", nearTie: false });
     disjoint(m);
   });
@@ -80,9 +80,12 @@ describe("audit cases", () => {
   it("near-ties are named as about equally close; a clear runner-up is called clearly farther", () => {
     const tied = (["sengun", "kobe81", "luka60"] as const).map((k) => view(k).matches[0]).find((m) => m.next?.nearTie);
     expect(tied).toBeDefined();
-    expect(percentileMeaning(tied!)[2]).toMatch(/nearly as close: the gap is within what one game can measure/);
+    expect(percentileMeaning(tied!).next).toMatch(/season is nearly as close\.$/);
+    expect(percentileMeaning(tied!).detail.join(" ")).toMatch(/within what one game can measure/);
     const luka = view("luka60").matches[0];
-    expect(percentileMeaning(luka)[2]).toMatch(/^The next closest, Joel Embiid\u2019s 2023-24 \(66th\), is clearly farther\.$/);
+    expect(percentileMeaning(luka).next).toMatch(/^The next closest, Joel Embiid\u2019s 2023-24 \(66th\), is clearly farther\.$/);
+    expect(percentileMeaning(luka, false, "Dončić").main[1]).toBe("It measures historical similarity, not how well Dončić played, and doesn\u2019t mean the two are 83% alike.");
+    expect(percentileMeaning({ ...luka, resemblance: 16 }, true, "Flagg").main[0]).toMatch(/was the closest available season, but still a weak comparison for Flagg\u2019s game\.$/);
   });
   // Owner, Dec 30: other seasons are highlighted only when genuinely tied with the closest one (0.25 SE).
   it("shows alternative seasons only when they are genuine near-ties", () => {
@@ -175,5 +178,53 @@ describe("strength-based headings", () => {
     const p = readFileSync("components/live/PlayedLike.tsx", "utf8");
     expect(p).not.toMatch(/rank === 0 && <p[^>]*data-match-closeness/);
     expect(readFileSync("components/live/WhyThisMatch.tsx", "utf8")).toContain('weak ? "Why this season?" : "Why this match?"');
+  });
+});
+
+// Owner brief, Dec 30 2026 (and 19:32 adjustments): games below the quality bound lead with the finding; rarity in two
+// validated tiers named as test-sample findings; plain "What stood out"; outside the range is not the same as far.
+import { LOW_HEADLINE, lowRarity, lowRarityLine, lowStory, rarityTier, RARITY_SOURCE } from "../lib/gameMatch/strength";
+import rarityFile from "../lib/gameMatch/rarity.json";
+describe("no close historical match: rarity tiers and what stood out", () => {
+  const row = (feature: string, label: string, game: string, season: string, beyond = false) => ({ feature, label, game, season, beyond });
+  it("two tiers only, each under its cap at the 95% upper bound in every era and in 2025-26", () => {
+    expect(LOW_HEADLINE).toBe("No close historical match");
+    expect(lowRarity(9.5)).toEqual({ tier: "under1in20", figure: "Fewer than 1 in 20", tail: "qualifying games in our test sample has a historical match this weak." });
+    expect(lowRarityLine(14.66)).toBe("Fewer than 1 in 100 qualifying games in our test sample is this hard to compare.");
+    expect(rarityTier(13.2)).toBe("under1in100");
+    expect(rarityFile.under1in20.distance).toBe(MAX_DISTANCE);
+    for (const [tier, cap] of [["under1in20", 1 / 20], ["under1in100", 1 / 100]] as const) {
+      const t = rarityFile[tier];
+      expect(t.allEras[1]).toBeLessThan(cap);
+      expect(t.latestSeason[1]).toBeLessThan(cap);
+      for (const e of (rarityFile.byEra as Record<string, { ci: number[] }[]>)[tier]) expect(e.ci[1]).toBeLessThan(cap);
+    }
+    expect(RARITY_SOURCE).toMatch(/not an exact probability across all NBA history/);
+    expect(RARITY_SOURCE).toMatch(/not how well he played/);
+  });
+  it("Flagg 39/11/10: plain line for fans, numbers in the detail; never a close stat as the standout", () => {
+    const why = {
+      all: [row("pts_per_100_poss", "Scoring rate", "53.7", "50.9", true), row("ast_percent", "Assist rate", "58.6%", "32.4%", true), row("tov_percent", "Turnover rate", "0.0%", "12.5%", true), row("blk_percent", "Block rate", "10.5%", "4.6%", true)],
+      close: [row("pts_per_100_poss", "Scoring rate", "53.7", "50.9")], differences: [row("tov_percent", "Turnover rate", "0.0%", "12.5%")],
+      beyond: ["pts_per_100_poss", "ast_percent", "tov_percent", "blk_percent"], beyondHigh: ["pts_per_100_poss", "ast_percent", "blk_percent"],
+    };
+    const st = lowStory(why, "Flagg", "Embiid\u2019s 2023-24")!;
+    expect(st.short).toBe("Flagg piled up assists without a single turnover. His rate of assists and blocks topped every full-season average since 1996-97.");
+    expect(st.detail).toMatch(/^In this game: assist rate 58\.6% and block rate 10\.5%, compared with every qualified season average since 1996-97 \(raw values, not era-adjusted\)/);
+  });
+  it("common zero-stat extremes are not called unusual; poor nights are described, not praised", () => {
+    const common = { all: [row("stl_percent", "Steal rate", "0.0%", "1.5%", true), row("ts_percent", "True shooting", "7.2%", "52.0%", true)], differences: [row("ts_percent", "True shooting", "7.2%", "52.0%"), row("f_tr", "Free-throw rate", "0.00", "0.30")], beyond: ["stl_percent", "ts_percent"], beyondHigh: [] };
+    expect(lowStory(common, "Clarkson", "Smith\u2019s 2009-10")!.short).toBe("Even the closest season, Smith\u2019s 2009-10, was well off on shooting efficiency and trips to the free-throw line.");
+    const tov = { all: [row("tov_percent", "Turnover rate", "45.0%", "12.0%", true)], differences: [], beyond: ["tov_percent"], beyondHigh: ["tov_percent"] };
+    expect(lowStory(tov, "Noel", "x")!.short).toBe("Noel turned the ball over at a rate no player has averaged over a full season since 1996-97.");
+    const wb = { all: [row("ast_percent", "Assist rate", "74.9%", "40.0%", true)], differences: [], beyond: ["ast_percent"], beyondHigh: ["ast_percent"] };
+    expect(lowStory(wb, "Westbrook", "x")!.short).toBe("Westbrook set up teammates at a rate no player has averaged over a full season since 1996-97.");
+    expect(lowStory(undefined, "x", "y")).toBeNull();
+    const load = { all: [row("pts_per_100_poss", "Scoring rate", "95.7", "42.0", true), row("usg_percent", "Usage rate", "55.8%", "35.2%", true)], differences: [], beyond: ["pts_per_100_poss", "usg_percent"], beyondHigh: ["pts_per_100_poss", "usg_percent"] };
+    expect(lowStory(load, "Bryant", "x")!.short).toBe("Bryant carried an extreme scoring load. He went past every full-season average since 1996-97 in both scoring and share of plays.");
+  });
+  it("Read with care: outside the range is not the same as far from it", () => {
+    const m = { why: { all: [row("pts_per_100_poss", "Scoring rate", "53.7", "50.9", true), row("ast_percent", "Assist rate", "58.6%", "32.4%", true)], close: [row("pts_per_100_poss", "Scoring rate", "53.7", "50.9")] } } as unknown as Parameters<typeof whyCautions>[0];
+    expect(whyCautions(m, true)).toEqual(["Not a close match: this is the nearest season, not a lookalike.", "Scoring rate and assist rate in this game went past every qualified season average since 1996-97, so no season matches them exactly. Scoring rate is still among the closest measures here: outside the range, but not far from it."]);
   });
 });

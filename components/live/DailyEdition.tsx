@@ -2,7 +2,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import TeamWatermark from "./TeamWatermark";
 import { liveGameMatch } from "@/lib/gameMatch/live";
-import { matchStrength, NO_CONVINCING_MATCH, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { matchStrength, NO_CONVINCING_MATCH, NOT_CLOSE_SHORT, ordinal, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { SEASON_MAX, SEASON_RANGE } from "@/lib/config";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
@@ -250,7 +250,7 @@ export default async function DailyEdition({ s, date, today, home = false }: { s
                     <div className="col-span-3 grid min-h-[3.75rem] grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-xl pl-1.5 pr-3 md:col-span-1" style={{ backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${teamColors(top.team)[0]} ${weak ? 14 : 30}%, transparent) 0%, transparent 85%)` }} data-standout-match data-standout-weak={weak ? "true" : undefined}>
                       <span className="photo-fade-edge self-end" data-portrait="small"><PlayerPhoto playerId={top.id} name={top.name} team={top.team} season={top.season} size={64} shape="wide" rounded="lg" decorative fluid bare preferCutout /></span>
                       <p className="min-w-0 py-1.5">
-                        <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? NOT_CLOSE_HEADING : "Played like"}</span>
+                        <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.08em] ${weak ? "text-stone-light" : "text-court-orange-bright"}`}>{weak ? "No close match \u00b7 closest season" : "Played like"}</span>
                         <span className="block font-display text-base leading-tight text-ink">{top.name}</span>
                         <span className="block text-xs text-stone-light tabular">{top.seasonLabel} · {top.team}</span>
                       </p>

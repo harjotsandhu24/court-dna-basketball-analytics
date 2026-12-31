@@ -309,7 +309,11 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
   there so it stays on one line beside its icon. Settled nights (before yesterday) name source gaps instead of "yet":
   "Box score incomplete in the source data" (Played like) and "Final: box score unavailable" (game page).
 
-## Approved, awaiting final release approval (Dec 30: credibility overhaul)
+## Approved and released (Dec 30 evening: no close historical match and rarity tiers) [164]
+Rarity research approved; two tiers only ("fewer than 1 in 20", "fewer than 1 in 100"), described as test-sample findings.
+Performance quality, historical similarity and playing-profile rarity are kept separate. Model and thresholds unchanged.
+
+## Approved and released (Dec 30: credibility overhaul)
 Owner approved the overhaul on Dec 30 (16:12) with final adjustments [157-161]: Game DNA fair 75-84 / loosely similar
 52-74, alternatives only for genuine near-ties, "Why this match?" collapsed; DNA Daily rare-skill route [158] and "Top
 box-score performance"; Player Map option C shading [159]; Build a Five simulator labelled a hypothetical estimate [160];
