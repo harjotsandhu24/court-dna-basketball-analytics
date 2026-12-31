@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Offline audit scripts (run with tsx, never shipped); not app code.
+    "research/**",
   ]),
 ]);
 
