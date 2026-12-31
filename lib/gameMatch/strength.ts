@@ -1,6 +1,7 @@
 import type { MatchView } from "./live";
 import { surname } from "@/lib/names";
 import calibration from "./calibration.json";
+import rarity from "./rarity.json";
 
 /** The reason given when the game was eligible but no qualified season was close enough (shown as such on Daily). */
 export const NO_CONVINCING_MATCH = "no historical season is a convincing match for this game";
@@ -112,26 +113,51 @@ export function alikeHeading(p: number | null, weak = false): string {
 }
 
 /**
- * PREVIEW (owner, Dec 30 evening: present a low match as a discovery, model unchanged). A game whose closest season is
- * past the quality bound is led by what that means, then the closest season for reference, as Shooting DNA already does
- * for an unusual shooting pattern. Every number comes from the existing model:
- *  - the rarity line is the quality bound itself (calibration.maxDistance = the 95th percentile of the closest-season
- *    distance over ordinary 2025-26 games), so a game past it is farther from every season than about 19 in 20 of them;
- *  - the standout line names measures beyond every qualified season (WhyMatch.beyond) with the game's value, else the
- *    two largest gaps from the closest season. Pure, for tests.
+ * A game below the quality bound (owner brief, Dec 30 2026): led by the finding, then the closest season for reference.
+ * Copy only: the match model is unchanged. Rarity comes from research/game_match_audit/rarity.audit.ts (lib/gameMatch/
+ * rarity.json): individual "1 in N" figures were not reliable, so there are two conservative tiers, each true (95% upper
+ * bound) both across all eras since 1996-97 and in the latest full season.
  */
-export const LOW_HEADLINE = "No past season played like this";
-export const LOW_RARITY = `Only about 1 in 20 typical ${REFERENCE_LABEL} games is this far from every season since 1996-97.`;
-type LowRow = { label: string; game: string; season: string; share: number; beyond?: boolean };
-export function lowStandout(why: { all: LowRow[]; differences: LowRow[]; tendencies?: LowRow[]; close?: LowRow[] } | undefined, seasonWho: string): string | null {
+export const LOW_HEADLINE = "No close historical match";
+type RarityFile = { under1in20: { statement: string }; under1in100: { distance: number; statement: string }; rareBeyond: { high: string[]; low: string[] } };
+const RARITY = rarity as unknown as RarityFile;
+export function lowRarityLine(distance: number | null | undefined): string {
+  return distance != null && distance >= RARITY.under1in100.distance ? RARITY.under1in100.statement : RARITY.under1in20.statement;
+}
+
+const STORY_LABEL: Record<string, string> = {
+  pts_per_100_poss: "scoring rate", usg_percent: "share of team plays", f_tr: "free throws per shot", percent_fga_from_x3p_range: "share of shots from three",
+  ast_percent: "assist rate", tov_percent: "turnover rate", trb_percent: "rebound rate", blk_percent: "block rate", ts_percent: "true shooting", stl_percent: "steal rate",
+};
+type StoryRow = { feature: string; label: string; game: string; season: string; beyond?: boolean };
+type StoryWhy = { all: StoryRow[]; close?: StoryRow[]; differences: StoryRow[]; beyond?: string[]; beyondHigh?: string[] };
+const andList = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
+/**
+ * "What stood out", from the model's own results only. A measure is called out as beyond every qualified season average
+ * only where that happens in at most 2% of qualifying games (rarity.json rareBeyond: a zero-steal or zero-turnover game is
+ * beyond every season average far more often, so it is never presented as unusual on its own). A measure the card lists
+ * as a close number is never also the standout. Extremes are described, not praised (a high turnover rate is just
+ * "unusually often"). Season averages are raw values, not era-adjusted. With no such measure, the largest gaps from the
+ * closest season are named. Pure, for tests.
+ */
+export function lowStory(why: StoryWhy | undefined, gameName: string, seasonWho: string): string | null {
   if (!why) return null;
-  // A measure listed as a close number is never also called the standout (no contradiction on the card).
-  const near = new Set((why.close ?? []).map((r) => r.label));
-  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
-  const lc = (t: string, i: number) => (i ? t.toLowerCase() : t);
-  const out = why.all.filter((r) => r.beyond && !near.has(r.label)).slice(0, 2);
-  if (out.length) return `${list(out.map((r, i) => `${lc(r.label, i)} (${r.game})`))} ${out.length > 1 ? "were" : "was"} outside the range of every qualified season since 1996-97.`;
+  const close = new Set((why.close ?? []).map((r) => r.feature));
+  const row = (f: string) => why.all.find((r) => r.feature === f);
+  const high = (why.beyondHigh ?? []).filter((f) => RARITY.rareBeyond.high.includes(f) && !close.has(f));
+  const low = (why.beyond ?? []).filter((f) => !(why.beyondHigh ?? []).includes(f) && RARITY.rareBeyond.low.includes(f) && !close.has(f));
+  const zeroTov = row("tov_percent")?.game === "0.0%";
+  const lead = high.includes("ast_percent") && zeroTov ? `${gameName} combined high-volume playmaking with zero turnovers.`
+    : high.includes("pts_per_100_poss") && high.includes("usg_percent") ? `${gameName} carried an extreme scoring load.`
+    : high.includes("tov_percent") ? `${gameName} turned the ball over unusually often.`
+    : high.includes("trb_percent") ? `${gameName} rebounded at an exceptional rate.`
+    : null;
+  const vals = (fs: string[]) => andList(fs.slice(0, 2).map((f) => `${STORY_LABEL[f] ?? f} (${row(f)?.game ?? "?"})`));
+  const parts: string[] = [];
+  if (high.length) parts.push(`${vals(high)} ${Math.min(2, high.length) > 1 ? "were" : "was"} higher than any qualified season average since 1996-97`);
+  if (low.length) parts.push(`${vals(low)} ${Math.min(2, low.length) > 1 ? "were" : "was"} lower than any qualified season average since 1996-97`);
+  if (parts.length) { const t = parts.join(", and his "); return lead ? `${lead} His ${t}.` : `${gameName}\u2019s ${t}.`; }
   const d = why.differences.slice(0, 2);
-  if (!d.length) return null;
-  return `Even ${seasonWho}, the closest season, was far off on ${list(d.map((r, i) => `${r.label.toLowerCase()} (${r.game} vs ${r.season})`))}.`;
+  if (!d.length) return lead;
+  return `Even ${seasonWho}, the closest season, was well off on ${andList(d.map((r) => `${(STORY_LABEL[r.feature] ?? r.label.toLowerCase())} (${r.game} vs ${r.season})`))}.`;
 }

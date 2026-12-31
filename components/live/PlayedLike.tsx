@@ -7,7 +7,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { alikeHeading, closenessSentence, FAIR_MIN, LOW_HEADLINE, LOW_RARITY, lowStandout, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { alikeHeading, closenessSentence, FAIR_MIN, LOW_HEADLINE, lowRarityLine, lowStory, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
 import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
@@ -155,7 +155,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   if (compact) {
     return (
       <div data-played-like>
-        {weak && <NoPastMatch m={m} scale="game" />}
+        {weak && <NoPastMatch m={m} scale="game" playerName={playerName} />}
         {/* Says "most like" only while the closest match is the one shown; #2 and #3 are named as the selected match, with
             their rank, so the heading never implies a lower-ranked pick is the closest (ChatGPT Work, Dec 2026). */}
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-court-orange-bright" aria-live="polite" data-match-heading={pick + 1}>
@@ -197,7 +197,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   // what was alike and the biggest difference sit underneath; the next closest follow as two smaller cards.
   return (
     <div className="px-3 pb-6 pt-4 min-[400px]:px-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
-      {weak && <NoPastMatch m={m} scale="lead" />}
+      {weak && <NoPastMatch m={m} scale="lead" playerName={playerName} />}
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="lead" explainable={explainable} />
       <WhyThisMatch m={m} playerName={playerName} weak={weak} />
       {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} cols note={weak ? null : sameRoundedNote(view.matches)} />}
@@ -270,16 +270,17 @@ function PercentileGraphic({ value, weak, scale }: { value: number | null; weak:
 }
 
 /**
- * PREVIEW (owner, Dec 30 evening): a game with no close past season leads with that discovery, then shows the closest
- * season for reference underneath (the existing band, unchanged). Same pattern as Shooting DNA's unusual-pattern state.
+ * A game below the quality bound (owner brief, Dec 30 2026): the finding first (no close historical match, how rare that
+ * is, what stood out), then the closest season for reference in the existing band, unchanged. Copy from lowRarityLine and
+ * lowStory (lib/gameMatch/strength.ts); the model is not changed.
  */
-function NoPastMatch({ m, scale }: { m: MatchCard; scale: "lead" | "story" | "game" }) {
-  const standout = lowStandout(m.why, `${lastOf(m.name)}\u2019s ${m.seasonLabel}`);
+function NoPastMatch({ m, scale, playerName }: { m: MatchCard; scale: "lead" | "story" | "game"; playerName?: string }) {
+  const story = lowStory(m.why, playerName ? lastOf(playerName) : "This player", `${lastOf(m.name)}\u2019s ${m.seasonLabel}`);
   return (
     <div className={scale === "story" ? "mb-3" : "mb-4"} data-no-past-match>
       <p className={`font-display uppercase italic leading-tight tracking-wide text-court-orange-bright ${scale === "lead" ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>{LOW_HEADLINE}</p>
-      <p className="mt-1 text-[13px] leading-snug text-stone-light sm:text-sm">{LOW_RARITY}</p>
-      {standout && <p className={`mt-2 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{standout}</p>}
+      <p className="mt-1 text-[13px] leading-snug text-stone-light sm:text-sm" data-no-past-rarity>{lowRarityLine(m.distance)}</p>
+      {story && <p className={`mt-2 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{story}</p>}
     </div>
   );
 }
@@ -381,7 +382,7 @@ export function PlayedLikeStrip({ view, gameId, playerNbaId, playerName }: { vie
   const m = view.matches[0];
   return (
     <div className="min-w-0" data-played-like data-match-weak={weak ? "true" : undefined}>
-      {weak && <NoPastMatch m={m} scale="story" />}
+      {weak && <NoPastMatch m={m} scale="story" playerName={playerName} />}
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="story" explainable={(m.similarities ?? []).length > 0} />
       {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} note={weak ? null : sameRoundedNote(view.matches)} />}
       <Link href={`/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`} className="btn-quiet mt-3" aria-label={`Explore the full comparison: ${lastOf(playerName)}’s game against ${m.name}’s ${m.seasonLabel} season`} data-match-detail-link>

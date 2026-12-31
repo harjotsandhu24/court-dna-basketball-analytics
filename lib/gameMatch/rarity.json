@@ -1,0 +1,99 @@
+{
+ "note": "How hard a game is to compare (owner brief, Dec 30 2026, section 3). Generated from research/game_match_audit/rarity.audit.ts (results/rarity.json). Not part of the match model: it only decides which plain-language statement a game below the quality bound gets.",
+ "population": "Random 4% sample of qualifying player games 1996-97 to 2025-26 (10851 games, own player excluded, the 2025-26 calibration players excluded), checked against every qualifying 2025-26 game of the held-out players (5068 games).",
+ "under1in20": {
+  "distance": 8.972,
+  "allEras": [
+   0.0207,
+   0.0264
+  ],
+  "latestSeason": [
+   0.0376,
+   0.0487
+  ],
+  "statement": "Fewer than 1 in 20 qualifying games has a historical match this weak."
+ },
+ "under1in100": {
+  "distance": 13.1137,
+  "allEras": [
+   0.0025,
+   0.0047
+  ],
+  "latestSeason": [
+   0.0048,
+   0.0094
+  ],
+  "statement": "Fewer than 1 in 100 qualifying games is this hard to compare."
+ },
+ "rareBeyond": {
+  "high": [
+   "pts_per_100_poss",
+   "usg_percent",
+   "f_tr",
+   "percent_fga_from_x3p_range",
+   "ast_percent",
+   "tov_percent",
+   "trb_percent",
+   "blk_percent"
+  ],
+  "low": [
+   "pts_per_100_poss",
+   "usg_percent",
+   "percent_fga_from_x3p_range",
+   "blk_percent"
+  ],
+  "rule": "a measure beyond every qualified season average in at most 2% of qualifying games"
+ },
+ "beyondFrequency": [
+  {
+   "feature": "pts_per_100_poss",
+   "high": 0.0177,
+   "low": 0.0018
+  },
+  {
+   "feature": "usg_percent",
+   "high": 0.0054,
+   "low": 0
+  },
+  {
+   "feature": "ts_percent",
+   "high": 0.0606,
+   "low": 0.0657
+  },
+  {
+   "feature": "f_tr",
+   "high": 0.0071,
+   "low": 0.152
+  },
+  {
+   "feature": "percent_fga_from_x3p_range",
+   "high": 0.0006,
+   "low": 0
+  },
+  {
+   "feature": "ast_percent",
+   "high": 0.0126,
+   "low": 0.0973
+  },
+  {
+   "feature": "tov_percent",
+   "high": 0.0037,
+   "low": 0.1201
+  },
+  {
+   "feature": "trb_percent",
+   "high": 0.005,
+   "low": 0.0674
+  },
+  {
+   "feature": "stl_percent",
+   "high": 0.0699,
+   "low": 0.3515
+  },
+  {
+   "feature": "blk_percent",
+   "high": 0.0087,
+   "low": 0
+  }
+ ]
+}
