@@ -152,6 +152,15 @@ export default function MethodologyPage() {
           itself is unchanged.
           {LIVE && " It is a different measure from DNA Daily’s game match (below), which ranks a single game against past seasons."}
         </p>
+        <p className="mt-3" id="style-match-limits">
+          <strong className="text-ink">Known limitations.</strong> Each stat is capped at its season&rsquo;s 1st and 99th percentile before
+          comparing, so the most extreme seasons (James Harden&rsquo;s 2018-19 scoring, for example) look a little less extreme than they were;
+          removing the cap or compressing extremes instead made no measurable difference to how well matches are found, so the cap stays. Some
+          stats move together: scoring rate and usage almost always rise and fall together, and average shot distance mirrors the shares of shots
+          at the rim and from three, so scoring volume and shot location count somewhat more than their share of the twelve suggests. Removing
+          the overlapping stats made matches worse, and a correlation-aware distance can&rsquo;t be explained stat by stat, so both stay
+          (tested on held-out seasons; <a href="/methodology/validation#player-dna" className="underline underline-offset-2">validation</a>).
+        </p>
       </Section>
 
       <Section id="explain" title="Explain the match">
