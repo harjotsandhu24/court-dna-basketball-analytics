@@ -14,9 +14,15 @@ export function whyCautions(m: Pick<MatchCard, "why">, weak: boolean): string[] 
   const out: string[] = [];
   // The rarity of a weak match is stated once, above the card (lowRarityLine); here only what it means for the comparison.
   if (weak) out.push("Not a close match: this is the nearest season, not a lookalike.");
-  const b = m.why.all.filter((r) => r.beyond).map((r, i) => (i ? r.label.toLowerCase() : r.label));
-  const list = b.length > 1 ? `${b.slice(0, -1).join(", ")} and ${b[b.length - 1]}` : b[0];
-  if (b.length) out.push(`${list} in this game ${b.length > 1 ? "are" : "is"} beyond every qualified season average since 1996-97, so no season can be close on ${b.length > 1 ? "them" : "it"}.`);
+  // Outside the range is not the same as far from it (owner, Dec 30 19:32): a stat can be past every season average and
+  // still be one of the closest measures, as Flagg's scoring rate is to Embiid's 2023-24.
+  const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+  const rows = m.why.all.filter((r) => r.beyond);
+  const near = new Set((m.why.close ?? []).map((r) => r.feature));
+  if (rows.length) {
+    const nearRows = rows.filter((r) => near.has(r.feature));
+    out.push(`${join(rows.map((r, i) => (i ? r.label.toLowerCase() : r.label)))} in this game went past every qualified season average since 1996-97, so no season matches ${rows.length > 1 ? "them" : "it"} exactly.${nearRows.length ? ` ${join(nearRows.map((r, i) => (i ? r.label.toLowerCase() : r.label)))} ${nearRows.length > 1 ? "are" : "is"} still among the closest measures here: outside the range, but not far from it.` : ""}`);
+  }
   return out;
 }
 

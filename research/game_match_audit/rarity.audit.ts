@@ -135,6 +135,9 @@ test("historical-match rarity", async () => {
   const rareOf = (r: any) => GAME_FEATURES.filter((f, k) => (r.beyond[k] === "high" && rareHigh.includes(f)) || (r.beyond[k] === "low" && rareLow.includes(f)));
   out.weakExamples = ref.filter((r) => r.d > MAX_DISTANCE).map((r) => ({ key: r.key, season: r.season, gs: r4(r.gs), ts: r4(r.ts), d: r4(r.d), pct: styleResemblance(r.d), rare: rareOf(r), line: `${r.input.player.pts}p ${r.input.player.reb}r ${r.input.player.ast}a ${r.input.player.tov}to ${r.input.player.fgm}-${r.input.player.fga}` })).sort((a, b) => a.gs - b.gs);
   out.weakWithRare = r4(out.weakExamples.filter((x: any) => x.rare.length).length / out.weakExamples.length);
+  // 12. Both tiers by era (owner, Dec 30 19:32: defensible after sample size, uncertainty and era differences)
+  const tierLines = { under1in20: MAX_DISTANCE, under1in100: out.safeTiers.under1in100.threshold };
+  out.tiersByEra = Object.entries(tierLines).map(([name, t]) => ({ tier: name, cap: name === "under1in20" ? 0.05 : 0.01, eras: [...eg.entries()].sort().map(([k, xs]) => { const n = xs.filter((r) => r.d > t).length; return { era: k, games: xs.length, share: r4(n / xs.length), ci: wilson(n, xs.length) }; }).concat([{ era: "2025-26 (all held-out games)", games: cur.length, share: r4(cur.filter((d) => d > t).length / cur.length), ci: wilson(cur.filter((d) => d > t).length, cur.length) }]) }));
   // 5. Named examples (production inputs; Flagg's 2026-27 game is read from the live source)
   const pick: [string, string, number, string][] = [["0022200512", "1629029", 2023, "Doncic 60/21/10"], ["0020500591", "977", 2006, "Bryant 81"], ["0021801161", "201566", 2019, "Westbrook 20/20/21"]];
   const ex: any[] = [];

@@ -7,7 +7,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { alikeHeading, closenessSentence, FAIR_MIN, LOW_HEADLINE, lowRarityLine, lowStory, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { alikeHeading, closenessSentence, FAIR_MIN, LOW_HEADLINE, lowRarity, lowStory, RARITY_SOURCE, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
 import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
@@ -68,7 +68,7 @@ export function resemblanceSentence(m: Pick<MatchCard, "similarities"> & { why?:
 }
 
 /** One sentence on the resemblance, then the single biggest difference. Values are in a tooltip / screen-reader text. */
-function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: string; rank: number; weak?: boolean }) {
+function WhyList({ m, gameWho, weak = false }: { m: MatchCard; gameWho: string; rank: number; weak?: boolean }) {
   const diff = (m.differences ?? [])[0];
   const differ = m.why?.differ ?? (diff ? `${diff.text}.` : null);
   const seasonWho = `${lastOf(m.name)} ${m.seasonLabel}`;
@@ -276,11 +276,22 @@ function PercentileGraphic({ value, weak, scale }: { value: number | null; weak:
  */
 function NoPastMatch({ m, scale, playerName }: { m: MatchCard; scale: "lead" | "story" | "game"; playerName?: string }) {
   const story = lowStory(m.why, playerName ? lastOf(playerName) : "This player", `${lastOf(m.name)}\u2019s ${m.seasonLabel}`);
+  const r = lowRarity(m.distance);
+  const keepYear = (t: string) => t.split("1996-97").flatMap((x, i) => (i ? [<span key={i} className="whitespace-nowrap">1996-97</span>, x] : [x]));
+  // The rarity figure is the headline number (owner, Dec 30 19:32): broadcast type in the orange accent, larger than the
+  // weak match's percentile below, which stays in neutral ink.
+  const fig = scale === "lead" ? "text-[2.4rem] min-[400px]:text-[2.75rem] sm:text-[4.25rem]" : scale === "game" ? "text-[2.2rem] sm:text-[3.4rem]" : "text-[1.9rem] sm:text-[2.6rem]";
   return (
-    <div className={scale === "story" ? "mb-3" : "mb-4"} data-no-past-match>
-      <p className={`font-display uppercase italic leading-tight tracking-wide text-court-orange-bright ${scale === "lead" ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>{LOW_HEADLINE}</p>
-      <p className="mt-1 text-[13px] leading-snug text-stone-light sm:text-sm" data-no-past-rarity>{lowRarityLine(m.distance)}</p>
-      {story && <p className={`mt-2 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{story.split("1996-97").flatMap((t, i) => (i ? [<span key={i} className="whitespace-nowrap">1996-97</span>, t] : [t]))}</p>}
+    <div className={scale === "story" ? "mb-3" : "mb-4"} data-no-past-match data-rarity-tier={r.tier}>
+      <p className={`font-display uppercase italic leading-tight tracking-wide text-ink-light ${scale === "lead" ? "text-lg sm:text-2xl" : "text-base sm:text-xl"}`}>{LOW_HEADLINE}</p>
+      <p className={`mt-0.5 font-display uppercase italic leading-[0.92] tracking-wide text-court-orange-bright ${fig}`} data-no-past-figure>{r.figure}</p>
+      <p className="mt-1 text-[13px] leading-snug text-stone-light sm:text-sm" data-no-past-rarity>{r.tail}</p>
+      {story && <p className={`mt-2.5 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{keepYear(story.short)}</p>}
+      <details className="mt-1.5 text-[12.5px] leading-snug text-stone" data-no-past-detail>
+        <summary className="disclosure-toggle">How this is measured</summary>
+        {story?.detail && <p className="mt-1.5 max-w-3xl">{story.detail}</p>}
+        <p className="mt-1.5 max-w-3xl">{RARITY_SOURCE}</p>
+      </details>
     </div>
   );
 }

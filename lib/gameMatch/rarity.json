@@ -11,7 +11,8 @@
    0.0376,
    0.0487
   ],
-  "statement": "Fewer than 1 in 20 qualifying games has a historical match this weak."
+  "statement": "Fewer than 1 in 20",
+  "tail": "qualifying games in our test sample has a historical match this weak."
  },
  "under1in100": {
   "distance": 13.1137,
@@ -23,7 +24,8 @@
    0.0048,
    0.0094
   ],
-  "statement": "Fewer than 1 in 100 qualifying games is this hard to compare."
+  "statement": "Fewer than 1 in 100",
+  "tail": "qualifying games in our test sample is this hard to compare."
  },
  "rareBeyond": {
   "high": [
@@ -95,5 +97,105 @@
    "high": 0.0087,
    "low": 0
   }
- ]
+ ],
+ "byEra": {
+  "under1in20": [
+   {
+    "era": "1997-2004",
+    "games": 2751,
+    "share": 0.0225,
+    "ci": [
+     0.0176,
+     0.0288
+    ]
+   },
+   {
+    "era": "2005-2012",
+    "games": 2938,
+    "share": 0.0167,
+    "ci": [
+     0.0126,
+     0.022
+    ]
+   },
+   {
+    "era": "2013-2019",
+    "games": 2677,
+    "share": 0.0306,
+    "ci": [
+     0.0247,
+     0.0379
+    ]
+   },
+   {
+    "era": "2020-2025",
+    "games": 2280,
+    "share": 0.0228,
+    "ci": [
+     0.0174,
+     0.0298
+    ]
+   },
+   {
+    "era": "2025-26 (all held-out games)",
+    "games": 5068,
+    "share": 0.0428,
+    "ci": [
+     0.0376,
+     0.0487
+    ]
+   }
+  ],
+  "under1in100": [
+   {
+    "era": "1997-2004",
+    "games": 2751,
+    "share": 0.0022,
+    "ci": [
+     0.001,
+     0.0048
+    ]
+   },
+   {
+    "era": "2005-2012",
+    "games": 2938,
+    "share": 0.002,
+    "ci": [
+     0.0009,
+     0.0044
+    ]
+   },
+   {
+    "era": "2013-2019",
+    "games": 2677,
+    "share": 0.0041,
+    "ci": [
+     0.0023,
+     0.0073
+    ]
+   },
+   {
+    "era": "2020-2025",
+    "games": 2280,
+    "share": 0.0044,
+    "ci": [
+     0.0024,
+     0.0081
+    ]
+   },
+   {
+    "era": "2025-26 (all held-out games)",
+    "games": 5068,
+    "share": 0.0067,
+    "ci": [
+     0.0048,
+     0.0094
+    ]
+   }
+  ]
+ },
+ "sample": {
+  "games": 10851,
+  "latestSeasonGames": 5068
+ }
 }

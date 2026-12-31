@@ -1,5 +1,5 @@
 import type { MatchView } from "@/lib/gameMatch/live";
-import { matchStrength, NOT_CLOSE_SHORT, playedLikeUnavailable, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { matchStrength, NOT_CLOSE_SHORT, playedLikeUnavailable, rarityTier, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import { surname } from "@/lib/names";
 import { teamColors } from "@/lib/teamColors";
 import { featuredPerformances, featuredReasonTag, scheduleDates, slateProgress, type FeaturedStory } from "./derive";
@@ -36,7 +36,7 @@ export interface FeaturedFeed {
    * `portrait` were added Dec 29 for the portfolio thumbnail (additive; version unchanged). `portrait` is a studio
    * cut-out chosen by the same headshot ranking as the site, or null.
    */
-  playedLike: null | ({ id: string; name: string; seasonLabel: string; team: string; colors: [string, string]; percentile: number | null; strength: string; close: boolean } & FeedPortrait);
+  playedLike: null | ({ id: string; name: string; seasonLabel: string; team: string; colors: [string, string]; percentile: number | null; strength: string; close: boolean; /** Validated rarity tier when not close (owner, Dec 30): "under1in100" | "under1in20". */ rarity: "under1in100" | "under1in20" | null } & FeedPortrait);
   /** When there is no historical season to show: DNA Daily's own wording (e.g. "No past season close enough"); else null. */
   playedLikeNote: string | null;
   /** Absolute links on COURT DNA. */
@@ -115,7 +115,7 @@ export function buildFeaturedFeed(
       result: mine == null || theirs == null ? null : mine > theirs ? "win" : "loss",
     },
     playedLike: m
-      ? { id: m.id, name: m.name, seasonLabel: m.seasonLabel, team: m.team, colors: teamColors(m.team), ...(opts.matchPortrait?.(m.id, m.team) ?? NO_PORTRAIT), percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak }
+      ? { id: m.id, name: m.name, seasonLabel: m.seasonLabel, team: m.team, colors: teamColors(m.team), ...(opts.matchPortrait?.(m.id, m.team) ?? NO_PORTRAIT), percentile: m.resemblance, strength: weak ? NOT_CLOSE_SHORT : strength ? STRENGTH_LABEL[strength] : NOT_CLOSE_SHORT, close: !weak, rarity: weak ? rarityTier(m.distance) : null }
       : null,
     playedLikeNote: m ? null : playedLikeUnavailable(opts.match),
     links: { daily: `${opts.site}/daily/${date}`, game: `${opts.site}/game/${sp.game.id}?player=${sp.line.playerId}` },
