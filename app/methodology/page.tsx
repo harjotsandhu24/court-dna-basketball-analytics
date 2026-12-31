@@ -399,7 +399,9 @@ export default function MethodologyPage() {
             each tenth of the scale held 9&ndash;11% of them. A typical game&rsquo;s closest season scores around the 97th percentile; an
             exceptional game&rsquo;s (50 points, a triple-double, 20 rebounds or 15 assists) around the 86th. The bar for a match is the
             52nd. On held-out games the labels track real agreement: of the ten measures, a median of 10 sit within one game&rsquo;s noise
-            for very close matches, 9 for close, 8 for fair and 6 below that.
+            for very close matches, 9 for close, 8 for fair, 7 for loosely similar and 6 below the bar. Seasons are ranked by the exact
+            distance, while the percentile is rounded to a whole number and stops at the 99th, so two seasons can show the same
+            percentile; the one listed first is a little closer to the game.
           </li>
           <li>
             <strong>Why this match?</strong> Three lists, each measure in only one. <em>Shared tendencies</em>: both well above (or both

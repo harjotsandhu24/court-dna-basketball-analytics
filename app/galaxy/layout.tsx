@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Player Map — COURT DNA",
-  description: "Every NBA player-season as a dot: the closer two dots are, the more alike they played.",
-  openGraph: { title: "Player Map — COURT DNA", description: "Every NBA player-season as a dot: the closer two dots are, the more alike they played." },
+  description: "Every NBA player-season as a dot, placed by playing style: closer dots usually played more alike.",
+  openGraph: { title: "Player Map — COURT DNA", description: "Every NBA player-season as a dot, placed by playing style: closer dots usually played more alike." },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

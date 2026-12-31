@@ -45,7 +45,7 @@ with sync_playwright() as p:
             t = pl.inner_text()
             ok(f"{w}px {u}: the takeaway is said once (no repeated 'played most like' / 'Closest match')", len(re.findall(r"played most like", t, re.I)) == 1 and "closest match" not in t.lower(), t[:300])
             clo = pl.locator("[data-match-closeness]").first
-            ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of NBA games look like the player.s own season", clo.inner_text()) is not None)
+            ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of [0-9-]+ NBA games looked like that player.s own season", clo.inner_text()) is not None)
             vis = pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.getAttribute('data-match-resemblance'), e.innerText.replace(/\\s+/g, ' ')])")
             ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx, re.I) for v, tx in vis), vis)
             # Game DNA: the heading follows the selected match (ChatGPT Work, Dec 2026: "His game played most like" stayed on #2/#3)

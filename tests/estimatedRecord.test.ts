@@ -110,6 +110,8 @@ describe("the 82-game result view", () => {
       expect(t).toContain("Hypothetical estimate.");
       expect(t).toMatch(/Not a forecast\./);
       expect(t).not.toMatch(/Likely range|\bValidated\b|Estimated record/);
+      // Dec 30 final review: the limits are stated with every result.
+      expect(t).toMatch(/What it leaves out: .*standard minutes with an average bench.*injuries, rest, coaching/);
     }
   });
   it("there is no 'Show the numbers anyway' button", () => {

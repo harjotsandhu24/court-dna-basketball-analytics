@@ -7,7 +7,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { closenessSentence, FAIR_MIN, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { closenessSentence, FAIR_MIN, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
 import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
@@ -122,22 +122,25 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   const primary = (
     <div key={`${m.id}_${m.season}`} className="arrive min-w-0 rounded-2xl bg-arena-bg/60 p-3 sm:p-4" data-match-primary data-match-weak={weak ? "true" : undefined} data-match-distance={m.distance}>
       {/* Photo, name, team and season: one link to that historical season */}
-      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 flex min-w-0 items-center gap-3 rounded-xl p-1.5 sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
-        <span className="w-16 shrink-0 min-[360px]:w-20 sm:w-24"><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
-        <span className="min-w-0 flex-1">
-          <span className={`${compact ? "sr-only" : "block"} text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light`} data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={pick + 1}>{`${RANK_LABEL[pick] ?? `#${pick + 1}`} of ${view.pool.toLocaleString("en-US")} seasons${pick === 0 && !explainable ? " (overall)" : ""}`}</span>
-          <span className="name-fit-box ix-title masthead block font-display text-[1.375rem] leading-none text-ink sm:text-3xl" data-match-name><FitName name={m.name} /></span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light">
+      <Link href={`/player/${m.id}/${m.season}`} className="ix-card group -m-1.5 grid min-w-0 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl p-1.5 min-[360px]:grid-cols-[5rem_minmax(0,1fr)_auto] sm:flex sm:gap-4" aria-label={`${m.name}, ${m.seasonLabel} ${m.team}: ${RANK_LABEL[pick] ?? `#${pick + 1}`} closest to this game${m.resemblance != null ? `, ${ordinal(m.resemblance)} percentile, ${(weak ? NOT_CLOSE_SHORT : STRENGTH_LABEL[matchStrength(m.resemblance)!]).toLowerCase()}` : ""}. Open his ${m.seasonLabel} season.`} data-match-season-link>
+        {/* Phones (Dec 30 final review): a grid, so the season and team run under the name and the percentile on one line
+            instead of breaking after the dot in the narrow name column; the portrait keeps its size. From 640px the
+            approved row layout. */}
+        <span className={`${compact ? "row-span-2" : "row-span-3"} w-16 shrink-0 min-[360px]:w-20 sm:w-24`}><PlayerPhoto playerId={m.id} name={m.name} team={m.team} season={m.season} size={96} rounded="lg" decorative fluid /></span>
+        <span className="contents sm:block sm:min-w-0 sm:flex-1">
+          <span className={`${compact ? "sr-only" : "col-start-2 block"} text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-light`} data-match-kind={explainable ? "explainable" : "overall"} data-match-rank={pick + 1}>{`${RANK_LABEL[pick] ?? `#${pick + 1}`} of ${view.pool.toLocaleString("en-US")} seasons${pick === 0 && !explainable ? " (overall)" : ""}`}</span>
+          <span className="name-fit-box ix-title masthead col-start-2 block min-w-0 font-display text-[1.375rem] leading-none text-ink sm:text-3xl" data-match-name><FitName name={m.name} /></span>
+          <span className="col-span-2 col-start-2 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 whitespace-nowrap text-sm text-ink-light" data-match-season-row>
             <TeamLogo abbrev={m.team} season={m.season} size={18} />
             <span className="tabular" data-match-season>{m.seasonLabel}</span>
             <span className="text-stone">·</span>
             <span>{m.team}</span>
-            <span aria-hidden="true" className="ix-arrow ml-1 text-xs text-stone">→</span>
+            <span aria-hidden="true" className="ix-arrow ml-1 hidden text-xs text-stone min-[360px]:inline">→</span>
           </span>
         </span>
         {/* Phones: the same broadcast percentile as the featured match and Standouts (owner, Dec 16 audit, finding 5);
             from 640px the approved boxed version. */}
-        <span className="shrink-0 sm:hidden" data-match-graphic-phone><PercentileGraphic value={m.resemblance} weak={weak} scale="story" /></span>
+        <span className={`col-start-3 row-start-1 ${compact ? "" : "row-span-2"} shrink-0 sm:hidden`} data-match-graphic-phone><PercentileGraphic value={m.resemblance} weak={weak} scale="story" /></span>
         <span className="hidden sm:flex"><Resemblance value={m.resemblance} weak={weak} /></span>
       </Link>
       <WhyList m={m} gameWho={playerName ? `${lastOf(playerName)}, this game` : "This game"} rank={pick} weak={weak} />
@@ -181,6 +184,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
               ))}
             </div>
           )}
+          {!weak && sameRoundedNote(view.matches) && <p className="text-xs text-stone" data-match-same-rounded>{sameRoundedNote(view.matches)}</p>}
           {fewer && <p className="text-xs text-stone" data-match-fewer>{fewer}</p>}
         </div>
       </div>
@@ -194,7 +198,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
     <div className="px-3 pb-6 pt-4 min-[400px]:px-4 sm:px-8 sm:pt-6" data-played-like data-match-weak={weak ? "true" : undefined}>
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="lead" explainable={explainable} />
       <WhyThisMatch m={m} playerName={playerName} weak={weak} />
-      {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} cols />}
+      {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} cols note={weak ? null : sameRoundedNote(view.matches)} />}
       {fewer && <p className="mt-2 text-xs text-stone" data-match-fewer>{fewer}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
         {detailLink && (
@@ -318,7 +322,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
 }
 
 /** The next closest seasons: smaller cards in their own team colours, quieter than the main match. */
-function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: boolean }) {
+function AltMatches({ matches, cols = false, note = null }: { matches: MatchCard[]; cols?: boolean; note?: string | null }) {
   return (
     <div className="mt-4" data-match-alternatives>
       <p className="font-display text-sm uppercase italic tracking-wide text-stone-light">Also close <span aria-hidden="true" className="text-court-orange">{"//"}</span></p>
@@ -345,6 +349,7 @@ function AltMatches({ matches, cols = false }: { matches: MatchCard[]; cols?: bo
           );
         })}
       </ul>
+      {note && <p className="mt-2 text-xs text-stone" data-match-same-rounded>{note}</p>}
     </div>
   );
 }
@@ -360,7 +365,7 @@ export function PlayedLikeStrip({ view, gameId, playerNbaId, playerName }: { vie
   return (
     <div className="min-w-0" data-played-like data-match-weak={weak ? "true" : undefined}>
       <MatchReveal pool={view.pool} m={m} weak={weak} playerName={playerName} scale="story" explainable={(m.similarities ?? []).length > 0} />
-      {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} />}
+      {view.matches.length > 1 && <AltMatches matches={view.matches.slice(1)} note={weak ? null : sameRoundedNote(view.matches)} />}
       <Link href={`/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`} className="btn-quiet mt-3" aria-label={`Explore the full comparison: ${lastOf(playerName)}’s game against ${m.name}’s ${m.seasonLabel} season`} data-match-detail-link>
         Explore full comparison <span aria-hidden="true" className="ix-arrow">→</span>
       </Link>

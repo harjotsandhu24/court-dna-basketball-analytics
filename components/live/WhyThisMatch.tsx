@@ -1,6 +1,6 @@
 import type { MatchCard } from "@/lib/gameMatch/live";
 import type { WhyRow } from "@/lib/gameMatch/model";
-import { ordinal } from "@/lib/gameMatch/strength";
+import { ordinal, REFERENCE_LABEL } from "@/lib/gameMatch/strength";
 import { surname } from "@/lib/names";
 
 /**
@@ -22,12 +22,12 @@ export function whyCautions(m: Pick<MatchCard, "why">, weak: boolean): string[] 
 export function percentileMeaning(m: Pick<MatchCard, "name" | "seasonLabel" | "resemblance" | "next">): string[] {
   const who = `${surname(m.name)}\u2019s ${m.seasonLabel}`;
   const out: string[] = [];
-  if (m.resemblance != null) out.push(`This game sits closer to ${who} season than ${m.resemblance}% of real games sit to their own player\u2019s season. It does not mean the two are ${m.resemblance}% alike.`);
+  if (m.resemblance != null) out.push(`This game looked more like ${who} season than ${m.resemblance}% of ${REFERENCE_LABEL} NBA games looked like that player\u2019s own season. It does not mean the two are ${m.resemblance}% alike.`);
   out.push(`Each game is compared with about 10,100 seasons, so a typical game\u2019s closest season scores around the ${ordinal(TYPICAL_CLOSEST_PCT)} percentile.`);
   if (m.next) {
     const p = m.next.resemblance != null ? ` (${ordinal(m.next.resemblance)})` : "";
     out.push(m.next.nearTie
-      ? `${m.next.name}\u2019s ${m.next.seasonLabel}${p} is nearly as close: the gap is within what one game can measure, so treat the two as about equally close.`
+      ? `${m.next.name}\u2019s ${m.next.seasonLabel}${p} is nearly as close: the gap is within what one game can measure, so treat the two as about equally close.${m.next.resemblance != null && m.next.resemblance === m.resemblance ? ` Both show the ${ordinal(m.resemblance)} because percentiles ${m.resemblance >= 99 ? "stop at the 99th" : "are rounded to whole numbers"}; this season is listed first because it is a little closer to this game.` : ""}`
       : `The next closest, ${m.next.name}\u2019s ${m.next.seasonLabel}${p}, is clearly farther.`);
   }
   return out;

@@ -313,7 +313,9 @@ Last updated: Dec 29, 2026, owner approval of the final design and acceptance of
 Owner approved the overhaul on Dec 30 (16:12) with final adjustments [157-161]: Game DNA fair 75-84 / loosely similar
 52-74, alternatives only for genuine near-ties, "Why this match?" collapsed; DNA Daily rare-skill route [158] and "Top
 box-score performance"; Player Map option C shading [159]; Build a Five simulator labelled a hypothetical estimate [160];
-Player DNA limitations documented [161]. Shooting DNA unchanged. Nothing merged or deployed until final approval.
+Player DNA limitations documented [161]. Shooting DNA unchanged. Final review (Dec 30, 16:54) [162]: percentile wording names
+2025-26 as the reference, equal displayed percentiles explained, phone season/team row, map distances approximate,
+simulation limits stated; owner authorized release once verified.
 - **Game DNA gsr-8 [151]** (`feature/game-dna-gsr8`): own-season scale, soft compression beyond 2.5 SD, refit noise and
   percentiles, all past matches recalculated (cache key), strength bands 95 / 85 / 52 (fair floor = quality bound),
   "Why this match?" on Game DNA (open) and DNA Daily's featured story (collapsed). Standouts rows still open Game DNA for

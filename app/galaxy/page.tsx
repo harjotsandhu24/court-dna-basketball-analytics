@@ -702,7 +702,7 @@ function GalaxyPageInner() {
     <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 md:px-8 md:py-9">
       <PageHeader
         title="Player Map"
-        sub={<>Each dot is one player&rsquo;s season{view.window === "season" ? ` in ${seasonLabel(view.season)}` : `, ${rangeLabel}`}. The closer two dots, the more alike those players played. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
+        sub={<>Each dot is one player&rsquo;s season{view.window === "season" ? ` in ${seasonLabel(view.season)}` : `, ${rangeLabel}`}, placed by playing style. Closer dots usually played more alike, but distances are approximate. <Link href="/methodology#player-map" className="text-court-orange-bright hover:underline">How it works</Link></>}
       />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
@@ -887,7 +887,7 @@ function GalaxyPageInner() {
       {selectedEntry && (
         <p className="mt-2 flex items-start gap-2 text-xs leading-snug text-stone-light" data-map-shading-note>
           <span aria-hidden="true" className="mt-0.5 flex shrink-0 gap-0.5"><span className="h-2.5 w-2.5 rounded-full bg-court-orange-bright" /><span className="h-2.5 w-2.5 rounded-full bg-court-orange-bright/40" /></span>
-          <span>Brighter dots play more like {selectedEntry.player} (higher Style Match); dimmer dots less so. Nearby dots aren&rsquo;t always similar: the lines show his five closest matches.</span>
+          <span>Brighter dots play more like {selectedEntry.player} (higher Style Match); dimmer dots less so. The map squeezes twelve style measures into two directions, so distances are approximate and nearby dots aren&rsquo;t always similar: the lines show his five closest matches.</span>
         </p>
       )}
       </div>

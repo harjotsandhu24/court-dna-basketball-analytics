@@ -141,3 +141,19 @@ describe("Why this match? rules", () => {
     GAME_FEATURES.forEach((f, k) => expect(w.all[k].share).toBeCloseTo(terms[k] / D, 12));
   });
 });
+
+// Owner, Dec 30 final review: equal displayed percentiles are explained (ranked by exact distance, percentile rounded).
+import { REFERENCE_LABEL, sameRoundedNote, closenessSentence as cs } from "../lib/gameMatch/strength";
+describe("equal percentiles and the named reference", () => {
+  it("explains two seasons showing the same percentile, and says nothing otherwise", () => {
+    const a = { name: "JJ Redick", resemblance: 97 }, b = { name: "Allan Houston", resemblance: 97 }, c = { name: "Bradley Beal", resemblance: 95 };
+    expect(sameRoundedNote([a, b, c])).toBe("Percentiles are rounded to whole numbers, so Redick and Houston both show the 97th. Redick is listed first because his season is a little closer to this game, but the gap is too small to tell them apart.");
+    expect(sameRoundedNote([a, c])).toBeNull();
+    expect(sameRoundedNote([{ name: "A B", resemblance: 99 }, { name: "C D", resemblance: 99 }])).toMatch(/^Percentiles stop at the 99th, so B and D both show the 99th\./);
+    expect(sameRoundedNote([{ name: "A B", resemblance: null }, { name: "C D", resemblance: null }])).toBeNull();
+  });
+  it("names the calibration's reference season in the percentile sentence", () => {
+    expect(REFERENCE_LABEL).toBe("2025-26");
+    expect(cs(97, "Redick\u2019s 2015-16", false)).toBe("97th percentile: this game looked more like Redick\u2019s 2015-16 than 97% of 2025-26 NBA games looked like that player\u2019s own season.");
+  });
+});

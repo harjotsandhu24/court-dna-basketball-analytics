@@ -45,15 +45,15 @@ describe("played-like copy for everyday fans", async () => {
   const { closenessSentence, STRENGTH_LABEL } = await import("../lib/gameMatch/strength");
   it("explains the number with its real reference (games against their own player's season), never as 'percentile'", () => {
     const s = closenessSentence(89, "DeRozan\u2019s 2021-22");
-    expect(s).toBe("Close match: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
+    expect(s).toBe("Close match: this game looked more like DeRozan\u2019s 2021-22 than 89% of 2025-26 NBA games looked like that player\u2019s own season.");
     for (const p of [50, 77, 85, 95, 99]) {
       const t = closenessSentence(p, "X");
       expect(t).not.toMatch(/percentile|identical|probab|qualified|normali|z-score/i);
-      expect(t).toContain(`${p}% of NBA games`);
+      expect(t).toContain(`${p}% of 2025-26 NBA games`);
     }
     expect(closenessSentence(96, "X").startsWith(STRENGTH_LABEL["very-close"])).toBe(true);
     // the featured card shows the percentile itself (owner, Dec 8) and explains it in the same sentence
-    expect(closenessSentence(89, "DeRozan\u2019s 2021-22", false)).toBe("89th percentile: this game looked more like DeRozan\u2019s 2021-22 than 89% of NBA games look like the player\u2019s own season.");
+    expect(closenessSentence(89, "DeRozan\u2019s 2021-22", false)).toBe("89th percentile: this game looked more like DeRozan\u2019s 2021-22 than 89% of 2025-26 NBA games looked like that player\u2019s own season.");
     expect(closenessSentence(83, "X", false).startsWith("83rd percentile: ")).toBe(true);
     expect(closenessSentence(91, "X", false).startsWith("91st percentile: ")).toBe(true);
     expect(closenessSentence(72, "X", false).startsWith("72nd percentile: ")).toBe(true);

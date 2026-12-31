@@ -1,4 +1,6 @@
 import type { MatchView } from "./live";
+import { surname } from "@/lib/names";
+import calibration from "./calibration.json";
 
 /** The reason given when the game was eligible but no qualified season was close enough (shown as such on Daily). */
 export const NO_CONVINCING_MATCH = "no historical season is a convincing match for this game";
@@ -51,11 +53,12 @@ export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Ver
  * The match-strength number in plain words (DNA Daily / Game DNA). The percentile's reference is real 2025-26 games,
  * each measured against that same player's own season (lib/gameMatch/model.ts), so p means: this game sat closer to the
  * matched season than p% of those games sat to their own player's season. Pure, so the wording can be tested.
- *   e.g. "Close match: this game looked more like DeRozan's 2021-22 than 89% of NBA games look like the player's own season."
+ *   e.g. "Close match: this game looked more like DeRozan's 2021-22 than 89% of 2025-26 NBA games looked like that player's
+ *   own season." The reference season is named (owner, Dec 30 final review: always name the comparison group).
  */
 export function closenessSentence(p: number, matchWho: string, withLabel = true): string {
   const s = matchStrength(p)!;
-  const body = `this game looked more like ${matchWho} than ${p}% of NBA games look like the player’s own season.`;
+  const body = `this game looked more like ${matchWho} than ${p}% of ${REFERENCE_LABEL} NBA games looked like that player’s own season.`;
   return withLabel ? `${STRENGTH_LABEL[s]}: ${body}` : `${ordinal(p)} percentile: ${body}`;
 }
 /** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
@@ -73,4 +76,23 @@ export function playedLikeUnavailable(m: MatchView | null, settled = false): str
   // Older nights won't be revised (owner, Dec 29): name the source gap instead of promising it later.
   if (settled && m?.status === "unavailable") return "Box score incomplete in the source data";
   return "Not available yet";
+}
+
+/** The calibration's reference season as shown ("2025-26"): the games the percentile is measured against. */
+const REF = (calibration as { referenceSeason: number }).referenceSeason;
+export const REFERENCE_LABEL = `${REF - 1}-${String(REF % 100).padStart(2, "0")}`;
+
+/**
+ * Why two seasons can show the same percentile in a given order (owner, Dec 30 final review): matches are ranked by the
+ * exact distance, the percentile is rounded to a whole number. Null when no two neighbouring matches share a percentile.
+ * Shown seasons are near-ties by rule, so it also says the gap can't separate them. Pure, for tests.
+ */
+export function sameRoundedNote(ms: ReadonlyArray<{ name: string; resemblance: number | null }>): string | null {
+  for (let i = 1; i < ms.length; i++) {
+    const a = ms[i - 1], b = ms[i];
+    if (a.resemblance == null || a.resemblance !== b.resemblance) continue;
+    const why = a.resemblance >= 99 ? "Percentiles stop at the 99th" : "Percentiles are rounded to whole numbers";
+    return `${why}, so ${surname(a.name)} and ${surname(b.name)} both show the ${ordinal(a.resemblance)}. ${surname(a.name)} is listed first because his season is a little closer to this game, but the gap is too small to tell them apart.`;
+  }
+  return null;
 }

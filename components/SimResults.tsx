@@ -23,10 +23,14 @@ export const ROUGH_NOTE = "*Rough simulation—not a reliable prediction.";
  */
 export const HYPOTHETICAL_NOTE =
   "A hypothetical estimate, not a forecast. It shows what this model expects if these players shared a team, but lineups like this have never played, so the model can't be checked against real results. The ranges show game luck and the model's usual error on real teams, not proven accuracy for this lineup.";
+/** What the simulation leaves out (owner, Dec 30 final review: disclose the limits plainly). Matches lib/sim/strength.ts. */
+export const SIM_LIMITS =
+  "What it leaves out: each player is rated against his own season's league, the five starters play standard minutes with an average bench, and it can't account for injuries, rest, coaching or how players from different eras would adapt to each other.";
 function Hypothetical() {
   return (
     <p className="mt-2 max-w-2xl rounded-xl border border-line bg-arena-panel/50 px-3 py-2 text-xs leading-relaxed text-stone-light" data-testid="sim-hypothetical">
       <strong className="font-semibold text-ink-light">Hypothetical estimate.</strong> {HYPOTHETICAL_NOTE.replace(/^A hypothetical estimate, not a forecast\. /, "Not a forecast. ")}
+      <span className="mt-1 block" data-testid="sim-limits">{SIM_LIMITS}</span>
     </p>
   );
 }
