@@ -177,3 +177,22 @@ describe("strength-based headings", () => {
     expect(readFileSync("components/live/WhyThisMatch.tsx", "utf8")).toContain('weak ? "Why this season?" : "Why this match?"');
   });
 });
+
+// PREVIEW (owner, Dec 30 evening): a no-close-match game is led by the discovery, numbers from the existing model only.
+import { LOW_HEADLINE, LOW_RARITY, lowStandout } from "../lib/gameMatch/strength";
+describe("no close past season: discovery wording", () => {
+  const row = (label: string, game: string, season: string, beyond = false) => ({ label, game, season, share: 0.1, beyond });
+  it("names measures beyond every season, never one listed as a close number", () => {
+    const why = { all: [row("Scoring rate", "53.7", "50.9", true), row("Assist rate", "58.6%", "34.2%", true), row("Turnover rate", "0.0%", "12.5%", true)], differences: [row("Turnover rate", "0.0%", "12.5%")], close: [row("Scoring rate", "53.7", "50.9")] };
+    expect(lowStandout(why, "Embiid\u2019s 2023-24")).toBe("Assist rate (58.6%) and turnover rate (0.0%) were outside the range of every qualified season since 1996-97.");
+  });
+  it("falls back to the largest gaps from the closest season, and says nothing without an explanation", () => {
+    const why = { all: [row("Free-throw rate", "0.16", "0.44")], differences: [row("Free-throw rate", "0.16", "0.44")] };
+    expect(lowStandout(why, "Wade\u2019s 2008-09")).toBe("Even Wade\u2019s 2008-09, the closest season, was far off on free-throw rate (0.16 vs 0.44).");
+    expect(lowStandout(undefined, "x")).toBeNull();
+  });
+  it("states the quality bound as a rarity among typical games of the reference season", () => {
+    expect(LOW_HEADLINE).toBe("No past season played like this");
+    expect(LOW_RARITY).toBe("Only about 1 in 20 typical 2025-26 games is this far from every season since 1996-97.");
+  });
+});

@@ -9,7 +9,7 @@ export const NO_CONVINCING_MATCH = "no historical season is a convincing match f
  * Wording for an eligible game whose closest season is past the quality bound (MatchView status "nearest"): the season
  * is shown, but never with a strength word, because it is not a close match.
  */
-export const NOT_CLOSE_HEADING = "Closest historical season";
+export const NOT_CLOSE_HEADING = "Closest available, for reference";
 export const NOT_CLOSE_SHORT = "Not a close match";
 
 /**
@@ -109,4 +109,29 @@ export function alikeHeading(p: number | null, weak = false): string {
   if (s === "fair") return "What they share";
   if (s === "loosely") return "Where they overlap";
   return "Where they come closest";
+}
+
+/**
+ * PREVIEW (owner, Dec 30 evening: present a low match as a discovery, model unchanged). A game whose closest season is
+ * past the quality bound is led by what that means, then the closest season for reference, as Shooting DNA already does
+ * for an unusual shooting pattern. Every number comes from the existing model:
+ *  - the rarity line is the quality bound itself (calibration.maxDistance = the 95th percentile of the closest-season
+ *    distance over ordinary 2025-26 games), so a game past it is farther from every season than about 19 in 20 of them;
+ *  - the standout line names measures beyond every qualified season (WhyMatch.beyond) with the game's value, else the
+ *    two largest gaps from the closest season. Pure, for tests.
+ */
+export const LOW_HEADLINE = "No past season played like this";
+export const LOW_RARITY = `Only about 1 in 20 typical ${REFERENCE_LABEL} games is this far from every season since 1996-97.`;
+type LowRow = { label: string; game: string; season: string; share: number; beyond?: boolean };
+export function lowStandout(why: { all: LowRow[]; differences: LowRow[]; tendencies?: LowRow[]; close?: LowRow[] } | undefined, seasonWho: string): string | null {
+  if (!why) return null;
+  // A measure listed as a close number is never also called the standout (no contradiction on the card).
+  const near = new Set((why.close ?? []).map((r) => r.label));
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+  const lc = (t: string, i: number) => (i ? t.toLowerCase() : t);
+  const out = why.all.filter((r) => r.beyond && !near.has(r.label)).slice(0, 2);
+  if (out.length) return `${list(out.map((r, i) => `${lc(r.label, i)} (${r.game})`))} ${out.length > 1 ? "were" : "was"} outside the range of every qualified season since 1996-97.`;
+  const d = why.differences.slice(0, 2);
+  if (!d.length) return null;
+  return `Even ${seasonWho}, the closest season, was far off on ${list(d.map((r, i) => `${r.label.toLowerCase()} (${r.game} vs ${r.season})`))}.`;
 }
