@@ -62,7 +62,8 @@ export default function WhyThisMatch({ m, playerName, weak = false, defaultOpen 
   return (
     <details className="group/why mt-4 overflow-hidden rounded-2xl border border-line bg-arena-bg/40" open={defaultOpen} data-why-match>
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 bg-arena-panel/60 px-4 py-3 text-base font-semibold text-ink sm:px-5 sm:text-lg [&::-webkit-details-marker]:hidden">
-        <span>Why this match?</span>
+        {/* A nearest season past the quality bound is not called a match (owner, Dec 30). */}
+        <span>{weak ? "Why this season?" : "Why this match?"}</span>
         <span className="text-sm font-semibold text-court-orange-bright"><span className="group-open/why:hidden">Read more</span><span className="hidden group-open/why:inline">Hide</span></span>
       </summary>
       <div className="space-y-5 px-4 pb-5 pt-3 sm:px-5">
