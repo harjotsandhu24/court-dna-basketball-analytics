@@ -63,7 +63,7 @@ describe("audit cases", () => {
     expect(`${m.name} ${m.seasonLabel}`).toBe("Giannis Antetokounmpo 2019-20");
     expect(m.resemblance).toBe(83);
     expect(m.why.beyond).toEqual(["pts_per_100_poss", "usg_percent"]);
-    expect(whyCautions(m, false).join(" ")).toMatch(/^Scoring rate and usage rate in this game are beyond any qualified season since 1996-97/);
+    expect(whyCautions(m, false).join(" ")).toMatch(/^Scoring rate and usage rate in this game are beyond every qualified season average since 1996-97/);
     expect(m.next).toMatchObject({ name: "Joel Embiid", seasonLabel: "2023-24", nearTie: false });
     disjoint(m);
   });

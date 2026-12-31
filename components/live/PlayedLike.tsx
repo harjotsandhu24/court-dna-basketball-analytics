@@ -280,7 +280,7 @@ function NoPastMatch({ m, scale, playerName }: { m: MatchCard; scale: "lead" | "
     <div className={scale === "story" ? "mb-3" : "mb-4"} data-no-past-match>
       <p className={`font-display uppercase italic leading-tight tracking-wide text-court-orange-bright ${scale === "lead" ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>{LOW_HEADLINE}</p>
       <p className="mt-1 text-[13px] leading-snug text-stone-light sm:text-sm" data-no-past-rarity>{lowRarityLine(m.distance)}</p>
-      {story && <p className={`mt-2 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{story}</p>}
+      {story && <p className={`mt-2 leading-snug text-ink-light ${scale === "story" ? "text-sm" : "text-[15px] sm:text-base"}`} data-no-past-standout><span className="font-semibold text-ink">What stood out: </span>{story.split("1996-97").flatMap((t, i) => (i ? [<span key={i} className="whitespace-nowrap">1996-97</span>, t] : [t]))}</p>}
     </div>
   );
 }

@@ -12,9 +12,11 @@ export const TYPICAL_CLOSEST_PCT = 97;
 /** "Why this match?" read-with-care lines, from the model's own flags only. Pure, so the wording can be tested. */
 export function whyCautions(m: Pick<MatchCard, "why">, weak: boolean): string[] {
   const out: string[] = [];
-  if (weak) out.push("Not a close match: this season is farther from the game than the closest season is for 95% of normal games. It is the nearest season, not a lookalike.");
+  // The rarity of a weak match is stated once, above the card (lowRarityLine); here only what it means for the comparison.
+  if (weak) out.push("Not a close match: this is the nearest season, not a lookalike.");
   const b = m.why.all.filter((r) => r.beyond).map((r, i) => (i ? r.label.toLowerCase() : r.label));
-  if (b.length) out.push(`${b.join(" and ")} in this game ${b.length > 1 ? "are" : "is"} beyond any qualified season since 1996-97, so no season can be close on ${b.length > 1 ? "them" : "it"}.`);
+  const list = b.length > 1 ? `${b.slice(0, -1).join(", ")} and ${b[b.length - 1]}` : b[0];
+  if (b.length) out.push(`${list} in this game ${b.length > 1 ? "are" : "is"} beyond every qualified season average since 1996-97, so no season can be close on ${b.length > 1 ? "them" : "it"}.`);
   return out;
 }
 
