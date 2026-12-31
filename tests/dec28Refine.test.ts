@@ -92,10 +92,11 @@ describe("homepage: compact jump bar, separated sections, clearer match labels",
     expect(d).toContain("divide-y-[6px] divide-arena-bg border-t-[6px] border-arena-bg");
     expect(d.match(/border-t border-white\/\[0\.06\] pt-8/g)?.length).toBe(3);
   });
-  it("match labels: Why they match / Where they differ / Also close", () => {
+  it("match labels: strength-based alike heading / Where they differ / Also close", () => {
     const p = src("components/live/PlayedLike.tsx");
     expect(p).not.toMatch(/>In common<|>Biggest difference<|>Next closest /);
-    expect(p.match(/>Why they match</g)?.length).toBe(2);
+    // Owner, Dec 30: the alike heading follows match strength ("Why they match" only for close and very close).
+    expect(p.match(/>\{alikeHeading\(m\.resemblance, weak\)\}</g)?.length).toBe(2);
     expect(p.match(/>Where they differ</g)?.length).toBe(2);
     expect(p).toContain(">Also close <");
   });

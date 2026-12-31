@@ -96,3 +96,17 @@ export function sameRoundedNote(ms: ReadonlyArray<{ name: string; resemblance: n
   }
   return null;
 }
+
+/**
+ * The heading over what a game and a season have in common, by match strength (owner, Dec 30: weaker matches are not
+ * presented as strong similarities). Close and very close: "Why they match"; fair: "What they share"; loosely similar:
+ * "Where they overlap"; a nearest season past the quality bound: "Where they come closest". Copy only.
+ */
+export function alikeHeading(p: number | null, weak = false): string {
+  if (weak) return "Where they come closest";
+  const s = p != null ? matchStrength(p) : null;
+  if (s === "very-close" || s === "close") return "Why they match";
+  if (s === "fair") return "What they share";
+  if (s === "loosely") return "Where they overlap";
+  return "Where they come closest";
+}

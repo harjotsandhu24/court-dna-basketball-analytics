@@ -7,7 +7,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { closenessSentence, FAIR_MIN, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { alikeHeading, closenessSentence, FAIR_MIN, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, sameRoundedNote, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
 import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
@@ -77,12 +77,12 @@ function WhyList({ m, gameWho, rank, weak = false }: { m: MatchCard; gameWho: st
   return (
     <div className="mt-3 space-y-3" data-match-why>
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">Why they match</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">{alikeHeading(m.resemblance, weak)}</p>
         <p className="mt-1 text-[15px] leading-snug text-ink-light sm:text-base" data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
           {resemblanceSentence(m, weak)}
           {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}
         </p>
-        {m.resemblance != null && rank === 0 && <p className="mt-1.5 text-[13px] leading-snug text-stone-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}’s ${m.seasonLabel}`, false)}</p>}
+        {/* Owner, Dec 30: the full percentile explanation lives in "Why this match?", not on every card. */}
       </div>
       {diff && differ && (
         <div className="min-w-0">
@@ -302,7 +302,7 @@ function MatchReveal({ pool, m, weak, playerName, scale, explainable }: { pool: 
       <div className={`grid border-t border-white/5 ${lead ? "gap-4 px-4 py-4 sm:grid-cols-2 sm:gap-8 sm:px-5" : "gap-2.5 px-3 py-3"}`} data-match-why>
         {lead && <p className="-mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone sm:hidden" data-match-rank-phone>{rank}</p>}
         <div className="min-w-0 border-l-2 border-[#8fd6b4]/60 pl-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">Why they match</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8fd6b4]">{alikeHeading(m.resemblance, weak)}</p>
           <p className={`mt-1 leading-snug text-ink-light ${lead ? "text-[15px]" : "text-sm"}`} data-match-sentence={sims.length ? "similar" : "overall"} title={sims.map(values).join(" ") || undefined}>
             {resemblanceSentence(m, weak)}
             {sims.length > 0 && <span className="sr-only"> ({sims.map(values).join(" ")})</span>}

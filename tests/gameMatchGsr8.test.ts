@@ -157,3 +157,23 @@ describe("equal percentiles and the named reference", () => {
     expect(cs(97, "Redick\u2019s 2015-16", false)).toBe("97th percentile: this game looked more like Redick\u2019s 2015-16 than 97% of 2025-26 NBA games looked like that player\u2019s own season.");
   });
 });
+
+// Owner, Dec 30: headings follow match strength; the percentile explanation sits in "Why this match?".
+import { alikeHeading } from "../lib/gameMatch/strength";
+import { readFileSync } from "node:fs";
+describe("strength-based headings", () => {
+  it("never calls a weaker match a strong similarity", () => {
+    expect(alikeHeading(97)).toBe("Why they match");
+    expect(alikeHeading(86)).toBe("Why they match");
+    expect(alikeHeading(80)).toBe("What they share");
+    expect(alikeHeading(60)).toBe("Where they overlap");
+    expect(alikeHeading(16, true)).toBe("Where they come closest");
+    expect(alikeHeading(97, true)).toBe("Where they come closest");
+    expect(alikeHeading(null)).toBe("Where they come closest");
+  });
+  it("keeps the percentile explanation off the main card and names a not-close season's panel", () => {
+    const p = readFileSync("components/live/PlayedLike.tsx", "utf8");
+    expect(p).not.toMatch(/rank === 0 && <p[^>]*data-match-closeness/);
+    expect(readFileSync("components/live/WhyThisMatch.tsx", "utf8")).toContain('weak ? "Why this season?" : "Why this match?"');
+  });
+});

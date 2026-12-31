@@ -44,8 +44,9 @@ with sync_playwright() as p:
             # "X played most like ..." sentence), every match shows its computed percentile, explained once in words.
             t = pl.inner_text()
             ok(f"{w}px {u}: the takeaway is said once (no repeated 'played most like' / 'Closest match')", len(re.findall(r"played most like", t, re.I)) == 1 and "closest match" not in t.lower(), t[:300])
-            clo = pl.locator("[data-match-closeness]").first
-            ok(f"{w}px {u}: the featured percentile is explained in words", clo.count() and re.search(r"^(\d+)(st|nd|rd|th) percentile: this game looked more like .+ than \1% of [0-9-]+ NBA games looked like that player.s own season", clo.inner_text()) is not None)
+            # Owner, Dec 30: the explanation is in "Why this match?", not on the card.
+            clo = pg.locator("[data-why-percentile]").first
+            ok(f"{w}px {u}: the featured percentile is explained in words in Why this match?", clo.count() and re.search(r"than (\d+)% of [0-9-]+ NBA games looked like that player.s own season", clo.evaluate("e => e.textContent")) is not None)
             vis = pl.locator("[data-match-resemblance]").evaluate_all("els => els.filter(e => e.getClientRects().length).map(e => [e.getAttribute('data-match-resemblance'), e.innerText.replace(/\\s+/g, ' ')])")
             ok(f"{w}px {u}: every match shows its own percentile (or says it has none)", vis and all((v == "na" and "No percentile" in tx) or re.search(rf"\b{v}(st|nd|rd|th)\b", tx, re.I) for v, tx in vis), vis)
             # Game DNA: the heading follows the selected match (ChatGPT Work, Dec 2026: "His game played most like" stayed on #2/#3)
@@ -66,7 +67,7 @@ with sync_playwright() as p:
                 # (not repeated); a short heading, a clear legend and one sentence, the rest behind "How to read this chart".
                 det = pg.locator("[data-match-detail]")
                 ok(f"{w}px {u}: comparison is headed 'How their numbers compare' and leads with the ranking", "How their numbers compare" in det.locator("h3").inner_text() and re.search(r"^Of [\d,]+ NBA player seasons since 1996-97, .+ is the (closest|#\d closest) to .+\u2019s game\.$", wt.strip()) is not None, wt)
-                ok(f"{w}px {u}: ranking and strength stay separate (strength on the card, not repeated below)", "% of NBA games" not in det.inner_text() and pl.locator("[data-match-closeness]").count() >= 1)
+                ok(f"{w}px {u}: ranking and strength stay separate (strength on the card, not repeated below)", "% of NBA games" not in det.inner_text() and pg.locator("[data-why-percentile]").count() >= 1)
                 leg = det.locator("[data-match-legend]").inner_text()
                 ok(f"{w}px {u}: legend names both markers", "orange dot" in leg and "blue ring" in leg, leg)
                 note = det.locator("[data-match-chart-note]").inner_text()
