@@ -216,12 +216,15 @@ def test_feature_weights_sum_to_one():
 
 def test_group_weights_match_spec():
     weights = {g.name: g.weight for g in config.FEATURE_GROUPS}
-    assert weights["Scoring load"] == pytest.approx(0.20)
-    assert weights["Efficiency"] == pytest.approx(0.10)
-    assert weights["Shot profile"] == pytest.approx(0.25)
-    assert weights["Playmaking / turnover style"] == pytest.approx(0.20)
-    assert weights["Rebounding"] == pytest.approx(0.10)
-    assert weights["Defensive activity"] == pytest.approx(0.15)
+    # Equal feature weights since Dec 30, 2026 (owner-approved; research/player_dna_v2/compare.py): each of the 12
+    # features 1/12, so a group's weight is its feature count / 12.
+    assert weights["Scoring load"] == pytest.approx(2 / 12)
+    assert weights["Efficiency"] == pytest.approx(1 / 12)
+    assert weights["Shot profile"] == pytest.approx(4 / 12)
+    assert weights["Playmaking / turnover style"] == pytest.approx(2 / 12)
+    assert weights["Rebounding"] == pytest.approx(1 / 12)
+    assert weights["Defensive activity"] == pytest.approx(2 / 12)
+    assert all(w == pytest.approx(1 / 12) for w in config.FEATURE_WEIGHTS.values())
 
 
 # ---------------------------------------------------------------------------
