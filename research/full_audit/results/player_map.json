@@ -1,0 +1,124 @@
+{
+ "per_season": {
+  "1997": {
+   "n": 312,
+   "shipped_variance_explained": [
+    0.3945,
+    0.1848
+   ],
+   "unweighted_2pc": 0.579,
+   "best_possible_weighted_2pc": 0.573,
+   "map10_in_true10": 0.283,
+   "map10_in_true50": 0.675,
+   "trustworthiness": 0.867,
+   "continuity": 0.941,
+   "map_close_pairs_below_median_similarity": 0.076
+  },
+  "2005": {
+   "n": 336,
+   "shipped_variance_explained": [
+    0.3946,
+    0.1942
+   ],
+   "unweighted_2pc": 0.589,
+   "best_possible_weighted_2pc": 0.585,
+   "map10_in_true10": 0.287,
+   "map10_in_true50": 0.651,
+   "trustworthiness": 0.861,
+   "continuity": 0.94,
+   "map_close_pairs_below_median_similarity": 0.089
+  },
+  "2012": {
+   "n": 331,
+   "shipped_variance_explained": [
+    0.3741,
+    0.196
+   ],
+   "unweighted_2pc": 0.57,
+   "best_possible_weighted_2pc": 0.56,
+   "map10_in_true10": 0.275,
+   "map10_in_true50": 0.651,
+   "trustworthiness": 0.859,
+   "continuity": 0.94,
+   "map_close_pairs_below_median_similarity": 0.08
+  },
+  "2019": {
+   "n": 361,
+   "shipped_variance_explained": [
+    0.3882,
+    0.2042
+   ],
+   "unweighted_2pc": 0.592,
+   "best_possible_weighted_2pc": 0.582,
+   "map10_in_true10": 0.265,
+   "map10_in_true50": 0.626,
+   "trustworthiness": 0.85,
+   "continuity": 0.936,
+   "map_close_pairs_below_median_similarity": 0.085
+  },
+  "2026": {
+   "n": 377,
+   "shipped_variance_explained": [
+    0.3712,
+    0.2172
+   ],
+   "unweighted_2pc": 0.588,
+   "best_possible_weighted_2pc": 0.574,
+   "map10_in_true10": 0.249,
+   "map10_in_true50": 0.576,
+   "trustworthiness": 0.832,
+   "continuity": 0.933,
+   "map_close_pairs_below_median_similarity": 0.117
+  }
+ },
+ "shared_all_seasons_sample1500": {
+  "map10_in_true10": 0.125,
+  "map10_in_true50": 0.316,
+  "trustworthiness": 0.836,
+  "continuity": 0.951,
+  "map_close_pairs_below_median_similarity": 0.103
+ },
+ "examples_2026_map_neighbours_with_below_typical_style_match": [
+  [
+   "Simone Fontecchio 2025-26",
+   "Jamal Shead 2025-26",
+   72.1
+  ],
+  [
+   "Jamal Shead 2025-26",
+   "Simone Fontecchio 2025-26",
+   72.1
+  ],
+  [
+   "Cedric Coward 2025-26",
+   "Ben Saraf 2025-26",
+   72.5
+  ],
+  [
+   "Ben Saraf 2025-26",
+   "Cedric Coward 2025-26",
+   72.5
+  ],
+  [
+   "Ayo Dosunmu 2025-26",
+   "Ben Saraf 2025-26",
+   69.6
+  ],
+  [
+   "Isaiah Collier 2025-26",
+   "Kristaps Porzi\u0146\u0123is 2025-26",
+   62.8
+  ],
+  [
+   "Draymond Green 2025-26",
+   "Mikal Bridges 2025-26",
+   68.1
+  ],
+  [
+   "Bobby Portis 2025-26",
+   "Rob Dillingham 2025-26",
+   67.3
+  ]
+ ],
+ "share_2026_nearest_map_neighbour_below_typical": 0.109
+}

@@ -1,0 +1,34 @@
+{
+ "2005": {
+  "weighted_pca": {
+   "map10_in_true10": 0.297,
+   "map10_in_true50": 0.659,
+   "trustworthiness": 0.866,
+   "continuity": 0.944,
+   "map_close_pairs_below_median_similarity": 0.082
+  },
+  "tsne_on_style_distance": {
+   "map10_in_true10": 0.524,
+   "map10_in_true50": 0.903,
+   "trustworthiness": 0.958,
+   "continuity": 0.923,
+   "map_close_pairs_below_median_similarity": 0.0
+  }
+ },
+ "2026": {
+  "weighted_pca": {
+   "map10_in_true10": 0.251,
+   "map10_in_true50": 0.582,
+   "trustworthiness": 0.835,
+   "continuity": 0.935,
+   "map_close_pairs_below_median_similarity": 0.113
+  },
+  "tsne_on_style_distance": {
+   "map10_in_true10": 0.515,
+   "map10_in_true50": 0.858,
+   "trustworthiness": 0.949,
+   "continuity": 0.929,
+   "map_close_pairs_below_median_similarity": 0.0
+  }
+ }
+}

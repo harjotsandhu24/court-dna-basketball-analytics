@@ -1,0 +1,1766 @@
+{
+ "seasons": {
+  "2004": {
+   "minutesShareByPosition": {
+    "Guard": 0.215,
+    "Big": 0.226,
+    "unknown": 0.444,
+    "Wing": 0.116
+   },
+   "production": {
+    "nights": 213,
+    "fallbackNights": 82,
+    "qualifiedCards": 224,
+    "cardsPerNight": 1.05,
+    "reasons": {
+     "exceptional": 131,
+     "rare": 93
+    },
+    "byPosition": {
+     "Guard": 0.406,
+     "unknown": 0.147,
+     "Big": 0.384,
+     "Wing": 0.063
+    },
+    "duplicatesWithStandoutsTop5": 253,
+    "featuredRate": {
+     "40+ points": {
+      "games": 44,
+      "featured": 0.773
+     },
+     "50+ points": {
+      "games": 5,
+      "featured": 0.8
+     },
+     "triple-double": {
+      "games": 36,
+      "featured": 0.222
+     },
+     "20+ rebounds": {
+      "games": 58,
+      "featured": 0.345
+     },
+     "15+ assists": {
+      "games": 13,
+      "featured": 0.154
+     },
+     "5+ steals": {
+      "games": 176,
+      "featured": 0.148
+     },
+     "5+ blocks": {
+      "games": 230,
+      "featured": 0.13
+     },
+     "8+ stocks": {
+      "games": 89,
+      "featured": 0.225
+     },
+     "30 pts on 75%+ TS": {
+      "games": 88,
+      "featured": 0.386
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 213,
+    "fallbackNights": 77,
+    "qualifiedCards": 251,
+    "cardsPerNight": 1.18,
+    "reasons": {
+     "A game score": 129,
+     "B rare line": 77,
+     "D assists": 15,
+     "D stocks": 14,
+     "D rebounds": 16
+    },
+    "byPosition": {
+     "Guard": 0.367,
+     "unknown": 0.167,
+     "Big": 0.406,
+     "Wing": 0.06
+    },
+    "duplicatesWithStandoutsTop5": 220,
+    "featuredRate": {
+     "40+ points": {
+      "games": 44,
+      "featured": 0.773
+     },
+     "50+ points": {
+      "games": 5,
+      "featured": 0.8
+     },
+     "triple-double": {
+      "games": 36,
+      "featured": 0.25
+     },
+     "20+ rebounds": {
+      "games": 58,
+      "featured": 0.5
+     },
+     "15+ assists": {
+      "games": 13,
+      "featured": 1
+     },
+     "5+ steals": {
+      "games": 176,
+      "featured": 0.159
+     },
+     "5+ blocks": {
+      "games": 230,
+      "featured": 0.174
+     },
+     "8+ stocks": {
+      "games": 89,
+      "featured": 0.348
+     },
+     "30 pts on 75%+ TS": {
+      "games": 88,
+      "featured": 0.386
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 213,
+    "fallbackNights": 77,
+    "qualifiedCards": 255,
+    "cardsPerNight": 1.2,
+    "reasons": {
+     "A game score": 117,
+     "B rare line": 74,
+     "D assists": 15,
+     "E efficient scoring": 19,
+     "D stocks": 14,
+     "D rebounds": 16
+    },
+    "byPosition": {
+     "Guard": 0.361,
+     "unknown": 0.18,
+     "Big": 0.392,
+     "Wing": 0.067
+    },
+    "duplicatesWithStandoutsTop5": 219,
+    "featuredRate": {
+     "40+ points": {
+      "games": 44,
+      "featured": 0.795
+     },
+     "50+ points": {
+      "games": 5,
+      "featured": 0.8
+     },
+     "triple-double": {
+      "games": 36,
+      "featured": 0.222
+     },
+     "20+ rebounds": {
+      "games": 58,
+      "featured": 0.483
+     },
+     "15+ assists": {
+      "games": 13,
+      "featured": 1
+     },
+     "5+ steals": {
+      "games": 176,
+      "featured": 0.153
+     },
+     "5+ blocks": {
+      "games": 230,
+      "featured": 0.174
+     },
+     "8+ stocks": {
+      "games": 89,
+      "featured": 0.348
+     },
+     "30 pts on 75%+ TS": {
+      "games": 88,
+      "featured": 0.466
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 213,
+    "fallbackNights": 77,
+    "qualifiedCards": 255,
+    "cardsPerNight": 1.2,
+    "reasons": {
+     "A game score": 131,
+     "B rare line": 93,
+     "D stocks": 9,
+     "E efficient scoring": 5,
+     "D assists": 10,
+     "D rebounds": 7
+    },
+    "byPosition": {
+     "Guard": 0.376,
+     "unknown": 0.169,
+     "Big": 0.392,
+     "Wing": 0.063
+    },
+    "duplicatesWithStandoutsTop5": 221,
+    "featuredRate": {
+     "40+ points": {
+      "games": 44,
+      "featured": 0.795
+     },
+     "50+ points": {
+      "games": 5,
+      "featured": 0.8
+     },
+     "triple-double": {
+      "games": 36,
+      "featured": 0.25
+     },
+     "20+ rebounds": {
+      "games": 58,
+      "featured": 0.466
+     },
+     "15+ assists": {
+      "games": 13,
+      "featured": 0.846
+     },
+     "5+ steals": {
+      "games": 176,
+      "featured": 0.17
+     },
+     "5+ blocks": {
+      "games": 230,
+      "featured": 0.165
+     },
+     "8+ stocks": {
+      "games": 89,
+      "featured": 0.326
+     },
+     "30 pts on 75%+ TS": {
+      "games": 88,
+      "featured": 0.443
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 213,
+    "fallbackNights": 79,
+    "qualifiedCards": 240,
+    "cardsPerNight": 1.13,
+    "reasons": {
+     "A game score": 131,
+     "B rare line": 93,
+     "D assists": 8,
+     "D stocks": 3,
+     "D rebounds": 4,
+     "E efficient scoring": 1
+    },
+    "byPosition": {
+     "Guard": 0.392,
+     "unknown": 0.158,
+     "Big": 0.388,
+     "Wing": 0.063
+    },
+    "duplicatesWithStandoutsTop5": 208,
+    "featuredRate": {
+     "40+ points": {
+      "games": 44,
+      "featured": 0.773
+     },
+     "50+ points": {
+      "games": 5,
+      "featured": 0.8
+     },
+     "triple-double": {
+      "games": 36,
+      "featured": 0.222
+     },
+     "20+ rebounds": {
+      "games": 58,
+      "featured": 0.414
+     },
+     "15+ assists": {
+      "games": 13,
+      "featured": 0.769
+     },
+     "5+ steals": {
+      "games": 176,
+      "featured": 0.159
+     },
+     "5+ blocks": {
+      "games": 230,
+      "featured": 0.139
+     },
+     "8+ stocks": {
+      "games": 89,
+      "featured": 0.258
+     },
+     "30 pts on 75%+ TS": {
+      "games": 88,
+      "featured": 0.398
+     }
+    }
+   }
+  },
+  "2010": {
+   "minutesShareByPosition": {
+    "Wing": 0.197,
+    "Big": 0.375,
+    "Guard": 0.417,
+    "unknown": 0.012
+   },
+   "production": {
+    "nights": 209,
+    "fallbackNights": 70,
+    "qualifiedCards": 240,
+    "cardsPerNight": 1.15,
+    "reasons": {
+     "exceptional": 138,
+     "rare": 102
+    },
+    "byPosition": {
+     "Guard": 0.446,
+     "Wing": 0.217,
+     "Big": 0.338
+    },
+    "duplicatesWithStandoutsTop5": 258,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.756
+     },
+     "50+ points": {
+      "games": 3,
+      "featured": 1
+     },
+     "triple-double": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "20+ rebounds": {
+      "games": 60,
+      "featured": 0.217
+     },
+     "15+ assists": {
+      "games": 64,
+      "featured": 0.234
+     },
+     "5+ steals": {
+      "games": 127,
+      "featured": 0.189
+     },
+     "5+ blocks": {
+      "games": 144,
+      "featured": 0.083
+     },
+     "8+ stocks": {
+      "games": 35,
+      "featured": 0.143
+     },
+     "30 pts on 75%+ TS": {
+      "games": 136,
+      "featured": 0.463
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 209,
+    "fallbackNights": 67,
+    "qualifiedCards": 267,
+    "cardsPerNight": 1.28,
+    "reasons": {
+     "A game score": 132,
+     "B rare line": 84,
+     "D assists": 17,
+     "D rebounds": 20,
+     "D stocks": 14
+    },
+    "byPosition": {
+     "Guard": 0.431,
+     "Wing": 0.187,
+     "Big": 0.382
+    },
+    "duplicatesWithStandoutsTop5": 232,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.756
+     },
+     "50+ points": {
+      "games": 3,
+      "featured": 1
+     },
+     "triple-double": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "20+ rebounds": {
+      "games": 60,
+      "featured": 0.467
+     },
+     "15+ assists": {
+      "games": 64,
+      "featured": 0.406
+     },
+     "5+ steals": {
+      "games": 127,
+      "featured": 0.213
+     },
+     "5+ blocks": {
+      "games": 144,
+      "featured": 0.139
+     },
+     "8+ stocks": {
+      "games": 35,
+      "featured": 0.486
+     },
+     "30 pts on 75%+ TS": {
+      "games": 136,
+      "featured": 0.441
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 209,
+    "fallbackNights": 65,
+    "qualifiedCards": 274,
+    "cardsPerNight": 1.31,
+    "reasons": {
+     "A game score": 110,
+     "B rare line": 79,
+     "D assists": 17,
+     "D rebounds": 20,
+     "E efficient scoring": 34,
+     "D stocks": 14
+    },
+    "byPosition": {
+     "Guard": 0.438,
+     "Wing": 0.182,
+     "Big": 0.38
+    },
+    "duplicatesWithStandoutsTop5": 229,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.756
+     },
+     "50+ points": {
+      "games": 3,
+      "featured": 1
+     },
+     "triple-double": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "20+ rebounds": {
+      "games": 60,
+      "featured": 0.45
+     },
+     "15+ assists": {
+      "games": 64,
+      "featured": 0.406
+     },
+     "5+ steals": {
+      "games": 127,
+      "featured": 0.213
+     },
+     "5+ blocks": {
+      "games": 144,
+      "featured": 0.139
+     },
+     "8+ stocks": {
+      "games": 35,
+      "featured": 0.486
+     },
+     "30 pts on 75%+ TS": {
+      "games": 136,
+      "featured": 0.471
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 209,
+    "fallbackNights": 65,
+    "qualifiedCards": 274,
+    "cardsPerNight": 1.31,
+    "reasons": {
+     "A game score": 138,
+     "B rare line": 102,
+     "D rebounds": 9,
+     "D stocks": 8,
+     "E efficient scoring": 8,
+     "D assists": 9
+    },
+    "byPosition": {
+     "Guard": 0.442,
+     "Wing": 0.193,
+     "Big": 0.365
+    },
+    "duplicatesWithStandoutsTop5": 234,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.756
+     },
+     "50+ points": {
+      "games": 3,
+      "featured": 1
+     },
+     "triple-double": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "20+ rebounds": {
+      "games": 60,
+      "featured": 0.383
+     },
+     "15+ assists": {
+      "games": 64,
+      "featured": 0.375
+     },
+     "5+ steals": {
+      "games": 127,
+      "featured": 0.205
+     },
+     "5+ blocks": {
+      "games": 144,
+      "featured": 0.118
+     },
+     "8+ stocks": {
+      "games": 35,
+      "featured": 0.371
+     },
+     "30 pts on 75%+ TS": {
+      "games": 136,
+      "featured": 0.485
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 209,
+    "fallbackNights": 69,
+    "qualifiedCards": 254,
+    "cardsPerNight": 1.22,
+    "reasons": {
+     "A game score": 138,
+     "B rare line": 102,
+     "D stocks": 4,
+     "D rebounds": 5,
+     "D assists": 4,
+     "E efficient scoring": 1
+    },
+    "byPosition": {
+     "Guard": 0.441,
+     "Wing": 0.205,
+     "Big": 0.354
+    },
+    "duplicatesWithStandoutsTop5": 221,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.756
+     },
+     "50+ points": {
+      "games": 3,
+      "featured": 1
+     },
+     "triple-double": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "20+ rebounds": {
+      "games": 60,
+      "featured": 0.3
+     },
+     "15+ assists": {
+      "games": 64,
+      "featured": 0.297
+     },
+     "5+ steals": {
+      "games": 127,
+      "featured": 0.189
+     },
+     "5+ blocks": {
+      "games": 144,
+      "featured": 0.111
+     },
+     "8+ stocks": {
+      "games": 35,
+      "featured": 0.257
+     },
+     "30 pts on 75%+ TS": {
+      "games": 136,
+      "featured": 0.471
+     }
+    }
+   }
+  },
+  "2016": {
+   "minutesShareByPosition": {
+    "Wing": 0.201,
+    "Big": 0.365,
+    "Guard": 0.422,
+    "unknown": 0.013
+   },
+   "production": {
+    "nights": 210,
+    "fallbackNights": 75,
+    "qualifiedCards": 240,
+    "cardsPerNight": 1.14,
+    "reasons": {
+     "rare": 93,
+     "exceptional": 147
+    },
+    "byPosition": {
+     "Big": 0.325,
+     "Guard": 0.533,
+     "Wing": 0.142
+    },
+    "duplicatesWithStandoutsTop5": 254,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.795
+     },
+     "50+ points": {
+      "games": 11,
+      "featured": 0.909
+     },
+     "triple-double": {
+      "games": 79,
+      "featured": 0.367
+     },
+     "20+ rebounds": {
+      "games": 40,
+      "featured": 0.275
+     },
+     "15+ assists": {
+      "games": 60,
+      "featured": 0.267
+     },
+     "5+ steals": {
+      "games": 159,
+      "featured": 0.151
+     },
+     "5+ blocks": {
+      "games": 137,
+      "featured": 0.139
+     },
+     "8+ stocks": {
+      "games": 54,
+      "featured": 0.241
+     },
+     "30 pts on 75%+ TS": {
+      "games": 138,
+      "featured": 0.464
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 210,
+    "fallbackNights": 64,
+    "qualifiedCards": 271,
+    "cardsPerNight": 1.29,
+    "reasons": {
+     "D rebounds": 19,
+     "B rare line": 73,
+     "D assists": 21,
+     "A game score": 135,
+     "D stocks": 23
+    },
+    "byPosition": {
+     "Big": 0.365,
+     "Guard": 0.513,
+     "Wing": 0.122
+    },
+    "duplicatesWithStandoutsTop5": 232,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.731
+     },
+     "50+ points": {
+      "games": 11,
+      "featured": 0.818
+     },
+     "triple-double": {
+      "games": 79,
+      "featured": 0.392
+     },
+     "20+ rebounds": {
+      "games": 40,
+      "featured": 0.625
+     },
+     "15+ assists": {
+      "games": 60,
+      "featured": 0.533
+     },
+     "5+ steals": {
+      "games": 159,
+      "featured": 0.189
+     },
+     "5+ blocks": {
+      "games": 137,
+      "featured": 0.197
+     },
+     "8+ stocks": {
+      "games": 54,
+      "featured": 0.537
+     },
+     "30 pts on 75%+ TS": {
+      "games": 138,
+      "featured": 0.449
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 210,
+    "fallbackNights": 63,
+    "qualifiedCards": 275,
+    "cardsPerNight": 1.31,
+    "reasons": {
+     "D rebounds": 19,
+     "B rare line": 72,
+     "D assists": 21,
+     "A game score": 119,
+     "E efficient scoring": 21,
+     "D stocks": 23
+    },
+    "byPosition": {
+     "Big": 0.36,
+     "Guard": 0.52,
+     "Wing": 0.12
+    },
+    "duplicatesWithStandoutsTop5": 231,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.744
+     },
+     "50+ points": {
+      "games": 11,
+      "featured": 0.818
+     },
+     "triple-double": {
+      "games": 79,
+      "featured": 0.392
+     },
+     "20+ rebounds": {
+      "games": 40,
+      "featured": 0.625
+     },
+     "15+ assists": {
+      "games": 60,
+      "featured": 0.533
+     },
+     "5+ steals": {
+      "games": 159,
+      "featured": 0.189
+     },
+     "5+ blocks": {
+      "games": 137,
+      "featured": 0.197
+     },
+     "8+ stocks": {
+      "games": 54,
+      "featured": 0.537
+     },
+     "30 pts on 75%+ TS": {
+      "games": 138,
+      "featured": 0.478
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 210,
+    "fallbackNights": 63,
+    "qualifiedCards": 275,
+    "cardsPerNight": 1.31,
+    "reasons": {
+     "B rare line": 93,
+     "D assists": 11,
+     "A game score": 147,
+     "E efficient scoring": 4,
+     "D stocks": 9,
+     "D rebounds": 11
+    },
+    "byPosition": {
+     "Big": 0.356,
+     "Guard": 0.52,
+     "Wing": 0.124
+    },
+    "duplicatesWithStandoutsTop5": 231,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.795
+     },
+     "50+ points": {
+      "games": 11,
+      "featured": 0.909
+     },
+     "triple-double": {
+      "games": 79,
+      "featured": 0.405
+     },
+     "20+ rebounds": {
+      "games": 40,
+      "featured": 0.55
+     },
+     "15+ assists": {
+      "games": 60,
+      "featured": 0.45
+     },
+     "5+ steals": {
+      "games": 159,
+      "featured": 0.17
+     },
+     "5+ blocks": {
+      "games": 137,
+      "featured": 0.19
+     },
+     "8+ stocks": {
+      "games": 54,
+      "featured": 0.407
+     },
+     "30 pts on 75%+ TS": {
+      "games": 138,
+      "featured": 0.486
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 210,
+    "fallbackNights": 72,
+    "qualifiedCards": 249,
+    "cardsPerNight": 1.19,
+    "reasons": {
+     "B rare line": 93,
+     "A game score": 147,
+     "D assists": 3,
+     "D stocks": 3,
+     "D rebounds": 3
+    },
+    "byPosition": {
+     "Big": 0.337,
+     "Guard": 0.526,
+     "Wing": 0.137
+    },
+    "duplicatesWithStandoutsTop5": 209,
+    "featuredRate": {
+     "40+ points": {
+      "games": 78,
+      "featured": 0.795
+     },
+     "50+ points": {
+      "games": 11,
+      "featured": 0.909
+     },
+     "triple-double": {
+      "games": 79,
+      "featured": 0.38
+     },
+     "20+ rebounds": {
+      "games": 40,
+      "featured": 0.35
+     },
+     "15+ assists": {
+      "games": 60,
+      "featured": 0.317
+     },
+     "5+ steals": {
+      "games": 159,
+      "featured": 0.157
+     },
+     "5+ blocks": {
+      "games": 137,
+      "featured": 0.161
+     },
+     "8+ stocks": {
+      "games": 54,
+      "featured": 0.296
+     },
+     "30 pts on 75%+ TS": {
+      "games": 138,
+      "featured": 0.464
+     }
+    }
+   }
+  },
+  "2020": {
+   "minutesShareByPosition": {
+    "Big": 0.385,
+    "Guard": 0.418,
+    "Wing": 0.177,
+    "unknown": 0.02
+   },
+   "production": {
+    "nights": 193,
+    "fallbackNights": 79,
+    "qualifiedCards": 199,
+    "cardsPerNight": 1.03,
+    "reasons": {
+     "exceptional": 126,
+     "rare": 73
+    },
+    "byPosition": {
+     "Big": 0.332,
+     "Guard": 0.563,
+     "Wing": 0.106
+    },
+    "duplicatesWithStandoutsTop5": 241,
+    "featuredRate": {
+     "40+ points": {
+      "games": 129,
+      "featured": 0.682
+     },
+     "50+ points": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "triple-double": {
+      "games": 112,
+      "featured": 0.339
+     },
+     "20+ rebounds": {
+      "games": 53,
+      "featured": 0.283
+     },
+     "15+ assists": {
+      "games": 29,
+      "featured": 0.276
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.092
+     },
+     "5+ blocks": {
+      "games": 100,
+      "featured": 0.07
+     },
+     "8+ stocks": {
+      "games": 21,
+      "featured": 0.143
+     },
+     "30 pts on 75%+ TS": {
+      "games": 266,
+      "featured": 0.259
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 193,
+    "fallbackNights": 71,
+    "qualifiedCards": 225,
+    "cardsPerNight": 1.17,
+    "reasons": {
+     "A game score": 120,
+     "D stocks": 10,
+     "D assists": 15,
+     "D rebounds": 13,
+     "B rare line": 67
+    },
+    "byPosition": {
+     "Big": 0.369,
+     "Guard": 0.533,
+     "Wing": 0.098
+    },
+    "duplicatesWithStandoutsTop5": 206,
+    "featuredRate": {
+     "40+ points": {
+      "games": 129,
+      "featured": 0.682
+     },
+     "50+ points": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "triple-double": {
+      "games": 112,
+      "featured": 0.357
+     },
+     "20+ rebounds": {
+      "games": 53,
+      "featured": 0.491
+     },
+     "15+ assists": {
+      "games": 29,
+      "featured": 0.655
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.133
+     },
+     "5+ blocks": {
+      "games": 100,
+      "featured": 0.12
+     },
+     "8+ stocks": {
+      "games": 21,
+      "featured": 0.619
+     },
+     "30 pts on 75%+ TS": {
+      "games": 266,
+      "featured": 0.259
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 193,
+    "fallbackNights": 70,
+    "qualifiedCards": 230,
+    "cardsPerNight": 1.19,
+    "reasons": {
+     "A game score": 107,
+     "E efficient scoring": 19,
+     "D stocks": 10,
+     "D assists": 15,
+     "D rebounds": 13,
+     "B rare line": 66
+    },
+    "byPosition": {
+     "Big": 0.361,
+     "Guard": 0.539,
+     "Wing": 0.1
+    },
+    "duplicatesWithStandoutsTop5": 205,
+    "featuredRate": {
+     "40+ points": {
+      "games": 129,
+      "featured": 0.682
+     },
+     "50+ points": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "triple-double": {
+      "games": 112,
+      "featured": 0.357
+     },
+     "20+ rebounds": {
+      "games": 53,
+      "featured": 0.491
+     },
+     "15+ assists": {
+      "games": 29,
+      "featured": 0.655
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.133
+     },
+     "5+ blocks": {
+      "games": 100,
+      "featured": 0.12
+     },
+     "8+ stocks": {
+      "games": 21,
+      "featured": 0.619
+     },
+     "30 pts on 75%+ TS": {
+      "games": 266,
+      "featured": 0.278
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 193,
+    "fallbackNights": 70,
+    "qualifiedCards": 230,
+    "cardsPerNight": 1.19,
+    "reasons": {
+     "A game score": 126,
+     "D stocks": 6,
+     "B rare line": 73,
+     "E efficient scoring": 6,
+     "D rebounds": 10,
+     "D assists": 9
+    },
+    "byPosition": {
+     "Big": 0.361,
+     "Guard": 0.543,
+     "Wing": 0.096
+    },
+    "duplicatesWithStandoutsTop5": 205,
+    "featuredRate": {
+     "40+ points": {
+      "games": 129,
+      "featured": 0.69
+     },
+     "50+ points": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "triple-double": {
+      "games": 112,
+      "featured": 0.375
+     },
+     "20+ rebounds": {
+      "games": 53,
+      "featured": 0.472
+     },
+     "15+ assists": {
+      "games": 29,
+      "featured": 0.586
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.122
+     },
+     "5+ blocks": {
+      "games": 100,
+      "featured": 0.11
+     },
+     "8+ stocks": {
+      "games": 21,
+      "featured": 0.476
+     },
+     "30 pts on 75%+ TS": {
+      "games": 266,
+      "featured": 0.278
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 193,
+    "fallbackNights": 77,
+    "qualifiedCards": 212,
+    "cardsPerNight": 1.1,
+    "reasons": {
+     "A game score": 126,
+     "B rare line": 73,
+     "D stocks": 3,
+     "D assists": 6,
+     "D rebounds": 3,
+     "E efficient scoring": 1
+    },
+    "byPosition": {
+     "Big": 0.34,
+     "Guard": 0.561,
+     "Wing": 0.099
+    },
+    "duplicatesWithStandoutsTop5": 191,
+    "featuredRate": {
+     "40+ points": {
+      "games": 129,
+      "featured": 0.682
+     },
+     "50+ points": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "triple-double": {
+      "games": 112,
+      "featured": 0.357
+     },
+     "20+ rebounds": {
+      "games": 53,
+      "featured": 0.34
+     },
+     "15+ assists": {
+      "games": 29,
+      "featured": 0.483
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.092
+     },
+     "5+ blocks": {
+      "games": 100,
+      "featured": 0.1
+     },
+     "8+ stocks": {
+      "games": 21,
+      "featured": 0.286
+     },
+     "30 pts on 75%+ TS": {
+      "games": 266,
+      "featured": 0.263
+     }
+    }
+   }
+  },
+  "2024": {
+   "minutesShareByPosition": {
+    "Guard": 0.403,
+    "Wing": 0.213,
+    "unknown": 0.02,
+    "Big": 0.363
+   },
+   "production": {
+    "nights": 208,
+    "fallbackNights": 70,
+    "qualifiedCards": 234,
+    "cardsPerNight": 1.13,
+    "reasons": {
+     "exceptional": 125,
+     "rare": 109
+    },
+    "byPosition": {
+     "Guard": 0.44,
+     "Big": 0.513,
+     "Wing": 0.047
+    },
+    "duplicatesWithStandoutsTop5": 259,
+    "featuredRate": {
+     "40+ points": {
+      "games": 181,
+      "featured": 0.552
+     },
+     "50+ points": {
+      "games": 22,
+      "featured": 0.955
+     },
+     "triple-double": {
+      "games": 149,
+      "featured": 0.349
+     },
+     "20+ rebounds": {
+      "games": 48,
+      "featured": 0.25
+     },
+     "15+ assists": {
+      "games": 57,
+      "featured": 0.404
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.184
+     },
+     "5+ blocks": {
+      "games": 134,
+      "featured": 0.075
+     },
+     "8+ stocks": {
+      "games": 34,
+      "featured": 0.206
+     },
+     "30 pts on 75%+ TS": {
+      "games": 320,
+      "featured": 0.231
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 208,
+    "fallbackNights": 66,
+    "qualifiedCards": 260,
+    "cardsPerNight": 1.25,
+    "reasons": {
+     "D rebounds": 23,
+     "D assists": 18,
+     "A game score": 115,
+     "B rare line": 92,
+     "D stocks": 12
+    },
+    "byPosition": {
+     "Big": 0.535,
+     "Guard": 0.423,
+     "Wing": 0.042
+    },
+    "duplicatesWithStandoutsTop5": 235,
+    "featuredRate": {
+     "40+ points": {
+      "games": 181,
+      "featured": 0.53
+     },
+     "50+ points": {
+      "games": 22,
+      "featured": 0.955
+     },
+     "triple-double": {
+      "games": 149,
+      "featured": 0.362
+     },
+     "20+ rebounds": {
+      "games": 48,
+      "featured": 0.604
+     },
+     "15+ assists": {
+      "games": 57,
+      "featured": 0.561
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.204
+     },
+     "5+ blocks": {
+      "games": 134,
+      "featured": 0.134
+     },
+     "8+ stocks": {
+      "games": 34,
+      "featured": 0.471
+     },
+     "30 pts on 75%+ TS": {
+      "games": 320,
+      "featured": 0.222
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 208,
+    "fallbackNights": 65,
+    "qualifiedCards": 264,
+    "cardsPerNight": 1.27,
+    "reasons": {
+     "D rebounds": 23,
+     "D assists": 18,
+     "A game score": 101,
+     "B rare line": 91,
+     "D stocks": 12,
+     "E efficient scoring": 19
+    },
+    "byPosition": {
+     "Big": 0.53,
+     "Guard": 0.424,
+     "Wing": 0.045
+    },
+    "duplicatesWithStandoutsTop5": 234,
+    "featuredRate": {
+     "40+ points": {
+      "games": 181,
+      "featured": 0.541
+     },
+     "50+ points": {
+      "games": 22,
+      "featured": 0.955
+     },
+     "triple-double": {
+      "games": 149,
+      "featured": 0.356
+     },
+     "20+ rebounds": {
+      "games": 48,
+      "featured": 0.604
+     },
+     "15+ assists": {
+      "games": 57,
+      "featured": 0.544
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.204
+     },
+     "5+ blocks": {
+      "games": 134,
+      "featured": 0.134
+     },
+     "8+ stocks": {
+      "games": 34,
+      "featured": 0.471
+     },
+     "30 pts on 75%+ TS": {
+      "games": 320,
+      "featured": 0.237
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 208,
+    "fallbackNights": 65,
+    "qualifiedCards": 264,
+    "cardsPerNight": 1.27,
+    "reasons": {
+     "A game score": 125,
+     "B rare line": 109,
+     "D stocks": 7,
+     "D rebounds": 12,
+     "D assists": 7,
+     "E efficient scoring": 4
+    },
+    "byPosition": {
+     "Guard": 0.424,
+     "Big": 0.53,
+     "Wing": 0.045
+    },
+    "duplicatesWithStandoutsTop5": 232,
+    "featuredRate": {
+     "40+ points": {
+      "games": 181,
+      "featured": 0.558
+     },
+     "50+ points": {
+      "games": 22,
+      "featured": 0.955
+     },
+     "triple-double": {
+      "games": 149,
+      "featured": 0.369
+     },
+     "20+ rebounds": {
+      "games": 48,
+      "featured": 0.5
+     },
+     "15+ assists": {
+      "games": 57,
+      "featured": 0.526
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.204
+     },
+     "5+ blocks": {
+      "games": 134,
+      "featured": 0.119
+     },
+     "8+ stocks": {
+      "games": 34,
+      "featured": 0.412
+     },
+     "30 pts on 75%+ TS": {
+      "games": 320,
+      "featured": 0.244
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 208,
+    "fallbackNights": 67,
+    "qualifiedCards": 247,
+    "cardsPerNight": 1.19,
+    "reasons": {
+     "A game score": 125,
+     "B rare line": 109,
+     "D rebounds": 6,
+     "D stocks": 5,
+     "D assists": 2
+    },
+    "byPosition": {
+     "Guard": 0.425,
+     "Big": 0.53,
+     "Wing": 0.045
+    },
+    "duplicatesWithStandoutsTop5": 219,
+    "featuredRate": {
+     "40+ points": {
+      "games": 181,
+      "featured": 0.552
+     },
+     "50+ points": {
+      "games": 22,
+      "featured": 0.955
+     },
+     "triple-double": {
+      "games": 149,
+      "featured": 0.349
+     },
+     "20+ rebounds": {
+      "games": 48,
+      "featured": 0.375
+     },
+     "15+ assists": {
+      "games": 57,
+      "featured": 0.439
+     },
+     "5+ steals": {
+      "games": 98,
+      "featured": 0.204
+     },
+     "5+ blocks": {
+      "games": 134,
+      "featured": 0.104
+     },
+     "8+ stocks": {
+      "games": 34,
+      "featured": 0.353
+     },
+     "30 pts on 75%+ TS": {
+      "games": 320,
+      "featured": 0.231
+     }
+    }
+   }
+  },
+  "2026": {
+   "minutesShareByPosition": {
+    "Guard": 0.432,
+    "Big": 0.353,
+    "Wing": 0.194,
+    "unknown": 0.02
+   },
+   "production": {
+    "nights": 212,
+    "fallbackNights": 98,
+    "qualifiedCards": 178,
+    "cardsPerNight": 0.84,
+    "reasons": {
+     "rare": 68,
+     "exceptional": 110
+    },
+    "byPosition": {
+     "Big": 0.438,
+     "Guard": 0.41,
+     "Wing": 0.152
+    },
+    "duplicatesWithStandoutsTop5": 220,
+    "featuredRate": {
+     "40+ points": {
+      "games": 141,
+      "featured": 0.539
+     },
+     "50+ points": {
+      "games": 17,
+      "featured": 0.824
+     },
+     "triple-double": {
+      "games": 142,
+      "featured": 0.275
+     },
+     "20+ rebounds": {
+      "games": 27,
+      "featured": 0.296
+     },
+     "15+ assists": {
+      "games": 37,
+      "featured": 0.27
+     },
+     "5+ steals": {
+      "games": 158,
+      "featured": 0.095
+     },
+     "5+ blocks": {
+      "games": 99,
+      "featured": 0.141
+     },
+     "8+ stocks": {
+      "games": 31,
+      "featured": 0.194
+     },
+     "30 pts on 75%+ TS": {
+      "games": 305,
+      "featured": 0.233
+     }
+    }
+   },
+   "balanced D 0.1% (rarity order)": {
+    "nights": 212,
+    "fallbackNights": 88,
+    "qualifiedCards": 212,
+    "cardsPerNight": 1,
+    "reasons": {
+     "D assists": 17,
+     "B rare line": 48,
+     "A game score": 102,
+     "D rebounds": 25,
+     "D stocks": 20
+    },
+    "byPosition": {
+     "Guard": 0.368,
+     "Big": 0.5,
+     "Wing": 0.132
+    },
+    "duplicatesWithStandoutsTop5": 191,
+    "featuredRate": {
+     "40+ points": {
+      "games": 141,
+      "featured": 0.511
+     },
+     "50+ points": {
+      "games": 17,
+      "featured": 0.765
+     },
+     "triple-double": {
+      "games": 142,
+      "featured": 0.268
+     },
+     "20+ rebounds": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "15+ assists": {
+      "games": 37,
+      "featured": 0.595
+     },
+     "5+ steals": {
+      "games": 158,
+      "featured": 0.12
+     },
+     "5+ blocks": {
+      "games": 99,
+      "featured": 0.222
+     },
+     "8+ stocks": {
+      "games": 31,
+      "featured": 0.71
+     },
+     "30 pts on 75%+ TS": {
+      "games": 305,
+      "featured": 0.22
+     }
+    }
+   },
+   "balanced D+E 0.1% (rarity order)": {
+    "nights": 212,
+    "fallbackNights": 85,
+    "qualifiedCards": 217,
+    "cardsPerNight": 1.02,
+    "reasons": {
+     "D assists": 17,
+     "B rare line": 48,
+     "A game score": 91,
+     "D rebounds": 25,
+     "E efficient scoring": 16,
+     "D stocks": 20
+    },
+    "byPosition": {
+     "Guard": 0.373,
+     "Big": 0.498,
+     "Wing": 0.129
+    },
+    "duplicatesWithStandoutsTop5": 193,
+    "featuredRate": {
+     "40+ points": {
+      "games": 141,
+      "featured": 0.511
+     },
+     "50+ points": {
+      "games": 17,
+      "featured": 0.765
+     },
+     "triple-double": {
+      "games": 142,
+      "featured": 0.268
+     },
+     "20+ rebounds": {
+      "games": 27,
+      "featured": 0.963
+     },
+     "15+ assists": {
+      "games": 37,
+      "featured": 0.595
+     },
+     "5+ steals": {
+      "games": 158,
+      "featured": 0.12
+     },
+     "5+ blocks": {
+      "games": 99,
+      "featured": 0.222
+     },
+     "8+ stocks": {
+      "games": 31,
+      "featured": 0.71
+     },
+     "30 pts on 75%+ TS": {
+      "games": 305,
+      "featured": 0.236
+     }
+    }
+   },
+   "balanced D+E 0.1% (production first)": {
+    "nights": 212,
+    "fallbackNights": 85,
+    "qualifiedCards": 217,
+    "cardsPerNight": 1.02,
+    "reasons": {
+     "B rare line": 68,
+     "D assists": 10,
+     "A game score": 110,
+     "D rebounds": 11,
+     "E efficient scoring": 5,
+     "D stocks": 13
+    },
+    "byPosition": {
+     "Big": 0.475,
+     "Guard": 0.396,
+     "Wing": 0.129
+    },
+    "duplicatesWithStandoutsTop5": 191,
+    "featuredRate": {
+     "40+ points": {
+      "games": 141,
+      "featured": 0.539
+     },
+     "50+ points": {
+      "games": 17,
+      "featured": 0.824
+     },
+     "triple-double": {
+      "games": 142,
+      "featured": 0.282
+     },
+     "20+ rebounds": {
+      "games": 27,
+      "featured": 0.704
+     },
+     "15+ assists": {
+      "games": 37,
+      "featured": 0.541
+     },
+     "5+ steals": {
+      "games": 158,
+      "featured": 0.12
+     },
+     "5+ blocks": {
+      "games": 99,
+      "featured": 0.232
+     },
+     "8+ stocks": {
+      "games": 31,
+      "featured": 0.613
+     },
+     "30 pts on 75%+ TS": {
+      "games": 305,
+      "featured": 0.249
+     }
+    }
+   },
+   "balanced D+E 0.05% (production first)": {
+    "nights": 212,
+    "fallbackNights": 94,
+    "qualifiedCards": 197,
+    "cardsPerNight": 0.93,
+    "reasons": {
+     "B rare line": 68,
+     "A game score": 110,
+     "D assists": 5,
+     "D rebounds": 6,
+     "D stocks": 6,
+     "E efficient scoring": 2
+    },
+    "byPosition": {
+     "Big": 0.467,
+     "Guard": 0.396,
+     "Wing": 0.137
+    },
+    "duplicatesWithStandoutsTop5": 173,
+    "featuredRate": {
+     "40+ points": {
+      "games": 141,
+      "featured": 0.539
+     },
+     "50+ points": {
+      "games": 17,
+      "featured": 0.824
+     },
+     "triple-double": {
+      "games": 142,
+      "featured": 0.282
+     },
+     "20+ rebounds": {
+      "games": 27,
+      "featured": 0.519
+     },
+     "15+ assists": {
+      "games": 37,
+      "featured": 0.405
+     },
+     "5+ steals": {
+      "games": 158,
+      "featured": 0.108
+     },
+     "5+ blocks": {
+      "games": 99,
+      "featured": 0.192
+     },
+     "8+ stocks": {
+      "games": 31,
+      "featured": 0.387
+     },
+     "30 pts on 75%+ TS": {
+      "games": 305,
+      "featured": 0.239
+     }
+    }
+   }
+  }
+ },
+ "totals": {}
+}
