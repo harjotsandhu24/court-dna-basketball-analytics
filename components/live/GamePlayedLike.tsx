@@ -152,7 +152,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
                 </span>
                 <span className="text-right text-xs text-stone tabular sm:order-last">
                   <span className="whitespace-nowrap"><span className="text-court-orange-bright">{L.fmt(r.gameRaw)}</span> <span className="text-stone-light">vs</span> <span className="text-ink-light">{L.fmt(r.seasonRaw)}</span></span>
-                  <span className="block whitespace-nowrap text-[11px] text-stone" data-detail-higher={same ? "same" : d > 0 ? "game" : "season"}>
+                  <span className="block text-[11px] text-stone [overflow-wrap:anywhere]" data-detail-higher={same ? "same" : d > 0 ? "game" : "season"}>
                     {same ? "Same" : `${d > 0 ? "This game" : seasonShort} higher by ${L.diff(d)}`}
                   </span>
                   {sh && <span className="block whitespace-nowrap text-[11px] text-stone" data-detail-share>{Math.round(100 * sh.share)}% of the distance</span>}

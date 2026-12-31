@@ -167,7 +167,7 @@ export async function liveGameMatch(s: AssembledSeason, line: PlayerGameLine): P
   if ("reason" in got) return { status: "unavailable", version: GAME_MATCH_MODEL_VERSION, gameId: line.gameId, playerId: line.playerId, reason: got.reason };
   const rev = revisionOf(got.input);
   const exclude = BRIDGE[line.playerId]?.[0] ?? null;
-  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last, s.season), ["game-match", GAME_MATCH_MODEL_VERSION, "view-nearest-1", line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
+  const run = unstable_cache(async () => computeMatchView(got.input, line.gameId, line.playerId, exclude, last, s.season), ["game-match", GAME_MATCH_MODEL_VERSION, "view-neartie-2", line.gameId, line.playerId, rev], { revalidate: false, tags: ["game-match"] });
   try {
     return await run();
   } catch {
