@@ -115,7 +115,8 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
   if (!(view.status === "ok" || (weak && allowNearest)) || view.matches.length === 0) return null;
   const m = view.matches[Math.min(pick, view.matches.length - 1)];
   const detailHref = `/game/${gameId}?player=${playerNbaId}&match=${m.id}_${m.season}#played-like`;
-  const fewer = weak ? null : view.matches.length < 3 ? (view.matches.length === 1 ? "No other eligible historical player to show." : "No third eligible historical player to show.") : null;
+  // Owner, Dec 30: other seasons appear only when genuinely tied with the closest one; say so when none is.
+  const fewer = weak ? null : view.matches.length < 3 ? (view.matches.length === 1 ? "No other season is close enough to call a tie; the next closest is under \u201cWhy this match?\u201d." : "No third season is tied with these.") : null;
   const explainable = (m.similarities ?? []).length > 0;
 
   const primary = (
