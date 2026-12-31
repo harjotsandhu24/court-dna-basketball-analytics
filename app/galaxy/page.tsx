@@ -16,6 +16,7 @@ import {
   playerSeasonKey,
   windowBounds,
   windowToFilters,
+  similarityIndex,
   type CompareWindow,
   type SimilarityPoolEntry,
 } from "@/lib/similarity";
@@ -24,7 +25,8 @@ import { hueForPosGroup } from "@/lib/courtPrint";
 import type { GalaxySeasonData, PlayerSeasonRecord, PlayersIndex } from "@/lib/types";
 import { GALAXY_MIN_GAMES, GALAXY_MIN_MINUTES, SEASON_MIN, SEASON_MAX, seasonLabel } from "@/lib/config";
 import { playerSeasonOptions, resolvePlayerSeason, seasonParam } from "@/lib/playerSeasons";
-import { styleMatchContext } from "@/lib/styleMatchScale";
+import { styleMatchContext, styleMatchPercentile } from "@/lib/styleMatchScale";
+import { similarityShade } from "@/lib/mapShading";
 import SeasonPlayerPhoto from "@/components/SeasonPlayerPhoto";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PageHeader from "@/components/PageHeader";
@@ -405,8 +407,8 @@ function GalaxyPageInner() {
 
     // Dots: a touch larger and brighter than before, so they read in dense areas. Positions are untouched.
     const dotR = visiblePoints.length > 2500 ? 2.25 : 3.5;
-    // With a player selected, the background steps back so he and his matches stand out.
-    const dim = selectedPoint ? 0.72 : 1;
+    // With a player selected, the background is shaded by Style Match with him (similarityShade); otherwise unchanged.
+    const shadeBy = selectedEntry;
     const refSeason = view.season;
     // Batch the background dots by (hue, same-season) -> a handful of paths.
     const batches = new Map<string, { hue: number; alpha: number; pts: [number, number][] }>();
@@ -421,7 +423,8 @@ function GalaxyPageInner() {
           : view.window === "all"
             ? ALPHA_OTHER_SEASON_FULL_HISTORY
             : ALPHA_OTHER_SEASON;
-      const a = +(alpha * dim).toFixed(3);
+      // Two decimals keep the batches few; shading needs no more precision than that.
+      const a = shadeBy ? +(alpha * similarityShade(styleMatchPercentile(similarityIndex(shadeBy.vector, p.entry.vector)))).toFixed(2) : +alpha.toFixed(3);
       const bk = `${hue}-${a}`;
       let b = batches.get(bk);
       if (!b) batches.set(bk, (b = { hue, alpha: a, pts: [] }));
@@ -519,7 +522,7 @@ function GalaxyPageInner() {
       ctx.arc(hx, hy, 6, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, hoveredPoint, matchRank, neighbors, mapName, pointByKey, view.season, view.window]);
+  }, [visiblePoints, size, screenOf, selectedKey, selectedPoint, selectedEntry, hoveredPoint, matchRank, neighbors, mapName, pointByKey, view.season, view.window]);
 
   /** The one hit test: top-match labels first (they are drawn on the canvas),
    * then the nearest visible dot in rendered pixels, so a tap is forgiving
@@ -810,11 +813,12 @@ function GalaxyPageInner() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0">
       <div ref={containerRef} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-arena-bg-raised" style={{ height: size.h }}>
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`Player Map showing ${visiblePoints.length.toLocaleString()} qualified player-seasons (${rangeLabel}) positioned by playing-style similarity. Closest matches for the selected player are listed below the map.`}
+          aria-label={`Player Map showing ${visiblePoints.length.toLocaleString()} qualified player-seasons (${rangeLabel}) positioned by playing-style similarity.${selectedEntry ? ` Dots are shaded by Style Match with ${selectedEntry.player}: brighter means more similar.` : ""} Closest matches for the selected player are listed below the map.`}
           style={{ width: size.w, height: size.h }}
           className="block touch-pan-y cursor-pointer"
           onPointerMove={handlePointerMove}
@@ -879,6 +883,13 @@ function GalaxyPageInner() {
             No players match these filters.
           </div>
         )}
+      </div>
+      {selectedEntry && (
+        <p className="mt-2 flex items-start gap-2 text-xs leading-snug text-stone-light" data-map-shading-note>
+          <span aria-hidden="true" className="mt-0.5 flex shrink-0 gap-0.5"><span className="h-2.5 w-2.5 rounded-full bg-court-orange-bright" /><span className="h-2.5 w-2.5 rounded-full bg-court-orange-bright/40" /></span>
+          <span>Brighter dots play more like {selectedEntry.player} (higher Style Match); dimmer dots less so. Nearby dots aren&rsquo;t always similar: the lines show his five closest matches.</span>
+        </p>
+      )}
       </div>
 
       <aside aria-label="Selected player" className="min-w-0 lg:sticky lg:top-20">
