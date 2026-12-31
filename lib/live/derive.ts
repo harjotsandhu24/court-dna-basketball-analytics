@@ -441,6 +441,17 @@ export function skillLine(k: FeaturedSkill): string {
   if (k.key === "stocks") return `${k.value} steals and blocks combined`;
   return `${k.value.toFixed(1)} points more than league-average shooting would score on his shots`;
 }
+/**
+ * The card headline's verb and number: "<surname> scores 53" for every Game Score pick (unchanged), and for a
+ * rare-skill card the stat that earned it ("Tshiebwe grabs 22", "Nembhard dishes 23", "Wembanyama blocks & steals 10").
+ */
+export function featuredHeadline(f: Pick<FeaturedStory, "kind" | "skill" | "performance">): { verb: string; value: number | null } {
+  const k = f.kind === "skill" ? f.skill : null;
+  if (k?.key === "reb") return { verb: "grabs", value: k.value };
+  if (k?.key === "ast") return { verb: "dishes", value: k.value };
+  if (k?.key === "stocks") return { verb: "blocks & steals", value: k.value };
+  return { verb: "scores", value: f.performance.line.pts };
+}
 const SKILL_TAG: Record<SkillKey, string> = { reb: "Rare rebounding night", ast: "Rare playmaking night", stocks: "Rare defensive night", efficiency: "Rare efficient-scoring night" };
 const SKILL_NOUN: Record<SkillKey, string> = { reb: "rebounding", ast: "playmaking", stocks: "defensive", efficiency: "efficient-scoring" };
 const skillRarity = (k: FeaturedSkill) => (k.matching === 1 ? `The season's only performance with at least ${skillLine(k)}.` : `Only ${fmtInt(k.matching)} of the season's ${fmtInt(k.pool)} performances reached at least ${skillLine(k)}.`);

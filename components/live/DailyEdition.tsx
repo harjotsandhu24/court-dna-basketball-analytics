@@ -18,7 +18,7 @@ import PlayedLike, { PlayedLikeStrip } from "./PlayedLike";
 import PointsSeries from "./PointsSeries";
 import { surname } from "@/lib/names";
 import { formatLeagueDate, formatTipTime } from "@/lib/live/dates";
-import { FEATURED_RULE, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReachedList, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
+import { FEATURED_RULE, featuredHeadline, featuredInsights, featuredReasonLine, featuredReasonTag, GAME_SCORE_PLAIN, featuredIntro, featuredPerformances, featuredTakeaway, featuredWhy, gamesOn, latestCompletedDate, scheduleDates, slateProgress, standoutPerformancesOn, standoutReachedList, standoutReason, standoutStatLine, teamFormBefore, last10Record, TREND_ACTIVE_DAYS, TREND_MIN_PRIOR, TREND_RECENT, trendingAsOf, type TeamForm } from "@/lib/live/derive";
 import { freshnessView, gameRow, seasonText, teamView } from "@/lib/live/view";
 import type { AssembledSeason } from "@/lib/live/assemble";
 import type { LiveGame } from "@/lib/live/types";
@@ -509,9 +509,9 @@ async function LeadStory({ s, story, storyDate, settled, name }: { s: AssembledS
                 <div className="min-w-0 self-center py-4 pl-1 pr-4 sm:self-end sm:pb-0 sm:pl-4 sm:pr-6 sm:pt-9">
                   <h3 id="story-h-0" className="name-fit-box masthead font-display text-[2.1rem] leading-[0.9] text-ink min-[400px]:text-[2.4rem] sm:text-6xl" data-featured-name>
                     {/* Fits its line: a long surname (Antetokounmpo, Porziņģis) scales down rather than overflowing. */}
-                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
-                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-                      <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+                    <FitName name={lastName(spName)} fitText={`${lastName(spName)} ${featuredHeadline(story).verb} ${featuredHeadline(story).value}`}>
+                      <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> {featuredHeadline(story).verb}{" "}
+                      <span className="text-court-orange-bright tabular">{featuredHeadline(story).value}</span>
                     </FitName>
                   </h3>
                   <Byline sp={sp} name={spName} />
@@ -594,9 +594,9 @@ async function SupportingStory({ s, story, index, storyDate, settled, wide, name
         {/* Headline block, then the actions: beside the portrait from 640px, full width under it on phones. */}
         <div className="min-w-0 self-center pb-2 pl-1 pr-4 pt-3 sm:self-end sm:pb-0 sm:pl-2 sm:pr-6 sm:pt-7">
           <h3 id={`story-h-${index}`} className="name-fit-box masthead font-display text-[1.9rem] leading-[0.9] text-ink sm:text-[2.6rem]" data-featured-name>
-            <FitName name={lastName(spName)} fitText={`${lastName(spName)} scores ${sp.line.pts}`}>
-              <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> scores{" "}
-              <span className="text-court-orange-bright tabular">{sp.line.pts}</span>
+            <FitName name={lastName(spName)} fitText={`${lastName(spName)} ${featuredHeadline(story).verb} ${featuredHeadline(story).value}`}>
+              <Link href={`/players/${sp.line.playerId}/current?game=${sp.line.gameId}`} className="ix-above transition-colors duration-150 hover:text-court-orange-bright">{lastName(spName)}</Link> {featuredHeadline(story).verb}{" "}
+              <span className="text-court-orange-bright tabular">{featuredHeadline(story).value}</span>
             </FitName>
           </h3>
           <Byline sp={sp} name={spName} />

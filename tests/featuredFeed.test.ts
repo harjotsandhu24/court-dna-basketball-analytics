@@ -113,3 +113,15 @@ describe("featured feed: season-appropriate portraits", () => {
     expect(pickPortrait([{ ...clePhoto, lowRes: true }], cle, site).portrait).toBeNull();
   });
 });
+
+// Dec 30: rare-skill cards keep the portfolio feed's contract (kind exceptional | rare | fallback).
+describe("featured feed: rare-skill card", () => {
+  it("is sent as a rare card with its own reason tag", () => {
+    const night = buildSeason([...history, games[0]], [...historyLines, { game: "0022609001", player: "DIMES", team: T.GSW, pts: 12, ast: 18 }], { players: { DIMES: "Pass First" } });
+    const story = featuredPerformances(night, done)[0];
+    expect(story.kind).toBe("skill");
+    const f = buildFeaturedFeed(night, done, story, { name: "Pass First", portrait: null, site: "https://courtdna.example", match: null });
+    expect(f.kind).toBe("rare");
+    expect(f.reasonTag).toBe("Rare playmaking night");
+  });
+});
