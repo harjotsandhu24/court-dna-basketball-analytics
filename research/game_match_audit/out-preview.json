@@ -1,0 +1,2278 @@
+{
+ "pool": 10121,
+ "maxD": 15.325272148300478,
+ "out": [
+  {
+   "player": "Luka Dončić",
+   "ctx": "Dallas vs New York · Dec 27, 2022",
+   "line": "60 PTS · 21 REB · 10 AST",
+   "ref": "2022-23",
+   "matches": [
+    {
+     "name": "Giannis Antetokounmpo",
+     "id": "antetgi01",
+     "season": "2025-26",
+     "team": "MIL",
+     "pct": 55,
+     "rank": 1,
+     "close": true,
+     "d": 12.29,
+     "similar": [
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.1%",
+       "season": "2.3%",
+       "share": 0.00002492805346214685,
+       "gap": 0.01750264633912532,
+       "rel": 0.0777105702054399,
+       "zg": 0.23852156010210254,
+       "zs": 0.25800058660659103
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "37.0%",
+       "share": 0.10570434836023736,
+       "gap": 1.139740446042528,
+       "rel": 0.16383881184439458,
+       "zg": 4.395935069625689,
+       "zs": 3.1880937515825023,
+       "note": "Both used a big share of plays"
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.60",
+       "share": 0.053102276301765734,
+       "gap": 0.8078227930697144,
+       "rel": 0.15877272727272734,
+       "zg": 3.845227725046153,
+       "zs": 2.6933141831262235,
+       "note": "Both got to the line often"
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "19.2%",
+       "share": 0.06525960321194936,
+       "gap": 0.8955333178848005,
+       "rel": 0.1705099730458221,
+       "zg": 2.9432408597907695,
+       "zs": 2.128508920170172,
+       "note": "Both grabbed many available boards"
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "65.8%",
+       "share": 0.072191323081197,
+       "gap": 0.9418940088159605,
+       "rel": 0.10775199999999992,
+       "zg": 2.9819895551669946,
+       "zs": 1.5127838522064545,
+       "note": "Both shot efficiently"
+      }
+     ],
+     "differences": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "47.0",
+       "share": 0.24790088176109906,
+       "gap": 1.745414459724666,
+       "rel": 0.27317198185602015,
+       "zg": 6.056854293718789,
+       "zs": 3.580842682953916,
+       "note": "Dončić higher in this game · 25% of the distance"
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "38.7%",
+       "share": 0.19671529119015962,
+       "gap": 1.5548145416773957,
+       "rel": 0.2981183018867923,
+       "zg": 4.632236010818477,
+       "zs": 2.652618705019092,
+       "note": "Dončić higher in this game · 20% of the distance"
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "19.4%",
+       "season": "7.5%",
+       "share": 0.12861170736301936,
+       "gap": 1.2571867223002047,
+       "rel": 0.6125,
+       "zg": -0.9996866015041852,
+       "zs": -1.7445506636128154,
+       "note": "Dončić higher in this game · 13% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "47.0",
+       "share": 0.24790088176109906,
+       "gap": 1.745414459724666,
+       "rel": 0.27317198185602015,
+       "zg": 6.056854293718789,
+       "zs": 3.580842682953916
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "37.0%",
+       "share": 0.10570434836023736,
+       "gap": 1.139740446042528,
+       "rel": 0.16383881184439458,
+       "zg": 4.395935069625689,
+       "zs": 3.1880937515825023
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "65.8%",
+       "share": 0.072191323081197,
+       "gap": 0.9418940088159605,
+       "rel": 0.10775199999999992,
+       "zg": 2.9819895551669946,
+       "zs": 1.5127838522064545
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.60",
+       "share": 0.053102276301765734,
+       "gap": 0.8078227930697144,
+       "rel": 0.15877272727272734,
+       "zg": 3.845227725046153,
+       "zs": 2.6933141831262235
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "19.4%",
+       "season": "7.5%",
+       "share": 0.12861170736301936,
+       "gap": 1.2571867223002047,
+       "rel": 0.6125,
+       "zg": -0.9996866015041852,
+       "zs": -1.7445506636128154
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "38.7%",
+       "share": 0.19671529119015962,
+       "gap": 1.5548145416773957,
+       "rel": 0.2981183018867923,
+       "zg": 4.632236010818477,
+       "zs": 2.652618705019092
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "9.0%",
+       "season": "13.2%",
+       "share": 0.06447664808109917,
+       "gap": 0.8901450061284013,
+       "rel": 0.32177640324462164,
+       "zg": -0.9299705536458194,
+       "zs": 0.26210304860599615
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "19.2%",
+       "share": 0.06525960321194936,
+       "gap": 0.8955333178848005,
+       "rel": 0.1705099730458221,
+       "zg": 2.9432408597907695,
+       "zs": 2.128508920170172
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "2.2%",
+       "season": "1.6%",
+       "share": 0.06601299259601116,
+       "gap": 0.9006877257823015,
+       "rel": 0.25770755593806316,
+       "zg": 1.322343465100674,
+       "zs": -0.14583802346741456
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.1%",
+       "season": "2.3%",
+       "share": 0.00002492805346214685,
+       "gap": 0.01750264633912532,
+       "rel": 0.0777105702054399,
+       "zg": 0.23852156010210254,
+       "zs": 0.25800058660659103
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": {
+      "name": "Joel Embiid 2023-24",
+      "pct": 49
+     },
+     "summary": "Both used a big share of plays, got to the line often and grabbed many available boards, for their era. The biggest gaps were scoring rate and assist rate."
+    },
+    {
+     "name": "Joel Embiid",
+     "id": "embiijo01",
+     "season": "2023-24",
+     "team": "PHI",
+     "pct": 49,
+     "rank": 3,
+     "close": true,
+     "d": 13.19,
+     "similar": [
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "39.6%",
+       "share": 0.0408429357786093,
+       "gap": 0.7340049927855581,
+       "rel": 0.10508153916318984,
+       "zg": 4.395935069625689,
+       "zs": 3.6180723895613305
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.53",
+       "share": 0.06378624059871453,
+       "gap": 0.917284471788606,
+       "rel": 0.25177272727272726,
+       "zg": 3.845227725046153,
+       "zs": 2.5372274879756223,
+       "note": "Both got to the line often"
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "18.1%",
+       "share": 0.11427991567958738,
+       "gap": 1.227793963807803,
+       "rel": 0.21803283917340513,
+       "zg": 2.9432408597907695,
+       "zs": 1.8262271902711367,
+       "note": "Both grabbed many available boards"
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "64.4%",
+       "share": 0.08717961167532247,
+       "gap": 1.0723782657274925,
+       "rel": 0.12673599999999993,
+       "zg": 2.9819895551669946,
+       "zs": 1.3092490461596633,
+       "note": "Both shot efficiently"
+      }
+     ],
+     "differences": [
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "32.4%",
+       "share": 0.3289873894693724,
+       "gap": 2.08319614819744,
+       "rel": 0.41237811320754714,
+       "zg": 4.632236010818477,
+       "zs": 1.979873921448505,
+       "note": "Dončić higher in this game · 33% of the distance"
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.1%",
+       "season": "4.6%",
+       "share": 0.1414660915774347,
+       "gap": 1.3660503779960602,
+       "rel": 0.53885528510272,
+       "zg": 0.23852156010210254,
+       "zs": 1.7588248904601766,
+       "note": "Embiid higher that season · 14% of the distance"
+      },
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "50.9",
+       "share": 0.13443116465448418,
+       "gap": 1.331651304596493,
+       "rel": 0.21286072077598783,
+       "zg": 6.056854293718789,
+       "zs": 4.1677991909031356,
+       "note": "Dončić higher in this game · 13% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "50.9",
+       "share": 0.13443116465448418,
+       "gap": 1.331651304596493,
+       "rel": 0.21286072077598783,
+       "zg": 6.056854293718789,
+       "zs": 4.1677991909031356
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "39.6%",
+       "share": 0.0408429357786093,
+       "gap": 0.7340049927855581,
+       "rel": 0.10508153916318984,
+       "zg": 4.395935069625689,
+       "zs": 3.6180723895613305
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "64.4%",
+       "share": 0.08717961167532247,
+       "gap": 1.0723782657274925,
+       "rel": 0.12673599999999993,
+       "zg": 2.9819895551669946,
+       "zs": 1.3092490461596633
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.53",
+       "share": 0.06378624059871453,
+       "gap": 0.917284471788606,
+       "rel": 0.25177272727272726,
+       "zg": 3.845227725046153,
+       "zs": 2.5372274879756223
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "19.4%",
+       "season": "16.3%",
+       "share": 0.006836151934504937,
+       "gap": 0.3002938178745741,
+       "rel": 0.15783333333333327,
+       "zg": -0.9996866015041852,
+       "zs": -1.1776061332972931
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "32.4%",
+       "share": 0.3289873894693724,
+       "gap": 2.08319614819744,
+       "rel": 0.41237811320754714,
+       "zg": 4.632236010818477,
+       "zs": 1.979873921448505
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "9.0%",
+       "season": "12.5%",
+       "share": 0.05194878728982154,
+       "gap": 0.827805381030181,
+       "rel": 0.2837958818263205,
+       "zg": -0.9299705536458194,
+       "zs": 0.17861842425576555
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "18.1%",
+       "share": 0.11427991567958738,
+       "gap": 1.227793963807803,
+       "rel": 0.21803283917340513,
+       "zg": 2.9432408597907695,
+       "zs": 1.8262271902711367
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "2.2%",
+       "season": "1.7%",
+       "share": 0.03024171134214872,
+       "gap": 0.6316023251944831,
+       "rel": 0.21131427818419218,
+       "zg": 1.322343465100674,
+       "zs": 0.2927892528661502
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.1%",
+       "season": "4.6%",
+       "share": 0.1414660915774347,
+       "gap": 1.3660503779960602,
+       "rel": 0.53885528510272,
+       "zg": 0.23852156010210254,
+       "zs": 1.7588248904601766
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": {
+      "name": "Russell Westbrook 2016-17",
+      "pct": 33
+     },
+     "summary": "Both got to the line often, grabbed many available boards and shot efficiently, for their era. The biggest gaps were assist rate and block rate."
+    },
+    {
+     "name": "Russell Westbrook",
+     "id": "westbru01",
+     "season": "2016-17",
+     "team": "OKC",
+     "pct": 33,
+     "rank": 6,
+     "close": false,
+     "d": 16.4,
+     "similar": [
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "57.3%",
+       "share": 8.784956387744252e-7,
+       "gap": 0.0037957695731166167,
+       "rel": 0.03774001805054489,
+       "zg": 4.632236010818477,
+       "zs": 4.637068851607103
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "2.2%",
+       "season": "2.3%",
+       "share": 0.00004238027300678467,
+       "gap": 0.026364036867342837,
+       "rel": 0.06283274270403538,
+       "zg": 1.322343465100674,
+       "zs": 1.279368314241435
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "41.7%",
+       "share": 0.001763251475911885,
+       "gap": 0.17005412195127,
+       "rel": 0.05762374199760139,
+       "zg": 4.395935069625689,
+       "zs": 4.215720007933797
+      }
+     ],
+     "tendencies": [],
+     "differences": [
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "55.4%",
+       "share": 0.2028044743953744,
+       "gap": 1.8237646833907766,
+       "rel": 0.24877599999999989,
+       "zg": 2.9819895551669946,
+       "zs": 0.13720505859280976,
+       "note": "Dončić higher in this game · 20% of the distance"
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.43",
+       "share": 0.17736049576136362,
+       "gap": 1.7055265414289318,
+       "rel": 0.3898636363636364,
+       "zg": 3.845227725046153,
+       "zs": 1.4132350454260036,
+       "note": "Dončić higher in this game · 18% of the distance"
+      },
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "44.8",
+       "share": 0.1702228628431073,
+       "gap": 1.6708558379061376,
+       "rel": 0.30719371887552566,
+       "zg": 6.056854293718789,
+       "zs": 3.686610119608718,
+       "note": "Dončić higher in this game · 17% of the distance"
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "17.1%",
+       "share": 0.1561184515393734,
+       "gap": 1.6001369457527599,
+       "rel": 0.26123544474393523,
+       "zg": 2.9432408597907695,
+       "zs": 1.48747963747137,
+       "note": "Dončić higher in this game · 16% of the distance"
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "19.4%",
+       "season": "30.0%",
+       "share": 0.14871472994609952,
+       "gap": 1.5617338683111979,
+       "rel": 0.3548387096774194,
+       "zg": -0.9996866015041852,
+       "zs": -0.07438297520234545,
+       "note": "Westbrook higher that season · 15% of the distance"
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "9.0%",
+       "season": "15.9%",
+       "share": 0.11252417443099033,
+       "gap": 1.3584790739064014,
+       "rel": 0.43694644797666704,
+       "zg": -0.9299705536458194,
+       "zs": 0.8892915127210602,
+       "note": "Westbrook higher that season · 11% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "64.7",
+       "season": "44.8",
+       "share": 0.1702228628431073,
+       "gap": 1.6708558379061376,
+       "rel": 0.30719371887552566,
+       "zg": 6.056854293718789,
+       "zs": 3.686610119608718
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "44.2%",
+       "season": "41.7%",
+       "share": 0.001763251475911885,
+       "gap": 0.17005412195127,
+       "rel": 0.05762374199760139,
+       "zg": 4.395935069625689,
+       "zs": 4.215720007933797
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.7%",
+       "season": "55.4%",
+       "share": 0.2028044743953744,
+       "gap": 1.8237646833907766,
+       "rel": 0.24877599999999989,
+       "zg": 2.9819895551669946,
+       "zs": 0.13720505859280976
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.71",
+       "season": "0.43",
+       "share": 0.17736049576136362,
+       "gap": 1.7055265414289318,
+       "rel": 0.3898636363636364,
+       "zg": 3.845227725046153,
+       "zs": 1.4132350454260036
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "19.4%",
+       "season": "30.0%",
+       "share": 0.14871472994609952,
+       "gap": 1.5617338683111979,
+       "rel": 0.3548387096774194,
+       "zg": -0.9996866015041852,
+       "zs": -0.07438297520234545
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "55.1%",
+       "season": "57.3%",
+       "share": 8.784956387744252e-7,
+       "gap": 0.0037957695731166167,
+       "rel": 0.03774001805054489,
+       "zg": 4.632236010818477,
+       "zs": 4.637068851607103
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "9.0%",
+       "season": "15.9%",
+       "share": 0.11252417443099033,
+       "gap": 1.3584790739064014,
+       "rel": 0.43694644797666704,
+       "zg": -0.9299705536458194,
+       "zs": 0.8892915127210602
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "23.1%",
+       "season": "17.1%",
+       "share": 0.1561184515393734,
+       "gap": 1.6001369457527599,
+       "rel": 0.26123544474393523,
+       "zg": 2.9432408597907695,
+       "zs": 1.48747963747137
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "2.2%",
+       "season": "2.3%",
+       "share": 0.00004238027300678467,
+       "gap": 0.026364036867342837,
+       "rel": 0.06283274270403538,
+       "zg": 1.322343465100674,
+       "zs": 1.279368314241435
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.1%",
+       "season": "0.9%",
+       "share": 0.030448300839134034,
+       "gap": 0.7066617201553713,
+       "rel": 0.575725,
+       "zg": 0.23852156010210254,
+       "zs": -0.5479356481340895
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": {
+      "name": "Nikola Jokić 2021-22",
+      "pct": 31
+     },
+     "summary": "The closest measures were assist rate and steal rate. The biggest gaps were true shooting and free-throw rate."
+    }
+   ]
+  },
+  {
+   "player": "Kobe Bryant",
+   "ctx": "LA Lakers vs Toronto · Jan 22, 2006",
+   "line": "81 PTS · 6 REB · 2 AST",
+   "ref": "2005-06",
+   "matches": [
+    {
+     "name": "Tracy McGrady",
+     "id": "mcgratr01",
+     "season": "2002-03",
+     "team": "ORL",
+     "pct": 2,
+     "rank": 1,
+     "close": false,
+     "d": 36.31,
+     "similar": [
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.43",
+       "season": "0.40",
+       "share": 0.00013995647804152203,
+       "gap": 0.07128426865236627,
+       "rel": 0.07999999999999992,
+       "zg": 0.6264927396314875,
+       "zs": 0.7129508457371985
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "28.3%",
+       "season": "24.7%",
+       "share": 0.0003106331082426875,
+       "gap": 0.10619915639685047,
+       "rel": 0.12599999999999995,
+       "zg": 0.5230774162683166,
+       "zs": 0.4601073478094701
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "9.5%",
+       "share": 0.0014493419576895946,
+       "gap": 0.2293943031184922,
+       "rel": 0.07306470877334598,
+       "zg": -0.3219642058447361,
+       "zs": -0.15270528474528308
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "8.4%",
+       "share": 0.011420862243095147,
+       "gap": 0.6439418372009214,
+       "rel": 0.3821057834898665,
+       "zg": -2.344985671508829,
+       "zs": -1.5390954559770509,
+       "note": "Both protected the ball"
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "30.0%",
+       "share": 0.006572523292159108,
+       "gap": 0.4884985316923793,
+       "rel": 0.2327243082530091,
+       "zg": 1.0837877673219685,
+       "zs": 1.7800989414049038,
+       "note": "Both assisted a high share of teammates' baskets"
+      }
+     ],
+     "differences": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "42.0",
+       "share": 0.4900115717032222,
+       "gap": 4.217939671293195,
+       "rel": 0.56117493721974,
+       "zg": 11.891347619565911,
+       "zs": 3.7959785743491157,
+       "note": "Bryant higher in this game · 49% of the distance"
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "35.2%",
+       "share": 0.29721231299334383,
+       "gap": 3.2849638489447646,
+       "rel": 0.369492738177624,
+       "zg": 7.123180385879759,
+       "zs": 3.29157455669978,
+       "note": "Bryant higher in this game · 30% of the distance"
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "56.4%",
+       "share": 0.1364254396408996,
+       "gap": 2.2255885418359354,
+       "rel": 0.2368592592592594,
+       "zg": 4.605782412841977,
+       "zs": 1.1348172815855735,
+       "note": "Bryant higher in this game · 14% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "42.0",
+       "share": 0.4900115717032222,
+       "gap": 4.217939671293195,
+       "rel": 0.56117493721974,
+       "zg": 11.891347619565911,
+       "zs": 3.7959785743491157
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "35.2%",
+       "share": 0.29721231299334383,
+       "gap": 3.2849638489447646,
+       "rel": 0.369492738177624,
+       "zg": 7.123180385879759,
+       "zs": 3.29157455669978
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "56.4%",
+       "share": 0.1364254396408996,
+       "gap": 2.2255885418359354,
+       "rel": 0.2368592592592594,
+       "zg": 4.605782412841977,
+       "zs": 1.1348172815855735
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.43",
+       "season": "0.40",
+       "share": 0.00013995647804152203,
+       "gap": 0.07128426865236627,
+       "rel": 0.07999999999999992,
+       "zg": 0.6264927396314875,
+       "zs": 0.7129508457371985
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "28.3%",
+       "season": "24.7%",
+       "share": 0.0003106331082426875,
+       "gap": 0.10619915639685047,
+       "rel": 0.12599999999999995,
+       "zg": 0.5230774162683166,
+       "zs": 0.4601073478094701
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "30.0%",
+       "share": 0.006572523292159108,
+       "gap": 0.4884985316923793,
+       "rel": 0.2327243082530091,
+       "zg": 1.0837877673219685,
+       "zs": 1.7800989414049038
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "8.4%",
+       "share": 0.011420862243095147,
+       "gap": 0.6439418372009214,
+       "rel": 0.3821057834898665,
+       "zg": -2.344985671508829,
+       "zs": -1.5390954559770509
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "9.5%",
+       "share": 0.0014493419576895946,
+       "gap": 0.2293943031184922,
+       "rel": 0.07306470877334598,
+       "zg": -0.3219642058447361,
+       "zs": -0.15270528474528308
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.5%",
+       "season": "2.2%",
+       "share": 0.053187529472721685,
+       "gap": 1.389639354427621,
+       "rel": 0.3793759826393465,
+       "zg": 3.4046404802376395,
+       "zs": 0.7708975599398645
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.0%",
+       "season": "1.5%",
+       "share": 0.0032698291105847724,
+       "gap": 0.3445559259908907,
+       "rel": 0.2662249999999999,
+       "zg": 0.2898843815902698,
+       "zs": -0.05859026270073333
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": {
+      "name": "James Harden 2018-19",
+      "pct": 2
+     },
+     "summary": "Both protected the ball and assisted a high share of teammates' baskets, for their era. The biggest gaps were scoring rate and usage rate."
+    },
+    {
+     "name": "James Harden",
+     "id": "hardeja01",
+     "season": "2018-19",
+     "team": "HOU",
+     "pct": 2,
+     "rank": 2,
+     "close": false,
+     "d": 36.37,
+     "similar": [
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "10.0%",
+       "share": 0.004892641176692859,
+       "gap": 0.42184988874516954,
+       "rel": 0.11941147333467868,
+       "zg": -0.3219642058447361,
+       "zs": -0.010701650217757418
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.5%",
+       "season": "2.7%",
+       "share": 0.010088826098633383,
+       "gap": 0.6057683433895213,
+       "rel": 0.2383250696028344,
+       "zg": 3.4046404802376395,
+       "zs": 2.25654541466589,
+       "note": "Both got many steals"
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "39.5%",
+       "share": 0.04233769605780345,
+       "gap": 1.240937378677194,
+       "rel": 0.4172589682934246,
+       "zg": 1.0837877673219685,
+       "zs": 2.8526335407505172,
+       "note": "Both assisted a high share of teammates' baskets"
+      }
+     ],
+     "differences": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "48.2",
+       "share": 0.42766954976702815,
+       "gap": 3.9440319151720784,
+       "rel": 0.4963959993807492,
+       "zg": 11.891347619565911,
+       "zs": 4.321681771395516,
+       "note": "Bryant higher in this game · 43% of the distance"
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "40.5%",
+       "share": 0.18881010156023156,
+       "gap": 2.6205887289792202,
+       "rel": 0.2745584061418686,
+       "zg": 7.123180385879759,
+       "zs": 4.066506549707819,
+       "note": "Bryant higher in this game · 19% of the distance"
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "14.5%",
+       "share": 0.16602497769537525,
+       "gap": 2.457383688284849,
+       "rel": 0.6420474883665434,
+       "zg": -2.344985671508829,
+       "zs": 0.7304185898518726,
+       "note": "Harden higher that season · 17% of the distance"
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "61.6%",
+       "share": 0.12503812280957385,
+       "gap": 2.132590540090994,
+       "rel": 0.16649876543209885,
+       "zg": 4.605782412841977,
+       "zs": 1.279854342688941,
+       "note": "Bryant higher in this game · 13% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "48.2",
+       "share": 0.42766954976702815,
+       "gap": 3.9440319151720784,
+       "rel": 0.4963959993807492,
+       "zg": 11.891347619565911,
+       "zs": 4.321681771395516
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "40.5%",
+       "share": 0.18881010156023156,
+       "gap": 2.6205887289792202,
+       "rel": 0.2745584061418686,
+       "zg": 7.123180385879759,
+       "zs": 4.066506549707819
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "61.6%",
+       "share": 0.12503812280957385,
+       "gap": 2.132590540090994,
+       "rel": 0.16649876543209885,
+       "zg": 4.605782412841977,
+       "zs": 1.279854342688941
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.43",
+       "season": "0.45",
+       "share": 0.02269578869531513,
+       "gap": 0.9085710518966246,
+       "rel": 0.031664568606565364,
+       "zg": 0.6264927396314875,
+       "zs": 1.7284656418511721
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "28.3%",
+       "season": "53.9%",
+       "share": 0.009592392640888552,
+       "gap": 0.5906765498581272,
+       "rel": 0.47567959990320247,
+       "zg": 0.5230774162683166,
+       "zs": 0.8733150645092269
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "39.5%",
+       "share": 0.04233769605780345,
+       "gap": 1.240937378677194,
+       "rel": 0.4172589682934246,
+       "zg": 1.0837877673219685,
+       "zs": 2.8526335407505172
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "14.5%",
+       "share": 0.16602497769537525,
+       "gap": 2.457383688284849,
+       "rel": 0.6420474883665434,
+       "zg": -2.344985671508829,
+       "zs": 0.7304185898518726
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "10.0%",
+       "share": 0.004892641176692859,
+       "gap": 0.42184988874516954,
+       "rel": 0.11941147333467868,
+       "zg": -0.3219642058447361,
+       "zs": -0.010701650217757418
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.5%",
+       "season": "2.7%",
+       "share": 0.010088826098633383,
+       "gap": 0.6057683433895213,
+       "rel": 0.2383250696028344,
+       "zg": 3.4046404802376395,
+       "zs": 2.25654541466589
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.0%",
+       "season": "1.7%",
+       "share": 0.002849903498457835,
+       "gap": 0.3219595658724772,
+       "rel": 0.16838833333333322,
+       "zg": 0.2898843815902698,
+       "zs": -0.03573690868602473
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": null,
+     "summary": "Both got many steals and assisted a high share of teammates' baskets, for their era. The biggest gaps were scoring rate and usage rate."
+    },
+    {
+     "name": "Michael Jordan",
+     "id": "jordami01",
+     "season": "1996-97",
+     "team": "CHI",
+     "pct": 1,
+     "rank": 3,
+     "close": false,
+     "d": 41.02,
+     "similar": [
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "8.8%",
+       "share": 0.00008644575220329782,
+       "gap": 0.05954955672574395,
+       "rel": 0.0006683333333332549,
+       "zg": -0.3219642058447361,
+       "zs": -0.27802547856891663
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "21.2%",
+       "share": 0.0016129520047377536,
+       "gap": 0.2572275175918028,
+       "rel": 0.07899250000000009,
+       "zg": 1.0837877673219685,
+       "zs": 0.7171328376535662
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "7.2%",
+       "share": 0.0027683569588008625,
+       "gap": 0.3369905701746552,
+       "rel": 0.2791234140715109,
+       "zg": -2.344985671508829,
+       "zs": -1.9232435396251186,
+       "note": "Both protected the ball"
+      }
+     ],
+     "differences": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "41.8",
+       "share": 0.4414538290788583,
+       "gap": 4.255487785381107,
+       "rel": 0.5632645803758365,
+       "zg": 11.891347619565911,
+       "zs": 3.7239135700622334,
+       "note": "Bryant higher in this game · 44% of the distance"
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "33.2%",
+       "share": 0.3091543383654778,
+       "gap": 3.561183699951041,
+       "rel": 0.4053170144175317,
+       "zg": 7.123180385879759,
+       "zs": 2.9693897047748927,
+       "note": "Bryant higher in this game · 31% of the distance"
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "56.7%",
+       "share": 0.14143078332751097,
+       "gap": 2.4086776208051823,
+       "rel": 0.23280000000000015,
+       "zg": 4.605782412841977,
+       "zs": 0.8492767168898772,
+       "note": "Bryant higher in this game · 14% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "95.7",
+       "season": "41.8",
+       "share": 0.4414538290788583,
+       "gap": 4.255487785381107,
+       "rel": 0.5632645803758365,
+       "zg": 11.891347619565911,
+       "zs": 3.7239135700622334
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "55.8%",
+       "season": "33.2%",
+       "share": 0.3091543383654778,
+       "gap": 3.561183699951041,
+       "rel": 0.4053170144175317,
+       "zg": 7.123180385879759,
+       "zs": 2.9693897047748927
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "73.9%",
+       "season": "56.7%",
+       "share": 0.14143078332751097,
+       "gap": 2.4086776208051823,
+       "rel": 0.23280000000000015,
+       "zg": 4.605782412841977,
+       "zs": 0.8492767168898772
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.43",
+       "season": "0.30",
+       "share": 0.009388437581680942,
+       "gap": 0.6205879889124367,
+       "rel": 0.3008,
+       "zg": 0.6264927396314875,
+       "zs": -0.12619594200430467
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "28.3%",
+       "season": "15.7%",
+       "share": 0.04317684058724458,
+       "gap": 1.33085927096888,
+       "rel": 0.4444615384615384,
+       "zg": 0.5230774162683166,
+       "zs": -0.26604654898086777
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "23.0%",
+       "season": "21.2%",
+       "share": 0.0016129520047377536,
+       "gap": 0.2572275175918028,
+       "rel": 0.07899250000000009,
+       "zg": 1.0837877673219685,
+       "zs": 0.7171328376535662
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "5.2%",
+       "season": "7.2%",
+       "share": 0.0027683569588008625,
+       "gap": 0.3369905701746552,
+       "rel": 0.2791234140715109,
+       "zg": -2.344985671508829,
+       "zs": -1.9232435396251186
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "8.8%",
+       "season": "8.8%",
+       "share": 0.00008644575220329782,
+       "gap": 0.05954955672574395,
+       "rel": 0.0006683333333332549,
+       "zg": -0.3219642058447361,
+       "zs": -0.27802547856891663
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.5%",
+       "season": "2.4%",
+       "share": 0.04199792997999971,
+       "gap": 1.312564478125247,
+       "rel": 0.32295561742474177,
+       "zg": 3.4046404802376395,
+       "zs": 0.916975324035583
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "2.0%",
+       "season": "1.1%",
+       "share": 0.008930086363485858,
+       "gap": 0.6052496315207765,
+       "rel": 0.4618983333333332,
+       "zg": 0.2898843815902698,
+       "zs": -0.3222489011124036
+      }
+     ],
+     "beyond": [
+      "Scoring rate",
+      "Usage rate"
+     ],
+     "nearTie": {
+      "name": "Allen Iverson 2000-01",
+      "pct": 1
+     },
+     "summary": "Both protected the ball, for their era. The biggest gaps were scoring rate and usage rate."
+    }
+   ]
+  },
+  {
+   "player": "Alperen Sengun",
+   "ctx": "Houston · Jan 1, 2026",
+   "line": "20 PTS · 6 REB · 6 AST",
+   "ref": "2025-26",
+   "matches": [
+    {
+     "name": "Jimmy Butler",
+     "id": "butleji01",
+     "season": "2022-23",
+     "team": "MIA",
+     "pct": 97,
+     "rank": 1,
+     "close": true,
+     "d": 4.38,
+     "similar": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "34.2",
+       "share": 0.014443954337950695,
+       "gap": 0.25155162639334433,
+       "rel": 0.05933350437459156,
+       "zg": 1.417177355120588,
+       "zs": 1.744032382038508
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "10.3%",
+       "share": 0.03322953301806661,
+       "gap": 0.38154537649812037,
+       "rel": 0.13308333333333328,
+       "zg": 0.4321987841130561,
+       "zs": 0.06280467401424719
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "64.7%",
+       "share": 0.034541827118282666,
+       "gap": 0.389006384595508,
+       "rel": 0.05279199999999994,
+       "zg": 1.9931962659134874,
+       "zs": 1.2826175957333708
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "27.1%",
+       "share": 0.05235519419779628,
+       "gap": 0.47892109145966494,
+       "rel": 0.11315942088489048,
+       "zg": 0.9658262235782653,
+       "zs": 1.4396890240426579
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "2.7%",
+       "share": 0.004137236987887775,
+       "gap": 0.13462920323049288,
+       "rel": 0.160729453125,
+       "zg": 2.6412634800129875,
+       "zs": 2.358375463463131,
+       "note": "Both got many steals"
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "8.2%",
+       "share": 0.04084334986690137,
+       "gap": 0.42300427205055596,
+       "rel": 0.22026074480693655,
+       "zg": -1.8078689405896324,
+       "zs": -1.1464045864956913,
+       "note": "Both protected the ball"
+      }
+     ],
+     "differences": [
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "11.6%",
+       "share": 0.35099918864436375,
+       "gap": 1.240044105987228,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -1.3811958955995995,
+       "note": "Butler higher that season · 35% of the distance"
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "3.1%",
+       "season": "1.0%",
+       "share": 0.2157005345463923,
+       "gap": 0.9720971880323493,
+       "rel": 0.6773611111111111,
+       "zg": 0.7739829667203341,
+       "zs": -0.5016696963892131,
+       "note": "Şengün higher in this game · 22% of the distance"
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.63",
+       "share": 0.13607074488042364,
+       "gap": 0.7720873861184806,
+       "rel": 0.2,
+       "zg": 1.9270377687988303,
+       "zs": 3.1303065462054134,
+       "note": "Butler higher that season · 14% of the distance"
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "25.6%",
+       "share": 0.11767843640193502,
+       "gap": 0.718013352755316,
+       "rel": 0.1618171632405735,
+       "zg": 0.3740950528859043,
+       "zs": 1.1425486562946943,
+       "note": "Butler higher that season · 12% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "34.2",
+       "share": 0.014443954337950695,
+       "gap": 0.25155162639334433,
+       "rel": 0.05933350437459156,
+       "zg": 1.417177355120588,
+       "zs": 1.744032382038508
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "25.6%",
+       "share": 0.11767843640193502,
+       "gap": 0.718013352755316,
+       "rel": 0.1618171632405735,
+       "zg": 0.3740950528859043,
+       "zs": 1.1425486562946943
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "64.7%",
+       "share": 0.034541827118282666,
+       "gap": 0.389006384595508,
+       "rel": 0.05279199999999994,
+       "zg": 1.9931962659134874,
+       "zs": 1.2826175957333708
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.63",
+       "share": 0.13607074488042364,
+       "gap": 0.7720873861184806,
+       "rel": 0.2,
+       "zg": 1.9270377687988303,
+       "zs": 3.1303065462054134
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "11.6%",
+       "share": 0.35099918864436375,
+       "gap": 1.240044105987228,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -1.3811958955995995
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "27.1%",
+       "share": 0.05235519419779628,
+       "gap": 0.47892109145966494,
+       "rel": 0.11315942088489048,
+       "zg": 0.9658262235782653,
+       "zs": 1.4396890240426579
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "8.2%",
+       "share": 0.04084334986690137,
+       "gap": 0.42300427205055596,
+       "rel": 0.22026074480693655,
+       "zg": -1.8078689405896324,
+       "zs": -1.1464045864956913
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "10.3%",
+       "share": 0.03322953301806661,
+       "gap": 0.38154537649812037,
+       "rel": 0.13308333333333328,
+       "zg": 0.4321987841130561,
+       "zs": 0.06280467401424719
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "2.7%",
+       "share": 0.004137236987887775,
+       "gap": 0.13462920323049288,
+       "rel": 0.160729453125,
+       "zg": 2.6412634800129875,
+       "zs": 2.358375463463131
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "3.1%",
+       "season": "1.0%",
+       "share": 0.2157005345463923,
+       "gap": 0.9720971880323493,
+       "rel": 0.6773611111111111,
+       "zg": 0.7739829667203341,
+       "zs": -0.5016696963892131
+      }
+     ],
+     "beyond": [],
+     "nearTie": {
+      "name": "Zion Williamson 2025-26",
+      "pct": 96
+     },
+     "summary": "Both got many steals and protected the ball, for their era. The biggest gaps were three-point share and block rate."
+    },
+    {
+     "name": "Zion Williamson",
+     "id": "willizi01",
+     "season": "2025-26",
+     "team": "NOP",
+     "pct": 96,
+     "rank": 2,
+     "close": true,
+     "d": 4.62,
+     "similar": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "33.8",
+       "share": 0.007239733930064729,
+       "gap": 0.18294481847260557,
+       "rel": 0.04820135649736763,
+       "zg": 1.417177355120588,
+       "zs": 1.6548877385663123
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "10.3%",
+       "share": 0.030994973278509374,
+       "gap": 0.37853360765185257,
+       "rel": 0.13308333333333328,
+       "zg": 0.4321987841130561,
+       "zs": 0.0657205255520154
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.58",
+       "share": 0.03210292694154208,
+       "gap": 0.38523977979284973,
+       "rel": 0.1319444444444444,
+       "zg": 1.9270377687988303,
+       "zs": 2.527419289302767
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "64.4%",
+       "share": 0.03634970846106479,
+       "gap": 0.4099295980628779,
+       "rel": 0.05718399999999995,
+       "zg": 1.9931962659134874,
+       "zs": 1.2443981993679414
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "0.5%",
+       "share": 0.0003846059931643805,
+       "gap": 0.042166430114621165,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -2.097608117698262,
+       "note": "Both took few threes"
+      }
+     ],
+     "differences": [
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "1.6%",
+       "share": 0.380572496770101,
+       "gap": 1.3264091540970075,
+       "rel": 0.5026544907407408,
+       "zg": 2.6412634800129875,
+       "zs": -0.14583802346741456,
+       "note": "Şengün higher in this game · 38% of the distance"
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "11.1%",
+       "share": 0.1812240172370149,
+       "gap": 0.9153067969093739,
+       "rel": 0.4239764060735928,
+       "zg": -1.8078689405896324,
+       "zs": -0.37657649458073555,
+       "note": "Williamson higher that season · 18% of the distance"
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "17.7%",
+       "share": 0.11723015468880585,
+       "gap": 0.7361706177147899,
+       "rel": 0.2635243055555555,
+       "zg": 0.9658262235782653,
+       "zs": 0.23743092683591685,
+       "note": "Şengün higher in this game · 12% of the distance"
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "25.7%",
+       "share": 0.1114204059182118,
+       "gap": 0.7176970793457909,
+       "rel": 0.16507857505675796,
+       "zg": 0.3740950528859043,
+       "zs": 1.1422101647606868,
+       "note": "Williamson higher that season · 11% of the distance"
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "3.1%",
+       "season": "1.7%",
+       "share": 0.102480976781521,
+       "gap": 0.6883042304341266,
+       "rel": 0.45151388888888894,
+       "zg": 0.7739829667203341,
+       "zs": -0.12925709547974495,
+       "note": "Şengün higher in this game · 10% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "33.8",
+       "share": 0.007239733930064729,
+       "gap": 0.18294481847260557,
+       "rel": 0.04820135649736763,
+       "zg": 1.417177355120588,
+       "zs": 1.6548877385663123
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "25.7%",
+       "share": 0.1114204059182118,
+       "gap": 0.7176970793457909,
+       "rel": 0.16507857505675796,
+       "zg": 0.3740950528859043,
+       "zs": 1.1422101647606868
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "64.4%",
+       "share": 0.03634970846106479,
+       "gap": 0.4099295980628779,
+       "rel": 0.05718399999999995,
+       "zg": 1.9931962659134874,
+       "zs": 1.2443981993679414
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.58",
+       "share": 0.03210292694154208,
+       "gap": 0.38523977979284973,
+       "rel": 0.1319444444444444,
+       "zg": 1.9270377687988303,
+       "zs": 2.527419289302767
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "0.5%",
+       "share": 0.0003846059931643805,
+       "gap": 0.042166430114621165,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -2.097608117698262
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "17.7%",
+       "share": 0.11723015468880585,
+       "gap": 0.7361706177147899,
+       "rel": 0.2635243055555555,
+       "zg": 0.9658262235782653,
+       "zs": 0.23743092683591685
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "11.1%",
+       "share": 0.1812240172370149,
+       "gap": 0.9153067969093739,
+       "rel": 0.4239764060735928,
+       "zg": -1.8078689405896324,
+       "zs": -0.37657649458073555
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "10.3%",
+       "share": 0.030994973278509374,
+       "gap": 0.37853360765185257,
+       "rel": 0.13308333333333328,
+       "zg": 0.4321987841130561,
+       "zs": 0.0657205255520154
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "1.6%",
+       "share": 0.380572496770101,
+       "gap": 1.3264091540970075,
+       "rel": 0.5026544907407408,
+       "zg": 2.6412634800129875,
+       "zs": -0.14583802346741456
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "3.1%",
+       "season": "1.7%",
+       "share": 0.102480976781521,
+       "gap": 0.6883042304341266,
+       "rel": 0.45151388888888894,
+       "zg": 0.7739829667203341,
+       "zs": -0.12925709547974495
+      }
+     ],
+     "beyond": [],
+     "nearTie": {
+      "name": "Montrezl Harrell 2018-19",
+      "pct": 96
+     },
+     "summary": "Both took few threes, for their era. The biggest gaps were steal rate and turnover rate."
+    },
+    {
+     "name": "Montrezl Harrell",
+     "id": "harremo01",
+     "season": "2018-19",
+     "team": "LAC",
+     "pct": 96,
+     "rank": 3,
+     "close": true,
+     "d": 4.7,
+     "similar": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "29.8",
+       "share": 0.00009367031022650378,
+       "gap": 0.020977091914777656,
+       "rel": 0.07369398900462971,
+       "zg": 1.417177355120588,
+       "zs": 1.3899206522291383
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.47",
+       "share": 0.0002266259799855477,
+       "gap": 0.032628653309244735,
+       "rel": 0.06799999999999995,
+       "zg": 1.9270377687988303,
+       "zs": 1.876187255655214
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "63.6%",
+       "share": 0.005473760206833725,
+       "gap": 0.1603567279139527,
+       "rel": 0.06889599999999996,
+       "zg": 1.9931962659134874,
+       "zs": 1.700280583837952
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "13.1%",
+       "share": 0.011616169778322536,
+       "gap": 0.23360158077982704,
+       "rel": 0.09303907489985638,
+       "zg": 0.4321987841130561,
+       "zs": 0.6583607385359643
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "23.5%",
+       "share": 0.03903808592161833,
+       "gap": 0.42824131075552646,
+       "rel": 0.08691571825356086,
+       "zg": 0.3740950528859043,
+       "zs": 0.8324202039652778
+      }
+     ],
+     "tendencies": [
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "1.9%",
+       "share": 0.09156424412327525,
+       "gap": 0.6558541321995977,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -1.7305811839964966,
+       "note": "Both took few threes"
+      }
+     ],
+     "differences": [
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "12.5%",
+       "share": 0.308025985817736,
+       "gap": 1.2029234188931568,
+       "rel": 0.4798900462962963,
+       "zg": 0.9658262235782653,
+       "zs": -0.2243921029598139,
+       "note": "Şengün higher in this game · 31% of the distance"
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "1.6%",
+       "share": 0.28028372775513155,
+       "gap": 1.1474750316548938,
+       "rel": 0.5026544907407408,
+       "zg": 2.6412634800129875,
+       "zs": 0.23014517910771526,
+       "note": "Şengün higher in this game · 28% of the distance"
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "11.0%",
+       "share": 0.19676858820384147,
+       "gap": 0.9614399999905031,
+       "rel": 0.4187398279469891,
+       "zg": -1.8078689405896324,
+       "zs": -0.30443663360387835,
+       "note": "Harrell higher that season · 20% of the distance"
+      }
+     ],
+     "all": [
+      {
+       "k": 0,
+       "label": "Scoring rate",
+       "sub": "Points per 100 possessions",
+       "game": "32.2",
+       "season": "29.8",
+       "share": 0.00009367031022650378,
+       "gap": 0.020977091914777656,
+       "rel": 0.07369398900462971,
+       "zg": 1.417177355120588,
+       "zs": 1.3899206522291383
+      },
+      {
+       "k": 1,
+       "label": "Usage rate",
+       "sub": "Share of team plays used",
+       "game": "21.5%",
+       "season": "23.5%",
+       "share": 0.03903808592161833,
+       "gap": 0.42824131075552646,
+       "rel": 0.08691571825356086,
+       "zg": 0.3740950528859043,
+       "zs": 0.8324202039652778
+      },
+      {
+       "k": 2,
+       "label": "True shooting",
+       "sub": "Points per shooting attempt",
+       "game": "68.3%",
+       "season": "63.6%",
+       "share": 0.005473760206833725,
+       "gap": 0.1603567279139527,
+       "rel": 0.06889599999999996,
+       "zg": 1.9931962659134874,
+       "zs": 1.700280583837952
+      },
+      {
+       "k": 3,
+       "label": "Free-throw rate",
+       "sub": "Free throws per shot",
+       "game": "0.50",
+       "season": "0.47",
+       "share": 0.0002266259799855477,
+       "gap": 0.032628653309244735,
+       "rel": 0.06799999999999995,
+       "zg": 1.9270377687988303,
+       "zs": 1.876187255655214
+      },
+      {
+       "k": 4,
+       "label": "Three-point share",
+       "sub": "Share of shots from three",
+       "game": "0.0%",
+       "season": "1.9%",
+       "share": 0.09156424412327525,
+       "gap": 0.6558541321995977,
+       "rel": 1,
+       "zg": -2.1228265072757937,
+       "zs": -1.7305811839964966
+      },
+      {
+       "k": 5,
+       "label": "Assist rate",
+       "sub": "Teammates' baskets assisted",
+       "game": "24.0%",
+       "season": "12.5%",
+       "share": 0.308025985817736,
+       "gap": 1.2029234188931568,
+       "rel": 0.4798900462962963,
+       "zg": 0.9658262235782653,
+       "zs": -0.2243921029598139
+      },
+      {
+       "k": 6,
+       "label": "Turnover rate",
+       "sub": "Turnovers per 100 plays",
+       "game": "6.4%",
+       "season": "11.0%",
+       "share": 0.19676858820384147,
+       "gap": 0.9614399999905031,
+       "rel": 0.4187398279469891,
+       "zg": -1.8078689405896324,
+       "zs": -0.30443663360387835
+      },
+      {
+       "k": 7,
+       "label": "Rebound rate",
+       "sub": "Available rebounds grabbed",
+       "game": "11.9%",
+       "season": "13.1%",
+       "share": 0.011616169778322536,
+       "gap": 0.23360158077982704,
+       "rel": 0.09303907489985638,
+       "zg": 0.4321987841130561,
+       "zs": 0.6583607385359643
+      },
+      {
+       "k": 8,
+       "label": "Steal rate",
+       "sub": "Steals per 100 possessions",
+       "game": "3.2%",
+       "season": "1.6%",
+       "share": 0.28028372775513155,
+       "gap": 1.1474750316548938,
+       "rel": 0.5026544907407408,
+       "zg": 2.6412634800129875,
+       "zs": 0.23014517910771526
+      },
+      {
+       "k": 9,
+       "label": "Block rate",
+       "sub": "Opponents' twos blocked",
+       "game": "3.1%",
+       "season": "4.0%",
+       "share": 0.06690914190302902,
+       "gap": 0.5606438105456995,
+       "rel": 0.22513990529487726,
+       "zg": 0.7739829667203341,
+       "zs": 1.5096982622517785
+      }
+     ],
+     "beyond": [],
+     "nearTie": {
+      "name": "Bam Adebayo 2020-21",
+      "pct": 93
+     },
+     "summary": "Both took few threes, for their era. The biggest gaps were assist rate and steal rate."
+    }
+   ]
+  }
+ ]
+}

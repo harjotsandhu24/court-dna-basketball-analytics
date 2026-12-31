@@ -1,0 +1,1307 @@
+{
+ "variants": {
+  "prod": {
+   "label": "Production (gsr-7)",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.094,
+    0.095,
+    0.101,
+    0.101,
+    0.108,
+    0.09,
+    0.106,
+    0.101,
+    0.102,
+    0.103
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 20,
+     "below10": 0.316
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 26,
+     "below10": 0.246
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 39,
+     "below10": 0.147
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 51,
+     "below10": 0.095
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 776,
+     "top1pct": 0.161,
+     "top5pct": 0.426
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 965,
+     "top1pct": 0.137,
+     "top5pct": 0.358
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 98,
+     "p90Pct": 99,
+     "share90plus": 0.84,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.307
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 94,
+     "p90Pct": 99,
+     "share90plus": 0.644,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.441
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 95,
+     "p90Pct": 98,
+     "share90plus": 0.738,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.509
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 95,
+     "p90Pct": 99,
+     "share90plus": 0.714,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 84,
+     "p90Pct": 98,
+     "share90plus": 0.374,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.332
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 93,
+     "p90Pct": 99,
+     "share90plus": 0.598,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.412
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 93,
+     "p90Pct": 99,
+     "share90plus": 0.583,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.402
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     3.31,
+     97
+    ],
+    [
+     "Nikola Jokić 2025-26",
+     4.25,
+     93
+    ],
+    [
+     "Joel Embiid 2023-24",
+     5.67,
+     82
+    ]
+   ]
+  },
+  "game_uncapped": {
+   "label": "Game uncapped, seasons winsorized (inconsistent)",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.105,
+    0.095,
+    0.093,
+    0.108,
+    0.107,
+    0.094,
+    0.099,
+    0.098,
+    0.109,
+    0.091
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 30,
+     "below10": 0.211
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 34,
+     "below10": 0.158
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 42,
+     "below10": 0.13
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 52,
+     "below10": 0.092
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 790,
+     "top1pct": 0.159,
+     "top5pct": 0.401
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 930,
+     "top1pct": 0.141,
+     "top5pct": 0.361
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 93,
+     "p90Pct": 99,
+     "share90plus": 0.581,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.336
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 35,
+     "p90Pct": 76,
+     "share90plus": 0.032,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.41
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 12,
+     "p90Pct": 41,
+     "share90plus": 0,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.464
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 2,
+     "p90Pct": 10,
+     "share90plus": 0,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 71,
+     "p90Pct": 97,
+     "share90plus": 0.253,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.322
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 66,
+     "p90Pct": 95,
+     "share90plus": 0.17,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.407
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 55,
+     "p90Pct": 93,
+     "share90plus": 0.125,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.358
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     15.08,
+     41
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     17.85,
+     29
+    ],
+    [
+     "Joel Embiid 2023-24",
+     19.91,
+     21
+    ]
+   ]
+  },
+  "raw": {
+   "label": "No clipping anywhere",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.106,
+    0.094,
+    0.095,
+    0.106,
+    0.109,
+    0.093,
+    0.1,
+    0.101,
+    0.106,
+    0.091
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 30,
+     "below10": 0.213
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 34,
+     "below10": 0.159
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 42,
+     "below10": 0.13
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 52,
+     "below10": 0.092
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 795,
+     "top1pct": 0.16,
+     "top5pct": 0.403
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 935,
+     "top1pct": 0.142,
+     "top5pct": 0.362
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 93,
+     "p90Pct": 99,
+     "share90plus": 0.597,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.337
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 43,
+     "p90Pct": 84,
+     "share90plus": 0.076,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.396
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 19,
+     "p90Pct": 60,
+     "share90plus": 0,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.43
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 3,
+     "p90Pct": 19,
+     "share90plus": 0,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.451
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 73,
+     "p90Pct": 97,
+     "share90plus": 0.259,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.314
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 70,
+     "p90Pct": 95,
+     "share90plus": 0.199,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.417
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 60,
+     "p90Pct": 95,
+     "share90plus": 0.163,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.343
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     11.37,
+     61
+    ],
+    [
+     "Joel Embiid 2023-24",
+     13.08,
+     50
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     16.89,
+     31
+    ]
+   ]
+  },
+  "w995": {
+   "label": "Winsorize at 0.5/99.5 (game and seasons)",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.095,
+    0.097,
+    0.097,
+    0.106,
+    0.102,
+    0.102,
+    0.101,
+    0.096,
+    0.102,
+    0.102
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 22,
+     "below10": 0.3
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 28,
+     "below10": 0.227
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 40,
+     "below10": 0.141
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 52,
+     "below10": 0.09
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 769,
+     "top1pct": 0.155,
+     "top5pct": 0.42
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 940,
+     "top1pct": 0.139,
+     "top5pct": 0.361
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 98,
+     "p90Pct": 99,
+     "share90plus": 0.799,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.312
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 87,
+     "p90Pct": 98,
+     "share90plus": 0.406,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.429
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 89,
+     "p90Pct": 96,
+     "share90plus": 0.452,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.498
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 94,
+     "p90Pct": 96,
+     "share90plus": 0.571,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 82,
+     "p90Pct": 98,
+     "share90plus": 0.329,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.323
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 91,
+     "p90Pct": 99,
+     "share90plus": 0.541,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.409
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 91,
+     "p90Pct": 99,
+     "share90plus": 0.52,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.389
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     4.72,
+     92
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     6.13,
+     81
+    ],
+    [
+     "Joel Embiid 2023-24",
+     7.72,
+     67
+    ]
+   ]
+  },
+  "z4": {
+   "label": "No winsorizing; z capped at ±4",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.102,
+    0.092,
+    0.099,
+    0.108,
+    0.106,
+    0.088,
+    0.102,
+    0.101,
+    0.11,
+    0.092
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 27,
+     "below10": 0.256
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 32,
+     "below10": 0.198
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 41,
+     "below10": 0.138
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 50,
+     "below10": 0.1
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 802,
+     "top1pct": 0.154,
+     "top5pct": 0.396
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 949,
+     "top1pct": 0.141,
+     "top5pct": 0.358
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 95,
+     "p90Pct": 99,
+     "share90plus": 0.663,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.328
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 74,
+     "p90Pct": 96,
+     "share90plus": 0.221,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.407
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 72,
+     "p90Pct": 91,
+     "share90plus": 0.214,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.453
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 80,
+     "p90Pct": 93,
+     "share90plus": 0.286,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 80,
+     "p90Pct": 98,
+     "share90plus": 0.325,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.322
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 81,
+     "p90Pct": 98,
+     "share90plus": 0.328,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.407
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 84,
+     "p90Pct": 99,
+     "share90plus": 0.392,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.373
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     6.37,
+     88
+    ],
+    [
+     "Joel Embiid 2023-24",
+     9.17,
+     71
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     10.03,
+     65
+    ]
+   ]
+  },
+  "soft": {
+   "label": "No winsorizing; soft compression beyond |z| 2.5",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.096,
+    0.093,
+    0.096,
+    0.112,
+    0.1,
+    0.094,
+    0.103,
+    0.109,
+    0.105,
+    0.093
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 26,
+     "below10": 0.258
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 31,
+     "below10": 0.204
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 41,
+     "below10": 0.137
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 51,
+     "below10": 0.096
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 794,
+     "top1pct": 0.149,
+     "top5pct": 0.404
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 959,
+     "top1pct": 0.14,
+     "top5pct": 0.356
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 96,
+     "p90Pct": 99,
+     "share90plus": 0.694,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.324
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 76,
+     "p90Pct": 97,
+     "share90plus": 0.268,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.41
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 74,
+     "p90Pct": 92,
+     "share90plus": 0.167,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.456
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 69,
+     "p90Pct": 88,
+     "share90plus": 0.143,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 82,
+     "p90Pct": 98,
+     "share90plus": 0.353,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.336
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 84,
+     "p90Pct": 98,
+     "share90plus": 0.379,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.404
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 85,
+     "p90Pct": 99,
+     "share90plus": 0.417,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.381
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     5.2,
+     93
+    ],
+    [
+     "Joel Embiid 2023-24",
+     7.69,
+     78
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     7.96,
+     76
+    ]
+   ]
+  },
+  "era": {
+   "label": "Era reference (game vs its own season), production clipping",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.094,
+    0.095,
+    0.101,
+    0.101,
+    0.108,
+    0.09,
+    0.106,
+    0.101,
+    0.102,
+    0.103
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 56,
+     "below10": 0.088
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 57,
+     "below10": 0.077
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 53,
+     "below10": 0.084
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 53,
+     "below10": 0.088
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 776,
+     "top1pct": 0.161,
+     "top5pct": 0.426
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 691,
+     "top1pct": 0.179,
+     "top5pct": 0.427
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 98,
+     "p90Pct": 99,
+     "share90plus": 0.84,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.307
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 94,
+     "p90Pct": 99,
+     "share90plus": 0.688,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.44
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 94,
+     "p90Pct": 98,
+     "share90plus": 0.714,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.498
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 94,
+     "p90Pct": 96,
+     "share90plus": 0.714,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 85,
+     "p90Pct": 98,
+     "share90plus": 0.401,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.329
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 97,
+     "p90Pct": 99,
+     "share90plus": 0.803,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.413
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 95,
+     "p90Pct": 99,
+     "share90plus": 0.676,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.398
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2019-20",
+     4.39,
+     92
+    ],
+    [
+     "Nikola Jokić 2025-26",
+     4.69,
+     90
+    ],
+    [
+     "Joel Embiid 2023-24",
+     6.02,
+     78
+    ]
+   ]
+  },
+  "era_raw": {
+   "label": "Era reference, no clipping",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.106,
+    0.094,
+    0.095,
+    0.106,
+    0.109,
+    0.093,
+    0.1,
+    0.101,
+    0.106,
+    0.091
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 51,
+     "below10": 0.099
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 55,
+     "below10": 0.08
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 52,
+     "below10": 0.1
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 54,
+     "below10": 0.083
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 795,
+     "top1pct": 0.16,
+     "top5pct": 0.403
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 710,
+     "top1pct": 0.181,
+     "top5pct": 0.423
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 93,
+     "p90Pct": 99,
+     "share90plus": 0.597,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.337
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 36,
+     "p90Pct": 73,
+     "share90plus": 0.026,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.389
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 15,
+     "p90Pct": 53,
+     "share90plus": 0,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.43
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 3,
+     "p90Pct": 17,
+     "share90plus": 0,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.451
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 74,
+     "p90Pct": 98,
+     "share90plus": 0.279,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.311
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 75,
+     "p90Pct": 97,
+     "share90plus": 0.258,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.397
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 66,
+     "p90Pct": 97,
+     "share90plus": 0.211,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.338
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     12.29,
+     55
+    ],
+    [
+     "Joel Embiid 2023-24",
+     13.19,
+     49
+    ],
+    [
+     "Russell Westbrook 2016-17",
+     16.4,
+     33
+    ]
+   ]
+  },
+  "era_soft": {
+   "label": "Era reference, soft compression beyond |z| 2.5",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.096,
+    0.093,
+    0.096,
+    0.112,
+    0.1,
+    0.094,
+    0.103,
+    0.109,
+    0.105,
+    0.093
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 53,
+     "below10": 0.085
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 56,
+     "below10": 0.076
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 53,
+     "below10": 0.087
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 53,
+     "below10": 0.085
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 794,
+     "top1pct": 0.149,
+     "top5pct": 0.404
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 706,
+     "top1pct": 0.18,
+     "top5pct": 0.422
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 96,
+     "p90Pct": 99,
+     "share90plus": 0.694,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.324
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 77,
+     "p90Pct": 96,
+     "share90plus": 0.238,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.404
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 76,
+     "p90Pct": 91,
+     "share90plus": 0.167,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.443
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 69,
+     "p90Pct": 86,
+     "share90plus": 0.143,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 83,
+     "p90Pct": 99,
+     "share90plus": 0.385,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.327
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 89,
+     "p90Pct": 99,
+     "share90plus": 0.478,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.392
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 88,
+     "p90Pct": 99,
+     "share90plus": 0.481,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.374
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2019-20",
+     5.91,
+     89
+    ],
+    [
+     "Joel Embiid 2023-24",
+     7.64,
+     79
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     7.77,
+     78
+    ]
+   ]
+  },
+  "era_z4": {
+   "label": "Era reference, z capped at ±4",
+   "calibrationN": {
+    "fit": 4795,
+    "check": 4985
+   },
+   "checkDeciles": [
+    0.102,
+    0.092,
+    0.099,
+    0.108,
+    0.106,
+    0.088,
+    0.102,
+    0.101,
+    0.11,
+    0.092
+   ],
+   "eras": {
+    "1997-2004": {
+     "n": 2693,
+     "medianPct": 53,
+     "below10": 0.084
+    },
+    "2005-2012": {
+     "n": 2913,
+     "medianPct": 55,
+     "below10": 0.073
+    },
+    "2013-2019": {
+     "n": 2642,
+     "medianPct": 53,
+     "below10": 0.081
+    },
+    "2020-2025": {
+     "n": 2252,
+     "medianPct": 53,
+     "below10": 0.086
+    }
+   },
+   "discrimination": {
+    "current": {
+     "n": 1358,
+     "medianRank": 802,
+     "top1pct": 0.154,
+     "top5pct": 0.396
+    },
+    "acrossEras": {
+     "n": 4576,
+     "medianRank": 709,
+     "top1pct": 0.18,
+     "top5pct": 0.42
+    }
+   },
+   "outliers": {
+    "ordinary": {
+     "n": 1247,
+     "medianPct": 95,
+     "p90Pct": 99,
+     "share90plus": 0.663,
+     "meanCapped": 2.74,
+     "medianHiddenGap": 0.328
+    },
+    "50+ pts": {
+     "n": 340,
+     "medianPct": 75,
+     "p90Pct": 96,
+     "share90plus": 0.2,
+     "meanCapped": 4.62,
+     "medianHiddenGap": 0.399
+    },
+    "60+ pts": {
+     "n": 42,
+     "medianPct": 74,
+     "p90Pct": 91,
+     "share90plus": 0.167,
+     "meanCapped": 5.05,
+     "medianHiddenGap": 0.451
+    },
+    "70+ pts": {
+     "n": 7,
+     "medianPct": 80,
+     "p90Pct": 87,
+     "share90plus": 0.143,
+     "meanCapped": 4.57,
+     "medianHiddenGap": 0.51
+    },
+    "triple-double": {
+     "n": 2065,
+     "medianPct": 81,
+     "p90Pct": 98,
+     "share90plus": 0.352,
+     "meanCapped": 2.95,
+     "medianHiddenGap": 0.317
+    },
+    "20+ reb": {
+     "n": 1183,
+     "medianPct": 85,
+     "p90Pct": 98,
+     "share90plus": 0.391,
+     "meanCapped": 3.11,
+     "medianHiddenGap": 0.397
+    },
+    "15+ ast": {
+     "n": 1251,
+     "medianPct": 87,
+     "p90Pct": 99,
+     "share90plus": 0.451,
+     "meanCapped": 3.6,
+     "medianHiddenGap": 0.365
+    }
+   },
+   "luka": [
+    [
+     "Giannis Antetokounmpo 2025-26",
+     7.32,
+     83
+    ],
+    [
+     "Joel Embiid 2023-24",
+     9.19,
+     71
+    ],
+    [
+     "Nikola Jokić 2021-22",
+     10.36,
+     62
+    ]
+   ]
+  }
+ },
+ "notes": {
+  "games": 31255
+ }
+}
