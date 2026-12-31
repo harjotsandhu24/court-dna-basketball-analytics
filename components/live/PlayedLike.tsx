@@ -7,7 +7,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import TeamLogo from "@/components/TeamLogo";
 import type { MatchCard, MatchView } from "@/lib/gameMatch/live";
 import type { MatchPoint } from "@/lib/gameMatch/model";
-import { closenessSentence, FAIR_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
+import { closenessSentence, FAIR_MIN, QUALITY_MIN, matchStrength, NOT_CLOSE_HEADING, NOT_CLOSE_SHORT, ordinal, STRENGTH_LABEL } from "@/lib/gameMatch/strength";
 import FitName from "@/components/FitName";
 import WhyThisMatch from "./WhyThisMatch";
 import { teamColors } from "@/lib/teamColors";
@@ -22,7 +22,8 @@ export { ordinal } from "@/lib/gameMatch/strength";
 export function resemblanceMeaning(p: number): string {
   if (p >= 95) return "Unusually close compared with our reference games.";
   if (p >= 85) return "Closer than most of our reference games.";
-  if (p >= FAIR_MIN) return "Closer than about half of our reference games.";
+  if (p >= FAIR_MIN) return "Closer than about three in four of our reference games.";
+  if (p >= QUALITY_MIN) return "Closer than about half of our reference games.";
   return "The closest available, but below our bar for a strong match.";
 }
 
@@ -205,7 +206,7 @@ export default function PlayedLike({ view, gameId, playerNbaId, playerName, comp
           {/* The percentile and the rank in words (owner, Dec 28): here, not repeated under "Why they match". */}
           {m.resemblance != null && <p className="max-w-3xl text-ink-light" data-match-closeness>{closenessSentence(m.resemblance, `${lastOf(m.name)}\u2019s ${m.seasonLabel}`, false)} The rank, #1 of {view.pool.toLocaleString("en-US")} seasons, means no other eligible past season was closer; the percentile says how close that is compared with normal nights. Neither is a share of identical games.</p>}
           <p className="mt-1.5 max-w-3xl">One game against full-season averages since {seasonLabel(SEASON_MIN)}. We line up this game&rsquo;s box score (scoring, shooting, threes, free throws, passing, rebounding, steals, blocks and turnovers) against each past season&rsquo;s averages, each measured against the league of its own era. Stats that one game measures reliably count more, and points alone never decide it. The closest season is shown first; the next two are other players.</p>
-          <p className="mt-1.5 max-w-3xl">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; {FAIR_MIN}%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
+          <p className="mt-1.5 max-w-3xl">Match strength compares this game with a normal night. Players rarely look exactly like their own season in one game, so a match is &ldquo;close&rdquo; when this game looked more like the matched season than 85% of NBA games look like the player&rsquo;s own season (&ldquo;very close&rdquo; 95%, &ldquo;fair&rdquo; {FAIR_MIN}%, &ldquo;loosely similar&rdquo; {QUALITY_MIN}%). It isn&rsquo;t a percent identical, a talent ranking or a probability, and it is a different measure from Compare&rsquo;s Style Match, which compares two whole seasons. <a href="/methodology#daily-dna-match" className="underline underline-offset-2">Full method</a></p>
         </details>
       </div>
     </div>

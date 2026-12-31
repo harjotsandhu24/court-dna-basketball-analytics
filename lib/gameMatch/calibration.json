@@ -30,10 +30,10 @@
   "stl_percent": 0.05,
   "blk_percent": 0.05
  },
- "altZ": 0.5,
+ "altZ": 0.25,
  "maxDistance": 8.972,
  "maxDistanceNote": "95th percentile of the closest-season distance over 2025-26 ordinary tuning games (759); it sits at the 52nd percentile of the resemblance scale. A primary match farther than this is shown only as the closest historical season, not a close match.",
- "altZNote": "Near-tie: the next closest player is within 0.5 standard errors of the gap. On held-out games 86% of runner-ups are this close and, re-sampling the box line, the closest player stays first only 8-24% of the time, so the explanation names the next closest season and calls them about equally close (results/gsr8.json, nearTies).",
+ "altZNote": "Near-tie (owner, Dec 30: show other seasons only when genuinely tied): the next closest player is within 0.25 standard errors of the gap. Re-sampling held-out box lines, a runner-up that close comes out first about as often as the closest season (6.9% vs 8.5%); at 0.25-0.5 SE the closest stays ahead 2.5 to 1 (7.2% vs 17.8%), so those are not shown as ties (research/game_match_audit/results/gsr8.json, nearTies).",
  "resemblance": {
   "note": "0th..100th percentiles of D(game, own 2025-26 season) for 4795 games of the calibration players (gsr-8).",
   "quantiles": [

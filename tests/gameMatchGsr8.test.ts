@@ -7,7 +7,7 @@ import fx from "./fixtures/gsr8-games.json";
 import poolJson from "../lib/gameMatch/pool.json";
 import { candidatesFrom, contributions, gameProfile, GAME_FEATURES, GAME_MATCH_MODEL_VERSION, MAX_DISTANCE, poolExtremes, seasonScales, soften, styleResemblance, whyThisMatch, type Pool } from "../lib/gameMatch/model";
 import { computeMatchView, type MatchCard } from "../lib/gameMatch/live";
-import { FAIR_MIN, matchStrength } from "../lib/gameMatch/strength";
+import { FAIR_MIN, QUALITY_MIN, matchStrength } from "../lib/gameMatch/strength";
 import { percentileMeaning, whyCautions } from "../components/live/WhyThisMatch";
 
 const pool = poolJson as unknown as Pool;
@@ -47,9 +47,12 @@ describe("gsr-8 model", () => {
     expect(gameProfile(g, pool, undefined, 2027).eligible && (gameProfile(g, pool, undefined, 2027) as typeof own).season).toBe(2026);
   });
   it("the 'fair' floor is the quality bound on the percentile scale", () => {
-    expect(styleResemblance(MAX_DISTANCE)).toBe(FAIR_MIN);
-    expect(matchStrength(FAIR_MIN)).toBe("fair");
-    expect(matchStrength(FAIR_MIN - 1)).toBe("loose");
+    expect(styleResemblance(MAX_DISTANCE)).toBe(QUALITY_MIN);
+    expect(matchStrength(QUALITY_MIN)).toBe("loosely");
+    expect(matchStrength(QUALITY_MIN - 1)).toBe("loose");
+    // owner, Dec 30: fair 75-84 and loosely similar 52-74, tested and kept (results/gsr8.json bands)
+    expect(FAIR_MIN).toBe(75);
+    expect([95, 85, 84, 75, 74, 52].map(matchStrength)).toEqual(["very-close", "close", "fair", "fair", "loosely", "loosely"]);
   });
 });
 
@@ -75,11 +78,21 @@ describe("audit cases", () => {
     expect(whyCautions(m, v.status === "nearest").length).toBeGreaterThan(0);
   });
   it("near-ties are named as about equally close; a clear runner-up is called clearly farther", () => {
-    const kobe = view("kobe81").matches[0];
-    expect(kobe.next?.nearTie).toBe(true);
-    expect(percentileMeaning(kobe)[2]).toMatch(/nearly as close: the gap is within what one game can measure/);
+    const tied = (["sengun", "kobe81", "luka60"] as const).map((k) => view(k).matches[0]).find((m) => m.next?.nearTie);
+    expect(tied).toBeDefined();
+    expect(percentileMeaning(tied!)[2]).toMatch(/nearly as close: the gap is within what one game can measure/);
     const luka = view("luka60").matches[0];
     expect(percentileMeaning(luka)[2]).toMatch(/^The next closest, Joel Embiid\u2019s 2023-24 \(66th\), is clearly farther\.$/);
+  });
+  // Owner, Dec 30: other seasons are highlighted only when genuinely tied with the closest one (0.25 SE).
+  it("shows alternative seasons only when they are genuine near-ties", () => {
+    for (const k of Object.keys(G)) {
+      const v = view(k);
+      v.matches.slice(1).forEach((m) => expect(v.matches[0].next?.nearTie || m.rank > 1).toBe(true));
+      if (v.matches.length > 1) expect(v.matches[0].next?.nearTie).toBe(true);
+      else expect(v.matches[0].next?.nearTie ?? false).toBe(false);
+    }
+    expect(view("luka60").matches).toHaveLength(1);
   });
   it("an ordinary game (Şengün 20/6/6) gets ordinary wording and no cautions", () => {
     const m = view("sengun").matches[0];

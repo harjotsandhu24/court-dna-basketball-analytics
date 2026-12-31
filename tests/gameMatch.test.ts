@@ -137,8 +137,8 @@ describe("Style Resemblance (gsr-2)", () => {
     // the own-season median distance maps to 50 (gsr-8 table)
     expect(styleResemblance(9.1799)).toBe(50);
     // the quality bound sits at the 52nd percentile (gsr-8), the "fair" floor in strength.ts
-    const { FAIR_MIN } = await import("../lib/gameMatch/strength");
-    expect(styleResemblance(B)).toBe(FAIR_MIN);
+    const { QUALITY_MIN } = await import("../lib/gameMatch/strength");
+    expect(styleResemblance(B)).toBe(QUALITY_MIN);
   });
   it("was validated on held-out games: own-season scores spread evenly (each decile 8-12%, KS within the 95% limit)", async () => {
     const cal = (await import("../lib/gameMatch/calibration.json")).default as unknown as { resemblance: { validation: { checkDeciles: number[]; ksMaxDeviation: number; ks95Critical: number } } };
@@ -243,7 +243,7 @@ describe("discovery alternatives (gsr-7)", () => {
   });
   it("strength labels follow the percentile bands and nearest areas appear only when nothing is similar", async () => {
     const { matchStrength } = await import("../lib/gameMatch/strength");
-    expect([99, 95, 90, 85, 82, 77, 60, 52, 51].map(matchStrength)).toEqual(["very-close", "very-close", "close", "close", "fair", "fair", "fair", "fair", "loose"]);
+    expect([99, 95, 90, 85, 82, 77, 60, 52, 51].map(matchStrength)).toEqual(["very-close", "very-close", "close", "close", "fair", "fair", "loosely", "loosely", "loose"]);
     const { explain, EXPLAIN_CLOSEST_REL } = await import("../lib/gameMatch/model");
     const p = gameProfile({ player: shooter, team, opp }, pool);
     if (!p.eligible) throw new Error();
