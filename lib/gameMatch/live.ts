@@ -103,21 +103,20 @@ export function computeMatchView(input: GameInput, gameId: string, playerId: str
     const why: Record<string, string> = { minutes: "fewer than 20 minutes", plays: "too few shots, free throws and turnovers", attempts: "too few field-goal attempts", team_context: "team box score incomplete" };
     return { status: "ineligible", version: GAME_MATCH_MODEL_VERSION, gameId, playerId, reason: why[prof.reason] ?? prof.reason };
   }
-  // One extra distinct player so the last card shown can name its own runner-up.
-  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery", max: 4 });
-  const ranked = res.matches;
-  res.matches = ranked.slice(0, 3);
+  // Alternatives only when genuinely tied with the closest season (owner, Dec 30): within ALT_Z (0.25) standard errors.
+  const res = matchGame(prof, candidates(), { excludePlayerId: excludeHistoricalId, alternatives: "discovery", nearTie: true, altZ: ALT_Z });
+  // Each card's runner-up: the next distinct player in the full ordering (one closest season per player).
+  const bestBy = new Map<string, { candidate: Candidate; distance: number }>();
+  for (const c of candidates()) {
+    if (c.playerId === excludeHistoricalId) continue;
+    const d = distance(prof, c);
+    const b = bestBy.get(c.playerId);
+    if (!b || d < b.distance) bestBy.set(c.playerId, { candidate: c, distance: d });
+  }
+  const order = [...bestBy.values()].sort((a, b) => a.distance - b.distance).slice(0, 6);
   const nextOf = (m: RankedMatch) => {
-    const i = ranked.findIndex((x) => x.candidate === m.candidate);
-    let n: { candidate: Candidate; distance: number } | undefined = i >= 0 ? ranked[i + 1] : undefined;
-    if (i < 0) {
-      // The nearest season shown alone (not a close match): its runner-up is the closest season of any other player.
-      for (const c of candidates()) {
-        if (c.playerId === excludeHistoricalId || c.playerId === m.candidate.playerId) continue;
-        const d = distance(prof, c);
-        if (!n || d < n.distance) n = { candidate: c, distance: d };
-      }
-    }
+    const i = order.findIndex((x) => x.candidate.playerId === m.candidate.playerId);
+    const n = i >= 0 ? order[i + 1] : undefined;
     if (!n) return null;
     return { name: n.candidate.name, seasonLabel: label(n.candidate.season), resemblance: styleResemblance(n.distance), nearTie: n.distance - m.distance <= ALT_Z * gapStandardError(prof, m.candidate, n.candidate) };
   };

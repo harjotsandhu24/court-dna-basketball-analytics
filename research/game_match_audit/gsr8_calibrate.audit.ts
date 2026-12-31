@@ -138,12 +138,12 @@ test("gsr-8 calibration and validation", () => {
     r.stable = n ? same / n : null; r.secondWins = n ? secondWins / n : null;
   });
   // bands: candidate cut sets, reported per band
-  const bandsOf = (cuts: number[]) => (p: number) => (p >= cuts[0] ? 0 : p >= cuts[1] ? 1 : p >= cuts[2] ? 2 : 3);
-  const CUTSETS: Record<string, number[]> = { "production 95/85/77": [95, 85, 77], "95/85/52 (fair = quality bound)": [95, 85, out.fit.maxDistancePct], "90/75/52": [90, 75, out.fit.maxDistancePct], "97/90/52": [97, 90, out.fit.maxDistancePct] };
+  const bandsOf = (cuts: number[]) => (p: number) => { const i = cuts.findIndex((c) => p >= c); return i < 0 ? cuts.length : i; };
+  const CUTSETS: Record<string, number[]> = { "production 95/85/77": [95, 85, 77], "95/85/52 (fair = quality bound)": [95, 85, out.fit.maxDistancePct], "90/75/52": [90, 75, out.fit.maxDistancePct], "97/90/52": [97, 90, out.fit.maxDistancePct], "95/85/75/52 (fair 75-84, loosely similar 52-74)": [95, 85, 75, out.fit.maxDistancePct] };
   out.bands = {};
   for (const [name, cuts] of Object.entries(CUTSETS)) {
     const b = bandsOf(cuts); const rep: any = {};
-    ["very close", "close", "fair", "below fair"].forEach((lab, i) => {
+    (cuts.length === 4 ? ["very close", "close", "fair", "loosely similar", "not close"] : ["very close", "close", "fair", "below fair"]).forEach((lab, i) => {
       const xs = recs.filter((r) => b(r.pct) === i), st = xs.filter((r) => r.stable != null);
       rep[lab] = { ordinaryShare: r3(xs.filter((r) => !r.exc).length / recs.filter((r) => !r.exc).length), exceptionalShare: r3(xs.filter((r) => r.exc).length / recs.filter((r) => r.exc).length), medianMeasuresWithinNoise: med(xs.map((r) => r.agree)), volumeGap40Share: r3(xs.filter((r) => r.volGap >= 0.4).length / Math.max(1, xs.length)), sameTopAfterResample: st.length ? r3(st.reduce((a, r) => a + r.stable, 0) / st.length) : null, n: xs.length };
     });

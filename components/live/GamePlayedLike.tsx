@@ -104,7 +104,7 @@ export default function GamePlayedLike({ gameId, entries }: { gameId: string; en
         <PlayedLike key={cur.playerId} view={view} gameId={gameId} playerNbaId={cur.playerId} compact allowNearest playerName={cur.name} initialPick={mi} onPick={(i) => { const k = `${view.matches[i].id}_${view.matches[i].season}`; setMatchKey(k); remember(cur.playerId, k); }} detailLink={false} />
       </div>
 
-      <WhyThisMatch m={m} playerName={cur.name} weak={view.status === "nearest"} defaultOpen showAll={false} />
+      <WhyThisMatch m={m} playerName={cur.name} weak={view.status === "nearest"} showAll={false} />
 
       <div className="mt-5 rounded-3xl bg-arena-panel/50 p-4 sm:p-5" data-match-detail>
         {/* Owner, Dec 8 2026: takeaway first, a short heading, a clear legend, one sentence; the rest is one tap away.

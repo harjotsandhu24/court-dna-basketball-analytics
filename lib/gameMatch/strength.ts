@@ -13,19 +13,23 @@ export const NOT_CLOSE_SHORT = "Not a close match";
 /**
  * Honest strength wording for a Style Resemblance percentile, the same bands wherever a match is shown. Kept apart from
  * the model so client components can use it without bundling the calibration.
- *   95+ very close · 85-94 close · 52-84 fair · below 52 looser (gsr-8)
+ *   95+ very close · 85-94 close · 75-84 fair · 52-74 loosely similar · below 52 looser (gsr-8)
  * 52 is the model's quality bound (MAX_DISTANCE) on the percentile scale: a primary match below it is "Not a close
  * match". Validated on held-out games (research/game_match_audit/results/gsr8.json, bands): the median number of the ten
- * measures within one game's noise falls 10 / 9 / 8 / 6 from very close to below fair. gsr-7's bands were 95/85/77,
- * with 77 its quality bound; the 95 and 85 cuts are kept because the stricter alternatives tested were not better.
+ * measures within one game's noise falls 10 / 9 / 8 / 7 / 6 from very close to below the bar, and the share of matches
+ * whose scoring, usage, assist or rebound rate differs by 40%+ rises 21% / 31% / 33% / 45% / 61%. Splitting 52-84 into
+ * fair (75-84) and loosely similar (52-74) was tested at the owner's request (Dec 30) and kept because the two groups
+ * differ clearly. gsr-7's bands were 95/85/77; the 95 and 85 cuts are kept (stricter cuts tested were not better).
  */
 /** The quality bound on the percentile scale (styleResemblance(MAX_DISTANCE); checked in tests/gameMatchGsr8.test.ts). */
-export const FAIR_MIN = 52;
-export type MatchStrength = "very-close" | "close" | "fair" | "loose";
-export const STRENGTH_LABEL: Record<MatchStrength, string> = { "very-close": "Very close match", close: "Close match", fair: "Fair match", loose: "Looser match" };
+export const QUALITY_MIN = 52;
+/** The floor of "Fair match" (owner, Dec 30: fair 75-84, loosely similar 52-74). */
+export const FAIR_MIN = 75;
+export type MatchStrength = "very-close" | "close" | "fair" | "loosely" | "loose";
+export const STRENGTH_LABEL: Record<MatchStrength, string> = { "very-close": "Very close match", close: "Close match", fair: "Fair match", loosely: "Loosely similar", loose: "Looser match" };
 export function matchStrength(p: number | null): MatchStrength | null {
   if (p == null) return null;
-  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= FAIR_MIN ? "fair" : "loose";
+  return p >= 95 ? "very-close" : p >= 85 ? "close" : p >= FAIR_MIN ? "fair" : p >= QUALITY_MIN ? "loosely" : "loose";
 }
 
 
@@ -40,8 +44,8 @@ export function strengthLine(p: number | null, weak: boolean, sep = " · "): str
   return [word, pct].filter(Boolean).join(sep);
 }
 
-/** Short word for a badge: "Very close", "Close", "Fair", "Looser". */
-export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Very close", close: "Close", fair: "Fair", loose: "Looser" };
+/** Short word for a badge: "Very close", "Close", "Fair", "Loosely similar", "Looser". */
+export const STRENGTH_WORD: Record<MatchStrength, string> = { "very-close": "Very close", close: "Close", fair: "Fair", loosely: "Loosely similar", loose: "Looser" };
 
 /**
  * The match-strength number in plain words (DNA Daily / Game DNA). The percentile's reference is real 2025-26 games,

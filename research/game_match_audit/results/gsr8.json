@@ -286,6 +286,48 @@
     "sameTopAfterResample": 0.271,
     "n": 250
    }
+  },
+  "95/85/75/52 (fair 75-84, loosely similar 52-74)": {
+   "very close": {
+    "ordinaryShare": 0.646,
+    "exceptionalShare": 0.282,
+    "medianMeasuresWithinNoise": 10,
+    "volumeGap40Share": 0.211,
+    "sameTopAfterResample": 0.085,
+    "n": 1132
+   },
+   "close": {
+    "ordinaryShare": 0.207,
+    "exceptionalShare": 0.237,
+    "medianMeasuresWithinNoise": 9,
+    "volumeGap40Share": 0.312,
+    "sameTopAfterResample": 0.161,
+    "n": 669
+   },
+   "fair": {
+    "ordinaryShare": 0.076,
+    "exceptionalShare": 0.15,
+    "medianMeasuresWithinNoise": 8,
+    "volumeGap40Share": 0.329,
+    "sameTopAfterResample": 0.134,
+    "n": 377
+   },
+   "loosely similar": {
+    "ordinaryShare": 0.06,
+    "exceptionalShare": 0.216,
+    "medianMeasuresWithinNoise": 7,
+    "volumeGap40Share": 0.45,
+    "sameTopAfterResample": 0.221,
+    "n": 502
+   },
+   "not close": {
+    "ordinaryShare": 0.011,
+    "exceptionalShare": 0.115,
+    "medianMeasuresWithinNoise": 6,
+    "volumeGap40Share": 0.608,
+    "sameTopAfterResample": 0.271,
+    "n": 250
+   }
   }
  },
  "nearTies": [

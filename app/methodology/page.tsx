@@ -375,8 +375,8 @@ export default function MethodologyPage() {
           <li>
             <strong>Which matches are shown.</strong> The closest season, one per historical player, never the game&rsquo;s own player. When
             even the closest season is farther than 95% of closest matches were in testing, it is shown only as the &ldquo;closest
-            historical season, not a close match&rdquo;. The next two closest players are shown by the same model, each with its own
-            percentile and a plain strength label (very close 95+, close 85&ndash;94, fair 52&ndash;84, looser below 52).
+            historical season, not a close match&rdquo;. Other players&rsquo; seasons are shown beside it only when they are genuinely
+            tied with it (within a quarter of what one game can measure), each with its own percentile and a plain strength label (very close 95+, close 85&ndash;94, fair 75&ndash;84, loosely similar 52&ndash;74).
           </li>
           <li>
             <strong>Match strength: a percentile, shown in words.</strong> The reference is real 2025&ndash;26 games, each measured against
