@@ -90,7 +90,8 @@ describe("featured performances: count, fallback and edge cases", () => {
     expect(ids(featuredPerformances(tie, night))).toEqual(["TB", "TA"]);
   });
   it("shows one fallback card, the highest Game Score, on a night with no qualifier", () => {
-    const s = buildSeason([...history, ...nightGames], [...historyLines, L("0022609001", "OK1", T.LAL, 24, 5), L("0022609002", "OK2", T.NYK, 20, 9)]);
+    // (OK2's assists stay within what the season has seen: 9 assists would be a never-reached line, the rare-skill route)
+    const s = buildSeason([...history, ...nightGames], [...historyLines, L("0022609001", "OK1", T.LAL, 24, 5), L("0022609002", "OK2", T.NYK, 20, 7)]);
     const f = featuredPerformances(s, night);
     expect(ids(f)).toEqual(["OK1"]);
     expect(f[0].kind).toBe("fallback");
@@ -281,10 +282,12 @@ describe("featured intro matches the rules that chose the cards", () => {
   const f = featuredPerformances(season, night);
   it("names rare stat lines only when a card qualified by rule B", () => {
     const a = f.filter((x) => x.kind !== "rare");
-    expect(featuredIntro(f, false)).toBe(`The night\u2019s ${f.length} most impressive games, for all-around play or a rare stat line, strongest first.`);
-    expect(featuredIntro(a.slice(0, 1), false)).toBe("The night\u2019s best all-around game.");
-    expect(featuredIntro([...a, ...a].slice(0, 2), true)).toBe("The night\u2019s 2 best all-around games so far, strongest first.");
-    expect(featuredIntro(f.filter((x) => x.kind === "rare").slice(0, 1), true)).toBe("The night\u2019s most impressive game so far: a strong all-around game with a rare stat line.");
+    // Owner, Dec 30: Game Score picks are "top box-score performances", never "best all-around games".
+    expect(featuredIntro(f, false)).toBe(`The night\u2019s ${f.length} most impressive games, top box-score performances or a rare stat line, strongest first.`);
+    expect(featuredIntro(a.slice(0, 1), false)).toBe("The night\u2019s top box-score performance.");
+    expect(featuredIntro([...a, ...a].slice(0, 2), true)).toBe("The night\u2019s 2 top box-score performances so far, strongest first.");
+    expect(featuredIntro(f.filter((x) => x.kind === "rare").slice(0, 1), true)).toBe("The night\u2019s most impressive game so far: a top box-score performance with a rare stat line.");
+    for (const x of [f, a]) expect(featuredIntro(x, false)).not.toMatch(/all-around/);
   });
 });
 
@@ -327,5 +330,40 @@ describe("What made this special? follows the selection rule (owner, Dec 16)", (
     expect(x[0].label).toBe("performances this season recorded at least 23 points and 14 assists.");
     expect(x[1]).toEqual({ figure: "Top 2.4%", label: "Overall game rating this season.", kind: "rating" });
     expect(featuredReasonLine(f)).toBe("Featured for both: a rare stat line and one of the season's top-rated games.");
+  });
+});
+
+// Owner-approved Dec 30, 2026: rules A and B keep their slots; open slots go to rare rebounding, playmaking, defensive
+// or efficient-scoring lines reached by at most 0.1% of the season's games so far.
+describe("featured performances: rare-skill route", () => {
+  it("fills an open slot with a never-reached assist line, after the rule A and B cards", () => {
+    const s = buildSeason([...history, ...nightGames], [...historyLines, ...nightLines, L("0022609001", "DIMES", T.GSW, 14, 16)]);
+    const g = featuredPerformances(s, night);
+    expect(ids(g)).toEqual(["MONSTER", "H1", "DIMES"]);
+    expect(g.map((x) => x.kind)).toEqual(["exceptional", "rare", "skill"]);
+    expect(g[2].skill).toMatchObject({ key: "ast", value: 16, matching: 1 });
+    expect(featuredTakeaway(g[2])).toBe("The season's only performance with at least 16 assists.");
+    expect(featuredWhy(g[2])).toMatch(/^The season's only performance with at least 16 assists\. Lines reached by at most 0\.1%/);
+    expect(featuredIntro(g, false)).toBe("The night\u2019s 3 standout games: top box-score performances and rare playmaking lines.");
+  });
+  it("never displaces a rule A or B card, and features nobody twice", () => {
+    const three = [L("0022609001", "A1", T.LAL, 52, 8), L("0022609002", "A2", T.NYK, 51, 8)];
+    const s = buildSeason([...history, ...nightGames], [...historyLines, ...nightLines, ...three, L("0022609001", "DIMES", T.GSW, 14, 16)]);
+    const g = featuredPerformances(s, night);
+    expect(g.map((x) => x.kind).every((k) => k !== "skill")).toBe(true);
+    expect(new Set(ids(g)).size).toBe(g.length);
+  });
+  it("replaces the fallback when a rare skill line is the only qualifier", () => {
+    const s = buildSeason([...history, ...nightGames], [...historyLines, L("0022609001", "OK1", T.LAL, 24, 5), L("0022609002", "OK2", T.NYK, 20, 9)]);
+    const g = featuredPerformances(s, night);
+    expect(ids(g)).toEqual(["OK2"]);
+    expect(g[0].kind).toBe("skill");
+    expect(featuredIntro(g, false)).toBe("The night\u2019s standout game: a rare playmaking line.");
+  });
+  it("is left out of Standouts like every featured line", () => {
+    const s = buildSeason([...history, ...nightGames], [...historyLines, ...nightLines, L("0022609001", "DIMES", T.GSW, 14, 16)]);
+    const g = featuredPerformances(s, night);
+    const st = standoutPerformancesOn(s, night, 10, g.map((x) => ({ gameId: x.performance.line.gameId, playerId: x.performance.line.playerId })));
+    expect(st.map((x) => x.line.playerId)).not.toContain("DIMES");
   });
 });

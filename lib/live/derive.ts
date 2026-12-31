@@ -289,13 +289,40 @@ export const FEATURED_RULE = {
   /** ... and a Standout line (existing rarity count, unchanged) matched by at most 0.1% of those games. */
   rareShare: 0.001,
   maxCards: 3,
+  /**
+   * Rare-skill route (owner-approved Dec 30, 2026; research/daily_selection/compare.audit.ts): cards chosen by rules A
+   * and B keep their slots; any slot left (up to maxCards) goes to a line whose rebounds, assists, steals plus blocks,
+   * or points over par was reached by at most this share of the season's player games so far.
+   */
+  skillShare: 0.001,
   /** Early season: until the season has this many player games, percentiles are unstable and one fallback card is shown. */
   minPool: 1000,
 } as const;
 
+export type SkillKey = "reb" | "ast" | "stocks" | "efficiency";
+export interface FeaturedSkill {
+  key: SkillKey;
+  /** The line's value: rebounds, assists, steals plus blocks, or points over par (one decimal). */
+  value: number;
+  /** Player games this season through the date at or above that value (this one included). */
+  matching: number;
+  pool: number;
+}
+/** Points over par: points minus what the season's league scoring per shooting attempt would give on his attempts. */
+const shootingAttempts = (l: PlayerGameLine) => (l.fga ?? 0) + 0.44 * (l.fta ?? 0);
+const skillValue = (k: SkillKey, l: PlayerGameLine, perAttempt: number): number | null => {
+  if (k === "reb") return l.reb ?? null;
+  if (k === "ast") return l.ast ?? null;
+  if (k === "stocks") return l.stl == null || l.blk == null ? null : l.stl + l.blk;
+  return l.pts == null || l.fga == null || l.fta == null ? null : Math.round((l.pts - perAttempt * shootingAttempts(l)) * 10) / 10;
+};
+export const SKILL_KEYS: readonly SkillKey[] = ["reb", "ast", "stocks", "efficiency"];
+
 export interface FeaturedStory {
-  /** exceptional = rule A; rare = rule B (and not A); fallback = nobody qualified, or too early in the season */
-  kind: "exceptional" | "rare" | "fallback";
+  /** exceptional = rule A; rare = rule B (and not A); skill = the rare-skill route; fallback = nobody qualified, or too early in the season */
+  kind: "exceptional" | "rare" | "skill" | "fallback";
+  /** The rare-skill line that selected the card (kind "skill" only): its value and how many games reached it. */
+  skill: FeaturedSkill | null;
   performance: Performance;
   gameScore: number;
   /** Share (0-100) of this season's player games through the date with a lower Game Score. */
@@ -325,11 +352,12 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
   const candidates = finalLinesOn(s, date).filter((p) => played(p.line) && gameScore(p.line) != null);
   if (!candidates.length) return [];
   const scores: number[] = [];
+  const poolLines: PlayerGameLine[] = [];
   for (const g of s.games) {
     if (g.date > date || !hasFinalScore(g) || !COMPETITIVE.includes(g.type)) continue;
     for (const l of seasonIndex(s).linesByGame.get(g.id) ?? []) {
       const gs = played(l) ? gameScore(l) : null;
-      if (gs != null) scores.push(gs);
+      if (gs != null) { scores.push(gs); poolLines.push(l); }
     }
   }
   scores.sort((a, b) => a - b);
@@ -349,8 +377,28 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
     (y.gs - x.gs) || ((x.standout?.matching ?? Infinity) - (y.standout?.matching ?? Infinity)) || x.p.line.playerId.localeCompare(y.p.line.playerId);
   rows.sort(order);
   const early = scores.length < FEATURED_RULE.minPool;
-  const qualified = early ? [] : rows.filter((r) => r.kind);
-  const chosen = qualified.length ? qualified.slice(0, FEATURED_RULE.maxCards) : [{ ...rows[0], kind: "fallback" as const }];
+  const qualified: ((typeof rows)[number] & { skill?: FeaturedSkill | null })[] = (early ? [] : rows.filter((r) => r.kind)).slice(0, FEATURED_RULE.maxCards);
+  // Rare-skill route: open slots go to the rarest rebounding, playmaking, defensive or efficient-scoring lines (one per
+  // player; never a player already featured), rarest first, then Game Score. A missing count never qualifies.
+  if (!early && qualified.length < FEATURED_RULE.maxCards) {
+    const perAttempt = poolLines.reduce((a, l) => a + (l.pts ?? 0), 0) / Math.max(1e-9, poolLines.reduce((a, l) => a + shootingAttempts(l), 0));
+    const sortedBy = new Map(SKILL_KEYS.map((k) => [k, poolLines.map((l) => skillValue(k, l, perAttempt)).filter((v): v is number => v != null).sort((a, b) => a - b)]));
+    const atLeast = (arr: number[], x: number) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; } return arr.length - lo; };
+    const taken = new Set(qualified.map((r) => r.p.line.playerId));
+    const extra = rows.flatMap((r) => {
+      if (taken.has(r.p.line.playerId)) return [];
+      let best: FeaturedSkill | null = null;
+      for (const k of SKILL_KEYS) {
+        const v = skillValue(k, r.p.line, perAttempt);
+        if (v == null || v <= 0) continue;
+        const matching = atLeast(sortedBy.get(k)!, v);
+        if (matching / scores.length <= FEATURED_RULE.skillShare && (!best || matching < best.matching)) best = { key: k, value: v, matching, pool: scores.length };
+      }
+      return best ? [{ ...r, kind: "skill" as const, skill: best }] : [];
+    }).sort((a, b) => a.skill.matching - b.skill.matching || b.gs - a.gs || a.p.line.playerId.localeCompare(b.p.line.playerId));
+    qualified.push(...extra.slice(0, FEATURED_RULE.maxCards - qualified.length));
+  }
+  const chosen = qualified.length ? qualified : [{ ...rows[0], kind: "fallback" as const }];
   return chosen.map((r) => {
     const base = pregameBaseline(s, r.p.line.playerId, date, r.p.line.type, ["pts"]);
     const avg = base.values.pts;
@@ -358,7 +406,7 @@ export function featuredPerformances(s: LiveSeason, date: string): FeaturedStory
     const series = (seasonIndex(s).linesByPlayer.get(r.p.line.playerId) ?? [])
       .filter((l) => l.type === r.p.line.type && l.date <= date)
       .map((l) => ({ gameId: l.gameId, date: l.date, pts: l.pts, current: l.gameId === r.p.line.gameId, oppTeamId: l.oppTeamId ?? null, home: l.home ?? null }));
-    return { kind: r.kind!, performance: r.p, gameScore: r.gs, percentile: r.percentile, higher: r.higher, standout: r.standout, pool: scores.length, baseline: base, delta, series };
+    return { kind: r.kind!, skill: ("skill" in r ? r.skill : null) ?? null, performance: r.p, gameScore: r.gs, percentile: r.percentile, higher: r.higher, standout: r.standout, pool: scores.length, baseline: base, delta, series };
   });
 }
 
@@ -386,6 +434,17 @@ function percentText(f: Pick<FeaturedStory, "higher" | "pool">): string {
   return v < 10 ? `${(100 - v).toFixed(1)}%` : `${100 - v}%`;
 }
 
+/** The rare-skill wording: the line itself ("22 rebounds", "9 steals and blocks", "21.4 points over par"). */
+export function skillLine(k: FeaturedSkill): string {
+  if (k.key === "reb") return `${k.value} rebound${k.value === 1 ? "" : "s"}`;
+  if (k.key === "ast") return `${k.value} assist${k.value === 1 ? "" : "s"}`;
+  if (k.key === "stocks") return `${k.value} steals and blocks combined`;
+  return `${k.value.toFixed(1)} points more than league-average shooting would score on his shots`;
+}
+const SKILL_TAG: Record<SkillKey, string> = { reb: "Rare rebounding night", ast: "Rare playmaking night", stocks: "Rare defensive night", efficiency: "Rare efficient-scoring night" };
+const SKILL_NOUN: Record<SkillKey, string> = { reb: "rebounding", ast: "playmaking", stocks: "defensive", efficiency: "efficient-scoring" };
+const skillRarity = (k: FeaturedSkill) => (k.matching === 1 ? `The season's only performance with at least ${skillLine(k)}.` : `Only ${fmtInt(k.matching)} of the season's ${fmtInt(k.pool)} performances reached at least ${skillLine(k)}.`);
+
 /** Plain one-line description of Game Score for "What made this special?" (owner, Dec 16; exact rules sit below it). */
 export const GAME_SCORE_PLAIN = "We use Game Score to rate a player's whole game: scoring, rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls.";
 
@@ -405,7 +464,10 @@ export interface FeaturedInsight {
  */
 export function featuredInsights(f: FeaturedStory): FeaturedInsight[] {
   const out: FeaturedInsight[] = [];
-  if (f.kind === "fallback") {
+  if (f.kind === "skill" && f.skill) {
+    const m = f.skill.matching;
+    out.push({ figure: m === 1 ? "Only one" : `Only ${fmtInt(m)}`, label: `${m === 1 ? "performance" : "performances"} this season reached at least ${skillLine(f.skill)}.`, kind: "rarity" });
+  } else if (f.kind === "fallback") {
     out.push({ figure: "Best of the night", label: f.higher === 0 ? "Highest overall game rating tonight, and the season's best so far." : "Highest overall game rating tonight.", kind: "pick" });
   } else if (f.kind === "rare" && f.standout) {
     const m = f.standout.matching;
@@ -427,6 +489,7 @@ export function featuredInsights(f: FeaturedStory): FeaturedInsight[] {
  *  it, nothing else. Rule B names both requirements; points above his average never appears here (context only). */
 export function featuredReasonTag(f: FeaturedStory): string {
   if (f.kind === "fallback") return "Best of the night";
+  if (f.kind === "skill" && f.skill) return SKILL_TAG[f.skill.key];
   const top = f.higher === 0 ? "#1 this season so far" : `Top ${featuredTopShare(f)} this season`;
   if (f.kind === "rare" && f.standout) return `Rare stat line + ${f.higher === 0 ? "#1 this season so far" : `top ${featuredTopShare(f)} this season`}`;
   return top;
@@ -435,6 +498,7 @@ export function featuredReasonTag(f: FeaturedStory): string {
 /** Why the card was chosen, in one plain sentence under the figures (rule B says both requirements were met). */
 export function featuredReasonLine(f: FeaturedStory): string | null {
   if (f.kind === "rare") return "Featured for both: a rare stat line and one of the season's top-rated games.";
+  if (f.kind === "skill" && f.skill) return `Featured for a rare ${SKILL_NOUN[f.skill.key]} line, not for its overall rating.`;
   if (f.kind === "fallback") return f.pool < FEATURED_RULE.minPool ? "Early in the season, the night's best game is featured." : "Nobody met the usual featuring requirements tonight, so the night's best game is featured.";
   return null;
 }
@@ -451,6 +515,10 @@ export function standoutReachedList(s: StandoutPerformance): string {
  */
 export function featuredWhy(f: FeaturedStory): string {
   const gs = `Game Score ${f.gameScore.toFixed(1)}`;
+  if (f.kind === "skill" && f.skill) {
+    const k = f.skill;
+    return `${skillRarity(k)} Lines reached by at most 0.1% of the season's games can fill a featured slot left open by the overall rating.${k.key === "efficiency" ? " Points over par compare his points with what the season's league scoring per shooting attempt would give on the same attempts." : ""} ${gs}.`;
+  }
   if (f.kind === "fallback") {
     return f.pool < FEATURED_RULE.minPool
       ? `${gs}, the night's highest. Early in the season one performance is featured until there are enough games to compare.`
@@ -479,6 +547,7 @@ export function featuredTakeaway(f: FeaturedStory): string {
     const rare = m === 1 ? `The season's only performance with ${list}.` : `Only ${fmtInt(m)} performances this season recorded at least ${list}.`;
     return `${rare} Overall, better than ${percentText(f)} of the season's performances.`;
   }
+  if (f.kind === "skill" && f.skill) return skillRarity(f.skill);
   if (f.kind === "exceptional") {
     if (f.higher === 0) return `The best performance of the season so far, out of ${fmtInt(f.pool)}.`;
     return `Only ${f.higher === 1 ? "one" : fmtInt(f.higher)} of the season's ${fmtInt(f.pool)} performances earned a higher overall rating.`;
@@ -495,11 +564,21 @@ export function featuredTakeaway(f: FeaturedStory): string {
 export function featuredIntro(stories: FeaturedStory[], incomplete: boolean): string {
   const n = stories.length;
   const soFar = incomplete ? " so far" : "";
+  // Owner, Dec 30: Game Score picks are "top box-score performances", not "all-around" games (scoring is most of it).
   const rare = stories.some((f) => f.kind === "rare");
-  if (n === 1) return rare ? `The night’s most impressive game${soFar}: a strong all-around game with a rare stat line.` : `The night’s best all-around game${soFar}.`;
+  const skills = [...new Set(stories.flatMap((f) => (f.kind === "skill" && f.skill ? [SKILL_NOUN[f.skill.key]] : [])))];
+  const skillList = skills.length === 1 ? skills[0] : `${skills.slice(0, -1).join(", ")} and ${skills[skills.length - 1]}`;
+  if (n === 1) {
+    if (skills.length) return `The night’s standout game${soFar}: a rare ${skillList} line.`;
+    return rare ? `The night’s most impressive game${soFar}: a top box-score performance with a rare stat line.` : `The night’s top box-score performance${soFar}.`;
+  }
+  if (skills.length) {
+    const lead = stories.some((f) => f.kind === "exceptional" || f.kind === "rare") ? "top box-score performances and " : "";
+    return `The night’s ${n} standout games${soFar}: ${lead}rare ${skillList} lines.`;
+  }
   return rare
-    ? `The night’s ${n} most impressive games${soFar}, for all-around play or a rare stat line, strongest first.`
-    : `The night’s ${n} best all-around games${soFar}, strongest first.`;
+    ? `The night’s ${n} most impressive games${soFar}, top box-score performances or a rare stat line, strongest first.`
+    : `The night’s ${n} top box-score performances${soFar}, strongest first.`;
 }
 
 export interface TrendRow {

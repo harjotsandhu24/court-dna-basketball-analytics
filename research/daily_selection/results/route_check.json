@@ -1,0 +1,275 @@
+{
+ "kinds": {
+  "fallback": 85,
+  "rare": 68,
+  "skill": 39,
+  "exceptional": 110
+ },
+ "skillDates": [
+  {
+   "date": "2025-10-27",
+   "cards": [
+    "rare: Lauri Markkanen",
+    "rare: Nikola Jokić",
+    "skill: Trae Young (17 assists, 1/1197)"
+   ]
+  },
+  {
+   "date": "2025-11-01",
+   "cards": [
+    "skill: Cade Cunningham (18 assists, 1/1933)"
+   ]
+  },
+  {
+   "date": "2025-11-14",
+   "cards": [
+    "exceptional: James Harden",
+    "exceptional: Stephen Curry",
+    "skill: Giannis Antetokounmpo (18 assists, 2/4156)"
+   ]
+  },
+  {
+   "date": "2025-11-19",
+   "cards": [
+    "skill: Donovan Clingan (21 rebounds, 2/4917)"
+   ]
+  },
+  {
+   "date": "2025-11-20",
+   "cards": [
+    "exceptional: Tyrese Maxey",
+    "rare: Ryan Rollins",
+    "skill: Nickeil Alexander-Walker (16.2 points more than league-average shooting would score on his shots, 5/5004)"
+   ]
+  },
+  {
+   "date": "2025-11-23",
+   "cards": [
+    "exceptional: Shai Gilgeous-Alexander",
+    "rare: Ivica Zubac",
+    "skill: Andre Drummond (24 rebounds, 1/5532)"
+   ]
+  },
+  {
+   "date": "2025-11-26",
+   "cards": [
+    "exceptional: Shai Gilgeous-Alexander",
+    "skill: Vince Williams Jr. (17 assists, 4/6010)"
+   ]
+  },
+  {
+   "date": "2025-12-01",
+   "cards": [
+    "exceptional: Alperen Sengun",
+    "rare: Nikola Jokić",
+    "skill: Cade Cunningham (9 steals and blocks combined, 4/6767)"
+   ]
+  },
+  {
+   "date": "2025-12-18",
+   "cards": [
+    "exceptional: Luka Dončić",
+    "exceptional: Jalen Johnson",
+    "skill: Herbert Jones (9 steals and blocks combined, 5/8779)"
+   ]
+  },
+  {
+   "date": "2025-12-27",
+   "cards": [
+    "exceptional: Nikola Jokić",
+    "rare: Karl-Anthony Towns",
+    "skill: Andrew Nembhard (16 assists, 10/10196)"
+   ]
+  },
+  {
+   "date": "2025-12-28",
+   "cards": [
+    "exceptional: Kawhi Leonard",
+    "rare: Scottie Barnes",
+    "skill: Alex Sarr (8 steals and blocks combined, 9/10325)"
+   ]
+  },
+  {
+   "date": "2025-12-31",
+   "cards": [
+    "skill: Chet Holmgren (8 steals and blocks combined, 10/10858)"
+   ]
+  },
+  {
+   "date": "2026-01-04",
+   "cards": [
+    "skill: Jamal Murray (16 assists, 11/11508)"
+   ]
+  },
+  {
+   "date": "2026-01-07",
+   "cards": [
+    "exceptional: Shai Gilgeous-Alexander",
+    "rare: Luka Dončić",
+    "skill: Jamal Murray (17 assists, 6/12066)"
+   ]
+  },
+  {
+   "date": "2026-01-10",
+   "cards": [
+    "skill: John Collins (8 steals and blocks combined, 11/12470)"
+   ]
+  },
+  {
+   "date": "2026-01-15",
+   "cards": [
+    "skill: Karl-Anthony Towns (20 rebounds, 10/13317)"
+   ]
+  },
+  {
+   "date": "2026-01-16",
+   "cards": [
+    "skill: Jaylon Tyson (16.2 points more than league-average shooting would score on his shots, 9/13436)"
+   ]
+  },
+  {
+   "date": "2026-01-27",
+   "cards": [
+    "skill: Donovan Clingan (20 rebounds, 11/15153)",
+    "skill: Alex Sarr (8 steals and blocks combined, 13/15153)"
+   ]
+  },
+  {
+   "date": "2026-01-28",
+   "cards": [
+    "rare: OG Anunoby",
+    "rare: Victor Wembanyama",
+    "skill: Karl-Anthony Towns (22 rebounds, 4/15356)"
+   ]
+  },
+  {
+   "date": "2026-01-30",
+   "cards": [
+    "exceptional: Luka Dončić",
+    "skill: Karl-Anthony Towns (20 rebounds, 13/15728)"
+   ]
+  },
+  {
+   "date": "2026-02-01",
+   "cards": [
+    "exceptional: Jarrett Allen",
+    "exceptional: Shai Gilgeous-Alexander",
+    "skill: Victor Wembanyama (9 steals and blocks combined, 7/16081)"
+   ]
+  },
+  {
+   "date": "2026-02-03",
+   "cards": [
+    "skill: Isaiah Collier (22 assists, 1/16378)"
+   ]
+  },
+  {
+   "date": "2026-02-09",
+   "cards": [
+    "skill: Toumani Camara (15.1 points more than league-average shooting would score on his shots, 15/17329)"
+   ]
+  },
+  {
+   "date": "2026-02-11",
+   "cards": [
+    "skill: Sam Merrill (17.6 points more than league-average shooting would score on his shots, 7/17718)"
+   ]
+  },
+  {
+   "date": "2026-02-21",
+   "cards": [
+    "skill: Matas Buzelis (8 steals and blocks combined, 18/18329)"
+   ]
+  },
+  {
+   "date": "2026-02-27",
+   "cards": [
+    "exceptional: Jalen Duren",
+    "skill: Chet Holmgren (21 rebounds, 7/19321)"
+   ]
+  },
+  {
+   "date": "2026-03-03",
+   "cards": [
+    "rare: Anthony Edwards",
+    "skill: Victor Wembanyama (9 steals and blocks combined, 8/19983)"
+   ]
+  },
+  {
+   "date": "2026-03-05",
+   "cards": [
+    "exceptional: Victor Wembanyama",
+    "skill: Kel'el Ware (12 steals and blocks combined, 1/20312)",
+    "skill: Julian Reese (20 rebounds, 17/20312)"
+   ]
+  },
+  {
+   "date": "2026-03-13",
+   "cards": [
+    "exceptional: Anthony Edwards",
+    "rare: Donovan Clingan",
+    "skill: Mitchell Robinson (22 rebounds, 5/21654)"
+   ]
+  },
+  {
+   "date": "2026-03-18",
+   "cards": [
+    "rare: Luka Dončić",
+    "skill: Taylor Hendricks (9 steals and blocks combined, 11/22497)"
+   ]
+  },
+  {
+   "date": "2026-03-19",
+   "cards": [
+    "exceptional: Luka Dončić",
+    "exceptional: VJ Edgecombe",
+    "skill: Josh Giddey (19 assists, 2/22664)"
+   ]
+  },
+  {
+   "date": "2026-03-21",
+   "cards": [
+    "exceptional: Darius Garland",
+    "rare: Bam Adebayo",
+    "skill: Isaiah Hartenstein (20 rebounds, 21/22989)"
+   ]
+  },
+  {
+   "date": "2026-03-23",
+   "cards": [
+    "exceptional: Alperen Sengun",
+    "skill: Toumani Camara (17.5 points more than league-average shooting would score on his shots, 8/23328)"
+   ]
+  },
+  {
+   "date": "2026-03-25",
+   "cards": [
+    "exceptional: Jamal Murray",
+    "rare: Nikola Jokić",
+    "skill: Victor Wembanyama (10 steals and blocks combined, 3/23661)"
+   ]
+  },
+  {
+   "date": "2026-04-10",
+   "cards": [
+    "exceptional: Amen Thompson",
+    "exceptional: Victor Wembanyama",
+    "skill: Oscar Tshiebwe (22 rebounds, 6/26356)"
+   ]
+  },
+  {
+   "date": "2026-04-12",
+   "cards": [
+    "rare: Joan Beringer",
+    "rare: Oscar Tshiebwe",
+    "skill: Ryan Nembhard (23 assists, 1/26667)"
+   ]
+  },
+  {
+   "date": "2026-05-04",
+   "cards": [
+    "skill: Victor Wembanyama (12 steals and blocks combined, 2/27906)"
+   ]
+  }
+ ]
+}
