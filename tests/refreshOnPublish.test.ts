@@ -52,10 +52,13 @@ describe("refresh on publish", () => {
   });
   it("the check refreshes only for a publication not seen before; the daily run is unconditional and protected", () => {
     const r = fs.readFileSync("app/api/cron/refresh/route.ts", "utf8");
-    expect(r).toMatch(/searchParams\.get\("check"\) === "1"/);
+    expect(r).toMatch(/url\.search === "\?check=1"/);
     expect(r).toMatch(/readMetadata\(undefined, true\)/);
     expect(r).toMatch(/\["source-publication", stamp\]/);
     expect(r).toMatch(/if \(!cronAuthorized\(req\.headers\)\) return new Response\("Forbidden", \{ status: 403 \}\);\n  return refresh\("daily"\);/);
+    // Scraper-proof: the check is cached at the CDN and any other query string is refused before any work.
+    expect(r).toMatch(/"cache-control": "public, max-age=0, s-maxage=240"/);
+    expect(r).toMatch(/if \(url\.search && url\.search !== "\?check=1"\) return new Response\("Bad request", \{ status: 400/);
     const wf = fs.readFileSync(".github/workflows/refresh-check.yml", "utf8");
     expect(wf).toMatch(/cron: "\*\/15 \* \* \* \*"/);
     expect(wf).toMatch(/api\/cron\/refresh\?check=1/);
