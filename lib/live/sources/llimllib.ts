@@ -33,20 +33,36 @@ const CACHE_WARN_BYTES = 1.8 * 1024 * 1024;
  * full rebuild). A completed season's files never change, so they are kept until the next deployment instead of being
  * downloaded again every 15 minutes.
  */
-export function isArchiveSeasonUrl(url: string, now: Date = new Date()): boolean {
-  const m = /season=(\d{4})/.exec(url);
-  if (!m) return false;
+export function isArchiveSeason(season: number, now: Date = new Date()): boolean {
   // The NBA season ending in year Y is keyed Y; it is complete once October of Y has arrived.
   const current = now.getUTCMonth() >= 9 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-  return Number(m[1]) < current;
+  return season < current;
 }
+export function isArchiveSeasonUrl(url: string, now: Date = new Date()): boolean {
+  const m = /season=(\d{4})/.exec(url);
+  return !!m && isArchiveSeason(Number(m[1]), now);
+}
+/** Tag for current-season data: marked stale when the source publishes (app/api/cron/refresh). */
+export const CURRENT_TAG = "live-source";
+/** Tag for completed seasons: never marked stale, so those pages stay cached until the next deployment. */
+export const ARCHIVE_TAG = "live-source-archive";
+const ARCHIVE_INIT = { next: { revalidate: false, tags: [ARCHIVE_TAG] } } as RequestInit;
 const cached = (url = ""): RequestInit =>
-  (isArchiveSeasonUrl(url)
-    ? { next: { revalidate: false, tags: ["live-source-archive"] } }
-    : { next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: ["live-source"] } }) as RequestInit;
+  (isArchiveSeasonUrl(url) ? ARCHIVE_INIT : { next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: [CURRENT_TAG] } }) as RequestInit;
 
 export interface SourceMetadata {
   datasets: Record<string, { updated?: string; first_season?: number; last_season?: number }>;
+}
+
+/**
+ * Identifies one publication of the source: every dataset's "updated" time, in a stable order. A new value means new
+ * data; the same value means nothing changed.
+ */
+export function publicationStamp(meta: SourceMetadata): string {
+  return Object.keys(meta.datasets)
+    .sort()
+    .map((k) => `${k}=${meta.datasets[k]?.updated ?? ""}`)
+    .join("|");
 }
 
 /**
@@ -123,9 +139,9 @@ export const loadState = { servedStale: false };
  * the last good copy. Only successful responses are stored, so that copy is the last file that downloaded
  * completely.
  */
-async function fetchSourceFile(url: string): Promise<Response> {
+async function fetchSourceFile(url: string, init: RequestInit = cached(url)): Promise<Response> {
   try {
-    return await fetchWithRetry(url, cached(url));
+    return await fetchWithRetry(url, init);
   } catch (e) {
     rethrowFrameworkSignal(e);
     if (!(e instanceof LiveDataError) || (e.reason !== "source_unreachable" && e.reason !== "rate_limited")) throw e;
@@ -145,8 +161,14 @@ async function fetchSourceFile(url: string): Promise<Response> {
   }
 }
 
-export async function readMetadata(): Promise<SourceMetadata> {
-  const res = await fetchSourceFile(`${baseUrl()}/metadata.json`);
+/**
+ * A completed season's page reads the metadata under the archive tag, so refreshing the current season never
+ * regenerates it. `fresh` skips every cache (the refresh job's check for newly published data).
+ */
+export async function readMetadata(season?: number, fresh = false): Promise<SourceMetadata> {
+  const url = `${baseUrl()}/metadata.json`;
+  const init = fresh ? ({ cache: "no-store" } as RequestInit) : season != null && isArchiveSeason(season) ? ARCHIVE_INIT : cached(url);
+  const res = fresh ? await fetchWithRetry(url, init) : await fetchSourceFile(url, init);
   let body: unknown;
   try {
     body = await res.json();

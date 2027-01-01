@@ -5,7 +5,7 @@ import { leagueDateOf } from "@/lib/live/dates";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 
-export const revalidate = 21600; // matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
+export const revalidate = false; // Jan 2027 (Hobby budget): rebuilt only when the source publishes (lib/live/refreshTag.ts, app/api/cron/refresh); completed seasons stay cached.
 
 /** No seasons are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

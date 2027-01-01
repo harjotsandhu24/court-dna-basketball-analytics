@@ -5,11 +5,11 @@ import { LiveDataError, type LiveUnavailableReason } from "./types";
 import { rethrowFrameworkSignal } from "./sources/llimllib";
 
 /**
- * Live pages regenerate at most every 6 hours (Jan 2027, Vercel Hobby budget; was 15 minutes). The source publishes every
- * 30 minutes overnight and rebuilds fully at 12:43 UTC; a daily job (app/api/cron/refresh) marks every current-season
- * page stale right after that rebuild, so the morning edition is current. Completed seasons' data never changes.
+ * Live pages and routes are regenerated only when the source publishes new data (Jan 2027, Vercel Hobby budget; was every
+ * 15 minutes): app/api/cron/refresh checks the source every 15 minutes (a free GitHub Actions schedule) and, once a day,
+ * Vercel's own cron refreshes unconditionally. Each page carries its refresh tag (lib/live/refreshTag.ts); completed
+ * seasons' pages carry the archive tag, which is never marked stale.
  */
-export const LIVE_REVALIDATE_SECONDS = 21600;
 
 export type LoadResult = { ok: true; season: AssembledSeason } | { ok: false; reason: LiveUnavailableReason; message: string };
 
@@ -21,7 +21,7 @@ function isBuildPhase(): boolean {
  * Loads the season for a page. A failure (after the data layer has already fallen back to this instance's
  * last validated season, when it has one) renders the explicit unavailable state rather than an error page,
  * during `next build` too, so a source outage can never fail a deploy or show a blank error. That state is
- * regenerated like any page (at most six hours later, or at the next morning refresh). "disabled" and "offseason" are states, not failures.
+ * regenerated when the source next publishes (a failed load always carries the current-season tag). "disabled" and "offseason" are states, not failures.
  */
 export async function loadLive(season?: number): Promise<LoadResult> {
   try {

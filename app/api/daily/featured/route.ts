@@ -23,7 +23,7 @@ const noStore = { "cache-control": "no-store" };
 
 /**
  * DNA Daily's lead featured performance from the latest completed night, as JSON (see lib/live/featuredFeed.ts).
- * Read-only; regenerated at most hourly (and each morning by the refresh job). 404 when current-season data is off or no night is complete yet. When the
+ * Read-only; regenerated at most hourly (and whenever the source publishes). 404 when current-season data is off or no night is complete yet. When the
  * source can't be reached the regeneration fails, so the last good feed keeps being served (503 only before any exists).
  */
 export async function GET() {

@@ -22,15 +22,15 @@ describe("Hobby budget", () => {
       expect(src(p)).toMatch(/export function generateStaticParams\(\) \{\n  return \[\];/);
     }
   });
-  it("live pages regenerate at most every 6 hours (home and the portfolio feed hourly), refreshed each morning by cron", () => {
-    for (const p of ["app/daily/[date]/page.tsx", "app/game/[gameId]/page.tsx", "app/players/[playerKey]/current/page.tsx", "app/api/daily/calendar/[season]/route.ts", "app/api/live/shots/[playerKey]/[window]/route.ts", "app/api/live/game-shooting/[gameId]/[playerId]/route.ts", "app/api/live/season/[playerId]/route.ts"]) expect(src(p)).toMatch(/export const revalidate = 21600;/);
+  it("live pages are rebuilt only when the source publishes (home and the portfolio feed hourly); daily cron backstop", () => {
+    for (const p of ["app/daily/[date]/page.tsx", "app/game/[gameId]/page.tsx", "app/players/[playerKey]/current/page.tsx", "app/api/daily/calendar/[season]/route.ts", "app/api/live/shots/[playerKey]/[window]/route.ts", "app/api/live/game-shooting/[gameId]/[playerId]/route.ts", "app/api/live/season/[playerId]/route.ts"]) expect(src(p)).toMatch(/export const revalidate = false;/);
     for (const p of ["app/page.tsx", "app/api/daily/featured/route.ts"]) expect(src(p)).toMatch(/export const revalidate = 3600;/);
     const cron = JSON.parse(src("vercel.json")).crons;
     expect(cron).toEqual([{ path: "/api/cron/refresh", schedule: "15 13 * * *" }]);
     expect(REFRESH_TAGS).toEqual(["live-source", "season-shooting", "style-match"]);
     expect(src("app/api/cron/refresh/route.ts")).toMatch(/revalidateTag\(tag, "max"\)/);
   });
-  it("the refresh job only answers Vercel's cron", () => {
+  it("the unconditional refresh only answers Vercel's cron", () => {
     const h = (o: Record<string, string>) => new Headers(o);
     expect(cronAuthorized(h({ authorization: "Bearer s3" }), "s3")).toBe(true);
     expect(cronAuthorized(h({ authorization: "Bearer nope", "user-agent": "vercel-cron/1.0" }), "s3")).toBe(false);

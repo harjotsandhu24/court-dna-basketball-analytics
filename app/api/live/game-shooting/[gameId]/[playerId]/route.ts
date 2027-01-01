@@ -3,7 +3,7 @@ import { gameShootingFor } from "@/lib/live/gameShootingServer";
 import { parseGameId } from "@/lib/live/ids";
 import { LiveDataError } from "@/lib/live/types";
 
-export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
+export const revalidate = false; // Jan 2027 (Hobby budget): rebuilt only when the source publishes (lib/live/refreshTag.ts, app/api/cron/refresh); completed seasons stay cached.
 
 export async function generateStaticParams() {
   return [];

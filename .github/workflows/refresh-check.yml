@@ -1,0 +1,17 @@
+# Refreshes COURT DNA's current-season pages soon after the data source publishes new results (Jan 2027, Vercel Hobby
+# budget). Every 15 minutes it asks the site whether the source has published; the site rebuilds pages only when it has.
+# Free: this repository is public, so GitHub Actions minutes are not billed. No secret is needed (see
+# app/api/cron/refresh/route.ts). GitHub may start scheduled runs a few minutes late.
+name: Refresh check
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ask the site to refresh if the source published
+        run: curl -fsS --max-time 60 "https://courtdna.harjotsandhu.com/api/cron/refresh?check=1"

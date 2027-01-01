@@ -7,7 +7,8 @@ import { seasonSpan, type CalendarRange } from "./calendar";
 /**
  * The calendar's supported range, read from the data source rather than hard-coded: the seasons every DNA Daily table
  * covers (source metadata), then the first and last competitive game dates on those seasons' schedules.
- * Cached for six hours; the range only grows when the source adds a season or extends a schedule.
+ * Cached until the source next publishes (current-season tag); the range only grows when the source adds a season or
+ * extends a schedule.
  */
 async function computeRange(): Promise<CalendarRange | null> {
   const meta = await llimllib.readMetadata();
@@ -24,4 +25,4 @@ async function computeRange(): Promise<CalendarRange | null> {
   return { earliest: first[0], latest: last[last.length - 1], ...span };
 }
 
-export const calendarRange = unstable_cache(computeRange, ["daily-calendar-range", "1"], { revalidate: 6 * 3600 });
+export const calendarRange = unstable_cache(computeRange, ["daily-calendar-range", "1"], { revalidate: false, tags: [llimllib.CURRENT_TAG] });

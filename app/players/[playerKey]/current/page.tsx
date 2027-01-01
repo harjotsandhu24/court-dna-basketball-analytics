@@ -32,7 +32,7 @@ function possessive(name: string): string {
 /** Each linked player's latest season with a COURT DNA profile (scripts/build_latest_profile_seasons.py). */
 const LATEST_PROFILE = latestProfile as Record<string, number>;
 
-export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
+export const revalidate = false; // Jan 2027 (Hobby budget): rebuilt only when the source publishes (lib/live/refreshTag.ts, app/api/cron/refresh); completed seasons stay cached.
 
 /** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

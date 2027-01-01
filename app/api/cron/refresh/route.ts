@@ -1,17 +1,51 @@
-import { revalidateTag } from "next/cache";
-import { cronAuthorized, REFRESH_TAGS } from "@/lib/cronRefresh";
+import { revalidateTag, unstable_cache } from "next/cache";
+import { cronAuthorized, publicationStamp, REFRESH_TAGS } from "@/lib/cronRefresh";
+import { readMetadata } from "@/lib/live/sources/llimllib";
 
 /**
- * Daily morning refresh (Jan 2027, Vercel Hobby budget). Live pages now regenerate at most every six hours instead of
- * every 15 minutes, so this job (vercel.json, 13:15 UTC, just after the source's 12:43 UTC full rebuild) marks every
- * current-season page and computation stale. Each page is then regenerated once, on its next visit, with the night's
- * final data. Completed seasons are not touched. Vercel calls it with `Authorization: Bearer $CRON_SECRET` when that
- * variable is set; without it only Vercel's cron user agent is accepted. Marking data stale twice is harmless.
+ * Refreshes current-season pages when the source publishes (Jan 2027, Vercel Hobby budget). Live pages are not rebuilt
+ * on a timer; they carry a refresh tag (lib/live/refreshTag.ts) that this route marks stale. Each page is then rebuilt
+ * once, on its next visit. Completed seasons carry a different tag and are never touched.
+ *
+ * - `?check=1` (a free GitHub Actions schedule, every 15 minutes): reads the source's metadata and refreshes only if it
+ *   shows a publication not seen before. Harmless to call by anyone, so it needs no secret: without new data it does
+ *   nothing. "Seen" is kept in Next's data cache under the publication's own key, so no database is needed.
+ * - No parameter (Vercel cron, once a day at 13:15 UTC after the source's full morning rebuild): refreshes
+ *   unconditionally, as a backstop. Requires `Authorization: Bearer $CRON_SECRET` when that variable is set; otherwise
+ *   only Vercel's cron user agent is accepted.
  */
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
-  if (!cronAuthorized(req.headers)) return new Response("Forbidden", { status: 403 });
+function refresh(reason: string): Response {
   for (const tag of REFRESH_TAGS) revalidateTag(tag, "max");
-  return Response.json({ ok: true, tags: REFRESH_TAGS, at: new Date().toISOString() });
+  return Response.json({ ok: true, refreshed: true, reason, tags: REFRESH_TAGS, at: new Date().toISOString() });
+}
+
+/** True the first time a publication is seen (the cached function runs only on a miss). */
+async function isNewPublication(stamp: string): Promise<boolean> {
+  let firstSeen = false;
+  await unstable_cache(
+    async () => {
+      firstSeen = true;
+      return true;
+    },
+    ["source-publication", stamp],
+    { revalidate: false },
+  )();
+  return firstSeen;
+}
+
+export async function GET(req: Request) {
+  if (new URL(req.url).searchParams.get("check") === "1") {
+    let stamp: string;
+    try {
+      stamp = publicationStamp(await readMetadata(undefined, true));
+    } catch {
+      return Response.json({ ok: false, refreshed: false, reason: "source_unreachable" }, { status: 503 });
+    }
+    if (await isNewPublication(stamp)) return refresh("new publication");
+    return Response.json({ ok: true, refreshed: false, reason: "no new data" });
+  }
+  if (!cronAuthorized(req.headers)) return new Response("Forbidden", { status: 403 });
+  return refresh("daily");
 }

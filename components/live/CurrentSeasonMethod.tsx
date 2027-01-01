@@ -18,7 +18,7 @@ export default function CurrentSeasonMethod() {
           <a href="https://github.com/llimllib/nba_data" className="text-court-orange-bright hover:underline" target="_blank" rel="noreferrer noopener">llimllib/nba_data</a>,
           a free, keyless dataset built from stats.nba.com and refreshed through the night as games finish (about every 30 minutes
           from 2:05 pm to 6:35 am Eastern, with full refreshes in the morning). COURT DNA reads it server-side and
-          refreshes every current-season page each morning after the source&rsquo;s full rebuild (and at most every six hours otherwise). It is not a live feed: a game in progress is labeled with
+          checks it every 15 minutes, refreshing current-season pages whenever new results are published; completed seasons never change. It is not a live feed: a game in progress is labeled with
           the time it was checked, and its box score appears after it ends.
         </p>
         <p>
@@ -98,7 +98,7 @@ export default function CurrentSeasonMethod() {
             box score, rebuilt snapshots include the correction.
           </p>
           <p>
-            <strong>Refresh.</strong> Results are recomputed at most every six hours from the latest complete game night.
+            <strong>Refresh.</strong> Results are recomputed whenever the source publishes, from the latest complete game night.
             A night is used only when every game on it has both box scores, player points that add up to the team
             score, and play-by-play shots. If an update fails, the last verified results stay in place.
           </p>

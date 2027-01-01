@@ -30,7 +30,7 @@ import type { LiveGame, PeriodScore, TeamGameLine } from "@/lib/live/types";
 import FitName from "@/components/FitName";
 import { SEASON_MIN, seasonLabel } from "@/lib/config";
 
-export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
+export const revalidate = false; // Jan 2027 (Hobby budget): rebuilt only when the source publishes (lib/live/refreshTag.ts, app/api/cron/refresh); completed seasons stay cached.
 
 /** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

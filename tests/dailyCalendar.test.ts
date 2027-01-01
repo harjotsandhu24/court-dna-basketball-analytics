@@ -82,7 +82,7 @@ describe("DNA Daily calendar: route and picker", () => {
   const ui = fs.readFileSync("components/live/DateCalendar.tsx", "utf8");
   const page = fs.readFileSync("components/live/DailyEdition.tsx", "utf8");
   it("route: cached like the other live routes, keeps the last good calendar, rejects seasons outside the range", () => {
-    expect(route).toMatch(/export const revalidate = 21600;/);
+    expect(route).toMatch(/export const revalidate = false;/);
     expect(route).toMatch(/season < range\.firstSeason \|\| season > range\.lastSeason/);
     expect(route).toMatch(/throw new Error\(`calendar: \$\{live\.reason\}`\)/);
   });

@@ -10,11 +10,12 @@ import { normalizePlayers, normalizeTeamLines, normalizeTeams } from "./normaliz
 import { assembleSeason, type AssembledSeason, type RawSeason } from "./assemble";
 import { LiveDataError } from "./types";
 import * as llimllib from "./sources/llimllib";
+import { tagForRefresh } from "./refreshTag";
 
 const MEMO_MS = 5 * 60 * 1000;
 /** How long this server instance may keep serving its last validated season when a refresh fails. */
 export const LAST_GOOD_MAX_MS = 6 * 60 * 60 * 1000;
-const memo = new Map<number, { at: number; promise: Promise<AssembledSeason> }>();
+const memo = new Map<string, { at: number; promise: Promise<AssembledSeason> }>();
 const lastGood = new Map<number, { at: number; season: AssembledSeason }>();
 
 export type LiveConfig = { provider: "llimllib" | "off"; shots: boolean };
@@ -42,18 +43,42 @@ export function currentSeason(now: Date = new Date()): number {
   return seasonForDate(leagueDateOf(now));
 }
 
+/** Every caller's page is tagged for refresh, including memoized reads and failures (lib/live/refreshTag.ts). */
 export async function getLiveSeason(season: number = currentSeason()): Promise<AssembledSeason> {
+  try {
+    const s = await loadMemoized(season);
+    await tagForRefresh(season, s.freshness.stale);
+    return s;
+  } catch (e) {
+    await tagForRefresh(season, true);
+    throw e;
+  }
+}
+
+/**
+ * The in-memory copy is keyed by the source's publication (Jan 2027): a page rebuilt after the source publishes must
+ * not reuse data memoized before it. Reading the metadata is a cached request (refetched once its tag is marked stale).
+ */
+async function loadMemoized(season: number): Promise<AssembledSeason> {
   const cfg = liveConfig();
   if (cfg.provider === "off") throw new LiveDataError("disabled", "Current-season data is turned off on this deployment (LIVE_DATA_PROVIDER=off).");
-  const hit = memo.get(season);
+  llimllib.loadState.servedStale = false;
+  let meta: llimllib.SourceMetadata | null = null;
+  try {
+    meta = await llimllib.readMetadata(season);
+  } catch (e) {
+    llimllib.rethrowFrameworkSignal(e); // loadSeason retries and reports the failure
+  }
+  const key = `${season}|${meta ? llimllib.publicationStamp(meta) : ""}`;
+  const hit = memo.get(key);
   if (hit && Date.now() - hit.at < MEMO_MS) return hit.promise;
-  const promise = loadSeason(season, cfg).then(
+  const promise = loadSeason(season, cfg, meta).then(
     (s) => {
       lastGood.set(season, { at: Date.now(), season: s });
       return s;
     },
     (e) => {
-      if (memo.get(season)?.promise === promise) memo.delete(season);
+      if (memo.get(key)?.promise === promise) memo.delete(key);
       // A failed refresh never replaces validated data with nothing: keep serving the last good season
       // (its own "checked" time is shown, so it can't look fresher than it is).
       const good = lastGood.get(season);
@@ -64,13 +89,13 @@ export async function getLiveSeason(season: number = currentSeason()): Promise<A
       throw e;
     },
   );
-  memo.set(season, { at: Date.now(), promise });
+  for (const k of memo.keys()) if (k.startsWith(`${season}|`)) memo.delete(k);
+  memo.set(key, { at: Date.now(), promise });
   return promise;
 }
 
-async function loadSeason(season: number, cfg: LiveConfig): Promise<AssembledSeason> {
-  llimllib.loadState.servedStale = false;
-  const meta = await llimllib.readMetadata();
+async function loadSeason(season: number, cfg: LiveConfig, known: llimllib.SourceMetadata | null = null): Promise<AssembledSeason> {
+  const meta = known ?? (await llimllib.readMetadata(season));
   const gamesMeta = meta.datasets.games;
   if (gamesMeta?.last_season != null && gamesMeta.last_season < season) {
     throw new LiveDataError("offseason", `The source has no ${season - 1}-${String(season).slice(2)} season yet.`);
