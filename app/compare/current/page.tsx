@@ -1,7 +1,7 @@
 import { SEASON_MAX } from "@/lib/config";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import CurrentCompare, { type ComparePlayer } from "@/components/live/CurrentCompare";
 import { FreshnessNote, LiveUnavailable } from "@/components/live/parts";
 import { playerLines } from "@/lib/live/derive";

@@ -1,7 +1,7 @@
 "use client";
 import { nonzeroPct } from "@/lib/format";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import FitName from "@/components/FitName";
 import TeamLogo from "@/components/TeamLogo";

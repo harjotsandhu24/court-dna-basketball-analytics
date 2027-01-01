@@ -1,7 +1,7 @@
 "use client";
 
 import TeamLogo from "@/components/TeamLogo";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { teamLabel } from "@/lib/format";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";

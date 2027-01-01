@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { findClosestMatches, type SimilarityPoolEntry, type CandidateFilters } from "@/lib/similarity";
 import { explainMatch } from "@/lib/explain";

@@ -2,7 +2,7 @@
 
 import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { loadCareer } from "@/lib/dataLoader";

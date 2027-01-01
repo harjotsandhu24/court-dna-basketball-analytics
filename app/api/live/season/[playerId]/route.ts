@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { liveSeasonFor } from "@/lib/live/seasonProfile";
 import { LiveDataError } from "@/lib/live/types";
 
-export const revalidate = 900;
+export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
 
 /** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

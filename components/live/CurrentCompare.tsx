@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { SEASON_MAX } from "@/lib/config";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useState } from "react";

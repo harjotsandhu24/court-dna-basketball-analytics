@@ -4,7 +4,7 @@ import { PAIR_SCORE_PERCENTILES, VERY_SIMILAR_MIN } from "@/lib/styleMatchScale"
 import { ARCHETYPE_RULES } from "@/lib/archetypeRules";
 import { DIMENSION_DISPLAY_LABEL } from "@/lib/courtPrint";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { loadMeta } from "@/lib/dataLoader";
 import LimitationsNote from "@/components/LimitationsNote";
 import CurrentSeasonSection from "@/components/live/CurrentSeasonMethod";

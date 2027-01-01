@@ -1,7 +1,7 @@
 "use client";
 import { nonzeroPct } from "@/lib/format";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { seasonLabel } from "@/lib/config";
 import {

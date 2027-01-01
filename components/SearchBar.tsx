@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useState } from "react";
 import { SEASON_MAX, SEASON_MIN, seasonLabel } from "@/lib/config";
 import { loadPlayersIndex } from "@/lib/dataLoader";

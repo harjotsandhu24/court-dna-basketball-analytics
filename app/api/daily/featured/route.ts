@@ -16,14 +16,14 @@ import eras from "@/public/photos/photo_eras.json";
 import era from "@/public/photos/era_photos.json";
 import masks from "@/public/photos/portrait_masks.json";
 
-export const revalidate = 900; // matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
+export const revalidate = 3600; // Jan 2027 (Hobby budget): hourly; the portfolio thumbnail reads it. Segment config must be a literal.
 
 const SITE = (process.env.SITE_URL || "https://courtdna.harjotsandhu.com").replace(/\/$/, "");
 const noStore = { "cache-control": "no-store" };
 
 /**
  * DNA Daily's lead featured performance from the latest completed night, as JSON (see lib/live/featuredFeed.ts).
- * Read-only; regenerated at most every 15 minutes. 404 when current-season data is off or no night is complete yet. When the
+ * Read-only; regenerated at most hourly (and each morning by the refresh job). 404 when current-season data is off or no night is complete yet. When the
  * source can't be reached the regeneration fails, so the last good feed keeps being served (503 only before any exists).
  */
 export async function GET() {

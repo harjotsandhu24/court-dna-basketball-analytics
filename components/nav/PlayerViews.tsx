@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { VIEW_LABEL, VIEW_ORDER, viewTarget, type PlayerView } from "@/lib/playerViews";
 import { seasonLabel } from "@/lib/config";

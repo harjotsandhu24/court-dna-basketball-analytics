@@ -2,7 +2,7 @@
 import { nonzeroPct } from "@/lib/format";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import ShotCourtPreview from "@/components/ShotCourtPreview";
 import CourtZoom from "@/components/shooting/CourtZoom";
 import { HeatCourt } from "@/components/shooting/PatternCourts";

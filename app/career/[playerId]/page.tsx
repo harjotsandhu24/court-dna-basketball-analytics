@@ -2,7 +2,7 @@
 
 import TeamLogo from "@/components/TeamLogo";
 import { use, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
 import PlayingStyleBars from "@/components/PlayingStyleBars";
 import ScoringTimeline from "@/components/career/ScoringTimeline";

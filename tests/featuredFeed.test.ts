@@ -85,7 +85,7 @@ describe("featured feed: payload", () => {
 
   it("route: read-only, cached like the other live routes, keeps the last good feed on failure", () => {
     const src = fs.readFileSync("app/api/daily/featured/route.ts", "utf8");
-    expect(src).toMatch(/export const revalidate = 900;/);
+    expect(src).toMatch(/export const revalidate = 3600;/);
     expect(src).not.toMatch(/export async function (POST|PUT|DELETE|PATCH)/);
     expect(src).toMatch(/throw new Error\(`featured feed: \$\{live\.reason\}`\)/); // runtime failure keeps the last good feed
     expect(src).toMatch(/status: live\.reason === "disabled" \? 404 : 503, headers: noStore/);

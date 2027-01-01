@@ -3,7 +3,7 @@
 import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
 import { use } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import PlayerPhoto from "@/components/PlayerPhoto";

@@ -3,7 +3,7 @@
 import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { motion } from "framer-motion";
 import { loadSimilarityPool } from "@/lib/dataLoader";
 import { teamColors } from "@/lib/teamColors";

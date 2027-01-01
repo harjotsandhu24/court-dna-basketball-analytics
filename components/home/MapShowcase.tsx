@@ -1,7 +1,7 @@
 "use client";
 
 import TeamLogo from "@/components/TeamLogo";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useMemo, useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import { findPlayerSeason, loadGalaxy, loadSimilarityPool } from "@/lib/dataLoader";

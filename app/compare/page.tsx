@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { usePairSelection, type Pair } from "@/lib/usePairSelection";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import TeamLogo from "@/components/TeamLogo";
 import ResponsivePhoto from "@/components/ResponsivePhoto";
 import FeaturedMatchup from "@/components/FeaturedMatchup";

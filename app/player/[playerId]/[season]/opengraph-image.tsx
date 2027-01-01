@@ -2,6 +2,12 @@ import index from "@/public/data/players_index.json";
 import { seasonLabel } from "@/lib/config";
 import { ogCard, OG_SIZE } from "@/lib/ogCard";
 
+// Cached once per address (Jan 2027, Vercel Hobby budget): the card only depends on the static player index.
+export const dynamic = "force-static";
+export const revalidate = false;
+export function generateStaticParams() {
+  return [];
+}
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const alt = "A player's season on COURT DNA";

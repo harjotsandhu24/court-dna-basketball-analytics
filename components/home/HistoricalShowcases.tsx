@@ -4,6 +4,7 @@ import MapShowcase from "./MapShowcase";
 import CareerShowcase from "./CareerShowcase";
 import LineupShowcase from "./LineupShowcase";
 import ShotShowcase from "./ShotShowcase";
+import WhenNear from "./WhenNear";
 
 /**
  * The homepage's five historical showcases, shared by both homepage modes (DNA Daily first when live data is on, the
@@ -19,13 +20,16 @@ export default function HistoricalShowcases({ heading = true }: { heading?: bool
         </div>
       )}
       <div className="flex flex-col gap-8">
-        <FeaturedMatchup />
-        <ShotShowcase />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <MapShowcase />
-          <CareerShowcase />
-        </div>
-        <LineupShowcase />
+        {/* Each loads its data only as the reader approaches (WhenNear); reserved heights match the rendered ones. */}
+        <WhenNear minHeight="min-h-[1538px] lg:min-h-[764px]"><FeaturedMatchup /></WhenNear>
+        <WhenNear minHeight="min-h-[1203px] lg:min-h-[1170px]"><ShotShowcase /></WhenNear>
+        <WhenNear minHeight="min-h-[1143px] lg:min-h-[677px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <MapShowcase />
+            <CareerShowcase />
+          </div>
+        </WhenNear>
+        <WhenNear minHeight="min-h-[754px] lg:min-h-[599px]"><LineupShowcase /></WhenNear>
       </div>
     </div>
   );

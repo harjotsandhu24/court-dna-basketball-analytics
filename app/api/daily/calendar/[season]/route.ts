@@ -5,7 +5,7 @@ import { leagueDateOf } from "@/lib/live/dates";
 import { loadLive } from "@/lib/live/page";
 import { liveEnabled } from "@/lib/live/snapshot";
 
-export const revalidate = 900; // matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
+export const revalidate = 21600; // matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
 
 /** No seasons are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

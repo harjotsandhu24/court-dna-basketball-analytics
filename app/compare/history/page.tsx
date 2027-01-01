@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import CompareHistory from "@/components/live/CompareHistory";
 import { parsePlayerKey } from "@/lib/live/ids";

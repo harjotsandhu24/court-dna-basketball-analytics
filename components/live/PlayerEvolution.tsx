@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { SEASON_MAX } from "@/lib/config";
 import { ELIGIBILITY } from "@/lib/gameMatch/model";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";

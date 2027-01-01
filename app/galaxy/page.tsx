@@ -3,7 +3,7 @@
 import TeamLogo from "@/components/TeamLogo";
 import SeasonTeamBadge from "@/components/SeasonTeamBadge";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useSearchParams, usePathname } from "next/navigation";
 import * as d3 from "d3";
 import { findPlayerSeason, loadGalaxy, loadPlayersIndex, loadSimilarityPool } from "@/lib/dataLoader";

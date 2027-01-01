@@ -5,7 +5,7 @@ import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import SearchContext from "@/components/nav/SearchContext";
 import { teamColors } from "@/lib/teamColors";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import GamePlayedLike, { type GameMatchEntry } from "@/components/live/GamePlayedLike";
 import GameShootingDna, { type GameShooter } from "@/components/live/GameShootingDna";
@@ -30,7 +30,7 @@ import type { LiveGame, PeriodScore, TeamGameLine } from "@/lib/live/types";
 import FitName from "@/components/FitName";
 import { SEASON_MIN, seasonLabel } from "@/lib/config";
 
-export const revalidate = 900;
+export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
 
 /** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

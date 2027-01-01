@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { SEASON_MIN, seasonLabel } from "@/lib/config";
 import { useState } from "react";
 import PlayerPhoto from "@/components/PlayerPhoto";

@@ -2,7 +2,7 @@
 
 import TeamLogo from "@/components/TeamLogo";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useRouter } from "next/navigation";
 import PlayerPhoto from "@/components/PlayerPhoto";
 import PlayerAutocomplete, { type PlayerAutocompleteSelection } from "@/components/PlayerAutocomplete";

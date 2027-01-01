@@ -5,7 +5,7 @@
  * and data so portraits, logos and numbers are real. Shown only on /qa/proposals/shooting-dna (preview deployments,
  * not linked, not indexed). Nothing here changes an existing page.
  */
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useMemo, useState } from "react";
 import FitName from "@/components/FitName";
 import PlayerPhoto from "@/components/PlayerPhoto";

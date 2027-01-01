@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import type { Metadata } from "next";
 import { VERY_SIMILAR_MIN } from "@/lib/styleMatchScale";
 import { FAIR_MIN, QUALITY_MIN } from "@/lib/gameMatch/strength";

@@ -25,9 +25,25 @@ const MAX_ATTEMPTS = 3;
  * 2 MB are not cached by Next.js; the largest file (player game logs) is ~0.5 MB in late November and is
  * projected at ~1.8 MB by the end of a season, so a warning is logged above 1.8 MB.
  */
-export const SOURCE_REVALIDATE_SECONDS = 900;
+export const SOURCE_REVALIDATE_SECONDS = 3600;
 const CACHE_WARN_BYTES = 1.8 * 1024 * 1024;
-const cached = (): RequestInit => ({ next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: ["live-source"] } } as RequestInit);
+/**
+ * Jan 2027 (Vercel Hobby budget): the current season's files are re-checked at most hourly (they change every 30 minutes
+ * overnight; DNA Daily is a next-morning edition, and a daily job also refreshes everything after the source's 12:43 UTC
+ * full rebuild). A completed season's files never change, so they are kept until the next deployment instead of being
+ * downloaded again every 15 minutes.
+ */
+export function isArchiveSeasonUrl(url: string, now: Date = new Date()): boolean {
+  const m = /season=(\d{4})/.exec(url);
+  if (!m) return false;
+  // The NBA season ending in year Y is keyed Y; it is complete once October of Y has arrived.
+  const current = now.getUTCMonth() >= 9 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+  return Number(m[1]) < current;
+}
+const cached = (url = ""): RequestInit =>
+  (isArchiveSeasonUrl(url)
+    ? { next: { revalidate: false, tags: ["live-source-archive"] } }
+    : { next: { revalidate: SOURCE_REVALIDATE_SECONDS, tags: ["live-source"] } }) as RequestInit;
 
 export interface SourceMetadata {
   datasets: Record<string, { updated?: string; first_season?: number; last_season?: number }>;
@@ -109,7 +125,7 @@ export const loadState = { servedStale: false };
  */
 async function fetchSourceFile(url: string): Promise<Response> {
   try {
-    return await fetchWithRetry(url, cached());
+    return await fetchWithRetry(url, cached(url));
   } catch (e) {
     rethrowFrameworkSignal(e);
     if (!(e instanceof LiveDataError) || (e.reason !== "source_unreachable" && e.reason !== "rate_limited")) throw e;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import StyleMatches from "@/components/live/StyleMatches";
 import { historicalLink } from "@/lib/live/identity";

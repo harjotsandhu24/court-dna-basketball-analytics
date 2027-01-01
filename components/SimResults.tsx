@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useId, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { UNSUPPORTED_MESSAGE } from "@/lib/sim/engine";
 import type { BracketOut, SeasonOut, SeriesOut, SimResult, SupportInfo } from "@/lib/sim/engine";
 import type { Assessment, Dimension } from "@/lib/sim/assess";

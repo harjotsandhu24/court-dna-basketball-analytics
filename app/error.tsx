@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 
 /**
  * Route error boundary for unexpected errors. Data-source problems don't reach it: live pages render their own

@@ -6,7 +6,7 @@ import { matchStrength, NO_CONVINCING_MATCH, NOT_CLOSE_SHORT, ordinal, playedLik
 import { SEASON_MAX, SEASON_RANGE } from "@/lib/config";
 import { historicalLink, photoIdFor } from "@/lib/live/identity";
 import { teamColors } from "@/lib/teamColors";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import Scoreboard from "./Scoreboard";
 import DateCalendar from "./DateCalendar";
 import { shiftDate } from "@/lib/live/calendar";

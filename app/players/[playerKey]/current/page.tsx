@@ -1,6 +1,6 @@
 import TeamLogo from "@/components/TeamLogo";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { teamColors } from "@/lib/teamColors";
 import { notFound } from "next/navigation";
 import PlayerEvolution, { type EvolutionLine } from "@/components/live/PlayerEvolution";
@@ -32,7 +32,7 @@ function possessive(name: string): string {
 /** Each linked player's latest season with a COURT DNA profile (scripts/build_latest_profile_seasons.py). */
 const LATEST_PROFILE = latestProfile as Record<string, number>;
 
-export const revalidate = 900;
+export const revalidate = 21600; // Jan 2027 (Hobby budget): LIVE_REVALIDATE_SECONDS; a daily job refreshes after the source's morning rebuild.
 
 /** No pages are built ahead of time; each is rendered on first request and then regenerated like a static page. */
 export async function generateStaticParams() {

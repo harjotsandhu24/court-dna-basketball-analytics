@@ -1,6 +1,6 @@
 import { displayArchetype } from "@/lib/archetypeRules";
 import TeamLogo from "@/components/TeamLogo";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import PlayerPhoto from "./PlayerPhoto";
 import CourtPrint from "./CourtPrint";
 import type { PlayerSeasonRecord } from "@/lib/types";

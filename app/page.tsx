@@ -8,7 +8,7 @@ import { liveEnabled } from "@/lib/live/snapshot";
 import HistoricalHome from "@/components/HistoricalHome";
 import HistoricalShowcases from "@/components/home/HistoricalShowcases";
 
-export const revalidate = 900; // seconds; matches LIVE_REVALIDATE_SECONDS (segment config must be a literal)
+export const revalidate = 3600; // Jan 2027 (Hobby budget): hourly, so the date rolls over promptly; one page only. Segment config must be a literal.
 
 export function generateMetadata(): Metadata {
   if (!liveEnabled()) {

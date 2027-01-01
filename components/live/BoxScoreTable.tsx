@@ -1,7 +1,7 @@
 "use client";
 
 import HScroll from "@/components/HScroll";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "./Icons";
 

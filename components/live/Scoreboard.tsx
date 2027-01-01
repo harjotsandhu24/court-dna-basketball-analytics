@@ -1,7 +1,7 @@
 "use client";
 
 import TeamLogo from "@/components/TeamLogo";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
 import { StarIcon } from "./Icons";
