@@ -1,4 +1,4 @@
-# Migration gate only; this workflow never deploys or writes repository content.
+# Migration gate; never deploys or writes repository content.
 name: Cloudflare compatibility audit
 on:
   push:
@@ -10,7 +10,7 @@ concurrency:
   group: cloudflare-court-audit
   cancel-in-progress: true
 jobs:
-  baseline:
+  historical-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -21,28 +21,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Audit static assets and server routes
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          from pathlib import Path
-          from collections import Counter
-          files = [p for p in Path('public').rglob('*') if p.is_file()]
-          print('## Static asset budget (before generated pages)')
-          print(f'- Total public files: {len(files):,}; Cloudflare Free per-project limit: 20,000')
-          print(f'- Files above 25 MiB: {sum(p.stat().st_size > 25*1024*1024 for p in files):,}')
-          print('- Asset groups:')
-          for key, count in Counter('/'.join(p.parts[:3]) for p in files).most_common(15):
-              print(f'  - {key}: {count:,}')
-          print('## Dynamic pages and API handlers to preserve')
-          for p in sorted(Path('app').rglob('*.ts*')):
-              if p.name == 'route.ts' or (p.name == 'page.tsx' and '[' in str(p)):
-                  print(f'- {p}')
-          PY
       - run: npm ci
       - run: npm test
       - run: npm run lint
       - run: npx tsc --noEmit
-      - name: Build existing application as baseline (no deploy)
-        env:
-          LIVE_DATA_PROVIDER: llimllib
-        run: npm run build
+      - name: Build historical-only Cloudflare prototype and verify every packed payload
+        run: node scripts/cloudflare-static-preview.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: courtdna-historical-preview
+          path: cloudflare-out
+          retention-days: 3
