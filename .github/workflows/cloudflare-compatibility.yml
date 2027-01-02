@@ -1,0 +1,48 @@
+# Migration gate only; this workflow never deploys or writes repository content.
+name: Cloudflare compatibility audit
+on:
+  push:
+    branches: [preview/cloudflare-court]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-court-audit
+  cancel-in-progress: true
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Audit static assets and server routes
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from collections import Counter
+          files = [p for p in Path('public').rglob('*') if p.is_file()]
+          print('## Static asset budget (before generated pages)')
+          print(f'- Total public files: {len(files):,}; Cloudflare Free per-project limit: 20,000')
+          print(f'- Files above 25 MiB: {sum(p.stat().st_size > 25*1024*1024 for p in files):,}')
+          print('- Asset groups:')
+          for key, count in Counter('/'.join(p.parts[:3]) for p in files).most_common(15):
+              print(f'  - {key}: {count:,}')
+          print('## Dynamic pages and API handlers to preserve')
+          for p in sorted(Path('app').rglob('*.ts*')):
+              if p.name == 'route.ts' or (p.name == 'page.tsx' and '[' in str(p)):
+                  print(f'- {p}')
+          PY
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - name: Build existing application as baseline (no deploy)
+        env:
+          LIVE_DATA_PROVIDER: llimllib
+        run: npm run build
